@@ -93,6 +93,7 @@ class Battle:
         self.ambush = ambush
         self.martyr = {}
         self.linking = False
+        self.last_vessel = None
         lead = self.player.first_healthy()
         self.ally = Combatant(lead, "ally")
         self.foe = Combatant(self.foe_list[0], "foe")
@@ -378,6 +379,7 @@ class Battle:
             return
         if not p.take_item(vessel_id):
             return
+        self.last_vessel = vessel_id
         it = IT.get(vessel_id)
         f = self.foe
         dc, parts = self.bind_dc(vessel_id)

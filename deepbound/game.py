@@ -8,6 +8,7 @@ from . import items as IT
 from . import techniques as TQ
 from . import dungeon as DG
 from . import quests as QS
+from . import travel as TR
 from .battle import Battle
 from .monster import generate, Monster
 from .player import Player
@@ -273,6 +274,37 @@ class Game:
         self.autosave()
 
     # ================================================================ movement
+    def auto_step(self, mode):
+        """Take one step of auto-explore ('explore') or travel-to-stairs ('stairs').
+        Returns None to keep going, or why it stopped: 'done', 'unknown', 'arrived', 'left',
+        'fight', 'hurt', 'threat' or 'feature'."""
+        if self.mode != "dungeon":
+            return "left"
+        path = TR.explore_path(self) if mode == "explore" else TR.stairs_path(self)
+        if path is None:
+            return "done" if mode == "explore" else "unknown"
+        if not path:
+            return "arrived"
+        p = self.player
+        hp = sum(m.hp for m in p.party)
+        fights, depth = getattr(self, "fights", 0), self.floor_no
+        feats = TR.visible_features(self)
+        nx, ny = path[0]
+        self.try_move(nx - self.pos[0], ny - self.pos[1])
+        if self.over or self.mode != "dungeon" or self.floor_no != depth:
+            return "left"
+        if getattr(self, "fights", 0) != fights:
+            return "fight"
+        if sum(m.hp for m in p.party) < hp:
+            return "hurt"
+        if TR.threats(self):
+            return "threat"
+        if mode == "explore" and TR.visible_features(self) - feats:
+            return "feature"
+        if mode == "stairs" and tuple(self.pos) == tuple(self.floor.stairs):
+            return "arrived"
+        return None
+
     def try_move(self, dx, dy):
         if self.mode == "town":
             return self.town.try_move(dx, dy)
@@ -543,6 +575,7 @@ class Game:
         return self.fight(b, e)
 
     def fight(self, b, e=None):
+        self.fights = getattr(self, "fights", 0) + 1
         p = self.player
         if not p.first_healthy():
             self.wipe()

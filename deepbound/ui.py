@@ -24,6 +24,9 @@ MOVES = {
     "home": (-1, -1), "ppage": (1, -1), "end": (-1, 1), "npage": (1, 1),
 }
 
+# rarity as a letter, so it never depends on colour alone
+RARITY_TAG = {"Common": "C", "Uncommon": "U", "Rare": "R", "Very Rare": "V", "Legendary": "L"}
+
 KEYNAMES = {
     curses.KEY_UP: "up", curses.KEY_DOWN: "down", curses.KEY_LEFT: "left", curses.KEY_RIGHT: "right",
     curses.KEY_ENTER: "enter", 10: "enter", 13: "enter", 27: "esc", curses.KEY_BACKSPACE: "backspace",
@@ -595,8 +598,9 @@ class CursesUI:
                 nm = m.sp["name"] if known else "???"
                 bound = "{green}+{/}" if p.dex(m.sid)["bound"] else " "
                 star = "{yellow}*{/}" if m.gleaming else ""
-                self.put_mk(row, x, "{%s}%s{/} %s%s%s Lv%d" % (e.color, e.glyph, bound, nm[:w - 12], star, m.level),
-                            maxw=w)
+                tag = "G" if e.kind == "boss" else RARITY_TAG[m.rarity]
+                self.put_mk(row, x, "{%s}%s{/} %s%s%s Lv%d {%s}[%s]{/}" % (
+                    e.color, e.glyph, bound, nm[:w - 16], star, m.level, RARITY_COLOR[m.rarity], tag), maxw=w)
                 row += 1
             row += 1
         eff = []
@@ -642,8 +646,14 @@ class CursesUI:
                 dx, dy = MOVES[k]
                 g.try_move(dx, dy)
             elif k in (">", "enter") and g.mode == "dungeon":
-                if g.pos == g.floor.stairs:
+                if tuple(g.pos) == tuple(g.floor.stairs):
                     g.descend()
+                elif k == ">":
+                    self.auto_move("stairs")
+            elif k == "o" and g.mode == "dungeon":
+                self.auto_move("explore")
+            elif k == "l" and g.mode == "dungeon":
+                self.look_mode()
             elif k in (".", "5", "z") and g.mode == "dungeon":
                 g.end_turn()
             elif k == "i":
@@ -667,6 +677,154 @@ class CursesUI:
                 if self.confirm("Save and quit?"):
                     g.save()
                     return
+
+    def auto_move(self, mode):
+        """Auto-explore or travel to the stairs, one step at a time, until something worth
+        stopping for happens or a key is pressed."""
+        from . import travel as TR
+        g = self.game
+        if TR.threats(g):
+            names = ", ".join(e.mon.label() for e in TR.threats(g)[:3])
+            self.log("{yellow}Not with monsters in sight!{/} (%s)" % names)
+            return
+        reason = None
+        self.scr.nodelay(True)
+        try:
+            for _ in range(600):
+                feats = TR.visible_features(g) if g.mode == "dungeon" else set()
+                reason = g.auto_step(mode)
+                if reason is not None:
+                    break
+                self.redraw_bg()
+                self.scr.refresh()
+                curses.napms(12)
+                if self.scr.getch() != -1:
+                    reason = "interrupted"
+                    break
+        finally:
+            self.scr.nodelay(False)
+        if g.mode != "dungeon" or reason in ("left", "fight", None):
+            return
+        if reason == "done":
+            self.log("Nothing left to explore here. Press {yellow}>{/} to head for the stairs.")
+        elif reason == "unknown":
+            self.log("You haven't found the stairs yet. Press {yellow}o{/} to explore.")
+        elif reason == "arrived":
+            self.log("You reach the stairs. Press {yellow}>{/} again to descend.")
+        elif reason == "threat":
+            self.log("{yellow}You spot %s.{/}" % ", ".join(e.mon.label() for e in TR.threats(g)[:3]))
+        elif reason == "feature":
+            f = g.floor
+            new = [e for e in f.entities if id(e) in TR.visible_features(g) - feats]
+            names = {"chest": "a chest", "fountain": "a fountain", "shrine": "a shrine", "waystone": "a waystone",
+                     "cage": "a caged monster", "npc": "someone", "boss": "the floor's guardian"}
+            self.log("You spot %s." % ", ".join(sorted({names.get(e.kind, e.kind) for e in new})) if new
+                     else "You spot something.")
+        elif reason == "hurt":
+            self.log("{red}Something hurt you - stopping.{/}")
+
+    def describe_tile(self, x, y):
+        """One-line description of what's at a map tile, for look mode."""
+        g = self.game
+        f = g.floor
+        p = g.player
+        if not f.explored[y][x]:
+            return "{gray}Unexplored.{/}"
+        vis = (x, y) in f.visible
+        out = []
+        for e in f.entities_at(x, y):
+            if e.kind == "trap" and e.hidden:
+                continue
+            if e.kind in ("monster", "boss"):
+                if not vis and not e.data.get("beacon") and not (e.mon.gleaming and g.field_active("gleam_sense")) \
+                        and not g.field_active("keen_nose"):
+                    continue
+                m = e.mon
+                if e.data.get("lurker") and vis:
+                    out.append("{yellow}A treasure chest.{/} {gray}(Is it breathing?){/}")
+                    continue
+                dex = p.dex(m.sid)
+                nm = m.sp["name"] if dex["seen"] else "an unknown monster"
+                bits = ["Lv %d" % m.level, "{%s}%s{/}" % (RARITY_COLOR[m.rarity], m.rarity), m.ctype]
+                if m.gleaming:
+                    bits.append("{yellow}Gleaming!{/}")
+                note = " {gray}(guardian of this floor){/}" if e.kind == "boss" else (
+                    " {green}(you have bound one){/}" if dex["bound"] else " {cyan}(new species!){/}")
+                out.append("{%s}%s{/} - %s%s" % (e.color, nm, ", ".join(bits), note))
+            elif e.kind == "chest":
+                out.append("A chest%s." % (" {red}(locked){/}" if e.data.get("locked") else ""))
+            elif e.kind == "item":
+                out.append("{cyan}%s{/} lying on the floor." % IT.name(e.data["item"]))
+            elif e.kind == "gold":
+                out.append("{yellow}A pile of gold{/} (%d)." % e.data.get("amount", 0))
+            elif e.kind == "trap":
+                out.append("{red}A trap.{/}")
+            elif e.kind == "npc":
+                kind = e.data.get("npc")
+                out.append({"peddler": "A wandering peddler.", "hermit": "An old hermit.",
+                            "wounded": "A wounded delver.", "sphinx": "A sphinx, watching you.",
+                            "lost": "%s, lost down here." % str(e.data.get("who", "Someone")).capitalize(),
+                            "rival": "%s, a rival binder." % e.data.get("name", "Someone")}.get(kind, "Someone."))
+            else:
+                out.append({"fountain": "A fountain.", "shrine": "A shrine.", "waystone": "A waystone.",
+                            "cage": "A caged monster.", "exit": "The way back up to Lanternfall."}.get(e.kind, e.kind))
+        if (x, y) == tuple(g.pos):
+            out.insert(0, "You.")
+        if (x, y) == tuple(f.stairs):
+            out.append("{yellow}Stairs down.{/}")
+        if not out:
+            out.append("Wall." if not f.walkable(x, y) else "Floor.")
+        return "  ".join(out)
+
+    def look_mode(self):
+        """Move a cursor over the map to identify things. Tab jumps between monsters and features."""
+        g = self.game
+        f = g.floor
+        cx, cy = g.pos
+        H, W = self.size()
+        interesting = [e for e in f.entities if e.kind in ("monster", "boss", "chest", "item", "fountain", "shrine",
+                                                           "waystone", "cage", "npc", "exit")
+                       and ((e.x, e.y) in f.visible or e.data.get("beacon"))
+                       and not (e.kind == "monster" and e.data.get("lurker") and (e.x, e.y) not in f.visible)]
+        interesting.sort(key=lambda e: max(abs(e.x - g.pos[0]), abs(e.y - g.pos[1])))
+        idx = -1
+        while True:
+            self.redraw_bg()
+            side = 32 if W >= 96 else 27
+            logh = 7 if H >= 30 else 6
+            mw, mh = W - side, H - logh - 1
+            camx, camy = self.cam(g.pos[0], g.pos[1], mw, mh, DG.W, DG.H)
+            sx, sy = cx - camx, cy - camy
+            if 0 <= sx < mw and 0 <= sy < mh:
+                try:
+                    ch = chr(self.scr.inch(1 + sy, sx) & 0xFF)
+                except curses.error:
+                    ch = " "
+                self.put(1 + sy, sx, ch if ch.strip() else "X", self.A("yellow") | curses.A_REVERSE)
+            y0 = H - logh
+            self.put(y0, 0, " " * W)
+            self.put(y0, 0, "-" * W, self.A("gray"))
+            for i in range(1, logh):
+                self.put(y0 + i, 0, " " * W)
+            self.put_mk(y0 + 1, 1, "{yellow}LOOK{/}  arrows move   Tab next thing   Enter details   Esc done", maxw=W - 2)
+            for i, l in enumerate(self.wrap(self.describe_tile(cx, cy), W - 2)[:logh - 2]):
+                self.put_mk(y0 + 2 + i, 1, l, maxw=W - 2)
+            self.scr.refresh()
+            k = self.key()
+            if k in ("esc", "l", "q"):
+                return
+            if k in MOVES:
+                dx, dy = MOVES[k]
+                cx = max(0, min(DG.W - 1, cx + dx))
+                cy = max(0, min(DG.H - 1, cy + dy))
+            elif k in ("tab", " ") and interesting:
+                idx = (idx + 1) % len(interesting)
+                cx, cy = interesting[idx].x, interesting[idx].y
+            elif k == "enter":
+                for e in f.entities_at(cx, cy):
+                    if e.kind in ("monster", "boss") and g.player.dex(e.mon.sid)["seen"] and not e.data.get("lurker"):
+                        self.show_species(e.mon.sid)
+                        break
 
     # ================================================================ screens
     def inventory_screen(self):
@@ -749,16 +907,48 @@ class CursesUI:
                 n = self.ask_text("New name for %s" % m.name, m.nick)
                 m.nick = n[:16]
 
+    def loadout_menu(self):
+        p = self.game.player
+        while True:
+            labels = []
+            for slot in ("1", "2", "3"):
+                mons, missing = p.loadout_members(slot)
+                if not mons and not missing:
+                    labels.append("Slot %s: {gray}(empty){/}" % slot)
+                else:
+                    labels.append("Slot %s: %s%s" % (slot, ", ".join(m.name for m in mons),
+                                                     " {red}(%d gone){/}" % missing if missing else ""))
+            k = self.choose("Party loadouts - save a team, swap it in later", labels)
+            if k is None:
+                return
+            slot = str(k + 1)
+            mons, _ = p.loadout_members(slot)
+            acts = (["Load this team"] if mons else []) + ["Save current party here", "Back"]
+            a = self.choose("Slot %s" % slot, acts)
+            if a is None or acts[a] == "Back":
+                continue
+            if acts[a] == "Load this team":
+                missing = p.apply_loadout(slot)
+                self.dialog("Ollo", "Swapped! Your party is now %s.%s" % (
+                    ", ".join(m.name for m in p.party),
+                    "\n{gray}(%d of the saved team are no longer with you.){/}" % missing if missing else ""))
+            else:
+                p.save_loadout(slot)
+                self.dialog("Ollo", "Got it - I'll remember that team as slot %s." % slot)
+
     def menagerie(self):
         g = self.game
         p = g.player
         while True:
             opts = ["Withdraw from vault (%d stored)" % len(p.vault), "Deposit into vault",
                     "Swap a party member with the vault", "Inspect vault monsters", "Release a monster",
-                    "Stash items (safe from wipes)", "Retrieve stashed items", "Leave"]
+                    "Stash items (safe from wipes)", "Retrieve stashed items", "Party loadouts", "Leave"]
             i = self.choose("Ollo's Menagerie  (party %d/%d)" % (len(p.party), PARTY_MAX), opts)
-            if i is None or i == 7:
+            if i is None or i == 8:
                 return
+            if i == 7:
+                self.loadout_menu()
+                continue
             if i == 0:
                 if len(p.party) >= PARTY_MAX:
                     self.dialog("Ollo", "Your party's full! Deposit someone first, or use Swap.")
@@ -1182,8 +1372,13 @@ class CursesUI:
             self.draw_battle(b)
             opts = ["Fight", "Bind" if b.kind != "trainer" else "{gray}Bind{/}", "Items", "Party",
                     "Run" if b.kind == "wild" else "{gray}Run{/}", "Inspect"]
+            again = b.last_vessel if (b.last_vessel and p.count(b.last_vessel) and b.kind != "trainer") else None
+            if again:
+                opts.append("Bind again: %s x%d" % (IT.name(again), p.count(again)))
             i = self.choose("%s - command?" % b.ally.mon.name, opts, anchor="br", cancel=False,
-                            desc=None)
+                            desc=None, start=6 if again else 0)
+            if i == 6 and again:
+                return ("bind", again)
             if i == 0:
                 a = self.fight_menu(b)
                 if a:
@@ -1214,7 +1409,8 @@ class CursesUI:
                         s += "{gray}The monster must fail 2 saves before it passes 2. Wounds, conditions and bait help.{/}"
                     return s + "\n" + IT.get(vs[j])["desc"]
                 j = self.choose("Throw which vessel?", ["%s x%d" % (IT.name(v), p.count(v)) for v in vs],
-                                desc=vdesc, anchor="br")
+                                desc=vdesc, anchor="br",
+                                start=vs.index(b.last_vessel) if b.last_vessel in vs else 0)
                 if j is not None:
                     return ("bind", vs[j])
             elif i == 2:
@@ -1459,7 +1655,8 @@ INTRO_TEXT = (
 
 HELP_TEXT = (
     "{yellow}MOVEMENT{/}  Arrow keys / WASD / numpad (7 9 1 3 for diagonals). Walk into things to interact.\n"
-    "{yellow}>{/} descend stairs   {yellow}.{/} or {yellow}z{/} wait a turn\n"
+    "{yellow}>{/} descend (or walk to known stairs)   {yellow}o{/} auto-explore   {yellow}l{/} look   "
+    "{yellow}.{/} or {yellow}z{/} wait a turn\n"
     "{yellow}i{/} inventory   {yellow}p{/} party   {yellow}b{/} bestiary   {yellow}j{/} contracts   "
     "{yellow}c{/} binder sheet   {yellow}m{/} message log   {yellow}f{/} fast battle text   {yellow}Q{/} save & quit\n"
     "In menus: arrows + Enter, number keys, Esc to go back.\n\n"

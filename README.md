@@ -22,7 +22,9 @@ The game autosaves on every new floor and when you return to town. `Q` saves and
 | Key | Action |
 |---|---|
 | Arrows / WASD / numpad | Move (numpad 7 9 1 3 move diagonally). Walk into things to interact. |
-| `>` | Go down the stairs |
+| `>` | Go down the stairs, or walk to them if you've found them |
+| `o` | Auto-explore (stops when something comes into view; any key interrupts) |
+| `l` | Look: move a cursor to identify things, Tab jumps between them |
 | `.` / `z` / `5` | Wait a turn |
 | `i` `p` `b` `j` `c` `m` | Inventory, party, bestiary, contracts, binder sheet, message log |
 | `f` | Toggle fast battle text |

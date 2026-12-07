@@ -26,6 +26,7 @@ class Player:
         self.victories = 0
         self.bosses = []            # boss floors beaten (ever)
         self.flags = {}
+        self.loadouts = {}      # slot ("1".."3") -> list of monster uids
         self.stats = dict(bound=0, defeated=0, gleam_bound=0, rivals=0, chests=0, steps=0)
 
     # -------------------------------------------------------------- monsters
@@ -106,7 +107,29 @@ class Player:
             bestiary=self.bestiary, quests=self.quests, offers=self.offers, done_quests=self.done_quests,
             waystones=self.waystones, deepest=self.deepest, runs=self.runs, wipes=self.wipes,
             victories=self.victories, bosses=self.bosses, flags=self.flags, stats=self.stats,
+            loadouts=self.loadouts,
         )
+
+    # ------------------------------------------------------------------ loadouts
+    def save_loadout(self, slot):
+        self.loadouts[str(slot)] = [m.uid for m in self.party]
+
+    def loadout_members(self, slot):
+        by_uid = {m.uid: m for m in self.party + self.vault}
+        uids = self.loadouts.get(str(slot), [])
+        return [by_uid[u] for u in uids if u in by_uid], sum(1 for u in uids if u not in by_uid)
+
+    def apply_loadout(self, slot):
+        """Swap the saved team in, sending the rest of the party to the vault. Returns how many
+        saved members are gone (released or lost on a wipe), or None if there's nothing to load."""
+        chosen, missing = self.loadout_members(slot)
+        chosen = chosen[:PARTY_MAX]
+        if not chosen:
+            return None
+        leaving = [m for m in self.party if m not in chosen]
+        self.vault = [m for m in self.vault if m not in chosen] + leaving
+        self.party = chosen
+        return missing
 
     @classmethod
     def from_dict(cls, d):
