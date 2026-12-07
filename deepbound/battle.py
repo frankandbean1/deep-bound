@@ -175,7 +175,16 @@ class Battle:
                 if not self.saving_throw(o, "WIS", dc, cond="frightened"):
                     self.apply_cond(o, "frightened", 1, dc, "WIS")
 
+    FRENZY_ROUND = 10
+
+    def frenzy_mult(self):
+        """Long fights escalate: from round 10 every hit deals 15% more per round, for both sides."""
+        return 1.0 + 0.15 * max(0, self.round - self.FRENZY_ROUND + 1)
+
     def play_round(self):
+        if self.round == self.FRENZY_ROUND:
+            self.msg("{red}The fight drags on and both sides grow desperate!{/} "
+                     "{gray}(All damage +10% per round from now on.){/}")
         act = self.game.controller.choose_action(self)
         foe_tech = self.ai_choose(self.foe, self.ally)
         ally_tech = None
@@ -1010,6 +1019,8 @@ class Battle:
     def deal_damage(self, src, tgt, amount, dtype, melee=False, quiet=False, quiet_crit=False, attack=False):
         if amount <= 0 or not tgt.alive:
             return 0
+        if self.round >= self.FRENZY_ROUND and not self.linking:
+            amount = int(round(amount * self.frenzy_mult()))
         m = tgt.mon
         if dtype in m.immunes:
             if not quiet:

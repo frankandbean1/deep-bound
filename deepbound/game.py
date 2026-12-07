@@ -600,6 +600,10 @@ class Game:
         p = self.player
         was_elite = m.elite
         m.elite = False
+        if len(m.techs) > 4:
+            from .monster import choose_techs
+            m.techs = choose_techs(m)
+            m.restore_uses()
         m.hp = min(m.hp, m.max_hp)
         for s in list(m.uses):
             m.uses[s] = min(m.uses[s], m.max_uses(s))

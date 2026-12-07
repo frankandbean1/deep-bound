@@ -299,7 +299,7 @@ sp("bloodmote", "Bloodmote", "V", "red", "white", "Undead", "Very Rare", (8, 22)
    vul=["radiant"], cimm=UNDEAD_CIMM, art="vampire", hard=1,
    desc="A young vampire with old manners. It will be very polite while it drinks you.")
 
-sp("hollow_abbot", "The Hollow Abbot", "A", "magenta", "yellow", "Undead", "Very Rare", None, [10, 14, 16, 16, 18, 18], 10, 16,
+sp("hollow_abbot", "The Hollow Abbot", "A", "magenta", "yellow", "Undead", "Very Rare", None, [10, 14, 19, 16, 18, 18], 10, 17,
    "1:inflict_wounds,death_knell 1:hold 1:keening_wail 1:unholy_mend 1:bane",
    ["magic_resistance", "undead_fortitude"], "consume_life", saves=["WIS", "CHA"], res=["necrotic", "cold"],
    imm=["poison"], vul=["radiant"], cimm=UNDEAD_CIMM, art="lich", boss=True, legres=1,
@@ -456,8 +456,8 @@ sp("prismwing", "Prismwing", "n", "magenta", "cyan", "Dragon", "Very Rare", (16,
    "lucky", saves=["DEX", "CHA"], art="dragon", wild=["magic_missile"], hard=1,
    desc="A tiny dragon with butterfly wings that shift through every color. Mischievous beyond reason.")
 
-sp("thorn_queen", "The Thorn Queen", "Q", "green", "magenta", "Fey", "Very Rare", None, [14, 18, 16, 16, 18, 20], 10, 17,
-   "1:charm,entangle 1:moonbeam 1:thorn_volley 1:hold 1:cure_wounds", ["magic_resistance", "fey_ancestry"], "verdant_mend",
+sp("thorn_queen", "The Thorn Queen", "Q", "green", "magenta", "Fey", "Very Rare", None, [14, 18, 20, 16, 18, 20], 10, 17,
+   "1:eldritch_blast,entangle 1:moonbeam 1:thorn_volley 1:hold 1:verdant_cataclysm", ["magic_resistance", "fey_ancestry"], "verdant_mend",
    saves=["DEX", "WIS", "CHA"], res=["poison", "psychic"], art="fairy", boss=True, legres=1,
    desc="Monarch of the Rift, crowned in brambles. She collects binders the way they collect monsters.")
 
@@ -569,7 +569,7 @@ sp("grottolotl", "Grottolotl", "T", "magenta", "white", "Beast", "Uncommon", (13
    saves=["DEX", "CON"], res=["acid"], field="pathfinder", art="lizard", stage=2,
    desc="A frilled, smiling cave salamander. Cut off a limb and it grows two.")
 
-sp("mold_monarch", "The Mold Monarch", "K", "green", "magenta", "Plant", "Very Rare", None, [17, 8, 18, 12, 16, 16], 10, 15,
+sp("mold_monarch", "The Mold Monarch", "K", "green", "magenta", "Plant", "Very Rare", None, [17, 8, 20, 12, 16, 16], 10, 16,
    "1:slam,sleep 1:stinking_cloud 1:poison_breath 1:rot_spores 1:constrict", ["stench", "poison_skin"], "regeneration",
    saves=["CON", "WIS"], imm=["poison"], vul=["fire"], cimm=["poisoned"], art="mushroom", boss=True, legres=1,
    desc="A bloated fungal king on a throne of rot. Half the cellar's mushrooms are its children, and all of them are listening.")
@@ -710,8 +710,8 @@ sp("gloomrose", "Gloomrose", "r", "magenta", "red", "Plant", "Rare", (16, 24), [
    "regeneration", saves=["CON", "CHA"], res=["poison", "psychic"], vul=["fire"], art="vine",
    desc="A black rose that sings. Monsters that hear it lie down among its thorns, and some never get up.")
 
-sp("erlking", "The Erlking", "K", "green", "yellow", "Fey", "Very Rare", None, [18, 18, 16, 14, 18, 18], 10, 17,
-   "1:gore,hunters_mark 1:pounce 1:howl 1:thorn_volley 1:phase_strike", ["blood_frenzy", "charge"], "keen_senses",
+sp("erlking", "The Erlking", "K", "green", "yellow", "Fey", "Very Rare", None, [18, 18, 19, 14, 18, 18], 10, 17,
+   "1:gore,hunters_mark 1:pounce 1:rend 1:thorn_volley 1:phase_strike", ["blood_frenzy", "charge"], "keen_senses",
    saves=["DEX", "WIS", "CHA"], res=["poison"], cimm=["charmed", "frightened"], art="deer", boss=True, legres=1,
    desc="The antlered master of the Wild Hunt. He rides down binders for sport and keeps their vessels as trophies.")
 
@@ -756,8 +756,8 @@ sp("solenne", "Solenne, the Last Dawn", "L", "yellow", "white", "Celestial", "Le
    cimm=["blinded", "charmed", "frightened"], field="light", art="angel", legres=2, hard=2,
    desc="The last light at the bottom of the world. Only the deepest delvers have seen her, and none have bound her - yet.")
 
-sp("zarvoth", "Zarvoth, Lord of Chains", "Z", "red", "yellow", "Fiend", "Very Rare", None, [22, 12, 22, 16, 16, 20], 12, 18,
-   "1:hellfire_chains,rend 1:hold 1:frightful_presence 1:fire_breath 1:siphon_magic", ["magic_resistance", "blood_frenzy"],
+sp("zarvoth", "Zarvoth, Lord of Chains", "Z", "red", "yellow", "Fiend", "Very Rare", None, [22, 12, 24, 16, 16, 20], 12, 19,
+   "1:hellfire_chains,rend 1:hold 1:frightful_presence 1:fire_breath 1:finger_of_death", ["magic_resistance", "blood_frenzy"],
    "devils_sight", saves=["STR", "CON", "WIS", "CHA"], res=["cold"], imm=["fire", "poison"],
    cimm=["poisoned", "frightened", "charmed"], art="devil", boss=True, legres=2,
    desc="The jailer of the Deep, wrapped in a thousand chains - one for every binder who tried to bind him.")

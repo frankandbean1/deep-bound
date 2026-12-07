@@ -36,6 +36,7 @@ class Monster:
         self.gleaming = False
         self.heart = False
         self.elite = False
+        self.boss_hp = 2.4      # HP multiplier while elite (floor guardians)
         self.pending_asi = 0
         self.pending_learn = []
         self.caught_floor = 0
@@ -106,7 +107,7 @@ class Monster:
         base = (self.sp["hd"] + self.mod("CON")) * (1 + 0.5 * self.level)
         base *= 1 + self.trait_sum("hp_pct") / 100.0
         if self.elite:
-            base *= 2.4
+            base *= self.boss_hp
         return max(self.level + 4, int(round(base)))
 
     @property
@@ -367,7 +368,7 @@ class Monster:
     def to_dict(self):
         return dict(uid=self.uid, sid=self.sid, nick=self.nick, level=self.level, xp=self.xp, apt=self.apt,
                     asi=self.asi, traits=self.traits, ability=self.ability, techs=self.techs, uses=self.uses,
-                    hp=self.hp, gleaming=self.gleaming, heart=self.heart, elite=self.elite,
+                    hp=self.hp, gleaming=self.gleaming, heart=self.heart, elite=self.elite, boss_hp=self.boss_hp,
                     pending_asi=self.pending_asi, pending_learn=self.pending_learn,
                     caught_floor=self.caught_floor, kills=self.kills)
 

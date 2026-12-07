@@ -176,6 +176,30 @@ def wild_level(depth, rarity):
     return max(1, min(20, base))
 
 
+def guardian_level(depth):
+    """Guardians sit a fixed one (floor 5) or two levels above the local wild level, so they never randomly
+    land in a higher damage tier than a party that has kept pace with the floor."""
+    return max(1, min(20, 1 + round((depth - 1) * 0.8) + min(2, depth // 5)))
+
+
+# Guardian HP multiplier by floor: the main dial for the boss difficulty curve (see tools/bosssim.py).
+GUARDIAN_HP = {5: 1.1, 10: 2.6, 15: 2.2, 20: 3.4, 25: 3.0}
+
+
+def make_guardian(sid, depth, gleam_odds=160):
+    m = generate(sid, guardian_level(depth), gleam_odds=max(2, gleam_odds // 2), elite=True)
+    m.boss_hp = GUARDIAN_HP.get(depth, 2.4)
+    # guardians fight with their whole repertoire, not a random four
+    full = []
+    for t in m.learnable_upto():
+        if t not in full:
+            full.append(t)
+    m.techs = full[-6:]
+    m.restore()
+    m.hp = m.max_hp
+    return m
+
+
 def spawn_table(depth, lure=False):
     table = []
     for sid, s in SP.SPECIES.items():
@@ -317,8 +341,7 @@ def populate(f, depth, game, start_room, stairs_room):
                 spot = (sx + dx, sy + dy)
                 break
         spot = spot or f.free_spot(stairs_room)
-        lvl = min(20, wild_level(depth, "Very Rare") + 2)
-        boss = generate(boss_sid, lvl, gleam_odds=max(2, gleam_odds // 2), elite=True)
+        boss = make_guardian(boss_sid, depth, gleam_odds)
         e = Entity("boss", spot[0], spot[1], boss.glyph, "red", dict(mon=boss))
         f.entities.append(e)
         f.boss_alive = True
