@@ -1,0 +1,463 @@
+"""Procedural dungeon floors: rooms, corridors, field of view, entities."""
+from .core import RNG, RARITY_WEIGHT, MAX_FLOOR, chance, weighted_choice
+from . import species as SP
+from .monster import Monster, generate
+
+W, H = 66, 30
+WALL, FLOOR = "#", "."
+
+
+class Entity:
+    def __init__(self, kind, x, y, glyph="?", color="white", data=None, hidden=False, blocks=True):
+        self.kind = kind
+        self.x, self.y = x, y
+        self.glyph = glyph
+        self.color = color
+        self.data = data or {}
+        self.hidden = hidden
+        self.blocks = blocks
+
+    @property
+    def mon(self):
+        return self.data.get("mon")
+
+    def to_dict(self):
+        d = dict(self.data)
+        if isinstance(d.get("mon"), Monster):
+            d["mon"] = d["mon"].to_dict()
+        if "team" in d:
+            d["team"] = [m.to_dict() if isinstance(m, Monster) else m for m in d["team"]]
+        return dict(kind=self.kind, x=self.x, y=self.y, glyph=self.glyph, color=self.color, data=d,
+                    hidden=self.hidden, blocks=self.blocks)
+
+    @classmethod
+    def from_dict(cls, d):
+        data = dict(d["data"])
+        if isinstance(data.get("mon"), dict):
+            data["mon"] = Monster.from_dict(data["mon"])
+        if "team" in data:
+            data["team"] = [Monster.from_dict(m) if isinstance(m, dict) else m for m in data["team"]]
+        return cls(d["kind"], d["x"], d["y"], d["glyph"], d["color"], data, d["hidden"], d["blocks"])
+
+
+class Room:
+    def __init__(self, x, y, w, h):
+        self.x, self.y, self.w, self.h = x, y, w, h
+
+    @property
+    def center(self):
+        return (self.x + self.w // 2, self.y + self.h // 2)
+
+    def intersects(self, o, pad=1):
+        return not (self.x + self.w + pad <= o.x or o.x + o.w + pad <= self.x or
+                    self.y + self.h + pad <= o.y or o.y + o.h + pad <= self.y)
+
+    def random_point(self):
+        return (RNG.randint(self.x, self.x + self.w - 1), RNG.randint(self.y, self.y + self.h - 1))
+
+    def to_list(self):
+        return [self.x, self.y, self.w, self.h]
+
+
+class Floor:
+    def __init__(self, depth):
+        self.depth = depth
+        self.tiles = [[WALL] * W for _ in range(H)]
+        self.explored = [[False] * W for _ in range(H)]
+        self.entities = []
+        self.rooms = []
+        self.start = (1, 1)
+        self.stairs = (2, 2)
+        self.visible = set()
+        self.torch = False
+        self.boss_alive = False
+        self.turns = 0
+
+    # ---------------------------------------------------------------- helpers
+    def in_bounds(self, x, y):
+        return 0 <= x < W and 0 <= y < H
+
+    def walkable(self, x, y):
+        return self.in_bounds(x, y) and self.tiles[y][x] != WALL
+
+    def entity_at(self, x, y, blocking_only=False):
+        for e in self.entities:
+            if e.x == x and e.y == y and (not blocking_only or e.blocks):
+                return e
+        return None
+
+    def entities_at(self, x, y):
+        return [e for e in self.entities if e.x == x and e.y == y]
+
+    def free_spot(self, room=None, avoid=()):
+        for _ in range(200):
+            r = room or RNG.choice(self.rooms)
+            x, y = r.random_point()
+            if (x, y) in (self.start, self.stairs) or (x, y) in avoid:
+                continue
+            if self.walkable(x, y) and not self.entity_at(x, y):
+                return x, y
+        return None
+
+    def room_of(self, x, y):
+        for r in self.rooms:
+            if r.x <= x < r.x + r.w and r.y <= y < r.y + r.h:
+                return r
+        return None
+
+    # ---------------------------------------------------------------- FOV
+    def compute_fov(self, px, py, radius):
+        vis = set()
+        r2 = radius * radius + radius
+        for y in range(py - radius, py + radius + 1):
+            for x in range(px - radius, px + radius + 1):
+                if not self.in_bounds(x, y):
+                    continue
+                if (x - px) ** 2 + (y - py) ** 2 > r2:
+                    continue
+                if self.los(px, py, x, y):
+                    vis.add((x, y))
+        self.visible = vis
+        for x, y in vis:
+            self.explored[y][x] = True
+        return vis
+
+    def los(self, x0, y0, x1, y1):
+        dx, dy = abs(x1 - x0), abs(y1 - y0)
+        sx, sy = (1 if x1 > x0 else -1), (1 if y1 > y0 else -1)
+        err = dx - dy
+        x, y = x0, y0
+        while (x, y) != (x1, y1):
+            if (x, y) != (x0, y0) and self.tiles[y][x] == WALL:
+                return False
+            e2 = 2 * err
+            if e2 > -dy:
+                err -= dy
+                x += sx
+            if e2 < dx:
+                err += dx
+                y += sy
+        return True
+
+    def reveal_all(self):
+        for y in range(H):
+            for x in range(W):
+                if self.tiles[y][x] != WALL or any(
+                        self.walkable(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+                    self.explored[y][x] = True
+
+    # ---------------------------------------------------------------- persistence
+    def to_dict(self):
+        return dict(depth=self.depth, tiles=["".join(r) for r in self.tiles],
+                    explored=["".join("1" if c else "0" for c in r) for r in self.explored],
+                    entities=[e.to_dict() for e in self.entities], rooms=[r.to_list() for r in self.rooms],
+                    start=self.start, stairs=self.stairs, torch=self.torch, boss_alive=self.boss_alive,
+                    turns=self.turns)
+
+    @classmethod
+    def from_dict(cls, d):
+        f = cls(d["depth"])
+        f.tiles = [list(r) for r in d["tiles"]]
+        f.explored = [[c == "1" for c in r] for r in d["explored"]]
+        f.entities = [Entity.from_dict(e) for e in d["entities"]]
+        f.rooms = [Room(*r) for r in d["rooms"]]
+        f.start, f.stairs = tuple(d["start"]), tuple(d["stairs"])
+        f.torch, f.boss_alive, f.turns = d["torch"], d["boss_alive"], d.get("turns", 0)
+        return f
+
+
+# ==================================================================== spawning
+def wild_level(depth, rarity):
+    if depth > MAX_FLOOR:
+        return 20
+    base = 1 + round((depth - 1) * 0.8)
+    base += RNG.randint(-1, 1)
+    base += {"Rare": 1, "Very Rare": 2, "Legendary": 3}.get(rarity, 0)
+    return max(1, min(20, base))
+
+
+def spawn_table(depth, lure=False):
+    table = []
+    for sid, s in SP.SPECIES.items():
+        fl = s["floors"]
+        if not fl or s["boss"]:
+            continue
+        lo, hi = fl
+        if depth > MAX_FLOOR:
+            ok = hi >= 21 or s["rarity"] in ("Very Rare", "Legendary")
+        else:
+            ok = lo <= depth <= hi
+        if not ok:
+            continue
+        w = RARITY_WEIGHT[s["rarity"]]
+        if lure and s["rarity"] not in ("Common", "Uncommon"):
+            w *= 3
+        # fade in/out at the edges of a species' range
+        if depth <= MAX_FLOOR and (depth == lo or depth == hi) and hi - lo > 2:
+            w *= 0.6
+        table.append((sid, w))
+    return table
+
+
+def roll_wild(depth, lure=False, gleam_odds=160):
+    sid = weighted_choice(spawn_table(depth, lure))
+    s = SP.get(sid)
+    lvl = wild_level(depth, s["rarity"])
+    # wild monsters above their ascension level would have ascended
+    evo = s["evo"]
+    if evo and evo.get("level") and lvl >= evo["level"] + 2 and chance(0.5):
+        sid = evo["to"]
+    if lure:
+        gleam_odds //= 2
+    return generate(sid, lvl, gleam_odds=gleam_odds)
+
+
+def monster_entity(mon, x, y):
+    lurker = mon.ability == "false_appearance" and mon.sid in ("mimicling", "grand_mimic")
+    from .core import RARITY_COLOR
+    color = "yellow" if mon.gleaming else RARITY_COLOR[mon.rarity]
+    glyph = "&" if lurker else mon.glyph
+    return Entity("monster", x, y, glyph, color, dict(mon=mon, cooldown=0, lurker=lurker,
+                                                       still=mon.ability == "false_appearance"))
+
+
+# ==================================================================== generation
+def carve_room(f, r):
+    for y in range(r.y, r.y + r.h):
+        for x in range(r.x, r.x + r.w):
+            f.tiles[y][x] = FLOOR
+
+
+def carve_h(f, x0, x1, y):
+    for x in range(min(x0, x1), max(x0, x1) + 1):
+        f.tiles[y][x] = FLOOR
+
+
+def carve_v(f, y0, y1, x):
+    for y in range(min(y0, y1), max(y0, y1) + 1):
+        f.tiles[y][x] = FLOOR
+
+
+def connect(f, a, b):
+    (x0, y0), (x1, y1) = a.center, b.center
+    if chance(0.5):
+        carve_h(f, x0, x1, y0)
+        carve_v(f, y0, y1, x1)
+    else:
+        carve_v(f, y0, y1, x0)
+        carve_h(f, x0, x1, y1)
+
+
+def bfs_dist(f, start):
+    from collections import deque
+    dist = {start: 0}
+    q = deque([start])
+    while q:
+        x, y = q.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (x + dx, y + dy)
+            if n not in dist and f.walkable(*n):
+                dist[n] = dist[(x, y)] + 1
+                q.append(n)
+    return dist
+
+
+def generate_floor(depth, game):
+    f = Floor(depth)
+    target = RNG.randint(9, 13)
+    for _ in range(300):
+        if len(f.rooms) >= target:
+            break
+        w, h = RNG.randint(5, 13), RNG.randint(4, 7)
+        x, y = RNG.randint(1, W - w - 2), RNG.randint(1, H - h - 2)
+        r = Room(x, y, w, h)
+        if any(r.intersects(o) for o in f.rooms):
+            continue
+        f.rooms.append(r)
+    for r in f.rooms:
+        carve_room(f, r)
+    rooms = sorted(f.rooms, key=lambda r: r.center[0])
+    for a, b in zip(rooms, rooms[1:]):
+        connect(f, a, b)
+    for _ in range(RNG.randint(2, 4)):
+        connect(f, RNG.choice(f.rooms), RNG.choice(f.rooms))
+    # decorate with rubble/fungus/bones depending on biome
+    deco = {1: ",", 2: "_", 3: ":", 4: '"', 5: "~"}[min(5, (min(depth, 25) - 1) // 5 + 1)]
+    for r in f.rooms:
+        for _ in range(RNG.randint(0, 4)):
+            x, y = r.random_point()
+            f.tiles[y][x] = deco
+    start_room = f.rooms[0]
+    f.start = start_room.center
+    dist = bfs_dist(f, f.start)
+    far = max(f.rooms[1:], key=lambda r: dist.get(r.center, 0))
+    f.stairs = far.center
+    f.tiles[f.stairs[1]][f.stairs[0]] = ">"
+    populate(f, depth, game, start_room, far)
+    return f
+
+
+def populate(f, depth, game, start_room, stairs_room):
+    p = game.player
+    run = game.run
+    lure = run.get("lure", 0) > 0
+    gleam_odds = game.gleam_odds()
+    others = [r for r in f.rooms if r is not start_room]
+    # stairs back up (only on the first floor of a run)
+    if depth == run.get("start_floor"):
+        x, y = start_room.x, start_room.y
+        f.entities.append(Entity("exit", x, y, "<", "white", blocks=False))
+    # boss guards the stairs
+    boss_sid = RNG.choice(SP.BOSSES[depth]) if depth in SP.BOSSES else None
+    if boss_sid:
+        sx, sy = f.stairs
+        spot = None
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1)):
+            if f.walkable(sx + dx, sy + dy):
+                spot = (sx + dx, sy + dy)
+                break
+        spot = spot or f.free_spot(stairs_room)
+        lvl = min(20, wild_level(depth, "Very Rare") + 2)
+        boss = generate(boss_sid, lvl, gleam_odds=max(2, gleam_odds // 2), elite=True)
+        e = Entity("boss", spot[0], spot[1], boss.glyph, "red", dict(mon=boss))
+        f.entities.append(e)
+        f.boss_alive = True
+        if depth < MAX_FLOOR:
+            wp = f.free_spot(stairs_room)
+            if wp:
+                f.entities.append(Entity("waystone", wp[0], wp[1], "0", "cyan", blocks=True))
+    # wild monsters
+    n = 6 + depth // 4
+    for _ in range(n):
+        spot = f.free_spot(RNG.choice(others))
+        if not spot:
+            continue
+        mon = roll_wild(depth, lure, gleam_odds)
+        f.entities.append(monster_entity(mon, *spot))
+    # loot
+    for _ in range(RNG.randint(2, 4)):
+        spot = f.free_spot()
+        if spot:
+            amt = RNG.randint(5, 15) * (1 + depth // 2)
+            f.entities.append(Entity("gold", spot[0], spot[1], "$", "yellow", dict(amount=amt), blocks=False))
+    for _ in range(RNG.randint(2, 4)):
+        spot = f.free_spot()
+        if spot:
+            iid = roll_loot(depth, minor=True)
+            f.entities.append(Entity("item", spot[0], spot[1], "!", "cyan", dict(item=iid), blocks=False))
+    for _ in range(RNG.randint(1, 3)):
+        spot = f.free_spot(RNG.choice(others))
+        if spot:
+            locked = chance(0.3)
+            f.entities.append(Entity("chest", spot[0], spot[1], "&", "red" if locked else "yellow",
+                                     dict(locked=locked, depth=depth)))
+    # traps
+    for _ in range(RNG.randint(2, 3 + depth // 5)):
+        spot = f.free_spot()
+        if spot:
+            kind = RNG.choice(["dart", "dart", "fire", "net", "alarm", "pit"])
+            f.entities.append(Entity("trap", spot[0], spot[1], "^", "red", dict(trap=kind, dc=12 + depth // 3),
+                                     hidden=True, blocks=False))
+    # features & NPCs
+    feats = []
+    if chance(0.3):
+        feats.append("fountain")
+    if chance(0.25):
+        feats.append("shrine")
+    if chance(0.3):
+        feats.append("peddler")
+    if chance(0.2):
+        feats.append("hermit")
+    if chance(0.2):
+        feats.append("wounded")
+    if chance(0.15):
+        feats.append("cage")
+    if chance(0.12):
+        feats.append("sphinx")
+    if chance(0.25) or depth in (3, 8, 13, 18, 23):
+        feats.append("rival")
+    for q in p.quests:
+        if q["type"] == "rescue" and q["floor"] == depth and not q.get("found"):
+            feats.append("lost")
+    for ft in feats:
+        spot = f.free_spot(RNG.choice(others))
+        if not spot:
+            continue
+        x, y = spot
+        if ft == "fountain":
+            f.entities.append(Entity("fountain", x, y, "{", "cyan", dict(used=False)))
+        elif ft == "shrine":
+            f.entities.append(Entity("shrine", x, y, "_", "yellow", dict(used=False)))
+        elif ft == "peddler":
+            f.entities.append(Entity("npc", x, y, "@", "yellow", dict(npc="peddler", stock=peddler_stock(depth))))
+        elif ft == "hermit":
+            f.entities.append(Entity("npc", x, y, "@", "green", dict(npc="hermit", used=False)))
+        elif ft == "wounded":
+            f.entities.append(Entity("npc", x, y, "@", "red", dict(npc="wounded", used=False)))
+        elif ft == "sphinx":
+            f.entities.append(Entity("npc", x, y, "@", "magenta", dict(npc="sphinx", used=False)))
+        elif ft == "cage":
+            mon = roll_wild(depth + 2, True, gleam_odds)
+            f.entities.append(Entity("cage", x, y, "=", "cyan", dict(mon=mon)))
+        elif ft == "rival":
+            f.entities.append(make_rival(depth, x, y, corvin=depth in (3, 8, 13, 18, 23)))
+        elif ft == "lost":
+            q = [q for q in p.quests if q["type"] == "rescue" and q["floor"] == depth][0]
+            f.entities.append(Entity("npc", x, y, "@", "cyan", dict(npc="lost", who=q["who"], qid=q["id"])))
+
+
+RIVAL_NAMES = ["Hesk the Chalkthief", "Marigold Venn", "Brother Ozric", "Tilda Two-Circles", "Fenwick Drabb",
+               "Sable Orrin", "Old Quillon", "Pella of the Lamps", "Dorrit Kask", "Yarrow Finch"]
+
+
+def make_rival(depth, x, y, corvin=False):
+    size = min(6, 1 + depth // 5 + (1 if corvin else 0))
+    if corvin:
+        size = {3: 2, 8: 3, 13: 4, 18: 5, 23: 6}.get(depth, size)
+    team = []
+    for _ in range(max(1, size)):
+        m = roll_wild(depth)
+        m.level = min(20, m.level + (2 if corvin else 1))
+        m.restore()
+        team.append(m)
+    if corvin:
+        name = "Corvin Ashgrave"
+        data = dict(npc="rival", name=name, team=team, reward=60 + depth * 25, corvin=True,
+                    quote="So you're still crawling around down here? Let's see what you've bound.",
+                    quote_lose="Tch. Lucky dice. I'll be waiting deeper down.")
+        return Entity("npc", x, y, "@", "red", data)
+    name = RNG.choice(RIVAL_NAMES)
+    data = dict(npc="rival", name=name, team=team, reward=30 + depth * 15,
+                quote=RNG.choice(["A fellow binder! Show me your circle-work!",
+                                  "These depths are mine. Prove you deserve them.",
+                                  "I've been itching for a real fight. Draw your chalk!"]),
+                quote_lose=RNG.choice(["Well fought. Here, take this.", "My circles... broken...",
+                                       "I'll stick to the shallows for a while."]))
+    return Entity("npc", x, y, "@", "magenta", data)
+
+
+LOOT_MINOR = [("healing_draught", 30), ("greater_draught", 10), ("antitoxin", 8), ("smelling_salts", 6),
+              ("clay_vessel", 18), ("silver_vessel", 8), ("honey_bait", 10), ("torch", 6), ("revival_feather", 5),
+              ("trail_rations", 8), ("binding_net", 5), ("cracked_vessel", 8)]
+LOOT_MAJOR = [("superior_draught", 10), ("greater_draught", 15), ("revival_feather", 12), ("focus_elixir", 8),
+              ("runed_vessel", 10), ("silver_vessel", 14), ("lullaby_vessel", 6), ("dusk_vessel", 5),
+              ("verdant_vessel", 5), ("sleep_dust", 6), ("recall_scroll", 6), ("lure_incense", 5),
+              ("panacea", 5), ("astral_vessel", 2), ("tincture_of_growth", 1.5), ("sovereign_seal", 0.4),
+              ("heartwood_seed", 1), ("sun_shard", 1), ("moonstone", 0.8), ("ember_core", 0.8),
+              ("storm_shard", 0.8), ("titan_core", 0.5), ("dream_pearl", 0.6),
+              ("eternal_flame", 0.25), ("phoenix_ash", 2), ("alchemist_fire", 5),
+              ("skeleton_key", 4)]
+
+
+def roll_loot(depth, minor=False):
+    table = LOOT_MINOR if minor or (depth < 4 and chance(0.6)) else LOOT_MAJOR
+    return weighted_choice(table)
+
+
+def peddler_stock(depth):
+    pool = ["healing_draught", "greater_draught", "revival_feather", "silver_vessel", "runed_vessel",
+            "lullaby_vessel", "quick_vessel", "recall_scroll", "smoke_bomb", "sleep_dust", "lure_incense",
+            "focus_elixir", "panacea", "superior_draught", "honey_bait", "wyrm_vessel", "dusk_vessel",
+            "heartwood_seed", "sun_shard", "moonstone", "ember_core", "storm_shard"]
+    picks = RNG.sample(pool, 6)
+    return picks

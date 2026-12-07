@@ -1,0 +1,475 @@
+"""Individual monsters: stats, variance, growth, ascension."""
+import itertools
+
+from .core import (RNG, ABILS, mod, prof_for, tier_for, xp_to_next, MAX_LEVEL, RARITY_WILL, roll,
+                   weighted_choice, chance)
+from . import species as SP
+from . import techniques as TQ
+from .traits import TRAITS, ABILITIES
+
+ASI_LEVELS = (4, 8, 12, 16, 19)
+_uid = itertools.count(int(RNG.random() * 1e6))
+
+
+def new_uid():
+    return "m%x%04x" % (next(_uid), RNG.randint(0, 0xFFFF))
+
+
+GRADES = [(12, "S"), (8, "A"), (4, "B"), (0, "C"), (-4, "D"), (-99, "F")]
+GRADE_COLOR = {"S": "yellow", "A": "magenta", "B": "cyan", "C": "green", "D": "white", "F": "gray"}
+
+
+class Monster:
+    def __init__(self, sid, level=1):
+        self.uid = new_uid()
+        self.sid = sid
+        self.nick = ""
+        self.level = level
+        self.xp = 0
+        self.apt = {a: 0 for a in ABILS}
+        self.asi = {a: 0 for a in ABILS}
+        self.traits = []
+        self.ability = SP.get(sid)["abilities"][0]
+        self.techs = []
+        self.uses = {}
+        self.hp = 1
+        self.gleaming = False
+        self.heart = False
+        self.elite = False
+        self.pending_asi = 0
+        self.pending_learn = []
+        self.caught_floor = 0
+        self.kills = 0
+
+    # ------------------------------------------------------------------ identity
+    @property
+    def sp(self):
+        return SP.get(self.sid)
+
+    @property
+    def name(self):
+        return self.nick or self.sp["name"]
+
+    @property
+    def rarity(self):
+        return self.sp["rarity"]
+
+    @property
+    def ctype(self):
+        return self.sp["ctype"]
+
+    @property
+    def glyph(self):
+        return self.sp["glyph"]
+
+    @property
+    def color(self):
+        return self.sp["gcolor"] if self.gleaming else self.sp["color"]
+
+    def label(self):
+        """Markup name with gleam star."""
+        star = "{yellow}*{/}" if self.gleaming else ""
+        return "{%s}%s{/}%s" % (self.color, self.name, star)
+
+    # ------------------------------------------------------------------ stats
+    def score(self, a):
+        s = self.sp["scores"][ABILS.index(a)] + self.apt[a] + self.asi[a]
+        for t in self.traits:
+            s += TRAITS[t].get("mods", {}).get(a, 0)
+        if self.gleaming:
+            s += 2
+        return max(1, min(30, s))
+
+    def mod(self, a):
+        return mod(self.score(a))
+
+    @property
+    def prof(self):
+        return prof_for(self.level)
+
+    @property
+    def tier(self):
+        return tier_for(self.level)
+
+    def trait_sum(self, key):
+        return sum(TRAITS[t].get(key, 0) for t in self.traits)
+
+    def trait_flag(self, flag):
+        return any(flag in TRAITS[t].get("flags", ()) for t in self.traits)
+
+    def has(self, ability):
+        """Innate ability or equivalent trait flag."""
+        return self.ability == ability or self.trait_flag(ability)
+
+    @property
+    def max_hp(self):
+        base = (self.sp["hd"] + self.mod("CON")) * (1 + 0.5 * self.level)
+        base *= 1 + self.trait_sum("hp_pct") / 100.0
+        if self.elite:
+            base *= 2.4
+        return max(self.level + 4, int(round(base)))
+
+    @property
+    def ac(self):
+        base_dex = mod(self.sp["scores"][1])
+        dex_shift = max(-2, min(2, self.mod("DEX") - base_dex))
+        ac = self.sp["ac"] + dex_shift + self.trait_sum("ac")
+        if self.ability == "thick_hide":
+            ac += 2
+        if self.gleaming:
+            ac += 1
+        return ac
+
+    @property
+    def resists(self):
+        r = set(self.sp["res"])
+        for t in self.traits:
+            r.update(TRAITS[t].get("resist", ()))
+        if self.ability == "incorporeal":
+            r.update(("bludgeoning", "piercing", "slashing"))
+        return r
+
+    @property
+    def vulns(self):
+        v = set(self.sp["vul"])
+        for t in self.traits:
+            v.update(TRAITS[t].get("vuln", ()))
+        return v
+
+    @property
+    def immunes(self):
+        return set(self.sp["imm"])
+
+    @property
+    def cond_immunes(self):
+        c = set(self.sp["cimm"])
+        if self.ability in ("amorphous",):
+            c.update(("restrained", "prone"))
+        if self.ability in ("stalwart", "flyby"):
+            c.add("prone")
+        if self.ability == "web_walker":
+            c.add("restrained")
+        if self.ability in ("luminous", "echolocation", "devils_sight", "all_seeing"):
+            c.add("blinded")
+        if self.ability == "fey_ancestry":
+            c.add("asleep")
+        if self.ability == "telepathic":
+            c.update(("dazed", "confused"))
+        return c
+
+    def save_bonus(self, a):
+        b = self.mod(a) + self.trait_sum("saves")
+        if a in self.sp["saves"]:
+            b += self.prof
+        return b
+
+    @property
+    def hit_bonus(self):
+        return self.trait_sum("hit")
+
+    @property
+    def crit_min(self):
+        c = 20 - self.trait_sum("crit")
+        if self.ability == "savage":
+            c -= 1
+        return c
+
+    @property
+    def init_bonus(self):
+        b = self.mod("DEX") + self.trait_sum("init")
+        if self.ability == "swift":
+            b += 5
+        if self.ability == "keen_senses":
+            b += 3
+        return b
+
+    @property
+    def passive_perception(self):
+        p = 10 + self.mod("WIS")
+        if self.ability == "keen_senses":
+            p += 2 + self.prof
+        return p
+
+    @property
+    def xp_mult(self):
+        m = 1.0
+        for t in self.traits:
+            m *= TRAITS[t].get("xp", 1.0)
+        if self.heart:
+            m *= 1.5
+        return m
+
+    @property
+    def will(self):
+        """Bonus to its saves against binding."""
+        w = max(self.mod("WIS"), self.mod("CHA")) + RARITY_WILL[self.rarity] + self.level // 4
+        w += self.trait_sum("will") + 2 * self.sp.get("hard", 0)
+        if self.gleaming:
+            w += 2
+        if self.elite:
+            w += 3
+        return w
+
+    @property
+    def legres(self):
+        return self.sp["legres"] + (1 if self.elite and self.sp["legres"] == 0 else 0)
+
+    @property
+    def field(self):
+        return self.sp["field"]
+
+    def grade(self):
+        total = sum(self.apt.values())
+        for th, g in GRADES:
+            if total >= th:
+                return g
+        return "F"
+
+    def power(self):
+        """Rough strength rating for AI and display."""
+        return sum(self.score(a) for a in ABILS) + self.ac * 2 + self.level * 6
+
+    # ------------------------------------------------------------------ techniques
+    def max_uses(self, tid):
+        t = TQ.get(tid)
+        if t.uses == 0:
+            return 0
+        n = t.uses
+        if self.trait_flag("gifted"):
+            n += 1
+        if self.ability == "spellsurge":
+            n += 1
+        return n
+
+    def restore(self):
+        self.hp = self.max_hp
+        self.uses = {t: self.max_uses(t) for t in self.techs}
+
+    def restore_uses(self):
+        self.uses = {t: self.max_uses(t) for t in self.techs}
+
+    def has_uses(self, tid):
+        t = TQ.get(tid)
+        if t.uses == 0 and not t.recharge:
+            return True
+        return self.uses.get(tid, 0) > 0
+
+    def learnable_upto(self, level=None):
+        level = level or self.level
+        seen = []
+        sid = self.sid
+        chain = []
+        while sid:
+            chain.append(sid)
+            sid = SP.get(sid)["prevo"]
+        for s in reversed(chain):
+            for lv, t in SP.get(s)["learnset"]:
+                if lv <= level and t not in seen:
+                    seen.append(t)
+        return seen
+
+    def learn(self, tid, replace=None):
+        if tid in self.techs:
+            return
+        if replace is not None and replace in self.techs:
+            i = self.techs.index(replace)
+            self.techs[i] = tid
+            self.uses.pop(replace, None)
+        elif len(self.techs) < 4:
+            self.techs.append(tid)
+        else:
+            return
+        self.uses[tid] = self.max_uses(tid)
+
+    # ------------------------------------------------------------------ growth
+    def gain_xp(self, amount):
+        """Returns list of event tuples."""
+        events = []
+        if self.level >= MAX_LEVEL:
+            return events
+        self.xp += int(amount)
+        while self.level < MAX_LEVEL and self.xp >= xp_to_next(self.level):
+            self.xp -= xp_to_next(self.level)
+            events += self.level_up()
+        if self.level >= MAX_LEVEL:
+            self.xp = 0
+        return events
+
+    def level_up(self):
+        old_max = self.max_hp
+        self.level += 1
+        self.hp = min(self.max_hp, self.hp + (self.max_hp - old_max)) if self.hp > 0 else 0
+        ev = [("level", self.level)]
+        if self.level in ASI_LEVELS:
+            self.pending_asi += 1
+            ev.append(("asi", None))
+        for lv, t in self.sp["learnset"]:
+            if lv == self.level and t not in self.techs:
+                if len(self.techs) < 4:
+                    self.learn(t)
+                    ev.append(("learned", t))
+                else:
+                    self.pending_learn.append(t)
+                    ev.append(("can_learn", t))
+        evo = self.sp["evo"]
+        if evo and evo.get("level") and self.level >= evo["level"]:
+            ev.append(("can_evolve", evo["to"]))
+        return ev
+
+    def apply_asi(self, a, b=None):
+        """+2 to a (or +1/+1 to a and b)."""
+        if b and b != a:
+            self.asi[a] += 1
+            self.asi[b] += 1
+        else:
+            self.asi[a] += 2
+        self.pending_asi = max(0, self.pending_asi - 1)
+        self.hp = min(self.hp, self.max_hp)
+
+    def auto_asi(self):
+        while self.pending_asi > 0:
+            self.apply_asi(self.best_stat())
+
+    def best_stat(self):
+        uses = {}
+        for t in self.techs:
+            st = TQ.get(t).stat
+            uses[st] = uses.get(st, 0) + 1
+        if uses:
+            top = max(uses, key=lambda k: (uses[k], self.score(k)))
+            if self.score(top) < 22 and not chance(0.25):
+                return top
+        return RNG.choice(["CON", "DEX", top if uses else "STR"])
+
+    def evo_ready(self):
+        evo = self.sp["evo"]
+        if evo and evo.get("level") and self.level >= evo["level"]:
+            return evo["to"]
+        return None
+
+    def evolve(self, to):
+        old = self.sp
+        frac = self.hp / max(1, self.max_hp)
+        idx = old["abilities"].index(self.ability) if self.ability in old["abilities"] else -1
+        self.sid = to
+        new = self.sp
+        if idx >= 0:
+            self.ability = new["abilities"][min(idx, len(new["abilities"]) - 1)]
+        elif self.ability == old["hidden"]:
+            self.ability = new["hidden"]
+        self.hp = max(1, int(round(self.max_hp * frac))) if self.hp > 0 else 0
+        new_techs = [t for lv, t in new["learnset"] if lv <= 1 and t not in self.techs]
+        for t in self.techs:
+            self.uses[t] = min(self.uses.get(t, 0), self.max_uses(t)) if TQ.get(t).uses else 0
+        return new_techs
+
+    # ------------------------------------------------------------------ serialization
+    def to_dict(self):
+        return dict(uid=self.uid, sid=self.sid, nick=self.nick, level=self.level, xp=self.xp, apt=self.apt,
+                    asi=self.asi, traits=self.traits, ability=self.ability, techs=self.techs, uses=self.uses,
+                    hp=self.hp, gleaming=self.gleaming, heart=self.heart, elite=self.elite,
+                    pending_asi=self.pending_asi, pending_learn=self.pending_learn,
+                    caught_floor=self.caught_floor, kills=self.kills)
+
+    @classmethod
+    def from_dict(cls, d):
+        m = cls(d["sid"], d["level"])
+        for k, v in d.items():
+            setattr(m, k, v)
+        return m
+
+
+# ---------------------------------------------------------------------- generation
+def roll_aptitude(gleaming):
+    a = roll(1, 6) - 3
+    if gleaming:
+        a = max(a, roll(1, 6) - 3)
+    return a
+
+
+def roll_traits(gleaming):
+    r = RNG.random()
+    n = 0 if r < 0.35 else (1 if r < 0.85 else 2)
+    picks = []
+    pool = list(TRAITS.items())
+    if gleaming:
+        good = [(k, v["weight"]) for k, v in pool if v["good"] == 1]
+        picks.append(weighted_choice(good))
+        n = max(0, n - 1) + (1 if chance(0.4) else 0)
+    for _ in range(n):
+        cand = [(k, v["weight"]) for k, v in pool if k not in picks]
+        t = weighted_choice(cand)
+        picks.append(t)
+    # avoid contradictory pairs
+    if "docile" in picks and "feral" in picks:
+        picks.remove("feral")
+    if "runt" in picks and "hulking" in picks:
+        picks.remove("hulking")
+    return picks
+
+
+def choose_techs(m):
+    learn = m.learnable_upto()
+    # favour recent techniques, keep some randomness
+    weighted = list(learn)
+    chosen = []
+    recent = list(reversed(weighted))
+    for t in recent:
+        if len(chosen) >= 4:
+            break
+        if chance(0.8) or len(recent) - recent.index(t) <= 4 - len(chosen):
+            chosen.append(t)
+    for t in recent:
+        if len(chosen) >= 4:
+            break
+        if t not in chosen:
+            chosen.append(t)
+    # wild technique (like an egg move): 10%
+    if m.sp["wild"] and chance(0.10):
+        w = RNG.choice(m.sp["wild"])
+        if w not in chosen:
+            if len(chosen) >= 4:
+                chosen[RNG.randrange(len(chosen))] = w
+            else:
+                chosen.append(w)
+    # make sure there's an at-will damaging technique
+    if not any(TQ.get(t).uses == 0 and not TQ.get(t).recharge and TQ.get(t).damaging for t in chosen):
+        atwill = [t for t in learn if TQ.get(t).uses == 0 and not TQ.get(t).recharge and TQ.get(t).damaging]
+        if atwill:
+            if len(chosen) >= 4:
+                chosen[-1] = atwill[0]
+            else:
+                chosen.insert(0, atwill[0])
+    return chosen[:4]
+
+
+def generate(sid, level, gleaming=None, gleam_odds=160, elite=False, hidden_bonus=0.0):
+    level = max(1, min(MAX_LEVEL, level))
+    m = Monster(sid, level)
+    if gleaming is None:
+        gleaming = RNG.randrange(gleam_odds) == 0
+    m.gleaming = gleaming
+    m.apt = {a: roll_aptitude(gleaming) for a in ABILS}
+    m.traits = roll_traits(gleaming)
+    s = m.sp
+    if chance(0.05 + hidden_bonus + (0.15 if gleaming else 0)):
+        m.ability = s["hidden"]
+    else:
+        m.ability = RNG.choice(s["abilities"])
+    m.elite = elite
+    m.techs = choose_techs(m)
+    m.pending_asi = sum(1 for lv in ASI_LEVELS if lv <= level)
+    m.auto_asi()
+    m.restore()
+    return m
+
+
+def ascension_chain(sid):
+    """All species in this monster's line, base first."""
+    base = sid
+    while SP.get(base)["prevo"]:
+        base = SP.get(base)["prevo"]
+    chain = [base]
+    while SP.get(chain[-1])["evo"]:
+        chain.append(SP.get(chain[-1])["evo"]["to"])
+    return chain

@@ -1,0 +1,490 @@
+"""Lanternfall: the town above the Undervault."""
+import random
+
+from .core import RNG, ABILS, ABIL_NAMES, MAX_FLOOR, fmt_mod
+from . import items as IT
+from . import species as SP
+from . import quests as QS
+from .traits import TRAITS
+from .monster import roll_traits
+
+TW, TH = 64, 21
+
+
+class NPC:
+    def __init__(self, nid, name, title, x, y, color):
+        self.id, self.name, self.title = nid, name, title
+        self.x, self.y, self.color = x, y, color
+
+
+BUILDINGS = [
+    # label, x, y, w, h, npc id, npc name, title, color
+    ("SHRINE", 2, 2, 12, 5, "maren", "Sister Maren", "Shrine Keeper (healing)", "white"),
+    ("PROVISIONS", 16, 2, 14, 5, "bram", "Bram", "Quartermaster (supplies)", "yellow"),
+    ("VESSELWRIGHT", 32, 2, 14, 5, "wick", "Wick", "Vesselwright (binding vessels)", "cyan"),
+    ("DELVERS GUILD", 48, 2, 15, 5, "ysolde", "Captain Ysolde", "Delvers' Guild (contracts)", "red"),
+    ("LAST LANTERN", 2, 13, 14, 5, "hob", "Hob", "Innkeeper (rumors, save)", "yellow"),
+    ("ARCANIST", 19, 13, 12, 5, "thessaly", "Thessaly", "Arcanist (ascension, rites)", "magenta"),
+    ("MENAGERIE", 45, 13, 16, 5, "ollo", "Ollo", "Menagerie Keeper (vault & storage)", "green"),
+]
+
+
+class Town:
+    def __init__(self, game):
+        self.game = game
+        rnd = random.Random(7)
+        g = [["." for _ in range(TW)] for _ in range(TH)]
+        for y in range(TH):
+            for x in range(TW):
+                if x in (0, TW - 1) or y in (0, TH - 1):
+                    g[y][x] = "#"
+                elif rnd.random() < 0.10:
+                    g[y][x] = '"'
+        self.npcs = []
+        for label, bx, by, bw, bh, nid, name, title, color in BUILDINGS:
+            for y in range(by, by + bh):
+                for x in range(bx, bx + bw):
+                    edge_y = y in (by, by + bh - 1)
+                    edge_x = x in (bx, bx + bw - 1)
+                    g[y][x] = "+" if (edge_x and edge_y) else ("-" if edge_y else ("|" if edge_x else " "))
+            mid = by + bh // 2
+            lx = bx + (bw - len(label)) // 2
+            for i, ch in enumerate(label):
+                g[mid][lx + i] = ch
+            door = bx + bw // 2
+            g[by + bh - 1][door] = "D"
+            self.npcs.append(NPC(nid, name, title, door, by + bh, color))
+        for x in range(1, TW - 1):
+            g[9][x] = g[9][x] if g[9][x] not in ('"',) else "."
+        # trees along the edge
+        for x in range(1, TW - 1, 3):
+            if g[1][x] in '."':
+                g[1][x] = "T"
+            if g[TH - 2][x] in '."':
+                g[TH - 2][x] = "T"
+        self.well = (33, 10)
+        g[10][33] = ">"
+        for (x, y) in ((32, 9), (34, 9), (32, 11), (34, 11)):
+            g[y][x] = "o"
+        g[9][33] = "="
+        self.npcs.append(NPC("pell", "Old Pell", "Retired Binder (bestiary rewards)", 28, 10, "white"))
+        self.npcs.append(NPC("tamsin", "Tamsin", "Monster-mad kid (judges potential)", 39, 11, "green"))
+        self.grid = g
+        self.spawn = (33, 12)
+
+    def walkable(self, x, y):
+        if not (0 <= x < TW and 0 <= y < TH):
+            return False
+        return self.grid[y][x] in '."T>' and self.grid[y][x] != "T"
+
+    def npc_at(self, x, y):
+        for n in self.npcs:
+            if (n.x, n.y) == (x, y):
+                return n
+        return None
+
+    def adjacent_npc(self):
+        px, py = self.game.pos
+        for n in self.npcs:
+            if max(abs(n.x - px), abs(n.y - py)) <= 1:
+                return n
+        return None
+
+    def try_move(self, dx, dy):
+        g = self.game
+        nx, ny = g.pos[0] + dx, g.pos[1] + dy
+        n = self.npc_at(nx, ny)
+        if n:
+            self.talk(n)
+            return True
+        if not self.walkable(nx, ny):
+            if 0 <= ny < TH and 0 <= nx < TW and self.grid[ny][nx] == "D":
+                b = [n for n in self.npcs if n.x == nx and n.y == ny + 1]
+                if b:
+                    self.talk(b[0])
+            return False
+        g.pos = (nx, ny)
+        if (nx, ny) == self.well:
+            self.enter_well()
+        return True
+
+    def enter_well(self):
+        g = self.game
+        p = g.player
+        opts = ["Floor 1 - The Mossy Cellars"]
+        floors = [1]
+        for w in sorted(p.waystones):
+            if w + 1 <= MAX_FLOOR + 10:
+                name, _ = SP.biome_for(w + 1)
+                opts.append("Floor %d - %s (waystone)" % (w + 1, name))
+                floors.append(w + 1)
+        i = g.ui.choose("Descend into the Undervault - where do you start?", opts + ["Not yet"],
+                        desc=lambda i: _well_desc(g, floors[i] if i < len(floors) else None))
+        if i is None or i >= len(floors):
+            g.pos = (g.pos[0], g.pos[1] + 1)
+            return
+        g.start_run(floors[i])
+
+    def talk(self, n):
+        getattr(self, "npc_" + n.id)(n)
+
+    # ------------------------------------------------------------------ NPCs
+    def npc_maren(self, n):
+        g = self.game
+        p = g.player
+        hurt = [m for m in p.party + p.vault if m.hp < m.max_hp or any(
+            m.uses.get(t, 0) < m.max_uses(t) for t in m.techs)]
+        line = RNG.choice([
+            "Light keep you, binder. Let me see to your companions.",
+            "Another long night below? Come, rest them by the candles.",
+            "Every creature that comes back up deserves a little kindness.",
+        ])
+        g.ui.dialog("Sister Maren", line)
+        p.heal_all()
+        g.ui.dialog("Sister Maren", "Your monsters are fully healed{}.".format(
+            "" if hurt else " (they were already in fine shape)") +
+            "\n\n{gray}The shrine heals your party and every monster in the Menagerie, free of charge.{/}")
+
+    def npc_bram(self, n):
+        g = self.game
+        p = g.player
+        g.ui.dialog("Bram", RNG.choice([
+            "Draughts, salts, rations, rope - well, no rope. Rope's for amateurs.",
+            "Buy two healing draughts. Then buy two more. Trust me.",
+            "Back again? Good. Dead customers are bad for business.",
+        ]))
+        deep = max(p.waystones + [0])
+        stock = [(i, IT.get(i)["price"]) for i, unlock in IT.SHOP_STOCK if deep >= unlock]
+        shop(g, "Bram's Provisions", stock, sell=True)
+
+    def npc_wick(self, n):
+        g = self.game
+        p = g.player
+        g.ui.dialog("Wick", RNG.choice([
+            "A vessel's only as good as the circle you draw round it. And the monster's mood. And luck.",
+            "Wounds, sleep, bait. Stack the odds, then throw. That's the whole secret.",
+            "The fancy ones? Waystones unlock my better kilns. Get deeper, I'll make better.",
+        ]))
+        deep = max(p.waystones + [0])
+        stock = [(i, IT.get(i)["price"]) for i in IT.VESSEL_STOCK if deep >= IT.get(i).get("unlock", 0)]
+        locked = [IT.name(i) for i in IT.VESSEL_STOCK if deep < IT.get(i).get("unlock", 0)]
+        if locked:
+            g.ui.log("{gray}Wick's locked kilns (attune deeper waystones): %s{/}" % ", ".join(locked))
+        shop(g, "Wick's Vesselwright", stock, sell=False)
+
+    def npc_ysolde(self, n):
+        g = self.game
+        p = g.player
+        ui = g.ui
+        done = [q for q in p.quests if q["done"]]
+        for q in done:
+            QS.turn_in(g, q)
+        while True:
+            opts = ["Contract board (%d posted)" % len(p.offers),
+                    "Active contracts (%d/%d)" % (len(p.quests), QS.MAX_ACTIVE),
+                    "Recover lost monsters (%d lost)" % len(p.lost),
+                    "Guild records", "Leave"]
+            i = ui.choose("Delvers' Guild - Captain Ysolde", opts)
+            if i is None or i == 4:
+                return
+            if i == 0:
+                if not p.offers:
+                    ui.dialog("Captain Ysolde", "Board's empty. Check back after your next delve.")
+                    continue
+                j = ui.choose("Contract board", [q["title"] + "  {yellow}%dg{/}" % q["reward_gold"] for q in p.offers],
+                              desc=lambda j: _quest_desc(p.offers[j]))
+                if j is None:
+                    continue
+                q = p.offers[j]
+                if len(p.quests) >= QS.MAX_ACTIVE:
+                    ui.dialog("Captain Ysolde", "You've got three contracts already. Finish one or drop one first.")
+                elif ui.confirm("Accept '%s'?" % q["title"]):
+                    QS.accept(g, q)
+                    ui.dialog("Captain Ysolde", "It's yours. Don't die.")
+            elif i == 1:
+                if not p.quests:
+                    ui.dialog("Captain Ysolde", "You've no contracts. The board's right there.")
+                    continue
+                j = ui.choose("Active contracts", ["%s  %s" % (q["title"], _qstatus(q)) for q in p.quests],
+                              desc=lambda j: _quest_desc(p.quests[j]))
+                if j is not None and ui.confirm("Abandon '%s'?" % p.quests[j]["title"]):
+                    p.quests.pop(j)
+            elif i == 2:
+                self.recover_lost()
+            elif i == 3:
+                s = p.stats
+                ui.dialog("Guild Records", "\n".join([
+                    "Binder %s - Rank %d (%s)" % (p.name, p.rank(), p.rank_title()),
+                    "Deepest floor reached: %d" % p.deepest,
+                    "Waystones attuned: %s" % (", ".join(str(w) for w in p.waystones) or "none"),
+                    "Guardians felled: %s" % (", ".join(str(b) for b in sorted(p.bosses)) or "none"),
+                    "Runs: %d   Wipes: %d   Victories: %d" % (p.runs, p.wipes, p.victories),
+                    "Monsters bound: %d   (Gleaming: %d)" % (s.get("bound", 0), s.get("gleam_bound", 0)),
+                    "Monsters defeated: %d   Rival binders beaten: %d" % (s.get("defeated", 0), s.get("rivals", 0)),
+                    "Bestiary: %d seen, %d bound of %d" % (p.seen_species(), p.bound_species(), len(SP.SPECIES)),
+                    "Contracts completed: %d" % p.done_quests,
+                ]))
+
+    def recover_lost(self):
+        g = self.game
+        p = g.player
+        ui = g.ui
+        if not p.lost:
+            ui.dialog("Captain Ysolde", "Nobody of yours is lost down there. Let's keep it that way.")
+            return
+        while p.lost:
+            costs = [40 * m.level + (200 if m.gleaming else 0) for m in p.lost]
+            j = ui.choose("Recovery crews (you have %d gold)" % p.gold,
+                          ["%s Lv%d - %d gold" % (m.label(), m.level, c) for m, c in zip(p.lost, costs)] + ["Done"],
+                          desc=lambda j: "Ysolde's crews will go down and fetch it. Pricey, but they always come back."
+                          if j < len(p.lost) else "")
+            if j is None or j >= len(p.lost):
+                return
+            if not g.spend(costs[j]):
+                ui.dialog("Captain Ysolde", "That's not enough coin. Crews don't work for thanks.")
+                continue
+            m = p.lost.pop(j)
+            m.restore()
+            where = p.add_monster(m)
+            ui.dialog("Captain Ysolde", "%s is back, a little dusty. It's in your %s." % (
+                m.name, "party" if where == "party" else "Menagerie vault"))
+
+    def npc_thessaly(self, n):
+        g = self.game
+        p = g.player
+        ui = g.ui
+        ui.dialog("Thessaly", RNG.choice([
+            "Ascension is not growth. It is becoming. Some need time, some need a catalyst, some need both.",
+            "Ah, a binder. Do you know what a Grubling becomes under moonlight? No one believes me.",
+            "Traits are the soul's handwriting. I can... smudge it, for a fee.",
+        ]))
+        while True:
+            i = ui.choose("Thessaly's Arcanum (you have %d gold)" % p.gold,
+                          ["Buy catalysts & tomes", "Rite of Reshaping - reroll a monster's traits (300g)",
+                           "Awaken hidden ability (800g)", "Ascension lore", "Leave"])
+            if i is None or i == 4:
+                return
+            if i == 0:
+                deep = max(p.waystones + [0])
+                stock = [(it, IT.get(it)["price"]) for it, unlock in IT.CATALYST_STOCK if deep >= unlock]
+                shop(g, "Thessaly's Arcanum", stock, sell=False)
+            elif i == 1:
+                k = ui.choose_monster("Reshape which monster's traits?", p.party)
+                if k is None:
+                    continue
+                m = p.party[k]
+                if p.gold < 300:
+                    ui.dialog("Thessaly", "Three hundred gold. The rite eats silver.")
+                    continue
+                if ui.confirm("Reroll %s's traits (%s)? The result is random." % (
+                        m.name, ", ".join(TRAITS[t]["name"] for t in m.traits) or "none")):
+                    g.spend(300)
+                    m.traits = roll_traits(m.gleaming)
+                    m.hp = min(m.hp, m.max_hp)
+                    ui.dialog("Thessaly", "The chalk smokes... %s now has: %s." % (
+                        m.name, ", ".join(TRAITS[t]["name"] for t in m.traits) or "no traits at all"))
+            elif i == 2:
+                k = ui.choose_monster("Awaken whose hidden ability?", p.party)
+                if k is None:
+                    continue
+                m = p.party[k]
+                from .traits import ability_name
+                if m.ability == m.sp["hidden"]:
+                    ui.dialog("Thessaly", "It's already awake.")
+                    continue
+                if p.gold < 800:
+                    ui.dialog("Thessaly", "Eight hundred gold, binder. Hidden things are expensive to find.")
+                    continue
+                if ui.confirm("Replace %s's %s with its hidden ability, %s?" % (
+                        m.name, ability_name(m.ability), ability_name(m.sp["hidden"]))):
+                    g.spend(800)
+                    m.ability = m.sp["hidden"]
+                    ui.dialog("Thessaly", "There. %s has awakened %s." % (m.name, ability_name(m.ability)))
+            elif i == 3:
+                lines = []
+                for sid in SP.ORDER:
+                    s = SP.get(sid)
+                    e = s["evo"]
+                    if not e or not p.dex(sid)["seen"]:
+                        continue
+                    to = SP.get(e["to"])["name"] if p.dex(e["to"])["seen"] else "???"
+                    how = "level %d" % e["level"] if e.get("level") else IT.name(e["item"])
+                    lines.append("%s -> %s (%s)" % (s["name"], to, how))
+                ui.dialog("Ascension Lore", "\n".join(lines) if lines else
+                          "Show me more monsters and I'll tell you what they become.")
+
+    def npc_ollo(self, n):
+        g = self.game
+        ui = g.ui
+        ui.dialog("Ollo", RNG.choice([
+            "Welcome to the Menagerie! Mind the gulpcube, it's friendly. Mostly.",
+            "Everyone in the vault's safe as houses, no matter what happens below.",
+            "Swap 'em in, swap 'em out. A good party has answers to everything.",
+        ]))
+        ui.menagerie()
+
+    def npc_hob(self, n):
+        g = self.game
+        ui = g.ui
+        while True:
+            i = ui.choose("The Last Lantern", ["Listen for rumors", "Save your progress", "Leave"])
+            if i is None or i == 2:
+                return
+            if i == 0:
+                ui.dialog("Hob", RNG.choice(RUMORS))
+            else:
+                g.save()
+                ui.dialog("Hob", "I've written it all in the ledger. Your story's safe with me.")
+
+    def npc_pell(self, n):
+        g = self.game
+        p = g.player
+        ui = g.ui
+        b = p.bound_species()
+        claimed = p.flags.setdefault("pell", [])
+        gave = []
+        for need, iid, qty in PELL_REWARDS:
+            if b >= need and need not in claimed:
+                claimed.append(need)
+                p.add_item(iid, qty)
+                gave.append("%s%s" % (IT.name(iid), " x%d" % qty if qty > 1 else ""))
+        nxt = [need for need, _, _ in PELL_REWARDS if need not in claimed]
+        msg = RNG.choice([
+            "Back in my day we bound with string and spit. You've got it easy.",
+            "Don't sleep on the weak ones. My first Puffcap put an Emberwyrmling to bed for me.",
+            "A wounded monster is half bound. A sleeping one is three-quarters. A wounded, sleeping one with bait in its belly? That's a friend.",
+            "Gleaming ones... I've seen three in forty years. Lure incense helps. Patience helps more.",
+            "Pay attention to damage types, binder. A crypt-thing laughs off poison but weeps at radiant light.",
+        ])
+        text = msg + "\n\nYou've bound {cyan}%d{/} kinds of monster." % b
+        if gave:
+            text += "\n{yellow}Pell rummages in his coat and gives you: %s{/}" % ", ".join(gave)
+        if nxt:
+            text += "\n{gray}Next reward at %d species bound.{/}" % nxt[0]
+        ui.dialog("Old Pell", text)
+
+    def npc_tamsin(self, n):
+        g = self.game
+        p = g.player
+        ui = g.ui
+        k = ui.choose_monster("Tamsin: 'Ooh! Which one do I get to look at?'", p.party)
+        if k is None:
+            ui.dialog("Tamsin", "Aww. Next time, okay?")
+            return
+        m = p.party[k]
+        words = {-2: "kinda weak", -1: "a bit soft", 0: "pretty normal", 1: "nice!", 2: "really good!",
+                 3: "AMAZING!"}
+        best = max(ABILS, key=lambda a: m.apt[a])
+        lines = ["%-12s %s" % (ABIL_NAMES[a], "{%s}%s{/} (%s)" % (
+            "green" if m.apt[a] > 0 else ("gray" if m.apt[a] < 0 else "white"), words[m.apt[a]], fmt_mod(m.apt[a])))
+            for a in ABILS]
+        overall = {"S": "This one's a once-in-a-lifetime monster. Seriously!",
+                   "A": "This one's REALLY special.", "B": "This one's got good blood.",
+                   "C": "It's... fine! Totally fine!", "D": "Hmm. It tries hard, I bet.",
+                   "F": "Um. It's got a good heart?"}[m.grade()]
+        ui.dialog("Tamsin", "Okay okay okay, %s...\n\n%s\n\nIts best is %s! %s (Grade %s)" % (
+            m.name, "\n".join(lines), ABIL_NAMES[best], overall, m.grade()))
+
+
+PELL_REWARDS = [(3, "silver_vessel", 3), (5, "binders_lens", 1), (8, "lure_incense", 2), (12, "runed_vessel", 3),
+                (16, "focus_elixir", 2), (20, "tincture_of_growth", 1), (25, "gleamcharm", 1),
+                (32, "astral_vessel", 3), (40, "sovereign_seal", 1), (55, "phoenix_ash", 3)]
+
+RUMORS = [
+    "They say the Puffcap's spores can put even a drake to sleep. A sleeping monster is easy to bind.",
+    "A Glimmerwisp lights up the dark like a lantern. Some say it becomes something holy with a Sun Shard.",
+    "Saw a chest bite a man's arm off on floor three. Watch for chests that breathe.",
+    "Rustmites eat locks. And armor. And, once, my good spoon.",
+    "Skeletons hate a good bonk. Bludgeoning, see? Their bones just shatter.",
+    "Undead don't care about poison. Hit 'em with radiant light instead.",
+    "Duskbats shriek and map the whole floor. Never get lost again.",
+    "Old Pell swears a Grubling turns into something beautiful. Everyone laughs at him.",
+    "Lure incense draws out the rare ones. Costs a fortune, mind.",
+    "There's a fox on the third floor made of fire. Cute little thing. Burned down my tent.",
+    "If a monster's charming its foe, bind it then. Or put it to sleep. Pell says sleep works best.",
+    "Some binders carry a Lullabaa just for its aura. Monsters get dozy around it. Easier to seal.",
+    "Corvin Ashgrave's been down there again. Mean as a hookfiend, that one.",
+    "Each waystone you touch lets you start deeper next time. And Wick bakes better vessels.",
+    "Gleaming monsters shine different colors. Stronger, too. Worth more than this whole inn.",
+    "Hit a regenerating thing with fire or acid. Stops the healing cold.",
+    "Breath weapons need to recharge. Roll a 5 or 6 and the dragon's ready again.",
+    "Monsters with high Charisma help you bind. Something about the presence in the circle.",
+    "Legendary things shrug off your first binding seals. Bring a lot of vessels.",
+    "The deeper you go, the meaner it gets. Floor twenty-five? Nobody's come back from there to tell.",
+    "A Mimicling makes gold appear in your pockets. It's always gold you didn't know you had.",
+    "Gold you carry down there? Lose it if you fall. Waystones and the stairs home keep it safe.",
+]
+
+
+def _well_desc(g, floor):
+    if floor is None:
+        return "Stay in Lanternfall a while longer."
+    p = g.player
+    name, _ = SP.biome_for(floor)
+    lv = 1 + round((min(floor, 25) - 1) * 0.8)
+    party = ", ".join("%s Lv%d" % (m.name, m.level) for m in p.party)
+    return "%s\nWild monsters around level %d.\nYour party: %s\nCarrying %d items." % (
+        name, lv, party, sum(p.inv.values()))
+
+
+def _qstatus(q):
+    if q["done"]:
+        return "{green}[DONE]{/}"
+    if q["type"] == "rescue":
+        return "{cyan}[found]{/}" if q.get("found") else "[searching]"
+    return "[%d/%d]" % (q["have"], q["need"])
+
+
+def _quest_desc(q):
+    items = ", ".join(IT.name(i) for i in q["reward_items"])
+    return "%s\n\nReward: %d gold%s" % (q["desc"], q["reward_gold"], (" + " + items) if items else "")
+
+
+def shop(game, title, stock, sell=False):
+    ui = game.ui
+    p = game.player
+    while True:
+        opts = ["%-20s {yellow}%5dg{/}  (have %d)" % (IT.name(i), pr, p.count(i)) for i, pr in stock]
+        if sell:
+            opts.append("Sell items")
+        opts.append("Leave")
+        i = ui.choose("%s  -  Gold: %d%s" % (title, p.gold, (" (+%d carried)" % p.run_gold) if p.run_gold else ""),
+                      opts, desc=lambda i: IT.get(stock[i][0])["desc"] if i < len(stock) else "")
+        if i is None or i == len(opts) - 1:
+            return
+        if sell and i == len(stock):
+            sell_menu(game)
+            continue
+        iid, price = stock[i]
+        q = ui.choose("Buy how many %s? (%dg each)" % (IT.name(iid), price),
+                      ["1  (%dg)" % price, "3  (%dg)" % (price * 3), "5  (%dg)" % (price * 5),
+                       "10 (%dg)" % (price * 10)])
+        if q is None:
+            continue
+        n = [1, 3, 5, 10][q]
+        if not game.spend(price * n):
+            ui.dialog(title, "You can't afford that.")
+            continue
+        p.add_item(iid, n)
+        ui.log("Bought %d x %s." % (n, IT.name(iid)))
+
+
+def sell_menu(game):
+    ui = game.ui
+    p = game.player
+    while True:
+        inv = [(i, c) for i, c in sorted(p.inv.items()) if IT.get(i)["price"] > 0]
+        if not inv:
+            ui.dialog("Shop", "You have nothing to sell.")
+            return
+        opts = ["%-20s x%-3d sells for {yellow}%dg{/}" % (IT.name(i), c, IT.get(i)["price"] // 2) for i, c in inv]
+        j = ui.choose("Sell what?", opts + ["Done"])
+        if j is None or j >= len(inv):
+            return
+        iid = inv[j][0]
+        p.take_item(iid)
+        if game.mode == "dungeon":
+            p.run_gold += IT.get(iid)["price"] // 2
+        else:
+            p.gold += IT.get(iid)["price"] // 2
+        ui.log("Sold %s." % IT.name(iid))

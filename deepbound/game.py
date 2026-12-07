@@ -1,0 +1,806 @@
+"""Game state: runs, exploration, events, growth, quests, saving."""
+import json
+import os
+
+from .core import RNG, d20, roll, chance, MAX_FLOOR, GLEAM_ODDS, RARITY_COLOR, xp_to_next
+from . import species as SP
+from . import items as IT
+from . import techniques as TQ
+from . import dungeon as DG
+from . import quests as QS
+from .battle import Battle
+from .monster import generate, Monster
+from .player import Player
+
+SAVE_DIR = os.environ.get("DEEPBOUND_SAVE_DIR", os.path.join(os.path.expanduser("~"), ".deepbound"))
+SAVE_PATH = os.path.join(SAVE_DIR, "save.json")
+
+
+class Game:
+    def __init__(self, ui, controller=None):
+        self.ui = ui
+        self.controller = controller or ui
+        self.player = None
+        self.mode = "town"
+        self.floor = None
+        self.floor_no = 0
+        self.pos = (0, 0)
+        self.run = {}
+        self.town = None
+        self.over = False
+
+    # ================================================================ setup / persistence
+    @staticmethod
+    def make_starter(sid):
+        """A starter is a fair roll: grade C or better, no flaw traits."""
+        for _ in range(200):
+            m = generate(sid, 4, gleaming=False)
+            if m.grade() in ("C", "B", "A") and not any(t in m.traits for t in (
+                    "docile", "slothful", "sickly", "clumsy", "cowardly", "frail", "runt", "brittle", "hexed")):
+                return m
+        return m
+
+    def new_game(self, name, starter_sid, mon=None):
+        from .town import Town
+        p = Player(name)
+        m = mon or self.make_starter(starter_sid)
+        p.party.append(m)
+        p.dex(starter_sid).update(seen=True, bound=True)
+        p.add_item("clay_vessel", 6)
+        p.add_item("healing_draught", 4)
+        p.add_item("revival_feather", 1)
+        p.add_item("honey_bait", 2)
+        self.player = p
+        QS.refresh_offers(self)
+        self.town = Town(self)
+        self.enter_town()
+        return m
+
+    def save(self):
+        os.makedirs(SAVE_DIR, exist_ok=True)
+        d = dict(version=1, player=self.player.to_dict(), mode=self.mode, floor_no=self.floor_no,
+                 pos=self.pos, run=self.run, floor=self.floor.to_dict() if self.floor else None)
+        tmp = "%s.%d.tmp" % (SAVE_PATH, os.getpid())
+        with open(tmp, "w") as fh:
+            json.dump(d, fh)
+        os.replace(tmp, SAVE_PATH)
+
+    @staticmethod
+    def has_save():
+        return os.path.exists(SAVE_PATH)
+
+    def load(self):
+        from .town import Town
+        with open(SAVE_PATH) as fh:
+            d = json.load(fh)
+        self.player = Player.from_dict(d["player"])
+        self.mode = d["mode"]
+        self.floor_no = d["floor_no"]
+        self.pos = tuple(d["pos"])
+        self.run = d["run"]
+        self.floor = DG.Floor.from_dict(d["floor"]) if d.get("floor") else None
+        self.town = Town(self)
+        if self.mode == "town":
+            self.enter_town()
+        else:
+            self.update_fov()
+
+    # ================================================================ helpers
+    def gleam_odds(self):
+        o = GLEAM_ODDS
+        if self.player.has_key("gleamcharm"):
+            o //= 2
+        return o
+
+    def field_active(self, skill):
+        return any(m.hp > 0 and m.field == skill for m in self.player.party)
+
+    def lead(self):
+        return self.player.first_healthy()
+
+    def light_radius(self):
+        r = 5
+        if self.field_active("light"):
+            r += 2
+        if self.floor and self.floor.torch:
+            r += 2
+        return r
+
+    def gold_mult(self):
+        m = 1.0
+        if self.field_active("forager"):
+            m += 0.3
+        if self.field_active("gold_sense"):
+            m += 0.6
+        return m
+
+    def gain_gold(self, amt, log=True):
+        amt = int(amt * self.gold_mult())
+        if self.mode == "dungeon":
+            self.player.run_gold += amt
+        else:
+            self.player.gold += amt
+        if log:
+            self.ui.log("You gain {yellow}%d gold{/}." % amt)
+        return amt
+
+    def spend(self, amt):
+        p = self.player
+        if p.total_gold() < amt:
+            return False
+        take = min(p.run_gold, amt)
+        p.run_gold -= take
+        p.gold -= amt - take
+        return True
+
+    def see(self, mon):
+        e = self.player.dex(mon.sid)
+        e["seen"] = True
+        if mon.gleaming:
+            e["gseen"] = True
+
+    def passive_perception(self):
+        return max([m.passive_perception for m in self.player.party if m.hp > 0] + [10])
+
+    # ================================================================ town
+    def enter_town(self):
+        self.mode = "town"
+        self.floor = None
+        self.floor_no = 0
+        self.pos = self.town.spawn
+        self.run = {}
+
+    # ================================================================ runs
+    def start_run(self, start_floor):
+        p = self.player
+        if not p.first_healthy():
+            self.ui.dialog("Ollo", "None of your party can fight! Visit Maren at the shrine, or swap monsters at my Menagerie.")
+            return False
+        p.runs += 1
+        p.run_gold = 0
+        self.run = dict(start_floor=start_floor, lure=0, ward=0, found=0, defeated=0, bound=0)
+        self.mode = "dungeon"
+        self.ui.log("{cyan}You climb down the old well into the Undervault...{/}")
+        self.go_to_floor(start_floor)
+        return True
+
+    def go_to_floor(self, depth):
+        p = self.player
+        self.floor_no = depth
+        self.floor = DG.generate_floor(depth, self)
+        self.pos = self.floor.start
+        if depth > p.deepest:
+            p.deepest = depth
+        name, color = SP.biome_for(depth)
+        self.ui.log("{%s}Floor %d - %s{/}" % (color, depth, name))
+        if self.field_active("cartographer"):
+            self.floor.reveal_all()
+            self.ui.log("{blue}Your bat shrieks into the dark and maps the floor.{/}")
+        if self.field_active("pathfinder"):
+            sx, sy = self.floor.stairs
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if 0 <= sy + dy < len(self.floor.explored) and 0 <= sx + dx < len(self.floor.explored[0]):
+                        self.floor.explored[sy + dy][sx + dx] = True
+            self.ui.log("{blue}Your pathfinder sniffs the air and knows the way down.{/}")
+        if self.field_active("herbalist") and chance(0.5):
+            herb = RNG.choice(["healing_draught", "healing_draught", "greater_draught", "antitoxin", "smelling_salts"])
+            p.add_item(herb)
+            self.ui.log("{green}Your herbalist gathers something useful: %s.{/}" % IT.name(herb))
+        if self.field_active("gleam_sense") and any(
+                e.kind == "monster" and e.mon.gleaming for e in self.floor.entities):
+            self.ui.log("{yellow}Your lantern-bearer flickers wildly: something Gleaming is on this floor!{/}")
+        if self.field_active("healer"):
+            for m in p.party:
+                if m.hp > 0:
+                    m.hp = min(m.max_hp, m.hp + max(1, m.max_hp * 15 // 100))
+            self.ui.log("{green}Your healer tends to the party's wounds.{/}")
+        if depth in SP.BOSSES:
+            self.ui.log("{red}A heavy presence fills this floor. Something guards the way down.{/}")
+        QS.on_floor(self, depth)
+        self.update_fov()
+        if depth > 1 and depth % 5 == 1 and depth <= MAX_FLOOR:
+            self.ui.dialog("", "You enter {%s}%s{/}." % (color, name))
+        self.autosave()
+
+    def autosave(self):
+        try:
+            self.save()
+        except OSError:
+            pass
+
+    def update_fov(self):
+        if self.mode != "dungeon":
+            return
+        vis = self.floor.compute_fov(self.pos[0], self.pos[1], self.light_radius())
+        pp = self.passive_perception()
+        trapsense = self.field_active("trapsense")
+        for e in self.floor.entities:
+            if e.kind == "trap" and e.hidden and (e.x, e.y) in vis:
+                dist = max(abs(e.x - self.pos[0]), abs(e.y - self.pos[1]))
+                if trapsense or (dist <= 2 and pp >= e.data["dc"]):
+                    e.hidden = False
+                    self.ui.log("{yellow}You spot a trap!{/} (%s)" % (
+                        "your monster senses it" if trapsense else "passive Perception %d" % pp))
+
+    def return_to_town(self, how="safe"):
+        p = self.player
+        if how == "safe":
+            g = p.run_gold
+            p.gold += g
+            p.run_gold = 0
+            QS.on_return(self)
+            self.ui.dialog("Lanternfall", "You climb back into the lantern-light of Lanternfall.\n"
+                           "Banked {yellow}%d gold{/} from the run." % g)
+        self.enter_town()
+        QS.refresh_offers(self, partial=True)
+        self.autosave()
+
+    def wipe(self):
+        p = self.player
+        lost_items = sum(p.inv.values())
+        lost_gold = p.run_gold
+        for m in p.party:
+            m.hp = 0
+        p.lost.extend(p.party)
+        names = ", ".join(m.name for m in p.party)
+        p.party = []
+        p.inv = {}
+        p.run_gold = 0
+        p.wipes += 1
+        QS.on_wipe(self)
+        self.ui.dialog("Defeat", "{red}Your party has fallen on floor %d.{/}\n\n"
+                       "Scavengers drag you back to the surface. You lost the %d gold you carried and %d items.\n"
+                       "Your party ({yellow}%s{/}) is lost in the depths.\n\n"
+                       "Captain Ysolde at the Guild can arrange a recovery... for a price." % (
+                           self.floor_no, lost_gold, lost_items, names))
+        # move vault monsters up
+        while len(p.party) < 6 and p.vault:
+            p.party.append(p.vault.pop(0))
+        if not p.party:
+            sid = RNG.choice(["ratling", "burrowpup", "bogtoad", "shellback", "gloop", "webling"])
+            m = generate(sid, max(4, int(p.deepest * 0.7)), gleaming=False)
+            p.party.append(m)
+            p.dex(sid).update(seen=True, bound=True)
+            p.add_item("clay_vessel", 5)
+            p.add_item("healing_draught", 3)
+            self.ui.dialog("Ollo", "Oh, you poor thing. Here, take this %s from the Menagerie, "
+                                   "and Maren packed you some draughts and vessels. "
+                                   "Bring it back in one piece, alright?" % m.name)
+        p.heal_all()
+        self.enter_town()
+        QS.refresh_offers(self, partial=True)
+        self.autosave()
+
+    # ================================================================ movement
+    def try_move(self, dx, dy):
+        if self.mode == "town":
+            return self.town.try_move(dx, dy)
+        f = self.floor
+        nx, ny = self.pos[0] + dx, self.pos[1] + dy
+        if not f.walkable(nx, ny):
+            return False
+        e = f.entity_at(nx, ny, blocking_only=True)
+        if e:
+            self.bump(e)
+            self.end_turn()
+            return True
+        self.pos = (nx, ny)
+        self.player.stats["steps"] = self.player.stats.get("steps", 0) + 1
+        self.step_effects()
+        if self.mode == "dungeon":
+            self.end_turn()
+        return True
+
+    def step_effects(self):
+        f = self.floor
+        x, y = self.pos
+        for e in list(f.entities_at(x, y)):
+            if e.kind == "gold":
+                f.entities.remove(e)
+                self.gain_gold(e.data["amount"])
+            elif e.kind == "item":
+                f.entities.remove(e)
+                self.player.add_item(e.data["item"])
+                self.ui.log("You pick up a {cyan}%s{/}." % IT.name(e.data["item"]))
+            elif e.kind == "trap":
+                self.trigger_trap(e)
+            elif e.kind == "exit":
+                if self.ui.confirm("Climb back up to Lanternfall? (Your run gold is banked.)"):
+                    self.return_to_town("safe")
+                    return
+        if (x, y) == f.stairs:
+            self.ui.log("Stairs lead down. Press {yellow}>{/} to descend.")
+
+    def descend(self):
+        f = self.floor
+        if self.pos != f.stairs:
+            self.ui.log("There are no stairs here.")
+            return
+        if f.boss_alive:
+            self.ui.log("{red}A guardian's power seals the stairs. Defeat or bind it first.{/}")
+            return
+        nxt = self.floor_no + 1
+        if self.floor_no == MAX_FLOOR and not self.player.flags.get("victory_seen"):
+            pass
+        self.ui.log("You descend deeper...")
+        self.go_to_floor(nxt)
+
+    def end_turn(self):
+        if self.mode != "dungeon":
+            return
+        f = self.floor
+        f.turns += 1
+        r = self.run
+        for k in ("lure", "ward"):
+            if r.get(k, 0) > 0:
+                r[k] -= 1
+                if r[k] == 0:
+                    self.ui.log("{gray}The %s wears off.{/}" % ("lure incense" if k == "lure" else "ward chalk"))
+        self.move_monsters()
+        if self.mode != "dungeon":
+            return
+        if f.turns % 45 == 0:
+            self.respawn()
+        self.update_fov()
+
+    def respawn(self):
+        f = self.floor
+        count = sum(1 for e in f.entities if e.kind == "monster")
+        if count >= 8 + self.floor_no // 4:
+            return
+        for _ in range(20):
+            spot = f.free_spot()
+            if spot and spot not in f.visible:
+                mon = DG.roll_wild(self.floor_no, self.run.get("lure", 0) > 0, self.gleam_odds())
+                f.entities.append(DG.monster_entity(mon, *spot))
+                return
+
+    def move_monsters(self):
+        f = self.floor
+        px, py = self.pos
+        lead = self.lead()
+        ward = self.run.get("ward", 0) > 0 or self.field_active("warden")
+        for e in list(f.entities):
+            if e.kind != "monster" or e not in f.entities:
+                continue
+            d = e.data
+            if d.get("cooldown", 0) > 0:
+                d["cooldown"] -= 1
+                continue
+            if d.get("still"):
+                continue
+            m = e.mon
+            dist = max(abs(e.x - px), abs(e.y - py))
+            sees = dist <= 7 and f.los(e.x, e.y, px, py)
+            flee = m.has("skittish") or (ward and lead and m.level < lead.level)
+            if sees and flee:
+                self.step_entity(e, away=True)
+            elif sees:
+                if dist <= 1:
+                    self.encounter(e)
+                    if self.mode != "dungeon":
+                        return
+                    continue
+                self.step_entity(e)
+                if max(abs(e.x - px), abs(e.y - py)) == 0:
+                    pass
+            elif chance(0.35):
+                dx, dy = RNG.choice([(1, 0), (-1, 0), (0, 1), (0, -1)])
+                nx, ny = e.x + dx, e.y + dy
+                if f.walkable(nx, ny) and not f.entity_at(nx, ny, True) and (nx, ny) != self.pos \
+                        and f.tiles[ny][nx] != ">":
+                    e.x, e.y = nx, ny
+
+    def step_entity(self, e, away=False):
+        f = self.floor
+        px, py = self.pos
+        best = None
+        cur = (e.x - px) ** 2 + (e.y - py) ** 2
+        opts = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+        RNG.shuffle(opts)
+        for dx, dy in opts:
+            nx, ny = e.x + dx, e.y + dy
+            if not f.walkable(nx, ny) or f.entity_at(nx, ny, True) or (nx, ny) == (px, py):
+                continue
+            dd = (nx - px) ** 2 + (ny - py) ** 2
+            if (away and dd > cur) or (not away and dd < cur):
+                cur = dd
+                best = (nx, ny)
+        if best:
+            e.x, e.y = best
+
+    # ================================================================ interactions
+    def bump(self, e):
+        k = e.kind
+        if k in ("monster", "boss"):
+            self.encounter(e)
+        elif k == "chest":
+            self.open_chest(e)
+        elif k == "npc":
+            from . import events
+            events.npc(self, e)
+        elif k == "fountain":
+            from . import events
+            events.fountain(self, e)
+        elif k == "shrine":
+            from . import events
+            events.shrine(self, e)
+        elif k == "waystone":
+            from . import events
+            events.waystone(self, e)
+        elif k == "cage":
+            from . import events
+            events.cage(self, e)
+
+    def open_chest(self, e):
+        p = self.player
+        if e.data.get("locked"):
+            if self.field_active("lockpick"):
+                picker = [m for m in p.party if m.hp > 0 and m.field == "lockpick"][0]
+                self.ui.log("%s fiddles with the lock... {green}click!{/}" % picker.label())
+            elif p.count("skeleton_key"):
+                if not self.ui.confirm("The chest is locked. Use a Skeleton Key?"):
+                    return
+                p.take_item("skeleton_key")
+            else:
+                lead = self.lead()
+                if not self.ui.confirm("The chest is locked. Have %s force it open? (STR check DC 15)" % lead.name):
+                    return
+                r = d20()[0]
+                tot = r + lead.mod("STR") + (lead.prof if lead.score("STR") >= 14 else 0)
+                if tot >= 15:
+                    self.ui.log("%s smashes the lock! {gray}[STR %d vs DC 15]{/}" % (lead.label(), tot))
+                else:
+                    self.ui.log("{red}The lock holds, and the noise echoes...{/} {gray}[STR %d vs DC 15]{/}" % tot)
+                    self.alarm(e.x, e.y)
+                    return
+        self.floor.entities.remove(e)
+        p.stats["chests"] = p.stats.get("chests", 0) + 1
+        depth = self.floor_no
+        g = RNG.randint(10, 30) * (1 + depth // 2)
+        got = [DG.roll_loot(depth)]
+        if chance(0.5) or e.data.get("locked"):
+            got.append(DG.roll_loot(depth))
+        if self.field_active("scavenger"):
+            got.append(DG.roll_loot(depth))
+        for iid in got:
+            p.add_item(iid)
+        amt = self.gain_gold(g, log=False)
+        self.ui.log("You open the chest: {yellow}%d gold{/}, %s." % (
+            amt, ", ".join("{cyan}%s{/}" % IT.name(i) for i in got)))
+
+    def alarm(self, x, y):
+        f = self.floor
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+            nx, ny = x + dx, y + dy
+            if f.walkable(nx, ny) and not f.entity_at(nx, ny) and (nx, ny) != self.pos:
+                mon = DG.roll_wild(self.floor_no, False, self.gleam_odds())
+                f.entities.append(DG.monster_entity(mon, nx, ny))
+                self.ui.log("A wild %s comes to investigate!" % mon.label())
+                return
+
+    def trigger_trap(self, e):
+        p = self.player
+        lead = self.lead()
+        kind = e.data["trap"]
+        dc = e.data["dc"]
+        e.hidden = False
+        self.floor.entities.remove(e)
+        tier = 1 + self.floor_no // 6
+        if kind in ("dart", "fire"):
+            sv = lead.save_bonus("DEX")
+            r = d20()[0] + sv
+            dmg = roll(2 * tier, 4 if kind == "dart" else 6)
+            dt = "piercing" if kind == "dart" else "fire"
+            if dt in lead.immunes:
+                dmg = 0
+            elif dt in lead.resists:
+                dmg //= 2
+            if r >= dc:
+                dmg //= 2
+            lead.hp = max(1, lead.hp - dmg)
+            self.ui.log("{red}A %s trap!{/} %s takes %d %s damage. {gray}[DEX save %d vs DC %d]{/}" % (
+                "dart" if kind == "dart" else "fire", lead.label(), dmg, dt, r, dc))
+        elif kind == "net":
+            self.ui.log("{red}A net drops on you!{/} You struggle free, but nearby monsters close in.")
+            for _ in range(3):
+                self.move_monsters()
+                if self.mode != "dungeon":
+                    return
+        elif kind == "alarm":
+            self.ui.log("{red}A tripwire rings a bell somewhere!{/}")
+            self.alarm(*self.pos)
+        elif kind == "pit":
+            dmg = roll(tier, 6)
+            for m in p.party:
+                if m.hp > 0:
+                    m.hp = max(1, m.hp - dmg)
+            if self.floor_no >= MAX_FLOOR or self.floor.boss_alive:
+                self.ui.log("{red}You fall into a shallow pit!{/} The party takes %d damage climbing out." % dmg)
+            else:
+                self.ui.dialog("Trapdoor!", "{red}The floor gives way!{/} You tumble down to the next floor. "
+                                            "Each monster takes %d damage." % dmg)
+                self.go_to_floor(self.floor_no + 1)
+
+    # ================================================================ battles
+    def encounter(self, e):
+        if e.kind == "boss":
+            kind = "boss"
+        else:
+            kind = "wild"
+        ambush = e.data.get("lurker") or e.data.get("still")
+        if e.data.get("lurker"):
+            self.ui.log("{red}The chest opens its mouth!{/}")
+        self.fight(Battle(self, [e.mon], kind=kind, ambush=bool(ambush)), e)
+
+    def trainer_battle(self, e):
+        d = e.data
+        for m in d["team"]:
+            m.restore()
+        b = Battle(self, d["team"], kind="trainer", trainer=dict(
+            name=d["name"], reward=d["reward"], quote_lose=d.get("quote_lose")))
+        return self.fight(b, e)
+
+    def fight(self, b, e=None):
+        p = self.player
+        if not p.first_healthy():
+            self.wipe()
+            return "lose"
+        self.ui.battle_start(b)
+        res = b.run()
+        self.ui.battle_end(b)
+        f = self.floor
+        if b.gold_won:
+            self.gain_gold(b.gold_won, log=False)
+        if res == "win":
+            if e is not None and e in f.entities:
+                f.entities.remove(e)
+            if e is not None and e.kind == "boss":
+                f.boss_alive = False
+                self.boss_down(b.foe_list[0], bound=False)
+            if b.kind == "trainer":
+                p.stats["rivals"] = p.stats.get("rivals", 0) + 1
+                if e is not None and e.data.get("corvin"):
+                    p.add_item(RNG.choice(["runed_vessel", "superior_draught", "focus_elixir", "phoenix_ash"]))
+        elif res == "bound":
+            if e is not None and e in f.entities:
+                f.entities.remove(e)
+            self.on_bind(b.bound, e)
+        elif res == "fled":
+            if e is not None:
+                e.data["cooldown"] = 6
+        elif res == "foe_fled":
+            if e is not None and e in f.entities:
+                f.entities.remove(e)
+        for c in (b.ally,):
+            pass
+        if res == "lose":
+            self.wipe()
+            return res
+        self.growth_all()
+        return res
+
+    def boss_down(self, boss, bound):
+        p = self.player
+        depth = self.floor_no
+        if depth not in p.bosses:
+            p.bosses.append(depth)
+        QS.on_boss(self, depth)
+        self.floor.boss_alive = False
+        self.ui.dialog("Guardian Defeated", "{yellow}The guardian of floor %d has fallen!{/}\n"
+                       "The seal on the stairs breaks." % depth)
+        if depth >= MAX_FLOOR:
+            first = not p.flags.get("victory")
+            p.flags["victory"] = True
+            p.victories += 1
+            self.ui.victory(first)
+
+    def on_bind(self, m, e=None):
+        p = self.player
+        was_elite = m.elite
+        m.elite = False
+        m.hp = min(m.hp, m.max_hp)
+        for s in list(m.uses):
+            m.uses[s] = min(m.uses[s], m.max_uses(s))
+        if m.heart:
+            m.hp = m.max_hp
+        m.caught_floor = self.floor_no
+        entry = p.dex(m.sid)
+        first = not entry["bound"]
+        entry["bound"] = True
+        entry["seen"] = True
+        if m.gleaming:
+            entry["gbound"] = True
+            p.stats["gleam_bound"] = p.stats.get("gleam_bound", 0) + 1
+        p.stats["bound"] = p.stats.get("bound", 0) + 1
+        old_rank = p.rank()
+        nick = self.ui.ask_text("Give %s a name? (Enter to skip)" % m.sp["name"], "")
+        if nick:
+            m.nick = nick[:16]
+        where = p.add_monster(m)
+        if where == "vault":
+            self.ui.log("%s is sent to Ollo's Menagerie (your party is full)." % m.label())
+        else:
+            self.ui.log("%s joins your party!" % m.label())
+        if first:
+            self.ui.log("{cyan}New bestiary entry: %s!{/}" % m.sp["name"])
+        if p.rank() > old_rank:
+            self.ui.dialog("Binder Rank Up!", "Your Binder Rank rose to {yellow}%d (%s){/}!\n"
+                           "Your binding DC is now higher." % (p.rank(), p.rank_title()))
+        QS.on_bind(self, m)
+        if was_elite and e is not None and e.kind == "boss":
+            self.boss_down(m, bound=True)
+
+    def on_defeat(self, mon, battle):
+        self.player.dex(mon.sid)["defeated"] = self.player.dex(mon.sid).get("defeated", 0) + 1
+        self.player.stats["defeated"] = self.player.stats.get("defeated", 0) + 1
+        QS.on_defeat(self, mon)
+
+    def after_xp(self, lines):
+        pass
+
+    # ================================================================ growth
+    def growth_all(self):
+        for m in list(self.player.party):
+            self.growth(m)
+
+    def growth(self, m):
+        ui = self.controller
+        while m.pending_asi > 0:
+            a, b = ui.choose_asi(m)
+            m.apply_asi(a, b)
+        while m.pending_learn:
+            t = m.pending_learn.pop(0)
+            if t in m.techs:
+                continue
+            if len(m.techs) < 4:
+                m.learn(t)
+                self.ui.log("%s learned {cyan}%s{/}!" % (m.label(), TQ.get(t).name))
+                continue
+            old = ui.choose_forget(m, t)
+            if old:
+                m.learn(t, replace=old)
+                self.ui.log("%s forgot %s and learned {cyan}%s{/}!" % (m.label(), TQ.get(old).name, TQ.get(t).name))
+            else:
+                self.ui.log("%s did not learn %s." % (m.label(), TQ.get(t).name))
+        to = m.evo_ready()
+        if to and not m.__dict__.get("_evo_declined_at") == m.level:
+            if ui.confirm_evolve(m, to):
+                self.do_evolve(m, to)
+            else:
+                m.__dict__["_evo_declined_at"] = m.level
+
+    def do_evolve(self, m, to):
+        old = m.name
+        oldsp = m.sp["name"]
+        new_techs = m.evolve(to)
+        self.player.dex(to).update(seen=True, bound=True)
+        self.ui.dialog("Ascension!", "{yellow}%s is ascending!{/}\n\n%s's form shifts and grows...\n"
+                       "It became a {cyan}%s{/}!" % (old, oldsp, m.sp["name"]))
+        for t in new_techs:
+            m.pending_learn.append(t)
+        self.growth(m)
+
+    # ================================================================ items
+    def apply_item(self, m, iid, combatant=None, log=None):
+        log = log or self.ui.log
+        it = IT.get(iid)
+        k = it["kind"]
+        if k == "heal":
+            if m.hp <= 0:
+                log("It has no effect on a fainted monster.")
+                return False
+            amt = it["amount"]
+            if m.trait_flag("gluttonous"):
+                amt = int(amt * 1.5)
+            if combatant is not None and combatant.has("withered"):
+                log("%s is withered and can't heal!" % m.label())
+                return True
+            before = m.hp
+            m.hp = min(m.max_hp, m.hp + amt)
+            log("%s recovers {green}%d HP{/}." % (m.label(), m.hp - before))
+        elif k == "revive":
+            if m.hp > 0:
+                log("%s isn't fainted." % m.label())
+                return False
+            m.hp = max(1, m.max_hp * it["pct"] // 100)
+            log("%s is revived with {green}%d HP{/}!" % (m.label(), m.hp))
+        elif k == "cure":
+            if combatant is None:
+                log("Nothing to cure.")
+                return True
+            cures = it["cures"]
+            from .conditions import CONDITIONS
+            removed = [c for c in list(combatant.st) if (c in cures or ("*" in cures and CONDITIONS[c]["bad"]))]
+            for c in removed:
+                combatant.st.pop(c, None)
+            log("%s is cured%s." % (m.label(), (" of " + ", ".join(removed)) if removed else " (nothing to cure)"))
+        elif k == "restore":
+            m.restore_uses()
+            log("%s's techniques are fully restored." % m.label())
+        return True
+
+    def use_field_item(self, iid, target=None):
+        """Use an item from the inventory outside battle. Returns True if consumed."""
+        p = self.player
+        it = IT.get(iid)
+        k = it["kind"]
+        if k in ("vessel", "bait", "battle", "cure") or it["use"] == "battle":
+            self.ui.log("That can only be used in battle.")
+            return False
+        if iid == "trail_rations":
+            for m in p.party:
+                if m.hp > 0:
+                    m.hp = min(m.max_hp, m.hp + it["amount"])
+            p.take_item(iid)
+            self.ui.log("The party shares trail rations. {green}+10 HP each.{/}")
+            return True
+        if iid == "recall_scroll":
+            if self.mode != "dungeon":
+                self.ui.log("You're already in town.")
+                return False
+            p.take_item(iid)
+            self.ui.log("The scroll crumbles to light...")
+            self.return_to_town("safe")
+            return True
+        if iid == "torch":
+            if self.mode != "dungeon":
+                return False
+            p.take_item(iid)
+            self.floor.torch = True
+            self.update_fov()
+            self.ui.log("You light a torch. The shadows retreat.")
+            return True
+        if iid in ("lure_incense", "ward_chalk"):
+            if self.mode != "dungeon":
+                self.ui.log("Save that for the dungeon.")
+                return False
+            p.take_item(iid)
+            self.run["lure" if iid == "lure_incense" else "ward"] = 150
+            self.ui.log("You light the incense. Rare things stir in the dark..." if iid == "lure_incense"
+                        else "You draw warding circles. Weaker monsters will keep their distance.")
+            return True
+        if target is None:
+            return False
+        m = target
+        if k in ("heal", "revive", "restore"):
+            if self.apply_item(m, iid):
+                p.take_item(iid)
+                return True
+            return False
+        if k == "catalyst":
+            evo = m.sp["evo"]
+            if evo and evo.get("item") == iid:
+                p.take_item(iid)
+                self.do_evolve(m, evo["to"])
+                return True
+            self.ui.log("The %s has no effect on %s." % (it["name"], m.label()))
+            return False
+        if k == "growth":
+            if m.level >= 20:
+                self.ui.log("%s is already at its peak." % m.label())
+                return False
+            p.take_item(iid)
+            need = xp_to_next(m.level) - m.xp
+            ev = m.gain_xp(need)
+            self.ui.log("%s grew to level %d!" % (m.label(), m.level))
+            for e in ev:
+                if e[0] == "learned":
+                    self.ui.log("%s learned {cyan}%s{/}!" % (m.label(), TQ.get(e[1]).name))
+            self.growth(m)
+            return True
+        if k == "tome":
+            opts = [t for t in m.learnable_upto() + m.sp["wild"] if t not in m.techs]
+            opts = list(dict.fromkeys(opts))
+            if not opts:
+                self.ui.log("%s has nothing to relearn." % m.label())
+                return False
+            i = self.ui.choose_tech("Teach %s which technique?" % m.name, opts, m)
+            if i is None:
+                return False
+            p.take_item(iid)
+            m.pending_learn.append(opts[i])
+            self.growth(m)
+            return True
+        return False

@@ -1,0 +1,227 @@
+"""A headless auto-player used for testing: plays the whole game without a screen."""
+from collections import deque
+
+from .core import RNG, strip_markup, ABILS
+from . import items as IT
+from . import quests as QS
+from .battle import Combatant
+
+
+class BotUI:
+    def __init__(self, verbose=False):
+        self.verbose = verbose
+        self.game = None
+        self.lines = 0
+
+    def out(self, t):
+        self.lines += 1
+        if self.verbose:
+            print(strip_markup(t))
+
+    # generic
+    def log(self, t):
+        self.out(t)
+
+    def dialog(self, who, t):
+        self.out("[%s] %s" % (who, t))
+
+    def choose(self, title, options, desc=None, cancel=True):
+        if desc:
+            for i in range(len(options)):
+                desc(i)
+        return RNG.randrange(len(options)) if options else None
+
+    def confirm(self, text):
+        return RNG.random() < 0.85
+
+    def ask_text(self, prompt, default=""):
+        return "" if RNG.random() < 0.8 else "Bot%d" % RNG.randint(1, 99)
+
+    def choose_monster(self, title, mons, cancel=True):
+        return RNG.randrange(len(mons)) if mons else None
+
+    def choose_tech(self, title, opts, m):
+        return 0
+
+    def menagerie(self):
+        p = self.game.player
+        # put healthiest strongest six in party
+        allm = p.party + p.vault
+        allm.sort(key=lambda m: (m.hp > 0, m.power()), reverse=True)
+        p.party, p.vault = allm[:6], allm[6:]
+
+    def victory(self, first):
+        self.out("VICTORY")
+
+    # battle
+    def battle_start(self, b):
+        pass
+
+    def battle_end(self, b):
+        pass
+
+    def battle_msg(self, b, t):
+        self.out("  " + t)
+
+    def battle_pause(self, b):
+        pass
+
+    def choose_action(self, b):
+        p = b.player
+        a, f = b.ally, b.foe
+        m = a.mon
+        if m.hp < m.max_hp * 0.3:
+            for iid in ("superior_draught", "greater_draught", "healing_draught"):
+                if p.count(iid):
+                    return ("item", iid, p.party.index(m))
+            others = [i for i, x in enumerate(p.party) if x.hp > 0 and x is not m]
+            if others and RNG.random() < 0.5:
+                return ("switch", RNG.choice(others))
+        if b.kind in ("wild", "boss") and f.mon.hp < f.mon.max_hp * 0.55:
+            vessels = [i for i in IT.VESSEL_STOCK + ["cracked_vessel", "sovereign_seal"] if p.count(i)]
+            if vessels and RNG.random() < 0.7:
+                best = max(vessels, key=lambda v: b.bind_dc(v)[0])
+                return ("bind", best)
+        if b.kind == "wild" and RNG.random() < 0.03:
+            return ("flee",)
+        if RNG.random() < 0.05 and p.count("honey_bait") and b.kind == "wild":
+            return ("item", "honey_bait", None)
+        return ("tech", b.ai_choose(a, f))
+
+    def choose_switch(self, b, forced):
+        opts = [i for i, x in enumerate(b.player.party) if x.hp > 0]
+        return RNG.choice(opts)
+
+    def choose_asi(self, m):
+        a = m.best_stat()
+        return a, None
+
+    def choose_forget(self, m, t):
+        return RNG.choice(m.techs) if RNG.random() < 0.7 else None
+
+    def confirm_evolve(self, m, to):
+        return RNG.random() < 0.9
+
+
+def bfs_path(floor, start, goal_fn, game):
+    q = deque([start])
+    prev = {start: None}
+    while q:
+        cur = q.popleft()
+        if cur != start and goal_fn(cur):
+            path = []
+            while cur != start:
+                path.append(cur)
+                cur = prev[cur]
+            return list(reversed(path))
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            n = (cur[0] + dx, cur[1] + dy)
+            if n in prev or not floor.walkable(*n):
+                continue
+            e = floor.entity_at(n[0], n[1], True)
+            if e and not goal_fn(n):
+                continue
+            prev[n] = cur
+            q.append(n)
+    return None
+
+
+def bot_town(game):
+    from .town import Town
+    p = game.player
+    t = game.town
+    t.npc_maren(None)
+    for q in [q for q in p.quests if q["done"]]:
+        QS.turn_in(game, q)
+    while p.offers and len(p.quests) < 3:
+        QS.accept(game, p.offers[0])
+    # rebuild party
+    game.ui.menagerie()
+    if p.lost and p.gold > 400:
+        m = p.lost.pop()
+        m.restore()
+        p.add_monster(m)
+        p.gold -= 40 * m.level
+    for iid, n in (("healing_draught", 6), ("clay_vessel", 6), ("silver_vessel", 4), ("revival_feather", 2),
+                   ("greater_draught", 3), ("runed_vessel", 2), ("recall_scroll", 1)):
+        price = IT.get(iid)["price"]
+        while p.count(iid) < n and p.gold >= price + 30:
+            p.gold -= price
+            p.add_item(iid)
+    # use catalysts
+    for m in list(p.party):
+        evo = m.sp["evo"]
+        if evo and evo.get("item") and p.count(evo["item"]):
+            game.use_field_item(evo["item"], m)
+    if RNG.random() < 0.2:
+        t.npc_thessaly(None)
+    if RNG.random() < 0.2:
+        t.npc_pell(None)
+    if RNG.random() < 0.2:
+        t.npc_tamsin(None)
+    if RNG.random() < 0.2:
+        t.npc_ysolde(None)
+    start = max([1] + [w + 1 for w in p.waystones])
+    if RNG.random() < 0.3:
+        start = 1
+    game.start_run(start)
+
+
+def bot_step(game):
+    f = game.floor
+    p = game.player
+    # heal between fights
+    for m in p.party:
+        if 0 < m.hp < m.max_hp * 0.4:
+            for iid in ("greater_draught", "healing_draught"):
+                if p.count(iid):
+                    game.use_field_item(iid, m)
+                    break
+        if m.hp <= 0 and p.count("revival_feather"):
+            game.use_field_item("revival_feather", m)
+    hp = sum(m.hp for m in p.party) / max(1, sum(m.max_hp for m in p.party))
+    pots = sum(p.count(i) for i in ("healing_draught", "greater_draught", "superior_draught"))
+    if (p.alive_count() <= 1 or (hp < 0.4 and pots == 0)):
+        if p.count("recall_scroll"):
+            game.use_field_item("recall_scroll")
+            return
+        ex = [e for e in f.entities if e.kind == "exit"]
+        if ex:
+            path = bfs_path(f, game.pos, lambda pos: pos == (ex[0].x, ex[0].y), game)
+            if path:
+                game.try_move(path[0][0] - game.pos[0], path[0][1] - game.pos[1])
+                return
+    if f.depth >= 26 or (game.floor_no - game.run["start_floor"] >= 6 and RNG.random() < 0.01):
+        if p.count("recall_scroll"):
+            game.use_field_item("recall_scroll")
+            return
+    if p.count("torch") and not f.torch and RNG.random() < 0.1:
+        game.use_field_item("torch")
+    targets = set()
+    for e in f.entities:
+        if e.kind in ("monster", "boss", "chest", "npc", "item", "gold", "fountain", "shrine", "cage", "waystone"):
+            if e.data.get("used") or e.data.get("bot_tries", 0) > 3:
+                continue
+            if (e.x, e.y) in game.pos_neighbors() if hasattr(game, "pos_neighbors") else False:
+                pass
+            if max(abs(e.x - game.pos[0]), abs(e.y - game.pos[1])) <= 1:
+                e.data["bot_tries"] = e.data.get("bot_tries", 0) + 1
+            if f.explored[e.y][e.x] or RNG.random() < 0.02:
+                targets.add((e.x, e.y))
+    explore_goal = lambda pos: (not f.explored[pos[1]][pos[0]])
+    if game.pos == f.stairs and not f.boss_alive and (RNG.random() < 0.4 or not targets):
+        game.descend()
+        return
+    goal = None
+    if targets and RNG.random() < 0.8:
+        path = bfs_path(f, game.pos, lambda pos: pos in targets, game)
+    else:
+        path = bfs_path(f, game.pos, explore_goal, game)
+    if not path:
+        path = bfs_path(f, game.pos, lambda pos: pos == f.stairs or pos in targets, game)
+    if not path:
+        dx, dy = RNG.choice([(1, 0), (-1, 0), (0, 1), (0, -1)])
+        game.try_move(dx, dy)
+        return
+    nx, ny = path[0]
+    game.try_move(nx - game.pos[0], ny - game.pos[1])
