@@ -42,6 +42,7 @@ class Combatant:
         self.periapt_used = False
         self.rallied = False        # bond perks, once per battle
         self.steadfast_used = False
+        self.boost = {}             # the summoner's bonuses to its own monsters: hit, ac, saves, init
 
     @property
     def name(self):
@@ -56,7 +57,7 @@ class Combatant:
 
     def ac(self):
         m = self.mon
-        a = m.ac - self.ac_pen + self.hoard
+        a = m.ac - self.ac_pen + self.hoard + self.boost.get("ac", 0)
         if self.has("shielded"):
             a += 5
         if self.has("warded"):
@@ -104,9 +105,20 @@ class Battle:
         if self.blood_moon:
             self.FRENZY_ROUND = 6
         lead = self.player.first_healthy()
-        self.ally = Combatant(lead, "ally")
+        p = self.player
+        self.boost = dict(hit=p.perk("mon_hit"), ac=p.perk("mon_ac"), saves=p.perk("mon_saves"),
+                          init=p.perk("mon_init"))
+        pw = p.power()
+        self.power_left = (1 + p.perk("power_uses")) if pw else 0
+        self.glyph = 0              # Binding Glyph bonus to binding DC
+        self.ally = self.ally_combatant(lead)
         self.foe = Combatant(self.foe_list[0], "foe")
         self.participants.add(lead.uid)
+
+    def ally_combatant(self, m):
+        c = Combatant(m, "ally")
+        c.boost = {k: v for k, v in self.boost.items() if v}
+        return c
 
     # ------------------------------------------------------------------ messages
     def msg(self, text):
@@ -158,7 +170,7 @@ class Battle:
         return self.result
 
     def enter(self, c, first=False):
-        c.init = d20()[0] + c.mon.init_bonus
+        c.init = d20()[0] + c.mon.init_bonus + c.boost.get("init", 0)
         c.entered_round = self.round
         if self.martyr.pop(c.side, False) and c.alive:
             self.msg("{yellow}The fallen ally's sacrifice lingers...{/}")
@@ -227,13 +239,48 @@ class Battle:
         elif kind == "switch":
             new = p.party[act[1]]
             self.msg("Come back, %s! Go, %s!" % (self.ally.name, new.label()))
-            self.ally = Combatant(new, "ally")
+            self.ally = self.ally_combatant(new)
             self.participants.add(new.uid)
             self.enter(self.ally)
         elif kind == "item":
             self.use_item(act[1], act[2] if len(act) > 2 else None)
         elif kind == "flee":
             self.attempt_flee()
+        elif kind == "power":
+            self.use_power()
+
+    def use_power(self):
+        """The summoner's path power: once per battle (more with Second Wind)."""
+        pw = self.player.power()
+        if not pw or self.power_left <= 0:
+            self.msg("{gray}You have nothing left to give this fight.{/}")
+            return
+        self.power_left -= 1
+        pid, name, _ = pw
+        p = self.player
+        f, a = self.foe, self.ally
+        dc = 10 + p.rank()
+        self.msg("{yellow}%s uses %s!{/}" % (p.name, name))
+        if pid == "binding_glyph":
+            if self.kind != "trainer":
+                self.glyph = 2
+            if not self.saving_throw(f, "WIS", dc, cond="restrained"):
+                self.apply_cond(f, "restrained", 2, dc, "WIS")
+            if self.kind != "trainer":
+                self.msg("  {cyan}The glyph glows beneath %s. (+2 binding DC this battle){/}" % f.name)
+        elif pid == "rallying_call":
+            if a.alive:
+                for k in ("frightened", "charmed", "asleep", "dazed"):
+                    if a.st.pop(k, None) is not None:
+                        self.msg("  %s is no longer %s." % (a.name, k))
+                self.heal(a, max(1, a.mon.max_hp // 4), "takes heart and regains")
+        elif pid == "arcane_bolt":
+            n = max(1, p.rank() // 2) + 1
+            self.deal_damage(None, f, roll(n, 8), "force")
+            self.check_faints()
+        elif pid == "flash_powder":
+            if not self.saving_throw(f, "CON", dc, cond="blinded"):
+                self.apply_cond(f, "blinded", 2, dc, "CON")
 
     def attempt_flee(self):
         if self.kind != "wild":
@@ -315,6 +362,13 @@ class Battle:
         if cb:
             parts.append(("conditions", cb))
         dc += cb
+        pk = self.player.perk("bind_dc") + self.player.bind_dc_vs(f.mon.ctype)
+        if pk:
+            parts.append(("your path and talents", pk))
+            dc += pk
+        if self.glyph:
+            parts.append(("Binding Glyph", self.glyph))
+            dc += self.glyph
         if self.bait:
             parts.append(("bait", self.bait))
             dc += self.bait
@@ -598,7 +652,7 @@ class Battle:
 
     def attack_bonus(self, user, tech):
         m = user.mon
-        b = m.prof + m.mod(tech.stat) + m.hit_bonus + user.hoard
+        b = m.prof + m.mod(tech.stat) + m.hit_bonus + user.hoard + user.boost.get("hit", 0)
         return b + AB.of(m).attack_bonus(self, user, tech)
 
     def _side_party(self, c):
@@ -906,7 +960,7 @@ class Battle:
             adv -= 1
         adv = max(-1, min(1, adv))
         r, rolls = self.roll_d20(tm, adv)
-        bonus = tm.save_bonus(abil)
+        bonus = tm.save_bonus(abil) + target.boost.get("saves", 0)
         if target.has("blessed"):
             bonus += roll(1, 4)
         if target.has("baned"):
@@ -1083,7 +1137,7 @@ class Battle:
         self.pause()
         idx = self.game.controller.choose_switch(self, forced=True)
         new = p.party[idx]
-        self.ally = Combatant(new, "ally")
+        self.ally = self.ally_combatant(new)
         self.participants.add(new.uid)
         self.msg("Go, %s!" % new.label())
         self.enter(self.ally)
@@ -1100,9 +1154,9 @@ class Battle:
         for m in self.player.party:
             if m.hp <= 0 or m.level >= MAX_LEVEL:
                 continue
-            share = 1.0 if m.uid in self.participants else 0.5
+            share = 1.0 if m.uid in self.participants or self.player.has_perk("bench_xp") else 0.5
             diff = max(0.4, min(2.0, 1 + 0.15 * (foe.level - m.level)))
-            amt = max(1, int(base * share * diff * m.xp_mult))
+            amt = max(1, int(base * share * diff * m.xp_mult * (1 + self.player.perk("xp_pct") / 100.0)))
             ev = m.gain_xp(amt)
             lines.append((m, amt, ev))
         for m, amt, ev in lines:

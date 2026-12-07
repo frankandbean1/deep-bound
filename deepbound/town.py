@@ -282,9 +282,24 @@ class Town:
         while True:
             i = ui.choose("Thessaly's Arcanum (you have %d gold)" % p.gold,
                           ["Buy catalysts & tomes", "Rite of Reshaping - reroll a monster's traits (300g)",
-                           "Awaken hidden ability (800g)", "Ascension lore", "Legendary sigils", "Leave"])
-            if i is None or i == 5:
+                           "Awaken hidden ability (800g)", "Ascension lore", "Legendary sigils",
+                           "Rite of Unlearning - retrain your talents (%dg)" % (100 * max(1, len(p.talents))),
+                           "Leave"])
+            if i is None or i == 6:
                 return
+            if i == 5:
+                cost = 100 * max(1, len(p.talents))
+                if not p.talents:
+                    ui.dialog("Thessaly", "You have nothing to unlearn yet. Bind more kinds of monster; your "
+                                          "rank will rise, and with it your craft.")
+                elif p.gold < cost:
+                    ui.dialog("Thessaly", "Forgetting is harder than learning. %d gold, please." % cost)
+                elif ui.confirm("Forget all %d of your talents and choose again for %d gold?" % (len(p.talents), cost)):
+                    p.gold -= cost
+                    p.talents = []
+                    ui.dialog("Thessaly", "Breathe out. Let it go. Now - who will you be this time?")
+                    g.check_talents()
+                continue
             if i == 4:
                 stock = [(it, IT.get(it)["price"]) for it, lo in IT.SIGIL_STOCK if p.deepest >= lo]
                 if not stock:
@@ -478,6 +493,8 @@ def _quest_desc(q):
 def shop(game, title, stock, sell=False):
     ui = game.ui
     p = game.player
+    pct = p.perk("price_pct")
+    stock = [(i, max(1, int(round(pr * (1 + pct / 100.0))))) for i, pr in stock]
     while True:
         opts = ["%-20s {yellow}%5dg{/}  (have %d)" % (IT.name(i), pr, p.count(i)) for i, pr in stock]
         if sell:

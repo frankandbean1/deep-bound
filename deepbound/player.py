@@ -27,6 +27,9 @@ class Player:
         self.bosses = []            # boss floors beaten (ever)
         self.flags = {}
         self.loadouts = {}      # slot ("1".."3") -> list of monster uids
+        self.path = ""          # see data/summoner.toml
+        self.background = ""
+        self.talents = []
         self.stats = dict(bound=0, defeated=0, gleam_bound=0, rivals=0, chests=0, steps=0)
 
     # -------------------------------------------------------------- monsters
@@ -91,9 +94,35 @@ class Player:
         return min(10, 1 + self.bound_species() // 3)
 
     def rank_title(self):
-        titles = ["Novice", "Apprentice", "Chalkhand", "Circle-Drawer", "Sealwright", "Binder",
+        titles = ["Novice", "Apprentice", "Chalkhand", "Circle-Drawer", "Seal-Keeper", "Binder",
                   "Warden", "Master Binder", "Grand Binder", "Binder-Sovereign"]
         return titles[self.rank() - 1]
+
+    # -------------------------------------------------------------- path, background, talents
+    def perk(self, key):
+        """Total of a numeric summoner effect (see data/summoner.toml)."""
+        from .summoner import sources
+        return sum(s.get(key, 0) for s in sources(self))
+
+    def has_perk(self, key):
+        from .summoner import sources
+        return any(s.get(key) for s in sources(self))
+
+    def bind_dc_vs(self, ctype):
+        from .summoner import sources
+        return sum(s.get("bind_dc_vs", {}).get(ctype, 0) for s in sources(self))
+
+    def talent_slots(self):
+        return self.rank() - 1
+
+    def pending_talents(self):
+        return max(0, self.talent_slots() - len(self.talents)) if self.path else 0
+
+    def power(self):
+        """(id, name, description) of the path power, or None."""
+        from .summoner import PATHS
+        d = PATHS.get(self.path)
+        return (d["power"], d["power_name"], d["power_desc"]) if d else None
 
     def total_gold(self):
         return self.gold + self.run_gold
@@ -107,7 +136,7 @@ class Player:
             bestiary=self.bestiary, quests=self.quests, offers=self.offers, done_quests=self.done_quests,
             waystones=self.waystones, deepest=self.deepest, runs=self.runs, wipes=self.wipes,
             victories=self.victories, bosses=self.bosses, flags=self.flags, stats=self.stats,
-            loadouts=self.loadouts,
+            loadouts=self.loadouts, path=self.path, background=self.background, talents=self.talents,
         )
 
     # ------------------------------------------------------------------ loadouts

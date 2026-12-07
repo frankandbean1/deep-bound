@@ -41,7 +41,7 @@ class Game:
                 return m
         return m
 
-    def new_game(self, name, starter_sid, mon=None):
+    def new_game(self, name, starter_sid, mon=None, path="", background=""):
         from .town import Town
         p = Player(name)
         m = mon or self.make_starter(starter_sid)
@@ -52,10 +52,36 @@ class Game:
         p.add_item("revival_feather", 1)
         p.add_item("honey_bait", 2)
         self.player = p
+        self.set_origin(path, background)
         QS.refresh_offers(self)
         self.town = Town(self)
         self.enter_town()
         return m
+
+    def set_origin(self, path, background):
+        """Choose the summoner's path and background, and hand out their starting kits."""
+        from .summoner import PATHS, BACKGROUNDS
+        p = self.player
+        p.path, p.background = path, background
+        for d in (PATHS.get(path), BACKGROUNDS.get(background)):
+            if d:
+                for iid, n in d.get("kit", {}).items():
+                    p.add_item(iid, n)
+                p.gold += d.get("gold", 0)
+
+    def check_talents(self):
+        """Offer a talent for each Binder Rank gained since the last pick."""
+        from .summoner import TALENTS
+        p = self.player
+        while p.pending_talents() > 0:
+            opts = [t for t in TALENTS if t not in p.talents]
+            if not opts:
+                return
+            t = self.controller.choose_talent(opts)
+            if t not in opts:
+                return
+            p.talents.append(t)
+            self.ui.log("{yellow}Talent learned: %s{/} - %s" % (TALENTS[t]["name"], TALENTS[t]["desc"]))
 
     def save(self):
         os.makedirs(SAVE_DIR, exist_ok=True)
@@ -109,6 +135,7 @@ class Game:
             r += 2
         if self.floor and self.floor.torch:
             r += 2
+        r += self.player.perk("light")
         if self.floor and self.floor.has("lightless"):
             r = max(2, r - 2)
         return r
@@ -119,6 +146,7 @@ class Game:
             m += 0.3
         if self.field_active("gold_sense"):
             m += 0.6
+        m += self.player.perk("gold_pct") / 100.0
         return m
 
     def gain_gold(self, amt, log=True):
@@ -147,7 +175,7 @@ class Game:
             e["gseen"] = True
 
     def passive_perception(self):
-        return max([m.passive_perception for m in self.player.party if m.hp > 0] + [10])
+        return max([m.passive_perception for m in self.player.party if m.hp > 0] + [10]) + self.player.perk("perception")
 
     # ================================================================ town
     def enter_town(self):
@@ -209,6 +237,12 @@ class Game:
                 if m.hp > 0:
                     m.hp = min(m.max_hp, m.hp + max(1, m.max_hp * 15 // 100))
             self.ui.log("{green}Your healer tends to the party's wounds.{/}")
+        camp = p.perk("floor_heal_pct")
+        if camp and depth > 1:
+            for m in p.party:
+                if m.hp > 0:
+                    m.hp = min(m.max_hp, m.hp + max(1, m.max_hp * camp // 100))
+            self.ui.log("{green}You tend the party's wounds as you go. (+%d%% HP){/}" % camp)
         if depth in SP.BOSSES:
             self.ui.log("{red}A heavy presence fills this floor. Something guards the way down.{/}")
         QS.on_floor(self, depth)
@@ -633,6 +667,7 @@ class Game:
             if m.uid in b.participants:
                 self.bond_gain(m, 2 if res in ("win", "bound") and m.hp > 0 else 1)
         self.growth_all()
+        self.check_talents()
         return res
 
     BOND_PER_FLOOR = 1
@@ -641,7 +676,7 @@ class Game:
         """Add bond points; announce a new bond level."""
         from .monster import BOND_LEVELS
         before = m.bond_level
-        m.bond += n
+        m.bond += n * (1 + self.player.perk("bond_pct") / 100.0)
         if m.bond_level > before:
             need, name, perk = BOND_LEVELS[m.bond_level]
             self.ui.dialog("Bond", "{magenta}Your bond with %s deepens: %s!{/}\n\n%s" % (m.name, name, perk))
@@ -789,6 +824,7 @@ class Game:
             amt = it["amount"]
             if m.trait_flag("gluttonous"):
                 amt = int(amt * 1.5)
+            amt = int(amt * (1 + self.player.perk("heal_pct") / 100.0))
             if combatant is not None and combatant.has("withered"):
                 log("%s is withered and can't heal!" % m.label())
                 return True

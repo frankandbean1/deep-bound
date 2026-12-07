@@ -18,7 +18,9 @@ def run_bot(argv):
     ui = bot.BotUI(verbose="--verbose" in argv)
     g = G.Game(ui)
     ui.game = g
-    g.new_game("Bot", RNG.choice(["emberkit", "mossling", "pebblet"]))
+    from .summoner import PATHS, BACKGROUNDS
+    g.new_game("Bot", RNG.choice(["emberkit", "mossling", "pebblet"]),
+               path=RNG.choice(sorted(PATHS)), background=RNG.choice(sorted(BACKGROUNDS)))
     t = time.time()
     for i in range(steps):
         if g.mode == "town":

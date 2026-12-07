@@ -41,6 +41,24 @@ lost monsters for gold. Thessaly the Arcanist sells ascension catalysts and resh
 Garrick the Harnessmaker sells monster gear. Ollo runs the Menagerie, which is your monster vault. Pell rewards bestiary progress,
 Tamsin judges aptitudes, and Hob at the Last Lantern trades rumours. The well leads down.
 
+**You, the summoner.** When you start you choose a path and a background. The path gives
+you a perk and a power you can use once per battle as your summoner action:
+
+- **Sealwright:** +2 binding DC. Power: *Binding Glyph* (restrain a wild foe, +2 binding DC
+  for the rest of the battle).
+- **Beastwarden:** bonds grow faster and the party heals a little each floor. Power:
+  *Rallying Call* (heal your monster and clear fear, charm, sleep and daze).
+- **Battlemage:** your monsters get +1 to hit. Power: *Arcane Bolt* (force damage that never
+  misses).
+- **Delver:** more light, more gold, and a sharp eye for traps. Power: *Flash Powder* (blind
+  the foe).
+
+Backgrounds (Herbalist's Apprentice, Merchant's Child, Guild Scholar, Trapper, Grave-Tender)
+add a smaller perk and some starting gear. Each time your Binder Rank rises you pick one of 12
+talents, such as +1 AC for your monsters, cheaper shops, another use of your power, or full
+XP for monsters on the bench. Thessaly can retrain your talents for a fee. Press `c` to see
+your sheet. Saves from before this change ask you to choose a path when you load them.
+
 **The dungeon.** 25 floors across five biomes: Mossy Cellars, Sunken Crypts, Emberforge,
 Feywild Rift and Abyssal Deep. Past floor 25 is the Endless Below. Floors come in four
 layouts (halls, caverns, pillared halls and warrens), weighted by biome, and some are split by
@@ -54,7 +72,7 @@ riddles, rival binders, and lost delvers to rescue.
 
 **Battles.** One monster is active at a time and your party holds up to 6. Each turn, either
 your monster uses a technique or you act as the summoner: bind, use an item, switch, or run.
-Summoner actions resolve first.
+Summoner actions, including your path power, resolve first.
 
 - Attacks roll d20 + proficiency + ability modifier against AC. A natural 20 crits (damage
   dice are doubled).
@@ -120,6 +138,7 @@ deepbound/
     techniques.toml  ~140 techniques
     items.toml       items, vessels, catalysts
     traits.toml      names and text for abilities, traits and field skills
+    summoner.toml    summoner paths, backgrounds and talents
   datafiles.py   loads and checks the data files (a typo stops start-up with file, entry and field)
   core.py        dice, constants, 5e math
   conditions.py  status conditions
@@ -136,6 +155,7 @@ deepbound/
   events.py      dungeon NPCs and features
   town.py        town map, NPCs, shops
   quests.py      contracts
+  summoner.py    loads summoner paths, backgrounds and talents
   game.py        game state, save/load, run flow
   ui.py          curses interface
   bot.py, botplay.py   headless auto-player used for testing (python3 -m deepbound --bot)
@@ -151,6 +171,9 @@ tools/bosssim.py guardian balance simulator
   fields (`ac`, `hit`, `mods`, `resist`, `cond_immune`, `flags`, `rider`...). For a special
   effect, add a class to `abilities.py` registered with `@gear("<id>")`; it gets the same hooks
   as abilities.
+- **A summoner talent or background:** add a table to `data/summoner.toml` using the effect
+  fields listed at the top of that file. A new path also needs a power, written in
+  `Battle.use_power` in `battle.py`.
 - **A technique or item:** add a table to `data/techniques.toml` or `data/items.toml`. Special
   behaviour, through `flags`, goes in `battle.py`.
 - **An ability:** add its name and text under `[abilities.<id>]` in `data/traits.toml`. Then

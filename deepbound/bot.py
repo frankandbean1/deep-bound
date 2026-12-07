@@ -53,6 +53,9 @@ class BotUI:
     def gear_menu(self):
         pass
 
+    def choose_talent(self, opts):
+        return RNG.choice(opts)
+
     def victory(self, first):
         self.out("VICTORY")
 
@@ -85,6 +88,8 @@ class BotUI:
             if vessels and RNG.random() < 0.7:
                 best = max(vessels, key=lambda v: b.bind_dc(v)[0])
                 return ("bind", best)
+        if b.power_left and b.round >= 1 and RNG.random() < 0.25:
+            return ("power",)
         if b.kind == "wild" and RNG.random() < 0.03:
             return ("flee",)
         if RNG.random() < 0.05 and p.count("honey_bait") and b.kind == "wild":

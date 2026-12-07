@@ -1,0 +1,158 @@
+# The summoner: who you are, beyond your monsters.
+#
+# You choose a path and a background when you start. Each time your Binder Rank rises you pick a
+# talent. Their effects add up; these are the effect fields player.py understands:
+#
+#   bind_dc      binding DC                     bind_dc_vs   { CreatureType = N } binding DC vs a type
+#   mon_hit      your monsters' attack rolls     mon_ac       your monsters' AC
+#   mon_saves    your monsters' saving throws    mon_init     your monsters' initiative
+#   heal_pct     healing items heal N% more      gold_pct     N% more gold found
+#   price_pct    shop prices change by N%        xp_pct       your monsters gain N% more XP
+#   bond_pct     bonds grow N% faster            floor_heal_pct  party heals N% of max HP each new floor
+#   light        light radius                    perception   bonus to spotting traps
+#   power_uses   extra uses of your path power each battle
+#   bench_xp     true: monsters that sat out a battle get full XP instead of half
+#
+# kit = items you start with ({ item = count }); gold = extra starting gold.
+
+# ---------------------------------------------------------------- paths
+[paths.sealwright]
+name = "Sealwright"
+desc = "A binder of the old school: chalk, circles and patience. Your seals hold where others crack."
+perks = "+2 binding DC. Starts with 3 Silver Vessels."
+bind_dc = 2
+kit = { silver_vessel = 3 }
+power = "binding_glyph"
+power_name = "Binding Glyph"
+power_desc = "Chalk a glyph under a wild foe: WIS save (DC 10 + your rank) or it is Restrained for up to 2 turns. Either way, +2 binding DC for the rest of the battle."
+
+[paths.beastwarden]
+name = "Beastwarden"
+desc = "You were raised among animals and talk to monsters like old friends. They fight harder for you."
+perks = "Bonds grow 50% faster, and your party recovers 10% HP on each new floor. Starts with 2 Greater Draughts."
+bond_pct = 50
+floor_heal_pct = 10
+kit = { greater_draught = 2 }
+power = "rallying_call"
+power_name = "Rallying Call"
+power_desc = "Your active monster regains a quarter of its max HP and shakes off fear, charm, sleep and daze."
+
+[paths.battlemage]
+name = "Battlemage"
+desc = "You never saw why the monsters should have all the fun. You fight beside them, wand in hand."
+perks = "Your monsters get +1 to hit. Starts with a Focus Elixir."
+mon_hit = 1
+kit = { focus_elixir = 1 }
+power = "arcane_bolt"
+power_name = "Arcane Bolt"
+power_desc = "A bolt of force that never misses: 1d8 per two Binder Ranks (at least 1d8), plus 1d8."
+
+[paths.delver]
+name = "Delver"
+desc = "Maps, ropes, a good lamp and a quick exit. You have walked out of places nobody else came back from."
+perks = "+2 light radius, 25% more gold, and a sharp eye for traps. Starts with a Recall Scroll and 2 Skeleton Keys."
+light = 2
+gold_pct = 25
+perception = 3
+kit = { recall_scroll = 1, skeleton_key = 2 }
+power = "flash_powder"
+power_name = "Flash Powder"
+power_desc = "Hurl a flash of powder: CON save (DC 10 + your rank) or the foe is Blinded for up to 2 turns."
+
+# ---------------------------------------------------------------- backgrounds
+[backgrounds.herbalist]
+name = "Herbalist's Apprentice"
+desc = "You grew up grinding roots for the shrine. You know how to make a draught go further."
+perks = "Healing items heal 25% more. Starts with 3 extra Healing Draughts."
+heal_pct = 25
+kit = { healing_draught = 3 }
+
+[backgrounds.merchant]
+name = "Merchant's Child"
+desc = "You can smell a markup from across the square, and the traders of Lanternfall know it."
+perks = "Shop prices are 10% lower. Starts with 200 extra gold."
+price_pct = -10
+gold = 200
+
+[backgrounds.scholar]
+name = "Guild Scholar"
+desc = "You read every bestiary in the Guild library twice. Your monsters learn from your notes."
+perks = "Your monsters gain 10% more experience. Starts with a Lure Incense."
+xp_pct = 10
+kit = { lure_incense = 1 }
+
+[backgrounds.trapper]
+name = "Trapper"
+desc = "Before vessels, there were snares. You still know how to corner a wild thing."
+perks = "+2 binding DC against Beasts, Plants and Monstrosities. Starts with 3 Honeyed Bait and 2 Binding Nets."
+bind_dc_vs = { Beast = 2, Plant = 2, Monstrosity = 2 }
+kit = { honey_bait = 3, binding_net = 2 }
+
+[backgrounds.gravetender]
+name = "Grave-Tender"
+desc = "You kept the crypts of Lanternfall quiet. The restless dead know your chalk."
+perks = "+2 binding DC against Undead and Fiends. Starts with 2 Dusk Vessels."
+bind_dc_vs = { Undead = 2, Fiend = 2 }
+kit = { dusk_vessel = 2 }
+
+# ---------------------------------------------------------------- talents (one per Binder Rank)
+[talents.steady_hand]
+name = "Steady Hand"
+desc = "+1 binding DC."
+bind_dc = 1
+
+[talents.field_medic]
+name = "Field Medic"
+desc = "Healing items heal 25% more."
+heal_pct = 25
+
+[talents.inspiring_presence]
+name = "Inspiring Presence"
+desc = "Your monsters get +1 to saving throws."
+mon_saves = 1
+
+[talents.drillmaster]
+name = "Drillmaster"
+desc = "Your monsters get +3 initiative."
+mon_init = 3
+
+[talents.ward_caller]
+name = "Ward-Caller"
+desc = "Your monsters get +1 AC."
+mon_ac = 1
+
+[talents.keen_eye]
+name = "Keen Eye"
+desc = "+1 light radius and +3 to spot traps."
+light = 1
+perception = 3
+
+[talents.haggler]
+name = "Haggler"
+desc = "Shop prices are 10% lower."
+price_pct = -10
+
+[talents.treasure_hunter]
+name = "Treasure Hunter"
+desc = "20% more gold from every source."
+gold_pct = 20
+
+[talents.second_wind]
+name = "Second Wind"
+desc = "Use your path power one more time each battle."
+power_uses = 1
+
+[talents.mentor]
+name = "Mentor"
+desc = "Party monsters that sat out a battle still get full experience."
+bench_xp = true
+
+[talents.kindred_spirit]
+name = "Kindred Spirit"
+desc = "Bonds grow 50% faster."
+bond_pct = 50
+
+[talents.camp_craft]
+name = "Camp Craft"
+desc = "Your party recovers 10% HP on each new floor."
+floor_heal_pct = 10

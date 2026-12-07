@@ -269,10 +269,12 @@ class CursesUI:
             dlines = []
             if desc:
                 try:
-                    dlines = self.wrap(desc(sel) or "", w - 4)
+                    text = desc(sel) or ""
+                    dlines = self.wrap(text, w - 4) if text.strip() else []
                 except Exception:
                     dlines = []
-                dlines = dlines[:max(1, H // 3)]
+                # short menus can give their description more room
+                dlines = dlines[:max(1, H // 3, H - 7 - len(options))]
             maxrows = max(3, H - 6 - (len(dlines) + 1 if dlines else 0))
             rows = min(len(options), maxrows)
             h = rows + 2 + (len(dlines) + 1 if dlines else 0)
@@ -1143,7 +1145,7 @@ class CursesUI:
                     lv = m.bond_level
                     if lv + 1 < len(BOND_LEVELS):
                         need = BOND_LEVELS[lv + 1][0]
-                        n = min(10, 10 * m.bond // need)
+                        n = min(10, int(10 * m.bond // need))
                         prog = "{magenta}%s{/}{gray}%s{/} %d/%d to %s" % ("#" * n, "." * (10 - n), m.bond, need,
                                                                        BOND_LEVELS[lv + 1][1])
                     else:
@@ -1286,7 +1288,18 @@ class CursesUI:
     def summoner_screen(self):
         p = self.game.player
         s = p.stats
-        self.dialog("Binder %s" % p.name, "\n".join([
+        from .summoner import PATHS, BACKGROUNDS, TALENTS
+        origin = []
+        if p.path:
+            pd, bd = PATHS[p.path], BACKGROUNDS.get(p.background)
+            origin = ["{cyan}%s{/}%s" % (pd["name"], (" - " + bd["name"]) if bd else ""),
+                      "{gray}%s{/}" % pd["perks"],
+                      "{gray}%s{/}" % bd["perks"] if bd else "",
+                      "Power: {yellow}%s{/} - %s" % (pd["power_name"], pd["power_desc"]),
+                      "Talents: " + (", ".join(TALENTS[t]["name"] for t in p.talents) or "none yet") +
+                      ("  {yellow}(%d to choose){/}" % p.pending_talents() if p.pending_talents() else ""),
+                      ""]
+        self.dialog("Binder %s" % p.name, "\n".join([x for x in origin if x != ""] + ([""] if origin else []) + [
             "Binder Rank {yellow}%d{/} - %s  (binding DC base %d)" % (p.rank(), p.rank_title(), 8 + p.rank()),
             "Gold: %d banked, %d carried" % (p.gold, p.run_gold),
             "Deepest floor: %d    Waystones: %s" % (p.deepest, ", ".join(map(str, p.waystones)) or "none"),
@@ -1451,12 +1464,24 @@ class CursesUI:
             opts = ["Fight", "Bind" if b.kind != "trainer" else "{gray}Bind{/}", "Items", "Party",
                     "Run" if b.kind == "wild" else "{gray}Run{/}", "Inspect"]
             again = b.last_vessel if (b.last_vessel and p.count(b.last_vessel) and b.kind != "trainer") else None
+            extra = []
+            pw = p.power()
+            if pw:
+                extra.append(("power", "%s%s (%d)%s" % ("" if b.power_left else "{gray}", pw[1], b.power_left,
+                                                         "" if b.power_left else "{/}")))
             if again:
-                opts.append("Bind again: %s x%d" % (IT.name(again), p.count(again)))
+                extra.append(("again", "Bind again: %s x%d" % (IT.name(again), p.count(again))))
+            opts += [label for _, label in extra]
             i = self.choose("%s - command?" % b.ally.mon.name, opts, anchor="br", cancel=False,
-                            desc=None, start=6 if again else 0)
-            if i == 6 and again:
-                return ("bind", again)
+                            desc=lambda i: ("{yellow}%s:{/} %s" % (pw[1], pw[2])) if i >= 6 and extra[i - 6][0] == "power"
+                            else "", start=len(opts) - 1 if again else 0)
+            if i is not None and i >= 6:
+                if extra[i - 6][0] == "again":
+                    return ("bind", again)
+                if not b.power_left:
+                    self.flash(b, "You've used your %s this battle." % pw[1])
+                    continue
+                return ("power",)
             if i == 0:
                 a = self.fight_menu(b)
                 if a:
@@ -1661,9 +1686,34 @@ class CursesUI:
                 continue
             return "new"
 
+    def choose_origin(self, name):
+        """Pick a path and a background. Returns (path, background)."""
+        from .summoner import PATHS, BACKGROUNDS
+        paths, bgs = sorted(PATHS), sorted(BACKGROUNDS)
+        while True:
+            i = self.choose("Choose your path, %s" % name, [PATHS[k]["name"] for k in paths], cancel=False,
+                            desc=lambda i: "%s\n\n{green}%s{/}\n\n{yellow}Power - %s:{/} %s" % (
+                                PATHS[paths[i]]["desc"], PATHS[paths[i]]["perks"], PATHS[paths[i]]["power_name"],
+                                PATHS[paths[i]]["power_desc"]))
+            j = self.choose("Choose your background", [BACKGROUNDS[k]["name"] for k in bgs], cancel=False,
+                            desc=lambda j: "%s\n\n{green}%s{/}" % (BACKGROUNDS[bgs[j]]["desc"], BACKGROUNDS[bgs[j]]["perks"]))
+            if self.confirm("%s %s, %s?" % (BACKGROUNDS[bgs[j]]["name"], "turned " + PATHS[paths[i]]["name"],
+                                            "is that you")):
+                return paths[i], bgs[j]
+
+    def choose_talent(self, opts):
+        from .summoner import TALENTS
+        p = self.game.player
+        i = self.choose("Binder Rank %d - choose a talent (%d to pick)" % (p.rank(), p.pending_talents()),
+                        [TALENTS[t]["name"] for t in opts], cancel=False,
+                        desc=lambda i: TALENTS[opts[i]]["desc"] + "\n\n{gray}You gain a talent each time your "
+                                       "Binder Rank rises. Thessaly can help you retrain them.{/}")
+        return opts[i]
+
     def new_game_flow(self):
         g = self.game
         name = self.ask_text("What is your name, binder?", "") or "Wren"
+        path, background = self.choose_origin(name)
         from .monster import generate
         from .game import Game
         previews = {sid: Game.make_starter(sid) for sid in SP.STARTERS}
@@ -1679,7 +1729,7 @@ class CursesUI:
             sid = SP.STARTERS[i]
             if self.confirm("Take the %s?" % SP.get(sid)["name"]):
                 break
-        m = g.new_game(name, sid, previews[sid])
+        m = g.new_game(name, sid, previews[sid], path=path, background=background)
         self.bg_fn = None
         self.dialog("Old Pell", "A fine %s! It's yours. Name it, if you like." % m.name)
         n = self.ask_text("Name your %s (Enter to skip)" % m.sp["name"], "")
@@ -1709,6 +1759,13 @@ class CursesUI:
                     self.game.load()
                     self.bg_fn = None
                     self.log("{yellow}Welcome back, %s.{/}" % self.game.player.name)
+                    p = self.game.player
+                    if not p.path:
+                        self.dialog("Old Pell", "Before you head down again, %s - binders these days walk a path. "
+                                                "Tell me who you are." % p.name)
+                        self.game.set_origin(*self.choose_origin(p.name))
+                        self.game.check_talents()
+                        self.game.save()
                 except Exception as e:
                     self.game = None
                     self.dialog("Error", "Couldn't load the save: %s" % e)
@@ -1748,7 +1805,7 @@ HELP_TEXT = (
     "Floors come in different layouts (halls, caverns, pillared halls, warrens), and some have a\n"
     "condition, shown on the right: Blood Moon, Teeming, Gleaming Vein, Sanctuary and more.\n\n"
     "{yellow}BATTLE{/}  Each turn either your monster uses a technique, or you act as the summoner "
-    "(bind, use an item, switch, run). Summoner actions go first.\n"
+    "(bind, use an item, switch, run, or your path power). Summoner actions go first.\n"
     "Attack: d20 + proficiency + ability mod vs AC. Natural 20 crits (double dice). Natural 1 misses.\n"
     "Saves: d20 + save bonus vs DC (8 + proficiency + ability mod). Many conditions let the target re-save each turn.\n"
     "Advantage = roll 2d20 keep high (prone, restrained, blinded, outlined targets...). Disadvantage = keep low.\n"
@@ -1761,6 +1818,9 @@ HELP_TEXT = (
     "Gleaming and higher-level monsters have more will. Legendaries can refuse failed seals with Legendary Resistance, "
     "so burn it first with control techniques. Thessaly's sigils call a legendary to you.\n"
     "Binding new species raises your Binder Rank.\n\n"
+    "{yellow}YOU{/}  Your path (Sealwright, Beastwarden, Battlemage, Delver) gives a perk and a power you can use "
+    "once per battle from the command menu. Your background adds a smaller perk. Each new Binder Rank brings a "
+    "talent of your choice; Thessaly can retrain them. Press {yellow}c{/} to see yours.\n\n"
     "{yellow}GROWTH{/}  Monsters level to 20, gain Ability Score Improvements at 4/8/12/16/19, learn techniques, "
     "and some ascend (evolve) by level or with a catalyst from Thessaly. Every individual has random aptitudes "
     "(Grade F-S), an ability (rarely a hidden one) and 0-2 traits. Gleaming individuals are stronger and recolored.\n\n"
