@@ -434,8 +434,9 @@ class Game:
         for _ in range(20):
             spot = f.free_spot()
             if spot and spot not in f.visible:
-                mon = DG.floor_wild(f, self.run.get("lure", 0) > 0, self.gleam_odds())
-                f.entities.append(DG.monster_entity(mon, *spot))
+                lure = self.run.get("lure", 0) > 0
+                mon = DG.floor_wild(f, lure, self.gleam_odds())
+                f.entities.append(DG.maybe_pack(f, DG.monster_entity(mon, *spot), lure, self.gleam_odds()))
                 return
 
     def move_monsters(self):
@@ -607,6 +608,9 @@ class Game:
 
     # ================================================================ battles
     def encounter(self, e):
+        if not self.player.first_healthy():
+            self.wipe()
+            return
         if e.kind == "boss":
             kind = "boss"
         else:
@@ -614,14 +618,21 @@ class Game:
         ambush = e.data.get("lurker") or e.data.get("still")
         if e.data.get("lurker"):
             self.ui.log("{red}The chest opens its mouth!{/}")
+        mate = e.data.get("pack")
+        if kind == "wild" and mate is not None and mate.hp > 0 and e.mon.hp > 0:
+            self.fight(Battle(self, [e.mon, mate], kind=kind, double=True), e)
+            return
         self.fight(Battle(self, [e.mon], kind=kind, ambush=bool(ambush)), e)
 
     def trainer_battle(self, e):
+        if not self.player.first_healthy():
+            self.wipe()
+            return "lose"
         d = e.data
         for m in d["team"]:
             m.restore()
         b = Battle(self, d["team"], kind="trainer", trainer=dict(
-            name=d["name"], reward=d["reward"], quote_lose=d.get("quote_lose")))
+            name=d["name"], reward=d["reward"], quote_lose=d.get("quote_lose")), double=d.get("double", False))
         return self.fight(b, e)
 
     def fight(self, b, e=None):
@@ -651,15 +662,18 @@ class Game:
         elif res == "bound":
             if e is not None and e in f.entities:
                 f.entities.remove(e)
-            self.on_bind(b.bound, e)
+        if res in ("win", "bound", "foe_fled"):
+            for m in b.bound_all:
+                self.on_bind(m, e)
+        elif b.bound_all:
+            self.ui.log("{red}In the chaos, the vessel%s you sealed crack%s open and %s slip%s away.{/}" % (
+                ("s", "", "they", "") if len(b.bound_all) > 1 else ("", "s", "it", "s")))
         elif res == "fled":
             if e is not None:
                 e.data["cooldown"] = 6
         elif res == "foe_fled":
             if e is not None and e in f.entities:
                 f.entities.remove(e)
-        for c in (b.ally,):
-            pass
         if res == "lose":
             self.wipe()
             return res

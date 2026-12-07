@@ -110,8 +110,8 @@ def rival(game, e):
     ui = game.ui
     d = e.data
     ui.dialog(d["name"], d["quote"])
-    if d.get("corvin") or ui.confirm("%s challenges you to a binder's duel (%d monsters). Accept?" % (
-            d["name"], len(d["team"]))):
+    if d.get("corvin") or ui.confirm("%s challenges you to a binder's %s (%d monsters). Accept?" % (
+            d["name"], "double battle, two monsters at a time" if d.get("double") else "duel", len(d["team"]))):
         res = game.trainer_battle(e)
         if res == "win" and e in (game.floor.entities if game.floor else []):
             game.floor.entities.remove(e)

@@ -76,11 +76,13 @@ class BotUI:
         p = b.player
         a, f = b.ally, b.foe
         m = a.mon
+        if b.summoner_used:                     # double battles: the other monster already gave way to you
+            return ("tech", b.ai_choose(a, f))
         if m.hp < m.max_hp * 0.3:
             for iid in ("superior_draught", "greater_draught", "healing_draught"):
                 if p.count(iid):
                     return ("item", iid, p.party.index(m))
-            others = [i for i, x in enumerate(p.party) if x.hp > 0 and x is not m]
+            others = [i for i, x in enumerate(p.party) if x.hp > 0 and x is not m and not b.on_field(x)]
             if others and RNG.random() < 0.5:
                 return ("switch", RNG.choice(others))
         if b.kind in ("wild", "boss") and f.mon.hp < f.mon.max_hp * 0.55:
@@ -97,7 +99,7 @@ class BotUI:
         return ("tech", b.ai_choose(a, f))
 
     def choose_switch(self, b, forced):
-        opts = [i for i, x in enumerate(b.player.party) if x.hp > 0]
+        opts = [i for i, x in enumerate(b.player.party) if x.hp > 0 and not b.on_field(x)]
         return RNG.choice(opts)
 
     def choose_asi(self, m):

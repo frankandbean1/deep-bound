@@ -727,12 +727,13 @@ class DragonsHoard(Ability):
 @ability("menacing")
 class Menacing(Ability):
     def on_enter(self, b, c):
-        o = b.other(c)
-        if o.alive:
+        targets = [e for e in b.enemies(c) if e.alive] if b.double else [b.other(c)]
+        if targets and targets[0].alive:
             dc = 8 + c.mon.prof + c.mon.mod("CHA")
             b.msg("%s looms menacingly!" % c.name)
-            if not b.saving_throw(o, "WIS", dc, cond="frightened"):
-                b.apply_cond(o, "frightened", 1, dc, "WIS")
+            for o in targets:
+                if not b.saving_throw(o, "WIS", dc, cond="frightened"):
+                    b.apply_cond(o, "frightened", 1, dc, "WIS")
 
 
 @ability("martyr")

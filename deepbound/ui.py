@@ -11,6 +11,7 @@ from . import items as IT
 from .conditions import CONDITIONS, cond_label, cond_color
 from .traits import TRAITS, ability_name, ability_desc, FIELD_SKILLS
 from .art import portrait
+from .battle import targets_foe, is_area
 from .monster import GRADE_COLOR, BOND_LEVELS
 from . import dungeon as DG
 from . import town as TOWN
@@ -407,7 +408,8 @@ class CursesUI:
 
     def tech_desc(self, m, tid):
         t = TQ.get(tid)
-        return "{cyan}%s{/} - %s\n%s" % (t.name, self.tech_line(m, tid), t.desc)
+        area = " {gray}(Area: in a double battle it hits both foes for 75%.){/}" if is_area(t) else ""
+        return "{cyan}%s{/} - %s\n%s%s" % (t.name, self.tech_line(m, tid), t.desc, area)
 
     # ================================================================ main view
     def draw_main(self):
@@ -613,8 +615,9 @@ class CursesUI:
                 bound = "{green}+{/}" if p.dex(m.sid)["bound"] else " "
                 star = "{yellow}*{/}" if m.gleaming else ""
                 tag = "G" if e.kind == "boss" else RARITY_TAG[m.rarity]
-                self.put_mk(row, x, "{%s}%s{/} %s%s%s Lv%d {%s}[%s]{/}" % (
-                    e.color, e.glyph, bound, nm[:w - 16], star, m.level, RARITY_COLOR[m.rarity], tag), maxw=w)
+                pack = "{cyan}+1{/}" if e.data.get("pack") is not None else ""
+                self.put_mk(row, x, "{%s}%s{/} %s%s%s Lv%d {%s}[%s]{/}%s" % (
+                    e.color, e.glyph, bound, nm[:w - 18], star, m.level, RARITY_COLOR[m.rarity], tag, pack), maxw=w)
                 row += 1
             row += 1
         eff = []
@@ -765,6 +768,11 @@ class CursesUI:
                 note = " {gray}(guardian of this floor){/}" if e.kind == "boss" else (
                     " {green}(you have bound one){/}" if dex["bound"] else " {cyan}(new species!){/}")
                 out.append("{%s}%s{/} - %s%s" % (e.color, nm, ", ".join(bits), note))
+                mate = e.data.get("pack")
+                if mate is not None:
+                    mn = mate.sp["name"] if p.dex(mate.sid)["seen"] else "an unknown monster"
+                    out.append("{cyan}...with a companion:{/} %s, Lv %d%s. {gray}They'll fight you together "
+                               "(a double battle).{/}" % (mn, mate.level, " {yellow}Gleaming!{/}" if mate.gleaming else ""))
             elif e.kind == "chest":
                 out.append("A chest%s." % (" {red}(locked){/}" if e.data.get("locked") else ""))
             elif e.kind == "item":
@@ -1393,6 +1401,8 @@ class CursesUI:
         self.key()
 
     def draw_battle(self, b):
+        if b.double:
+            return self.draw_battle_double(b)
         self.scr.erase()
         H, W = self.size()
         f, a = b.foe, b.ally
@@ -1414,7 +1424,34 @@ class CursesUI:
         p = b.player
         dots = "".join("{green}o{/}" if m.hp > 0 else "{red}x{/}" for m in p.party)
         self.put_mk(13, W - 14, " party %s " % dots)
-        logy = 14
+        self.draw_battle_log(14)
+
+    def draw_battle_double(self, b):
+        """Two foes above, your two monsters below, side by side (no portraits: there isn't room)."""
+        self.scr.erase()
+        H, W = self.size()
+        top = "Rival: %s" % b.trainer["name"] if b.kind == "trainer" else "Wild pack"
+        self.box(0, 0, 7, W, "%s  -  Round %d  -  Double battle" % (top, b.round),
+                 self.A("red" if b.kind != "wild" else "gray"))
+        half = (W - 5) // 2
+        for i, c in enumerate(b.foes):
+            self.draw_combatant(c, 1, 2 + i * (half + 2), half, foe=True, compact=True)
+        if b.kind == "trainer":
+            team = "".join("{green}o{/}" if m.hp > 0 else "{red}x{/}" for m in b.foe_list)
+            self.put_mk(6, W - 18, " team %s " % team, maxw=16)
+        self.box(7, 0, 7, W, "Your side", self.A("gray"))
+        for i, c in enumerate(b.allies):
+            self.draw_combatant(c, 8, 2 + i * (half + 2), half, foe=False, compact=True,
+                                acting=len(b.allies) > 1 and i == b._ai)
+        for y in range(1, 6):
+            self.put(y, 2 + half, "|", self.A("gray"))
+            self.put(y + 7, 2 + half, "|", self.A("gray"))
+        dots = "".join("{green}o{/}" if m.hp > 0 else "{red}x{/}" for m in b.player.party)
+        self.put_mk(13, W - 14, " party %s " % dots)
+        self.draw_battle_log(14)
+
+    def draw_battle_log(self, logy):
+        H, W = self.size()
         logh = H - logy
         self.box(logy, 0, logh, W, None, self.A("gray"))
         lines = []
@@ -1424,14 +1461,21 @@ class CursesUI:
         for i, l in enumerate(lines):
             self.put_mk(logy + 1 + i, 2, l, maxw=W - 4)
 
-    def draw_combatant(self, c, y, x, w, foe):
+    def draw_combatant(self, c, y, x, w, foe, compact=False, acting=False):
         m = c.mon
         p = self.game.player
         star = " {yellow}* Gleaming *{/}" if m.gleaming else ""
         known = p.dex(m.sid)["bound"]
-        self.put_mk(y, x, "%s  Lv %d  {%s}%s{/} %s%s" % (m.label(), m.level, RARITY_COLOR[m.rarity], m.rarity,
-                                                         m.ctype, star), maxw=w)
-        hp = "HP %s %d/%d" % (self.bar(m.hp, m.max_hp, 20), m.hp, m.max_hp)
+        if compact:
+            star = ""                     # the label already carries the Gleaming star
+            mark = "{yellow}>{/} " if acting else ""
+            self.put_mk(y, x, "%s%s  Lv %d {%s}[%s]{/}%s" % (mark, m.label(), m.level, RARITY_COLOR[m.rarity],
+                                                           RARITY_TAG[m.rarity], star), maxw=w)
+            if not c.alive:
+                why = "bound!" if c.gone and m in self.battle_bound() else ("gone" if c.gone else "fainted")
+                self.put_mk(y + 1, x, "{gray}(%s){/}" % why, maxw=w)
+                return
+        hp = "HP %s %d/%d" % (self.bar(m.hp, m.max_hp, 12 if compact else 20), m.hp, m.max_hp)
         if c.temp_hp:
             hp += " {cyan}+%d{/}" % c.temp_hp
         self.put_mk(y + 1, x, hp + "   AC %d%s" % (c.ac(), " {red}(-%d){/}" % c.ac_pen if c.ac_pen else ""), maxw=w)
@@ -1457,12 +1501,39 @@ class CursesUI:
                 info.append("XP %d/%d" % (m.xp, xp_to_next(m.level)))
         self.put_mk(y + 3, x, "   ".join(info), maxw=w)
 
+    def battle_bound(self):
+        return self.battle.bound_all if self.battle is not None else []
+
+    def choose_foe(self, b, title, tid=None):
+        """Double battles: which foe? Returns its index, or None to go back. Skips the question when only one
+        foe is standing."""
+        alive = [i for i, c in enumerate(b.foes) if c.alive]
+        if len(alive) <= 1:
+            return alive[0] if alive else None
+        fi0 = b._fi
+
+        def desc(j):
+            c = b.foes[alive[j]]
+            b._fi = alive[j]
+            s = "%s  HP %d/%d  AC %d" % (c.name, c.mon.hp, c.mon.max_hp, c.ac())
+            if c.st:
+                s += "\n" + " ".join("{%s}%s{/}" % (cond_color(k), cond_label(k)) for k in c.st)
+            if tid:
+                s += self.matchup(b, tid)
+            return s
+        j = self.choose(title, [b.foes[i].name for i in alive], desc=desc, anchor="br",
+                        start=alive.index(fi0) if fi0 in alive else 0)
+        b._fi = alive[j] if j is not None else fi0
+        return alive[j] if j is not None else None
+
     def choose_action(self, b):
         p = b.player
+        spent = b.double and b.summoner_used     # one summoner action per round in a double battle
         while True:
             self.draw_battle(b)
-            opts = ["Fight", "Bind" if b.kind != "trainer" else "{gray}Bind{/}", "Items", "Party",
-                    "Run" if b.kind == "wild" else "{gray}Run{/}", "Inspect"]
+            g = (lambda t: "{gray}%s{/}" % t) if spent else (lambda t: t)
+            opts = ["Fight", g("Bind") if b.kind != "trainer" else "{gray}Bind{/}", g("Items"), g("Party"),
+                    g("Run") if b.kind == "wild" else "{gray}Run{/}", "Inspect"]
             again = b.last_vessel if (b.last_vessel and p.count(b.last_vessel) and b.kind != "trainer") else None
             extra = []
             pw = p.power()
@@ -1471,19 +1542,49 @@ class CursesUI:
                                                          "" if b.power_left else "{/}")))
             if again:
                 extra.append(("again", "Bind again: %s x%d" % (IT.name(again), p.count(again))))
-            opts += [label for _, label in extra]
-            i = self.choose("%s - command?" % b.ally.mon.name, opts, anchor="br", cancel=False,
-                            desc=lambda i: ("{yellow}%s:{/} %s" % (pw[1], pw[2])) if i >= 6 and extra[i - 6][0] == "power"
-                            else "", start=len(opts) - 1 if again else 0)
+            if spent:
+                extra = [(k, "{gray}%s{/}" % strip_markup(label)) for k, label in extra]
+            opts = opts[:6] + [label for _, label in extra]
+
+            def adesc(i):
+                if spent and i in (1, 2, 3, 4) or (spent and i >= 6):
+                    return "{gray}You've already acted as summoner this round. This monster must fight.{/}"
+                if i >= 6 and extra[i - 6][0] == "power":
+                    return "{yellow}%s:{/} %s" % (pw[1], pw[2])
+                return ""
+            title = "%s - command?" % b.ally.mon.name
+            if b.double and len(b.allies) > 1:
+                title = "%s (%s) - command?" % (b.ally.mon.name, "left" if b._ai == 0 else "right")
+            i = self.choose(title, opts, anchor="br", cancel=False, desc=adesc,
+                            start=len(opts) - 1 if (again and not spent) else 0)
+            if spent and (i in (1, 2, 3, 4) or i >= 6):
+                self.flash(b, "You've already acted as summoner this round.")
+                continue
             if i is not None and i >= 6:
                 if extra[i - 6][0] == "again":
-                    return ("bind", again)
+                    fi = self.choose_foe(b, "Bind which?") if b.double else None
+                    if b.double and fi is None:
+                        continue
+                    return ("bind", again, fi) if b.double else ("bind", again)
                 if not b.power_left:
                     self.flash(b, "You've used your %s this battle." % pw[1])
                     continue
+                if b.double and pw[0] in ("binding_glyph", "arcane_bolt", "flash_powder"):
+                    fi = self.choose_foe(b, "%s - at which foe?" % pw[1])
+                    if fi is None:
+                        continue
+                    return ("power", fi)
                 return ("power",)
             if i == 0:
                 a = self.fight_menu(b)
+                if a and b.double:
+                    t = TQ.get(a[1])
+                    if not targets_foe(t) or is_area(t):
+                        return a
+                    fi = self.choose_foe(b, "%s - at which foe?" % t.name, a[1])
+                    if fi is None:
+                        continue
+                    return ("tech", a[1], fi)
                 if a:
                     return a
             elif i == 1:
@@ -1494,6 +1595,11 @@ class CursesUI:
                 if not vs:
                     self.flash(b, "You have no binding vessels!")
                     continue
+                fi = None
+                if b.double:
+                    fi = self.choose_foe(b, "Bind which?")
+                    if fi is None:
+                        continue
                 lens = p.has_key("binders_lens")
 
                 def vdesc(j):
@@ -1515,7 +1621,7 @@ class CursesUI:
                                 desc=vdesc, anchor="br",
                                 start=vs.index(b.last_vessel) if b.last_vessel in vs else 0)
                 if j is not None:
-                    return ("bind", vs[j])
+                    return ("bind", vs[j], fi) if b.double else ("bind", vs[j])
             elif i == 2:
                 its = [v for v in sorted(p.inv) if IT.get(v)["use"] in ("battle", "both")
                        and IT.get(v)["kind"] not in ("vessel", "catalyst", "growth", "tome")]
@@ -1535,6 +1641,11 @@ class CursesUI:
                     return ("item", iid, t)
                 if kind == "cure":
                     return ("item", iid, p.party.index(b.ally.mon))
+                if b.double and iid in ("honey_bait", "binding_net", "sleep_dust", "alchemist_fire"):
+                    fi = self.choose_foe(b, "%s - at which foe?" % IT.name(iid))
+                    if fi is None:
+                        continue
+                    return ("item", iid, None, fi)
                 return ("item", iid, None)
             elif i == 3:
                 k = self.choose_monster("Party", p.party)
@@ -1545,7 +1656,7 @@ class CursesUI:
                 if j == 0:
                     if m.hp <= 0:
                         self.flash(b, "%s has fainted!" % m.name)
-                    elif m is b.ally.mon:
+                    elif m is b.ally.mon or b.on_field(m):
                         self.flash(b, "%s is already fighting!" % m.name)
                     else:
                         return ("switch", k)
@@ -1557,14 +1668,13 @@ class CursesUI:
                     continue
                 return ("flee",)
             elif i == 5:
-                j = self.choose("Inspect", ["Foe: %s" % b.foe.mon.name, "Yours: %s" % b.ally.mon.name,
-                                            "Conditions glossary"])
-                if j == 0:
-                    self.show_monster(b.foe.mon, foe=True)
-                elif j == 1:
-                    self.show_monster(b.ally.mon)
-                elif j == 2:
-                    seen = set(b.foe.st) | set(b.ally.st)
+                cs = [c for c in b.foes if c.alive] + [c for c in b.allies if c.alive]
+                j = self.choose("Inspect", ["%s: %s" % ("Foe" if c.side == "foe" else "Yours", c.mon.name)
+                                            for c in cs] + ["Conditions glossary"])
+                if j is not None and j < len(cs):
+                    self.show_monster(cs[j].mon, foe=cs[j].side == "foe")
+                elif j == len(cs):
+                    seen = set().union(*[set(c.st) for c in cs]) if cs else set()
                     self.dialog("Conditions", "\n".join("{%s}%s{/}: %s" % (cond_color(c), CONDITIONS[c]["label"],
                                                                           CONDITIONS[c]["desc"])
                                                         for c in (sorted(seen) or sorted(CONDITIONS))))
@@ -1621,7 +1731,7 @@ class CursesUI:
         p = b.player
         while True:
             k = self.choose_monster("Choose your next monster!", p.party, cancel=False)
-            if k is not None and p.party[k].hp > 0:
+            if k is not None and p.party[k].hp > 0 and not b.on_field(p.party[k]):
                 return k
 
     def choose_asi(self, m):
@@ -1806,6 +1916,9 @@ HELP_TEXT = (
     "condition, shown on the right: Blood Moon, Teeming, Gleaming Vein, Sanctuary and more.\n\n"
     "{yellow}BATTLE{/}  Each turn either your monster uses a technique, or you act as the summoner "
     "(bind, use an item, switch, run, or your path power). Summoner actions go first.\n"
+    "Double battles (wild pairs marked +1, some rivals): two monsters a side. Each of yours picks a technique "
+    "and a target, or gives its turn to you; one summoner action per round. Area techniques hit both foes "
+    "for 75%.\n"
     "Attack: d20 + proficiency + ability mod vs AC. Natural 20 crits (double dice). Natural 1 misses.\n"
     "Saves: d20 + save bonus vs DC (8 + proficiency + ability mod). Many conditions let the target re-save each turn.\n"
     "Advantage = roll 2d20 keep high (prone, restrained, blinded, outlined targets...). Disadvantage = keep low.\n"

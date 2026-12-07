@@ -74,6 +74,15 @@ riddles, rival binders, and lost delvers to rescue.
 your monster uses a technique or you act as the summoner: bind, use an item, switch, or run.
 Summoner actions, including your path power, resolve first.
 
+**Double battles.** From floor 3, some wild monsters roam in pairs (the sidebar marks them
+`+1`, and look mode names the companion). Half of the rival binders with two or more monsters
+fight two at a time, and Corvin does from floor 13. In a double battle your first two healthy
+monsters fight side by side. Each one picks a technique and a target, or gives up its turn so
+you can act as summoner. You get one summoner action per round. Area techniques (Fireball,
+breath weapons, Thunderwave, Earth Tremor and others) hit both foes for 75% damage each. You can
+bind one of a pair and keep fighting the other. A fainted monster's place is filled from your
+bench, and when the bench is empty the survivor fights on alone.
+
 - Attacks roll d20 + proficiency + ability modifier against AC. A natural 20 crits (damage
   dice are doubled).
 - Save techniques use a DC of 8 + proficiency + ability modifier. Many conditions allow a
@@ -175,7 +184,8 @@ tools/bosssim.py guardian balance simulator
   fields listed at the top of that file. A new path also needs a power, written in
   `Battle.use_power` in `battle.py`.
 - **A technique or item:** add a table to `data/techniques.toml` or `data/items.toml`. Special
-  behaviour, through `flags`, goes in `battle.py`.
+  behaviour, through `flags`, goes in `battle.py`. Give a save technique `flags = ["area"]` to
+  make it hit both foes in a double battle.
 - **An ability:** add its name and text under `[abilities.<id>]` in `data/traits.toml`. Then
   give it behaviour in `abilities.py` by subclassing `Ability`, registering it with
   `@ability("<id>")`, and overriding the hooks it needs, such as `on_enter`,

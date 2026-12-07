@@ -25,8 +25,9 @@ class Entity:
 
     def to_dict(self):
         d = dict(self.data)
-        if isinstance(d.get("mon"), Monster):
-            d["mon"] = d["mon"].to_dict()
+        for k in ("mon", "pack"):
+            if isinstance(d.get(k), Monster):
+                d[k] = d[k].to_dict()
         if "team" in d:
             d["team"] = [m.to_dict() if isinstance(m, Monster) else m for m in d["team"]]
         return dict(kind=self.kind, x=self.x, y=self.y, glyph=self.glyph, color=self.color, data=d,
@@ -35,8 +36,9 @@ class Entity:
     @classmethod
     def from_dict(cls, d):
         data = dict(d["data"])
-        if isinstance(data.get("mon"), dict):
-            data["mon"] = Monster.from_dict(data["mon"])
+        for k in ("mon", "pack"):
+            if isinstance(data.get(k), dict):
+                data[k] = Monster.from_dict(data[k])
         if "team" in data:
             data["team"] = [Monster.from_dict(m) if isinstance(m, dict) else m for m in data["team"]]
         return cls(d["kind"], d["x"], d["y"], d["glyph"], d["color"], data, d["hidden"], d["blocks"])
@@ -233,6 +235,26 @@ def roll_wild(depth, lure=False, gleam_odds=160):
     return generate(sid, lvl, gleam_odds=gleam_odds)
 
 
+PACK_DEPTH = 3             # wild monsters start running in pairs from this floor
+PACK_CHANCE = 0.15
+
+
+def maybe_pack(f, e, lure=False, gleam_odds=160):
+    """Sometimes a wild monster has a companion, and the two fight you together as a double battle.
+    Half the time it's another of its own kind."""
+    m = e.data["mon"]
+    if e.data.get("lurker") or f.depth < PACK_DEPTH:
+        return e
+    if not chance(PACK_CHANCE * (2 if f.has("teeming") else 1)):
+        return e
+    if chance(0.5):
+        mate = generate(m.sid, max(1, m.level + RNG.randint(-1, 1)), gleam_odds=gleam_odds)
+    else:
+        mate = floor_wild(f, lure, gleam_odds)
+    e.data["pack"] = mate
+    return e
+
+
 def monster_entity(mon, x, y):
     from . import abilities as AB
     ambusher = AB.of(mon).ambusher
@@ -327,7 +349,7 @@ def populate(f, depth, game, start_room, stairs_room):
         if not spot:
             continue
         mon = floor_wild(f, lure, gleam_odds)
-        f.entities.append(monster_entity(mon, *spot))
+        f.entities.append(maybe_pack(f, monster_entity(mon, *spot), lure, gleam_odds))
     # loot
     for _ in range(RNG.randint(2, 4) + (3 if f.has("hoard") else 0)):
         spot = f.free_spot()
@@ -416,12 +438,12 @@ def make_rival(depth, x, y, corvin=False):
         team.append(m)
     if corvin:
         name = "Corvin Ashgrave"
-        data = dict(npc="rival", name=name, team=team, reward=60 + depth * 25, corvin=True,
+        data = dict(npc="rival", name=name, team=team, reward=60 + depth * 25, corvin=True, double=depth >= 13,
                     quote="So you're still crawling around down here? Let's see what you've bound.",
                     quote_lose="Tch. Lucky dice. I'll be waiting deeper down.")
         return Entity("npc", x, y, "@", "red", data)
     name = RNG.choice(RIVAL_NAMES)
-    data = dict(npc="rival", name=name, team=team, reward=30 + depth * 15,
+    data = dict(npc="rival", name=name, team=team, reward=30 + depth * 15, double=len(team) >= 2 and chance(0.5),
                 quote=RNG.choice(["A fellow binder! Show me your circle-work!",
                                   "These depths are mine. Prove you deserve them.",
                                   "I've been itching for a real fight. Draw your chalk!"]),

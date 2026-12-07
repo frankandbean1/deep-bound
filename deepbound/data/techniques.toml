@@ -634,6 +634,7 @@ dtype = "fire"
 uses = 3
 save = "DEX"
 half = true
+flags = ["area"]
 desc = "A fan of flame."
 
 [fireball]
@@ -645,6 +646,7 @@ dtype = "fire"
 uses = 1
 save = "DEX"
 half = true
+flags = ["area"]
 desc = "A roaring explosion."
 
 [lightning_bolt]
@@ -669,6 +671,7 @@ save = "CON"
 half = true
 cond = "prone"
 dur = 1
+flags = ["area"]
 desc = "A wave of force; failed save also knocks prone."
 
 [shatter]
@@ -680,7 +683,7 @@ dtype = "thunder"
 uses = 2
 save = "CON"
 half = true
-flags = ["construct_disadv"]
+flags = ["area", "construct_disadv"]
 desc = "A painful ringing. Constructs and Elementals save with disadvantage."
 
 [moonbeam]
@@ -704,6 +707,7 @@ uses = 1
 save = "CON"
 half = true
 cond = "blinded"
+flags = ["area"]
 desc = "Blinding sunlight; failed save also blinds."
 
 [earth_tremor]
@@ -717,6 +721,7 @@ save = "DEX"
 half = true
 cond = "prone"
 dur = 1
+flags = ["area"]
 desc = "The ground heaves; failed save also knocks prone."
 
 [boulder_crash]
@@ -730,6 +735,7 @@ save = "DEX"
 half = true
 cond = "prone"
 dur = 1
+flags = ["area"]
 desc = "Brings the ceiling down."
 
 [keening_wail]
@@ -742,6 +748,7 @@ uses = 1
 save = "CON"
 half = true
 cond = "frightened"
+flags = ["area"]
 desc = "A soul-rending scream; failed save also frightens."
 
 [mind_blast]
@@ -755,6 +762,7 @@ save = "INT"
 half = true
 cond = "stunned"
 dur = 1
+flags = ["area"]
 desc = "A psychic shockwave; failed save also stuns. Recharge 5-6."
 
 [nightmare]
@@ -800,6 +808,7 @@ uses = 1
 save = "STR"
 half = true
 cond = "restrained"
+flags = ["area"]
 desc = "The world becomes thorns."
 
 [volatile_burst]
@@ -811,7 +820,7 @@ dtype = "fire"
 uses = 1
 save = "DEX"
 half = true
-flags = ["explode"]
+flags = ["area", "explode"]
 desc = "Explodes violently. The user faints afterward."
 
 [soot_cloud]
@@ -833,6 +842,7 @@ dtype = "fire"
 recharge = 5
 save = "DEX"
 half = true
+flags = ["area"]
 desc = "Exhales fire. Recharge 5-6."
 
 [frost_breath]
@@ -845,6 +855,7 @@ recharge = 5
 save = "CON"
 half = true
 cond = "slowed"
+flags = ["area"]
 desc = "Exhales a freezing blast; failed save also slows. Recharge 5-6."
 
 [lightning_breath]
@@ -856,6 +867,7 @@ dtype = "lightning"
 recharge = 5
 save = "DEX"
 half = true
+flags = ["area"]
 desc = "Exhales lightning. Recharge 5-6."
 
 [poison_breath]
@@ -868,6 +880,7 @@ recharge = 5
 save = "CON"
 half = true
 cond = "poisoned"
+flags = ["area"]
 desc = "Exhales toxic gas. Recharge 5-6."
 
 [necrotic_breath]
@@ -881,6 +894,7 @@ save = "DEX"
 half = true
 cond = "withered"
 dur = 1
+flags = ["area"]
 desc = "Exhales shadow; failed save also prevents healing. Recharge 5-6."
 
 [sun_breath]
@@ -894,6 +908,7 @@ save = "DEX"
 half = true
 cond = "blinded"
 dur = 1
+flags = ["area"]
 desc = "Exhales sunlight. Recharge 5-6."
 
 [euphoria_breath]
@@ -903,6 +918,7 @@ stat = "CHA"
 recharge = 5
 save = "WIS"
 cond = "dazed"
+flags = ["area"]
 desc = "A puff of giddy gas; failed save leaves the target dazed. Recharge 5-6."
 
 # ---------------------------------------------------------------- control
@@ -959,6 +975,7 @@ stat = "CHA"
 uses = 3
 save = "WIS"
 cond = "frightened"
+flags = ["area"]
 desc = "A bone-chilling howl."
 
 [charm]
@@ -997,6 +1014,7 @@ uses = 1
 save = "WIS"
 cond = "dazed"
 dur = 3
+flags = ["area"]
 desc = "Swirling colors. Failed save: dazed until damaged."
 
 [stinking_cloud]
@@ -1007,7 +1025,7 @@ uses = 2
 save = "CON"
 cond = "stunned"
 dur = 1
-flags = ["and_poison"]
+flags = ["area", "and_poison"]
 desc = "Nauseating gas: failed save poisons and stuns for a turn."
 
 [petrify_gaze]
@@ -1048,6 +1066,7 @@ uses = 1
 save = "WIS"
 cond = "frightened"
 dur = 3
+flags = ["area"]
 desc = "An overwhelming, terrifying aura."
 
 [maddening_gibber]
@@ -1315,6 +1334,7 @@ dtype = "poison"
 uses = 3
 save = "CON"
 cond = "confused"
+flags = ["area"]
 desc = "A golden cloud; failed save confuses."
 
 [rot_spores]
@@ -1351,6 +1371,7 @@ save = "CON"
 half = true
 cond = "stunned"
 dur = 1
+flags = ["area"]
 desc = "A scream that stops hearts; failed save also stuns."
 
 [turn_undead]
@@ -1376,7 +1397,7 @@ dtype = "force"
 recharge = 5
 save = "DEX"
 half = true
-flags = ["avarice"]
+flags = ["area", "avarice"]
 desc = "A blast of molten coin. +1d6 per tier for each point of Dragon's Hoard. Recharge 5-6."
 
 [voodoo_link]

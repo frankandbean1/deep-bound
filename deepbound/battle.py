@@ -43,6 +43,9 @@ class Combatant:
         self.rallied = False        # bond perks, once per battle
         self.steadfast_used = False
         self.boost = {}             # the summoner's bonuses to its own monsters: hit, ac, saves, init
+        self.gone = False           # left the field without fainting (bound or fled, in a double battle)
+        self.facing = None          # the opponent it last targeted (double battles)
+        self.last_hit_by = None
 
     @property
     def name(self):
@@ -50,7 +53,7 @@ class Combatant:
 
     @property
     def alive(self):
-        return self.mon.hp > 0
+        return self.mon.hp > 0 and not self.gone
 
     def has(self, s):
         return s in self.st
@@ -76,17 +79,32 @@ class Combatant:
         return [s for s in self.st if CONDITIONS.get(s, {}).get("bad")]
 
 
-class Battle:
-    """kind: 'wild', 'boss' or 'trainer'."""
+# techniques that act on the user rather than a foe, and save techniques that sweep every foe
+SELF_SPECIAL = {"hibernate", "purify", "second_wind", "lay_hands", "timeshift", "mitosis"}
+AREA_SPREAD = 0.75          # an area technique that catches two foes deals 75% to each
 
-    def __init__(self, game, foes, kind="wild", trainer=None, ambush=False):
+
+def targets_foe(t):
+    if t.kind in ("heal", "temphp", "buff"):
+        return False
+    return not (t.kind == "special" and SELF_SPECIAL & set(t.flags))
+
+
+def is_area(t):
+    return t.kind == "save" and "area" in t.flags
+
+
+class Battle:
+    """kind: 'wild', 'boss' or 'trainer'. double=True puts two monsters on each side."""
+
+    def __init__(self, game, foes, kind="wild", trainer=None, ambush=False, double=False):
         self.game = game
         self.player = game.player
         self.ui = game.ui
         self.kind = kind
         self.trainer = trainer      # dict(name, title, reward)
         self.foe_list = list(foes)
-        self.foe_idx = 0
+        self.double = bool(double) and len(self.foe_list) >= 2
         self.round = 0
         self.result = None
         self.log = []
@@ -100,6 +118,10 @@ class Battle:
         self.martyr = {}
         self.linking = False
         self.last_vessel = None
+        self.bound_all = []         # every monster bound this battle (a double battle can bind two)
+        self.spread = 1.0
+        self.summoner_used = False  # double battles: one summoner action per round
+        self._ai = self._fi = 0     # which of your monsters is acting, and which foe the summoner targets
         fl = game.floor if game.mode == "dungeon" else None
         self.blood_moon = bool(fl is not None and fl.has("blood_moon"))
         if self.blood_moon:
@@ -111,9 +133,59 @@ class Battle:
         pw = p.power()
         self.power_left = (1 + p.perk("power_uses")) if pw else 0
         self.glyph = 0              # Binding Glyph bonus to binding DC
-        self.ally = self.ally_combatant(lead)
-        self.foe = Combatant(self.foe_list[0], "foe")
-        self.participants.add(lead.uid)
+        leads = [lead]
+        if self.double:
+            second = next((m for m in p.party if m.hp > 0 and m is not lead), None)
+            if second is not None:
+                leads.append(second)
+        self.allies = [self.ally_combatant(m) for m in leads]
+        self.foes = [Combatant(m, "foe") for m in self.foe_list[:2 if self.double else 1]]
+        for m in leads:
+            self.participants.add(m.uid)
+
+    # the acting monster on your side, and the foe your summoner actions aim at
+    @property
+    def ally(self):
+        return self.allies[min(self._ai, len(self.allies) - 1)]
+
+    @ally.setter
+    def ally(self, c):
+        self.allies[min(self._ai, len(self.allies) - 1)] = c
+
+    @property
+    def foe(self):
+        return self.foes[min(self._fi, len(self.foes) - 1)]
+
+    @foe.setter
+    def foe(self, c):
+        self.foes[min(self._fi, len(self.foes) - 1)] = c
+
+    def enemies(self, c):
+        return self.foes if c.side == "ally" else self.allies
+
+    def combatant_of(self, m):
+        for c in self.allies + self.foes:
+            if c.mon is m:
+                return c
+        return None
+
+    def on_field(self, m):
+        return any(c.mon is m and c.alive for c in self.allies)
+
+    def focus_alive_foe(self):
+        """Point summoner actions at a foe that is still standing."""
+        if not self.foe.alive:
+            for i, c in enumerate(self.foes):
+                if c.alive:
+                    self._fi = i
+                    return
+
+    def reserve(self):
+        """A rival's monsters that haven't been sent out yet."""
+        if self.kind != "trainer":
+            return []
+        out = [c.mon for c in self.foes]
+        return [m for m in self.foe_list if m.hp > 0 and not any(m is x for x in out)]
 
     def ally_combatant(self, m):
         c = Combatant(m, "ally")
@@ -129,10 +201,59 @@ class Battle:
         self.ui.battle_pause(self)
 
     def other(self, c):
-        return self.foe if c is self.ally else self.ally
+        """The opponent c is facing: the one it last targeted, or the first still standing."""
+        es = self.enemies(c)
+        f = c.facing
+        if f is not None and f.alive and any(f is e for e in es):
+            return f
+        for e in es:
+            if e.alive:
+                return e
+        return es[0]
 
     # ------------------------------------------------------------------ main loop
     def run(self):
+        if self.double:
+            self.run_intro_double()
+        else:
+            self.run_intro()
+        while self.result is None:
+            self.round += 1
+            if self.double:
+                self.play_round_double()
+            else:
+                self.play_round()
+            if self.result is None and self.round >= 40:
+                if self.kind == "wild":
+                    self.msg("%s loses interest and slinks away." % self.foe.name)
+                    self.result = "foe_fled"
+                else:
+                    self.msg("Both sides are exhausted. %s calls it a draw." % (
+                        self.trainer["name"] if self.trainer else "The guardian"))
+                    self.result = "fled"
+        return self.result
+
+    def run_intro_double(self):
+        fs = [c.mon for c in self.foes]
+        names = " and ".join("%s (Lv %d)" % (m.label(), m.level) for m in fs)
+        if self.kind == "trainer":
+            self.msg("{yellow}%s{/} wants to battle!" % self.trainer["name"])
+            self.msg("%s sends out %s! {cyan}It's a double battle!{/}" % (self.trainer["name"], names))
+        else:
+            self.msg("A pack of wild monsters! %s {cyan}come at you together!{/}" % names)
+            for m in fs:
+                if m.gleaming:
+                    self.msg("{yellow}* %s is Gleaming! Its hide glitters with strange light. *{/}" % m.label())
+        for m in fs:
+            self.game.see(m)
+        self.msg("Go, %s!" % " and ".join(c.name for c in self.allies))
+        if len(self.allies) < 2:
+            self.msg("{gray}(You have only one monster able to fight.){/}")
+        for c in self.allies + self.foes:
+            self.enter(c, first=True)
+        self.pause()
+
+    def run_intro(self):
         f = self.foe.mon
         if self.kind == "trainer":
             self.msg("{yellow}%s{/} wants to battle!" % self.trainer["name"])
@@ -156,18 +277,6 @@ class Battle:
                 self.foe.ambush = True
                 self.msg("{red}It was lying in wait! %s gets the jump on you!{/}" % self.foe.name)
         self.pause()
-        while self.result is None:
-            self.round += 1
-            self.play_round()
-            if self.result is None and self.round >= 40:
-                if self.kind == "wild":
-                    self.msg("%s loses interest and slinks away." % self.foe.name)
-                    self.result = "foe_fled"
-                else:
-                    self.msg("Both sides are exhausted. %s calls it a draw." % (
-                        self.trainer["name"] if self.trainer else "The guardian"))
-                    self.result = "fled"
-        return self.result
 
     def enter(self, c, first=False):
         c.init = d20()[0] + c.mon.init_bonus + c.boost.get("init", 0)
@@ -223,6 +332,106 @@ class Battle:
                 return
         # a monster switched in by a faint doesn't act this round
 
+    def play_round_double(self):
+        """Each of your monsters picks a technique, or you act as summoner instead of one of them (once per
+        round). Then everyone acts in speed order."""
+        if self.round == self.FRENZY_ROUND:
+            self.msg("{red}The fight drags on and both sides grow desperate!{/} "
+                     "{gray}(All damage +15% per round from now on.){/}")
+        plans = []
+        self.summoner_used = False
+        for i in range(len(self.allies)):
+            a = self.allies[i]
+            if not a.alive or not any(f.alive for f in self.foes):
+                continue
+            self._ai = i
+            self.focus_alive_foe()
+            act = self.game.controller.choose_action(self)
+            if act[0] != "tech" and self.summoner_used:
+                act = ("tech", self.ai_choose(a, self.foe))
+            if act[0] == "tech":
+                tgt = self.foes[act[2]] if len(act) > 2 and act[2] is not None else None
+                plans.append((a, act[1], tgt))
+            else:
+                self.summoner_used = True
+                self.summoner_action(act)
+                if self.result:
+                    return
+        for f in self.foes:
+            if f.alive:
+                tid, tgt = self.ai_pick(f)
+                plans.append((f, tid, tgt))
+        if self.kind == "wild":
+            for f in self.foes:
+                if f.alive and f.mon.has("skittish") and chance(0.4) and \
+                        not any(f.has(c) for c in INCAP | {"restrained"}):
+                    self.msg("%s bolts for the shadows!" % f.name)
+                    f.gone = f.handled = True
+            if self.field_cleared():
+                return
+        plans.sort(key=lambda p: self.speed_key(p[0], p[1]), reverse=True)
+        for c, tid, tgt in plans:
+            if self.result or not c.alive:
+                continue
+            t = TQ.get(tid)
+            es = [e for e in self.enemies(c) if e.alive]
+            if not es:
+                continue
+            if tgt is None or not tgt.alive or not any(tgt is e for e in es):
+                tgt = self.best_target(c, t) if targets_foe(t) else self.other(c)
+            if c.side == "ally":
+                self._ai = self.allies.index(c)
+            self.take_turn(c, tgt, tid)
+            self.check_faints()
+            self.pause()
+            if self.result:
+                return
+
+    def field_cleared(self):
+        """Double battles: end the fight once no foe is left standing (fainted, bound or fled)."""
+        if any(f.alive for f in self.foes) or self.reserve():
+            return False
+        if self.defeated:
+            self.result = "win"
+        elif self.bound_all:
+            self.result = "bound"
+        else:
+            self.result = "foe_fled"
+        return True
+
+    def best_target(self, c, t):
+        es = [e for e in self.enemies(c) if e.alive]
+        if len(es) <= 1:
+            return es[0] if es else self.other(c)
+        return max(es, key=lambda e: (self.score_tech(c, e, t), -e.mon.hp))
+
+    def ai_pick(self, me):
+        """(technique id, target) for a monster in a double battle."""
+        es = [e for e in self.enemies(me) if e.alive]
+        if len(es) <= 1:
+            tgt = es[0] if es else self.other(me)
+            return self.ai_choose(me, tgt), tgt
+        m = me.mon
+        best, best_s = None, -1e9
+        options = [t for t in m.techs if m.has_uses(t)] + ["struggle"]
+        for tid in options:
+            t = TQ.get(tid)
+            if me.has("goaded") and not t.damaging:
+                continue
+            if is_area(t):
+                cands = [(sum(self.score_tech(me, e, t) for e in es) * AREA_SPREAD, es[0])]
+            elif targets_foe(t):
+                cands = [(self.score_tech(me, e, t), e) for e in es]
+            else:
+                cands = [(self.score_tech(me, es[0], t), es[0])]
+            for sc, e in cands:
+                sc *= 0.8 + 0.4 * RNG.random()
+                if tid == "struggle":
+                    sc = min(sc, 0.5)
+                if sc > best_s:
+                    best, best_s = (tid, e), sc
+        return best or (options[0], es[0])
+
     def speed_key(self, c, tid):
         prio = TQ.get(tid).prio if tid else -5
         hasted = 1 if c.has("hasted") else 0
@@ -234,6 +443,9 @@ class Battle:
     def summoner_action(self, act):
         kind = act[0]
         p = self.player
+        fi = {"bind": 2, "power": 1, "item": 3}.get(kind)
+        if self.double and fi is not None and len(act) > fi and act[fi] is not None:
+            self._fi = act[fi]
         if kind == "bind":
             self.attempt_bind(act[1])
         elif kind == "switch":
@@ -309,9 +521,11 @@ class Battle:
         f = self.foe
         if it["kind"] in ("heal", "revive", "cure", "restore"):
             m = p.party[target_idx] if target_idx is not None else self.ally.mon
-            c = self.ally if m is self.ally.mon else None
+            c = next((x for x in self.allies if x.mon is m), None)
             self.msg("You use a %s on %s." % (it["name"], m.label()))
             self.game.apply_item(m, iid, combatant=c, log=self.msg)
+            if c is not None and c.alive:
+                c.handled = False       # revived where it fell (double battles)
         elif iid == "honey_bait":
             if self.kind == "trainer":
                 self.msg("The rival binder's monster ignores your bait.")
@@ -477,7 +691,14 @@ class Battle:
                 f.mon.bond = max(f.mon.bond, 15)
                 self.msg("The Heart Vessel glows warmly. %s will grow faster with you, and already trusts you a little." % f.name)
             self.bound = f.mon
-            self.result = "bound"
+            self.bound_all.append(f.mon)
+            if self.double:
+                f.gone = f.handled = True
+                if not self.field_cleared():
+                    self.msg("{gray}(The vessel is safe in your pack. The fight goes on!){/}")
+                    self.focus_alive_foe()
+            else:
+                self.result = "bound"
             self.pause()
         else:
             self.msg("{red}%s breaks free!{/}" % f.name)
@@ -488,6 +709,8 @@ class Battle:
     # ------------------------------------------------------------------ turns
     def take_turn(self, actor, target, tid):
         actor.turns += 1
+        if target is not None and target.side != actor.side:
+            actor.facing = target
         for s in START_OF_TURN_EXPIRE:
             actor.st.pop(s, None)
         actor.blink_broken = False
@@ -580,7 +803,10 @@ class Battle:
             tech = TQ.get(copy)
         else:
             self.consume(m, tech)
-            self.msg("%s uses {cyan}%s{/}!" % (user.name, tech.name))
+            if self.double and targets_foe(tech) and not is_area(tech) and target.side != user.side:
+                self.msg("%s uses {cyan}%s{/} on %s!" % (user.name, tech.name, target.name))
+            else:
+                self.msg("%s uses {cyan}%s{/}!" % (user.name, tech.name))
         user.last_tech = tech.id
         if target is not user and target.alive and AB.of(target.mon).reflects(self, target, user, tech):
             target = user
@@ -590,7 +816,17 @@ class Battle:
         elif k == "auto":
             self.do_auto(user, target, tech)
         elif k == "save":
-            self.do_save_tech(user, target, tech)
+            sweep = [e for e in self.enemies(user) if e.alive] if (self.double and is_area(tech)
+                                                                     and target.side != user.side) else []
+            if len(sweep) > 1:
+                self.msg("  {gray}It sweeps over both foes!{/}")
+                self.spread = AREA_SPREAD
+                for e in sweep:
+                    if e.alive:
+                        self.do_save_tech(user, e, tech)
+                self.spread = 1.0
+            else:
+                self.do_save_tech(user, target, tech)
         elif k == "heal":
             amt = roll_dice(tech.dice, m.tier) + m.mod(tech.stat)
             self.heal(user, amt, "is healed")
@@ -667,7 +903,8 @@ class Battle:
             rolls.append(r2)
             r = r2
         if r == 20:
-            opp = self.foe if m is self.ally.mon else (self.ally if m is self.foe.mon else None)
+            c = self.combatant_of(m)
+            opp = self.other(c) if c is not None else None
             if opp is not None and opp.alive and AB.of(opp.mon).jinx:
                 r = d20()[0]
                 rolls.append(r)
@@ -1018,6 +1255,10 @@ class Battle:
             return 0
         if self.round >= self.FRENZY_ROUND and not self.linking:
             amount = int(round(amount * self.frenzy_mult()))
+        if self.spread != 1.0 and not self.linking:
+            amount = max(1, int(round(amount * self.spread)))
+        if src is not None:
+            tgt.last_hit_by = src
         m = tgt.mon
         hook = AB.of(m)
         if dtype in m.immunes:
@@ -1079,46 +1320,56 @@ class Battle:
         guard = 0
         while not self.result and guard < 20:
             guard += 1
-            for c in (self.foe, self.ally):
+            for c in self.foes + self.allies:
                 if not c.alive and not c.handled:
                     c.handled = True
                     self.msg("{red}%s faints!{/}" % c.name)
                     o = self.other(c)
                     AB.of(c.mon).on_faint(self, c, o)
-                    if c is self.foe:
-                        self.foe_fainted()
+                    if c.side == "foe":
+                        self.foe_fainted(c)
                     else:
                         if o.alive:
                             o.mon.kills += 1
-                        self.ally_fainted()
+                        self.ally_fainted(c)
                     break
             else:
                 return
 
-    def foe_fainted(self):
-        f = self.foe.mon
+    def foe_fainted(self, c=None):
+        c = c or self.foe
+        f = c.mon
         self.defeated.append(f)
-        if self.ally.alive:
-            self.ally.mon.kills += 1
+        k = self.other(c)
+        if self.double and c.last_hit_by is not None and c.last_hit_by.alive and \
+                any(c.last_hit_by is a for a in self.allies):
+            k = c.last_hit_by
+        if k.alive:
+            k.mon.kills += 1
         self.game.on_defeat(f, self)
         self.award_xp(f)
-        if self.ally.alive:
-            AB.of(self.ally.mon).on_foe_defeated(self, self.ally)
+        if k.alive:
+            AB.of(k.mon).on_foe_defeated(self, k)
         gold = RARITY_GOLD[f.rarity] * (2 + self.game.floor_no) // 2 + roll(1, 6)
         if f.has("skittish"):
             gold += 40 * (1 + self.game.floor_no // 2)
         if self.kind == "wild" or self.kind == "boss":
             self.gold_won += gold
             self.msg("You find {yellow}%d gold{/} among the remains." % gold)
-        if self.kind == "trainer" and self.foe_idx + 1 < len(self.foe_list):
-            self.foe_idx += 1
-            nf = self.foe_list[self.foe_idx]
+        nxt = self.reserve()
+        if nxt:
+            nf = nxt[0]
             self.pause()
-            self.foe = Combatant(nf, "foe")
+            nc = Combatant(nf, "foe")
+            self.foes[next(i for i, x in enumerate(self.foes) if x is c)] = nc
             self.msg("%s sends out %s (Lv %d)!" % (self.trainer["name"], nf.label(), nf.level))
             self.game.see(nf)
-            self.enter(self.foe)
+            self.enter(nc)
             return
+        if any(x.alive for x in self.foes):
+            return                      # a double battle goes on against the other foe
+        if not any(m.hp > 0 for m in self.player.party):
+            return                      # both sides fell at once (a self-destruct): your faint decides it
         if self.kind == "trainer":
             g = self.trainer.get("reward", 100)
             self.gold_won += g
@@ -1127,13 +1378,17 @@ class Battle:
                 self.msg('%s: "%s"' % (self.trainer["name"], self.trainer["quote_lose"]))
         self.result = "win"
 
-    def ally_fainted(self):
+    def ally_fainted(self, c=None):
         p = self.player
         if not any(m.hp > 0 for m in p.party):
             self.msg("{red}Your whole party has fallen...{/}")
             self.pause()
             self.result = "lose"
             return
+        if c is not None:
+            self._ai = next(i for i, x in enumerate(self.allies) if x is c)
+        if self.double and not any(m.hp > 0 and not self.on_field(m) for m in p.party):
+            return                      # nobody left on the bench: fight on with one
         self.pause()
         idx = self.game.controller.choose_switch(self, forced=True)
         new = p.party[idx]
