@@ -14,6 +14,7 @@ from .conditions import CONDITIONS
 
 REGISTRY = {}
 GEAR = {}          # gear item id -> behaviour, for gear with a special effect
+BOND = {}          # bond level -> behaviour (the perks that need hooks)
 
 
 def ability(aid):
@@ -263,14 +264,21 @@ _COMBINED = {}
 
 
 def of(m):
-    """The behaviour of a monster's ability, together with its gear's if that does anything."""
+    """The behaviour of a monster: its ability, plus its gear and its bond with you where those
+    do anything in battle. Hooks run in that order."""
     a = REGISTRY.get(m.ability, NONE)
     g = GEAR.get(getattr(m, "gear", ""))
-    if g is None:
+    bl = m.bond_level if hasattr(m, "bond") else 0
+    bd = BOND.get(bl)
+    if g is None and bd is None:
         return a
-    key = (m.ability, m.gear)
+    key = (m.ability, m.gear if g else "", bl if bd else 0)
     if key not in _COMBINED:
-        _COMBINED[key] = Combined(a, g)
+        x = a
+        for part in (g, bd):
+            if part is not None:
+                x = Combined(x, part)
+        _COMBINED[key] = x
     return _COMBINED[key]
 
 
@@ -821,6 +829,32 @@ class PeriaptOfClosure(Ability):
             tgt.periapt_used = True
             tgt.mon.hp = 1
             b.msg("  {green}%s's periapt flares - the wound closes! (1 HP){/}" % tgt.name)
+
+
+# ---------------------------------------------------------------- bond perks
+class BondPerks(Ability):
+    """Trusting (2): rally once per battle. Loyal (3) and up: also refuse to fall once."""
+
+    def __init__(self, level):
+        self.level = level
+
+    def turn_start(self, b, c):
+        m = c.mon
+        if not c.rallied and 0 < m.hp and m.hp * 4 < m.max_hp:
+            c.rallied = True
+            b.msg("{green}%s hears your voice and rallies!{/}" % c.name)
+            b.heal(c, roll(m.tier, 6), "regains")
+
+    def survive(self, b, tgt, amount, dtype):
+        if self.level >= 3 and not tgt.steadfast_used:
+            tgt.steadfast_used = True
+            tgt.mon.hp = 1
+            b.msg("  {green}%s won't let you down! It stays standing. (1 HP){/}" % tgt.name)
+
+
+for _lv in (2, 3, 4):
+    BOND[_lv] = BondPerks(_lv)
+    BOND[_lv].id = "bond%d" % _lv
 
 
 def _name(aid):

@@ -95,6 +95,12 @@ Displacer Cloak, a Periapt of Closure (survive one knockout), a Mending Ring and
 Torc. Fit gear from the party screen (`p`, then Gear), at Garrick's, or at the Menagerie.
 Gear stays on a monster in the vault.
 
+**Bonds.** Every monster that fights beside you, and every floor you go down together,
+deepens its bond with you. Bonds climb from Wary to Familiar (+1 to saves, more XP), Trusting
+(rallies once per battle when badly hurt), Loyal (refuses to fall once per battle) and
+Soulbound (+1 AC and to hit). Monsters bound with a Heart Vessel start out Familiar. Check a
+bond on the monster's sheet.
+
 **Death.** If your whole party faints, you lose the party, your items and the gold you were
 carrying. The Menagerie vault, your stash and banked gold stay safe, and the Guild can
 recover lost monsters for a fee. Waystones on floors 5, 10, 15 and 20 let later runs start

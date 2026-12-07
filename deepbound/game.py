@@ -172,6 +172,10 @@ class Game:
         self.pos = self.floor.start
         if depth > p.deepest:
             p.deepest = depth
+        if depth > 1:
+            for m in p.party:
+                if m.hp > 0:
+                    self.bond_gain(m, self.BOND_PER_FLOOR)
         name, color = SP.biome_for(depth)
         self.ui.log("{%s}Floor %d - %s{/}" % (color, depth, name))
         if self.field_active("cartographer"):
@@ -613,8 +617,22 @@ class Game:
         if res == "lose":
             self.wipe()
             return res
+        for m in p.party:
+            if m.uid in b.participants:
+                self.bond_gain(m, 2 if res in ("win", "bound") and m.hp > 0 else 1)
         self.growth_all()
         return res
+
+    BOND_PER_FLOOR = 1
+
+    def bond_gain(self, m, n):
+        """Add bond points; announce a new bond level."""
+        from .monster import BOND_LEVELS
+        before = m.bond_level
+        m.bond += n
+        if m.bond_level > before:
+            need, name, perk = BOND_LEVELS[m.bond_level]
+            self.ui.dialog("Bond", "{magenta}Your bond with %s deepens: %s!{/}\n\n%s" % (m.name, name, perk))
 
     def equip(self, m, iid):
         """Give m a piece of gear from the pack; whatever it held goes back in the pack."""

@@ -11,7 +11,7 @@ from . import items as IT
 from .conditions import CONDITIONS, cond_label, cond_color
 from .traits import TRAITS, ability_name, ability_desc, FIELD_SKILLS
 from .art import portrait
-from .monster import GRADE_COLOR
+from .monster import GRADE_COLOR, BOND_LEVELS
 from . import dungeon as DG
 from . import town as TOWN
 
@@ -879,6 +879,8 @@ class CursesUI:
         fld = (" | Field: %s" % FIELD_SKILLS[m.field][0]) if m.field else ""
         tr = ", ".join(TRAITS[t]["name"] for t in m.traits) or "no traits"
         gear = " | Gear: %s" % IT.name(m.gear) if m.gear else ""
+        if m.bond_level:
+            gear += " | Bond: %s" % m.bond_name
         return "{%s}%s{/} %s | AC %d | Grade {%s}%s{/}%s\nAbility: %s | Traits: %s%s\n%s" % (
             RARITY_COLOR[m.rarity], m.rarity, m.ctype, m.ac, GRADE_COLOR[m.grade()], m.grade(), fld,
             ability_name(m.ability), tr, gear, techs)
@@ -1122,6 +1124,18 @@ class CursesUI:
                     lines.append("Field skill: {green}%s{/} - %s" % FIELD_SKILLS[m.field])
                 if m.gear:
                     lines.append("Gear: {cyan}%s{/} - %s" % (IT.name(m.gear), IT.get(m.gear)["desc"].removeprefix("Gear: ")))
+                if not foe:
+                    lv = m.bond_level
+                    if lv + 1 < len(BOND_LEVELS):
+                        need = BOND_LEVELS[lv + 1][0]
+                        n = min(10, 10 * m.bond // need)
+                        prog = "{magenta}%s{/}{gray}%s{/} %d/%d to %s" % ("#" * n, "." * (10 - n), m.bond, need,
+                                                                       BOND_LEVELS[lv + 1][1])
+                    else:
+                        prog = "{magenta}max{/}"
+                    lines.append("Bond: {magenta}%s{/}  %s" % (m.bond_name, prog))
+                    for i in range(1, lv + 1):
+                        lines.append("  {gray}%s: %s{/}" % (BOND_LEVELS[i][1], BOND_LEVELS[i][2]))
                 if m.legres:
                     lines.append("{magenta}Legendary Resistance (%d/battle){/}" % m.legres)
                 if m.heart:

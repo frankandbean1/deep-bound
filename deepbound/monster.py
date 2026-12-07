@@ -17,6 +17,17 @@ def new_uid():
     return "m%x%04x" % (next(_uid), RNG.randint(0, 0xFFFF))
 
 
+# Bond with the binder: (points needed, name, what it adds). Perks are cumulative.
+BOND_LEVELS = [
+    (0, "Wary", "No perks yet. Fight beside it and take it deeper to build trust."),
+    (15, "Familiar", "+1 to every saving throw and 10% more experience."),
+    (40, "Trusting", "Once per battle, rallies at your voice when it starts a turn below a quarter of its HP: "
+                     "regains 1d6 HP per tier."),
+    (80, "Loyal", "Once per battle, refuses to fall: a blow that would knock it out leaves it at 1 HP."),
+    (140, "Soulbound", "+1 AC and +1 to hit."),
+]
+BOND_MODS = {1: dict(saves=1), 4: dict(ac=1, hit=1)}   # added at that level and every level after
+
 GRADES = [(12, "S"), (8, "A"), (4, "B"), (0, "C"), (-4, "D"), (-99, "F")]
 GRADE_COLOR = {"S": "yellow", "A": "magenta", "B": "cyan", "C": "green", "D": "white", "F": "gray"}
 
@@ -44,6 +55,7 @@ class Monster:
         self.caught_floor = 0
         self.kills = 0
         self.gear = ""          # item id of the gear it holds, or ""
+        self.bond = 0           # bond points with the binder (see BOND_LEVELS)
 
     # ------------------------------------------------------------------ identity
     @property
@@ -97,12 +109,28 @@ class Monster:
         return tier_for(self.level)
 
     @property
+    def bond_level(self):
+        lv = 0
+        for i, (need, _, _) in enumerate(BOND_LEVELS):
+            if self.bond >= need:
+                lv = i
+        return lv
+
+    @property
+    def bond_name(self):
+        return BOND_LEVELS[self.bond_level][1]
+
+    def bond_mod(self, key):
+        return sum(d.get(key, 0) for lv, d in BOND_MODS.items() if self.bond_level >= lv)
+
+    @property
     def gear_data(self):
         return IT.get(self.gear) if self.gear else {}
 
     def trait_sum(self, key):
-        """Total of a numeric modifier over its traits and gear."""
-        return sum(TRAITS[t].get(key, 0) for t in self.traits) + self.gear_data.get(key, 0)
+        """Total of a numeric modifier over its traits, gear and bond."""
+        return (sum(TRAITS[t].get(key, 0) for t in self.traits) + self.gear_data.get(key, 0)
+                + self.bond_mod(key))
 
     def trait_flag(self, flag):
         """True if a trait or its gear grants this flag."""
@@ -200,6 +228,8 @@ class Monster:
         for t in self.traits:
             m *= TRAITS[t].get("xp", 1.0)
         m *= self.gear_data.get("xp", 1.0)
+        if self.bond_level >= 1:
+            m *= 1.1
         if self.heart:
             m *= 1.5
         return m
@@ -373,7 +403,7 @@ class Monster:
                     asi=self.asi, traits=self.traits, ability=self.ability, techs=self.techs, uses=self.uses,
                     hp=self.hp, gleaming=self.gleaming, heart=self.heart, elite=self.elite, boss_hp=self.boss_hp,
                     pending_asi=self.pending_asi, pending_learn=self.pending_learn,
-                    caught_floor=self.caught_floor, kills=self.kills, gear=self.gear)
+                    caught_floor=self.caught_floor, kills=self.kills, gear=self.gear, bond=self.bond)
 
     @classmethod
     def from_dict(cls, d):

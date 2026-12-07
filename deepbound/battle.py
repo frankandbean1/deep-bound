@@ -40,6 +40,8 @@ class Combatant:
         self.hoard = 0
         self.cloak_hit = False      # Displacer Cloak: broken until its next turn
         self.periapt_used = False
+        self.rallied = False        # bond perks, once per battle
+        self.steadfast_used = False
 
     @property
     def name(self):
@@ -414,7 +416,8 @@ class Battle:
             self.msg("{green}Bound!{/} %s is sealed into the vessel!" % f.name)
             if it.get("heart"):
                 f.mon.heart = True
-                self.msg("The Heart Vessel glows warmly. %s will grow faster with you." % f.name)
+                f.mon.bond = max(f.mon.bond, 15)
+                self.msg("The Heart Vessel glows warmly. %s will grow faster with you, and already trusts you a little." % f.name)
             self.bound = f.mon
             self.result = "bound"
             self.pause()
