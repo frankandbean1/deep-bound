@@ -1,6 +1,7 @@
 """Procedural dungeon floors: rooms, corridors, field of view, entities."""
 from .core import RNG, RARITY_WEIGHT, MAX_FLOOR, chance, weighted_choice
 from . import species as SP
+from . import items as IT
 from .monster import Monster, generate
 
 W, H = 66, 30
@@ -476,7 +477,16 @@ LOOT_MAJOR = [("superior_draught", 10), ("greater_draught", 15), ("revival_feath
 
 def roll_loot(depth, minor=False):
     table = LOOT_MINOR if minor or (depth < 4 and chance(0.6)) else LOOT_MAJOR
+    if table is LOOT_MAJOR and chance(0.08):
+        return roll_gear(depth)
     return weighted_choice(table)
+
+
+def roll_gear(depth):
+    """A piece of monster gear: the rare kinds get likelier the deeper you are."""
+    if chance(min(0.6, depth / 30.0)):
+        return RNG.choice(IT.LOOT_GEAR)
+    return RNG.choice([i for i in IT.GEAR_STOCK if IT.get(i).get("unlock", 0) <= depth + 3])
 
 
 def peddler_stock(depth):
@@ -485,4 +495,6 @@ def peddler_stock(depth):
             "focus_elixir", "panacea", "superior_draught", "honey_bait", "wyrm_vessel", "dusk_vessel",
             "heartwood_seed", "sun_shard", "moonstone", "ember_core", "storm_shard"]
     picks = RNG.sample(pool, 6)
+    if chance(0.6):
+        picks.append(roll_gear(depth + 5))
     return picks

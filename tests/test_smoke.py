@@ -1,6 +1,6 @@
 """Broad crash hunts: random battles across the whole roster, and the auto-player."""
 import pytest
-from deepbound import species as SP
+from deepbound import species as SP, items as IT
 from deepbound.battle import Battle
 from deepbound.monster import generate
 from deepbound.core import RNG
@@ -16,6 +16,8 @@ def test_random_battles_never_crash(game):
         for m in mons:
             if RNG.random() < 0.4:
                 m.ability = m.sp["hidden"]
+            if RNG.random() < 0.5:
+                m.gear = RNG.choice(IT.GEAR)
         p = game.player
         p.party = mons[:2]
         p.run_gold = RNG.choice([0, 500, 1500])

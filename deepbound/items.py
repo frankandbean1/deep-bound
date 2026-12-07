@@ -4,7 +4,10 @@ from .datafiles import load, check, DataError
 ITEMS = {}
 USES = ("battle", "field", "both", "passive")
 _OPTIONAL = ("use", "unlock", "amount", "party", "pct", "cures", "bonus", "vs", "helpless", "quick", "heart",
-             "cond", "save", "dur", "dmg", "dtype")
+             "cond", "save", "dur", "dmg", "dtype",
+             # gear
+             "mods", "ac", "hit", "init", "saves", "hp_pct", "xp", "crit", "resist", "vuln", "cond_immune",
+             "flags", "rider", "loot")
 
 
 def item(id, name, kind, price, desc, use="both", **kw):
@@ -16,7 +19,9 @@ def item(id, name, kind, price, desc, use="both", **kw):
 for _iid, _d in load("items.toml").items():
     check("items.toml", _iid, _d, ("name", "kind", "price", "desc"), _OPTIONAL,
           dict(name=str, kind=str, price=int, desc=str, use=str, unlock=int, amount=int, pct=int, cures=list,
-               bonus=int, vs=dict))
+               bonus=int, vs=dict, mods=dict, ac=int, hit=int, init=int, saves=int, hp_pct=int,
+               xp=(int, float), crit=int, resist=list, vuln=list, cond_immune=list, flags=list, rider=str,
+               loot=bool))
     _kw = dict(_d)
     if _kw.get("use", "both") not in USES:
         raise DataError("items.toml [%s]: use should be one of %s" % (_iid, ", ".join(USES)))
@@ -65,3 +70,10 @@ def get(iid):
 
 def name(iid):
     return ITEMS[iid]["name"]
+
+
+# Monster gear. Garrick sells the plain pieces once you have reached their unlock floor;
+# loot gear only comes from chests, guardians and the peddler.
+GEAR = [i for i, d in ITEMS.items() if d["kind"] == "gear"]
+GEAR_STOCK = [i for i in GEAR if not ITEMS[i].get("loot")]
+LOOT_GEAR = [i for i in GEAR if ITEMS[i].get("loot") or ITEMS[i].get("unlock", 0) >= 15]

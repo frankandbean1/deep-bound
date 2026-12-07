@@ -38,6 +38,8 @@ class Combatant:
         self.mirror_used = False
         self.adapt = None
         self.hoard = 0
+        self.cloak_hit = False      # Displacer Cloak: broken until its next turn
+        self.periapt_used = False
 
     @property
     def name(self):
@@ -710,11 +712,8 @@ class Battle:
         if target.has("hunted") and target.st["hunted"].get("val") == user.side:
             parts.append((roll(tier * (2 if crit else 1), 6), dtype))
         parts += AB.of(m).extra_damage(self, user, target, tier, crit, dtype)
-        for t in m.traits:
-            from .traits import TRAITS
-            rd = TRAITS[t].get("rider")
-            if rd:
-                parts.append((roll(2 if crit else 1, 4), rd))
+        for rd in m.riders():
+            parts.append((roll(2 if crit else 1, 4), rd))
         return parts
 
     def retaliate(self, attacker, defender):

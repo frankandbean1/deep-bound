@@ -50,6 +50,9 @@ class BotUI:
         allm.sort(key=lambda m: (m.hp > 0, m.power()), reverse=True)
         p.party, p.vault = allm[:6], allm[6:]
 
+    def gear_menu(self):
+        pass
+
     def victory(self, first):
         self.out("VICTORY")
 
@@ -148,6 +151,19 @@ def bot_town(game):
         while p.count(iid) < n and p.gold >= price + 30:
             p.gold -= price
             p.add_item(iid)
+    # buy and fit gear
+    if RNG.random() < 0.3:
+        stock = [i for i in IT.GEAR_STOCK if max(p.waystones + [0]) >= IT.get(i).get("unlock", 0)]
+        iid = RNG.choice(stock)
+        if p.gold >= IT.get(iid)["price"] + 200:
+            p.gold -= IT.get(iid)["price"]
+            p.add_item(iid)
+    for iid in [i for i in list(p.inv) if IT.get(i)["kind"] == "gear"]:
+        bare = [m for m in p.party if not m.gear]
+        if bare:
+            game.equip(bare[0], iid)
+        elif RNG.random() < 0.2:
+            game.equip(RNG.choice(p.party), iid)
     # use catalysts
     for m in list(p.party):
         evo = m.sp["evo"]

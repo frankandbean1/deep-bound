@@ -25,6 +25,7 @@ BUILDINGS = [
     ("DELVERS GUILD", 48, 2, 15, 5, "ysolde", "Captain Ysolde", "Delvers' Guild (contracts)", "red"),
     ("LAST LANTERN", 2, 13, 14, 5, "hob", "Hob", "Innkeeper (rumors, save)", "yellow"),
     ("ARCANIST", 19, 13, 12, 5, "thessaly", "Thessaly", "Arcanist (ascension, rites)", "magenta"),
+    ("HARNESS", 32, 13, 11, 5, "garrick", "Garrick", "Harnessmaker (monster gear)", "white"),
     ("MENAGERIE", 45, 13, 16, 5, "ollo", "Ollo", "Menagerie Keeper (vault & storage)", "green"),
 ]
 
@@ -171,6 +172,26 @@ class Town:
         if locked:
             g.ui.log("{gray}Wick's locked kilns (attune deeper waystones): %s{/}" % ", ".join(locked))
         shop(g, "Wick's Vesselwright", stock, sell=False)
+
+    def npc_garrick(self, n):
+        g = self.game
+        p = g.player
+        g.ui.dialog("Garrick", RNG.choice([
+            "Collars, charms, bracers - every critter fights better with something to wear.",
+            "One piece each, mind. Stack two charms on a ratling and it just chews them both.",
+            "The good stuff - cloaks, periapts, brands that burn? That's guardian hoard. Bring me stories.",
+        ]))
+        deep = max(p.waystones + [0])
+        stock = [(i, IT.get(i)["price"]) for i in IT.GEAR_STOCK if deep >= IT.get(i).get("unlock", 0)]
+        locked = [i for i in IT.GEAR_STOCK if deep < IT.get(i).get("unlock", 0)]
+        if locked:
+            nxt = min(IT.get(i)["unlock"] for i in locked)
+            g.ui.log("{gray}Garrick's back room holds %d more pieces; the next unlock with the floor %d waystone.{/}"
+                     % (len(locked), nxt))
+        shop(g, "Garrick's Harnessry", stock, sell=False)
+        held = [m for m in p.party + p.vault]
+        if any(IT.get(i)["kind"] == "gear" for i in p.inv) and held and g.ui.confirm("Fit gear on your monsters now?"):
+            g.ui.gear_menu()
 
     def npc_ysolde(self, n):
         g = self.game

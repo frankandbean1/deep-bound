@@ -616,6 +616,29 @@ class Game:
         self.growth_all()
         return res
 
+    def equip(self, m, iid):
+        """Give m a piece of gear from the pack; whatever it held goes back in the pack."""
+        p = self.player
+        if not p.take_item(iid):
+            return False
+        old = m.gear
+        if old:
+            p.add_item(old)
+        m.gear = iid
+        m.hp = min(m.hp, m.max_hp)
+        self.ui.log("%s now holds the {cyan}%s{/}%s." % (
+            m.label(), IT.name(iid), " (the %s goes back in your pack)" % IT.name(old) if old else ""))
+        return True
+
+    def unequip(self, m):
+        if not m.gear:
+            return False
+        self.player.add_item(m.gear)
+        self.ui.log("You take the %s from %s." % (IT.name(m.gear), m.label()))
+        m.gear = ""
+        m.hp = min(m.hp, m.max_hp)
+        return True
+
     def boss_down(self, boss, bound):
         p = self.player
         depth = self.floor_no
@@ -623,8 +646,11 @@ class Game:
             p.bosses.append(depth)
         QS.on_boss(self, depth)
         self.floor.boss_alive = False
+        prize = RNG.choice(IT.LOOT_GEAR)
+        p.add_item(prize)
         self.ui.dialog("Guardian Defeated", "{yellow}The guardian of floor %d has fallen!{/}\n"
-                       "The seal on the stairs breaks." % depth)
+                       "The seal on the stairs breaks.\n\nAmong its hoard you find a {cyan}%s{/}: %s" % (
+                           depth, IT.name(prize), IT.get(prize)["desc"]))
         if depth >= MAX_FLOOR:
             first = not p.flags.get("victory")
             p.flags["victory"] = True
@@ -826,6 +852,8 @@ class Game:
             return True
         if k == "sigil":
             return self.use_sigil(iid, it)
+        if k == "gear":
+            return target is not None and self.equip(target, iid)
         if iid in ("lure_incense", "ward_chalk"):
             if self.mode != "dungeon":
                 self.ui.log("Save that for the dungeon.")

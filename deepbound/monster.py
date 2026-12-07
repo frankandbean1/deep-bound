@@ -7,6 +7,7 @@ from . import species as SP
 from . import techniques as TQ
 from .traits import TRAITS, ABILITIES
 from . import abilities as AB
+from . import items as IT
 
 ASI_LEVELS = (4, 8, 12, 16, 19)
 _uid = itertools.count(int(RNG.random() * 1e6))
@@ -42,6 +43,7 @@ class Monster:
         self.pending_learn = []
         self.caught_floor = 0
         self.kills = 0
+        self.gear = ""          # item id of the gear it holds, or ""
 
     # ------------------------------------------------------------------ identity
     @property
@@ -78,6 +80,7 @@ class Monster:
         s = self.sp["scores"][ABILS.index(a)] + self.apt[a] + self.asi[a]
         for t in self.traits:
             s += TRAITS[t].get("mods", {}).get(a, 0)
+        s += self.gear_data.get("mods", {}).get(a, 0)
         if self.gleaming:
             s += 2
         return max(1, min(30, s))
@@ -93,11 +96,25 @@ class Monster:
     def tier(self):
         return tier_for(self.level)
 
+    @property
+    def gear_data(self):
+        return IT.get(self.gear) if self.gear else {}
+
     def trait_sum(self, key):
-        return sum(TRAITS[t].get(key, 0) for t in self.traits)
+        """Total of a numeric modifier over its traits and gear."""
+        return sum(TRAITS[t].get(key, 0) for t in self.traits) + self.gear_data.get(key, 0)
 
     def trait_flag(self, flag):
-        return any(flag in TRAITS[t].get("flags", ()) for t in self.traits)
+        """True if a trait or its gear grants this flag."""
+        return (any(flag in TRAITS[t].get("flags", ()) for t in self.traits)
+                or flag in self.gear_data.get("flags", ()))
+
+    def riders(self):
+        """Damage types its hits add 1d4 of (from traits and gear)."""
+        out = [TRAITS[t]["rider"] for t in self.traits if TRAITS[t].get("rider")]
+        if self.gear_data.get("rider"):
+            out.append(self.gear_data["rider"])
+        return out
 
     def has(self, ability):
         """Innate ability or equivalent trait flag."""
@@ -126,6 +143,7 @@ class Monster:
         r = set(self.sp["res"])
         for t in self.traits:
             r.update(TRAITS[t].get("resist", ()))
+        r.update(self.gear_data.get("resist", ()))
         r.update(AB.of(self).resist)
         return r
 
@@ -134,6 +152,7 @@ class Monster:
         v = set(self.sp["vul"])
         for t in self.traits:
             v.update(TRAITS[t].get("vuln", ()))
+        v.update(self.gear_data.get("vuln", ()))
         return v
 
     @property
@@ -144,6 +163,7 @@ class Monster:
     def cond_immunes(self):
         c = set(self.sp["cimm"])
         c.update(AB.of(self).cond_immune)
+        c.update(self.gear_data.get("cond_immune", ()))
         return c
 
     def save_bonus(self, a):
@@ -179,6 +199,7 @@ class Monster:
         m = 1.0
         for t in self.traits:
             m *= TRAITS[t].get("xp", 1.0)
+        m *= self.gear_data.get("xp", 1.0)
         if self.heart:
             m *= 1.5
         return m
@@ -352,7 +373,7 @@ class Monster:
                     asi=self.asi, traits=self.traits, ability=self.ability, techs=self.techs, uses=self.uses,
                     hp=self.hp, gleaming=self.gleaming, heart=self.heart, elite=self.elite, boss_hp=self.boss_hp,
                     pending_asi=self.pending_asi, pending_learn=self.pending_learn,
-                    caught_floor=self.caught_floor, kills=self.kills)
+                    caught_floor=self.caught_floor, kills=self.kills, gear=self.gear)
 
     @classmethod
     def from_dict(cls, d):

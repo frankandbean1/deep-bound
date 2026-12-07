@@ -850,6 +850,11 @@ class CursesUI:
                             else it["desc"])
                 continue
             needs_target = it["kind"] in ("heal", "revive", "restore", "catalyst", "growth", "tome") and iid != "trail_rations"
+            if it["kind"] == "gear":
+                k = self.choose_monster("Give the %s to which monster?" % it["name"], p.party)
+                if k is not None:
+                    g.use_field_item(iid, p.party[k])
+                continue
             if needs_target:
                 k = self.choose_monster("Use %s on which monster?" % it["name"], p.party)
                 if k is None:
@@ -873,9 +878,10 @@ class CursesUI:
         techs = ", ".join(TQ.get(t).name for t in m.techs)
         fld = (" | Field: %s" % FIELD_SKILLS[m.field][0]) if m.field else ""
         tr = ", ".join(TRAITS[t]["name"] for t in m.traits) or "no traits"
-        return "{%s}%s{/} %s | AC %d | Grade {%s}%s{/}%s\nAbility: %s | Traits: %s\n%s" % (
+        gear = " | Gear: %s" % IT.name(m.gear) if m.gear else ""
+        return "{%s}%s{/} %s | AC %d | Grade {%s}%s{/}%s\nAbility: %s | Traits: %s%s\n%s" % (
             RARITY_COLOR[m.rarity], m.rarity, m.ctype, m.ac, GRADE_COLOR[m.grade()], m.grade(), fld,
-            ability_name(m.ability), tr, techs)
+            ability_name(m.ability), tr, gear, techs)
 
     def party_screen(self):
         g = self.game
@@ -885,7 +891,7 @@ class CursesUI:
             if k is None:
                 return
             m = p.party[k]
-            opts = ["Inspect", "Make lead", "Move down", "Use item on", "Rename", "Back"]
+            opts = ["Inspect", "Make lead", "Move down", "Use item on", "Rename", "Gear", "Back"]
             j = self.choose(m.name, opts)
             if j == 0:
                 self.show_monster(m)
@@ -906,6 +912,42 @@ class CursesUI:
             elif j == 4:
                 n = self.ask_text("New name for %s" % m.name, m.nick)
                 m.nick = n[:16]
+            elif j == 5:
+                self.gear_for(m)
+
+    def gear_for(self, m):
+        """Fit, swap or remove one monster's gear."""
+        g = self.game
+        p = g.player
+        while True:
+            pack = sorted([i for i in p.inv if IT.get(i)["kind"] == "gear"], key=IT.name)
+            opts = ["Hold: %s" % IT.name(i) for i in pack]
+            if m.gear:
+                opts.append("Take off the %s" % IT.name(m.gear))
+            opts.append("Done")
+            now = ("Holding {cyan}%s{/}: %s" % (IT.name(m.gear), IT.get(m.gear)["desc"])) if m.gear \
+                else "{gray}Holding nothing.{/}"
+            k = self.choose("%s's gear" % m.name, opts, desc=lambda k: IT.get(pack[k])["desc"] + "\n\n" + now
+                            if k < len(pack) else now)
+            if k is None or opts[k] == "Done":
+                return
+            if k < len(pack):
+                g.equip(m, pack[k])
+            else:
+                g.unequip(m)
+
+    def gear_menu(self):
+        """Pick any monster you own and change its gear."""
+        p = self.game.player
+        while True:
+            mons = p.party + p.vault
+            k = self.choose("Gear - choose a monster", [
+                "%-16s %s" % (m.name, ("{cyan}%s{/}" % IT.name(m.gear)) if m.gear else "{gray}-{/}") +
+                ("  {gray}(vault){/}" if m in p.vault else "") for m in mons],
+                desc=lambda k: self.mon_brief(mons[k]))
+            if k is None:
+                return
+            self.gear_for(mons[k])
 
     def loadout_menu(self):
         p = self.game.player
@@ -942,10 +984,13 @@ class CursesUI:
         while True:
             opts = ["Withdraw from vault (%d stored)" % len(p.vault), "Deposit into vault",
                     "Swap a party member with the vault", "Inspect vault monsters", "Release a monster",
-                    "Stash items (safe from wipes)", "Retrieve stashed items", "Party loadouts", "Leave"]
+                    "Stash items (safe from wipes)", "Retrieve stashed items", "Party loadouts", "Monster gear", "Leave"]
             i = self.choose("Ollo's Menagerie  (party %d/%d)" % (len(p.party), PARTY_MAX), opts)
-            if i is None or i == 8:
+            if i is None or i == 9:
                 return
+            if i == 8:
+                self.gear_menu()
+                continue
             if i == 7:
                 self.loadout_menu()
                 continue
@@ -991,6 +1036,8 @@ class CursesUI:
                     self.dialog("Ollo", "That's your last party member!")
                     continue
                 if self.confirm("Release %s forever?" % m.name):
+                    if m.gear:
+                        g.unequip(m)
                     (p.vault if m in p.vault else p.party).remove(m)
                     self.dialog("Ollo", "%s scampers off into the hills. Be well, little one." % m.name)
             elif i == 5:
@@ -1073,6 +1120,8 @@ class CursesUI:
                     lines.append("Traits: none")
                 if m.field:
                     lines.append("Field skill: {green}%s{/} - %s" % FIELD_SKILLS[m.field])
+                if m.gear:
+                    lines.append("Gear: {cyan}%s{/} - %s" % (IT.name(m.gear), IT.get(m.gear)["desc"].removeprefix("Gear: ")))
                 if m.legres:
                     lines.append("{magenta}Legendary Resistance (%d/battle){/}" % m.legres)
                 if m.heart:

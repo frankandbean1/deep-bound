@@ -38,7 +38,7 @@ In menus: arrows and Enter, number keys, Esc to go back.
 **Town (Lanternfall).** Maren at the Shrine heals for free. Bram sells provisions and buys
 loot. Wick sells binding vessels. Ysolde at the Delvers' Guild gives contracts and recovers
 lost monsters for gold. Thessaly the Arcanist sells ascension catalysts and reshapes traits.
-Ollo runs the Menagerie, which is your monster vault. Pell rewards bestiary progress,
+Garrick the Harnessmaker sells monster gear. Ollo runs the Menagerie, which is your monster vault. Pell rewards bestiary progress,
 Tamsin judges aptitudes, and Hob at the Last Lantern trades rumours. The well leads down.
 
 **The dungeon.** 25 floors across five biomes: Mossy Cellars, Sunken Crypts, Emberforge,
@@ -87,6 +87,14 @@ glues failed vessels back together, a Wishpuff's jinx stops wild monsters rollin
 20 to escape, a Lanternfly senses Gleaming monsters, and a Dream Eater feasts on foes your
 Puffcap put to sleep. Some monsters can only be bound once worn below half HP (Sovereign).
 
+**Gear.** Each monster can hold one piece of gear. There are 30 pieces: collars and charms
+that add AC, accuracy or saves, bracers and amulets that raise an ability score, mantles that
+resist an element, and brands whose hits add elemental damage. The rarest pieces only come
+from chests, the peddler and guardians, and every guardian you beat drops one. They include a
+Displacer Cloak, a Periapt of Closure (survive one knockout), a Mending Ring and a Berserker
+Torc. Fit gear from the party screen (`p`, then Gear), at Garrick's, or at the Menagerie.
+Gear stays on a monster in the vault.
+
 **Death.** If your whole party faints, you lose the party, your items and the gold you were
 carrying. The Menagerie vault, your stash and banked gold stay safe, and the Guild can
 recover lost monsters for a fee. Waystones on floors 5, 10, 15 and 20 let later runs start
@@ -127,6 +135,10 @@ tools/bosssim.py guardian balance simulator
 
 - **A monster:** add a table to `data/species.toml`. If it needs a new portrait, add one to
   `art.py`.
+- **Monster gear:** add an item with `kind = "gear"` to `data/items.toml`, using trait-style
+  fields (`ac`, `hit`, `mods`, `resist`, `cond_immune`, `flags`, `rider`...). For a special
+  effect, add a class to `abilities.py` registered with `@gear("<id>")`; it gets the same hooks
+  as abilities.
 - **A technique or item:** add a table to `data/techniques.toml` or `data/items.toml`. Special
   behaviour, through `flags`, goes in `battle.py`.
 - **An ability:** add its name and text under `[abilities.<id>]` in `data/traits.toml`. Then

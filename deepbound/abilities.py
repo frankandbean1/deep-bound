@@ -13,12 +13,21 @@ from .core import RNG, roll, roll_dice, d20, chance, parse_dice, PHYSICAL
 from .conditions import CONDITIONS
 
 REGISTRY = {}
+GEAR = {}          # gear item id -> behaviour, for gear with a special effect
 
 
 def ability(aid):
     def register(cls):
         REGISTRY[aid] = cls()
         cls.id = aid
+        return cls
+    return register
+
+
+def gear(iid):
+    def register(cls):
+        GEAR[iid] = cls()
+        cls.id = iid
         return cls
     return register
 
@@ -139,9 +148,130 @@ class Ability:
 NONE = Ability()
 
 
+class Combined(Ability):
+    """An ability and a piece of gear acting together. Every hook runs the ability first,
+    then the gear; numeric results add up, yes/no results are true if either says so."""
+
+    def __init__(self, a, g):
+        self.a, self.g = a, g
+        self.id = a.id
+        for k in ("ac", "bloodied_ac", "init", "crit", "extra_uses", "bind_dc"):
+            setattr(self, k, getattr(a, k) + getattr(g, k))
+        for k in ("sees_all", "ignores_blur", "flees_freely", "spots_ambush", "ambusher", "jinx", "salvages",
+                  "corrodes_constructs"):
+            setattr(self, k, getattr(a, k) or getattr(g, k))
+        self.resist = tuple(a.resist) + tuple(g.resist)
+        self.cond_immune = tuple(a.cond_immune) + tuple(g.cond_immune)
+
+    def perception(self, m):
+        return self.a.perception(m) + self.g.perception(m)
+
+    def blocks_bind(self, m):
+        return self.a.blocks_bind(m) or self.g.blocks_bind(m)
+
+    def on_enter(self, b, c):
+        self.a.on_enter(b, c)
+        self.g.on_enter(b, c)
+
+    def opponent_turn_start(self, b, owner, victim):
+        self.a.opponent_turn_start(b, owner, victim)
+        if owner.alive and victim.alive:
+            self.g.opponent_turn_start(b, owner, victim)
+
+    def regen(self, b, c):
+        return self.a.regen(b, c) + self.g.regen(b, c)
+
+    def turn_start(self, b, c):
+        self.a.turn_start(b, c)
+        self.g.turn_start(b, c)
+
+    def reflects(self, b, target, user, tech):
+        return self.a.reflects(b, target, user, tech) or self.g.reflects(b, target, user, tech)
+
+    def attack_adv(self, b, user, target, tech):
+        return self.a.attack_adv(b, user, target, tech) + self.g.attack_adv(b, user, target, tech)
+
+    def defend_adv(self, b, target, user, tech, ignores_blur):
+        return (self.a.defend_adv(b, target, user, tech, ignores_blur)
+                + self.g.defend_adv(b, target, user, tech, ignores_blur))
+
+    def attack_bonus(self, b, user, tech):
+        return self.a.attack_bonus(b, user, tech) + self.g.attack_bonus(b, user, tech)
+
+    def defend_penalty(self, b, target, tech):
+        return self.a.defend_penalty(b, target, tech) + self.g.defend_penalty(b, target, tech)
+
+    def crit_min(self, b, user, target, cm):
+        return self.g.crit_min(b, user, target, self.a.crit_min(b, user, target, cm))
+
+    def strength_damage(self, b, user, dice, crit):
+        return self.a.strength_damage(b, user, dice, crit) + self.g.strength_damage(b, user, dice, crit)
+
+    def extra_damage(self, b, user, target, tier, crit, dtype):
+        return (self.a.extra_damage(b, user, target, tier, crit, dtype)
+                + self.g.extra_damage(b, user, target, tier, crit, dtype))
+
+    def contact_damage(self, b, defender, attacker):
+        self.a.contact_damage(b, defender, attacker)
+        self.g.contact_damage(b, defender, attacker)
+
+    def contact_effect(self, b, defender, attacker):
+        self.a.contact_effect(b, defender, attacker)
+        self.g.contact_effect(b, defender, attacker)
+
+    def save_adv(self, b, target, abil, cond):
+        return self.a.save_adv(b, target, abil, cond) + self.g.save_adv(b, target, abil, cond)
+
+    def resists(self, b, tgt, dtype, attack):
+        return self.a.resists(b, tgt, dtype, attack) or self.g.resists(b, tgt, dtype, attack)
+
+    def reduce_damage(self, b, tgt, amount, dtype):
+        return self.g.reduce_damage(b, tgt, self.a.reduce_damage(b, tgt, amount, dtype), dtype)
+
+    def damage_mult(self, b, src, tgt):
+        m1, n1 = self.a.damage_mult(b, src, tgt)
+        m2, n2 = self.g.damage_mult(b, src, tgt)
+        return m1 * m2, n1 + n2
+
+    def after_damage(self, b, tgt, amount, dtype, quiet):
+        self.a.after_damage(b, tgt, amount, dtype, quiet)
+        self.g.after_damage(b, tgt, amount, dtype, quiet)
+
+    def survive(self, b, tgt, amount, dtype):
+        self.a.survive(b, tgt, amount, dtype)
+        if tgt.mon.hp <= 0:
+            self.g.survive(b, tgt, amount, dtype)
+
+    def wounded(self, b, tgt):
+        self.a.wounded(b, tgt)
+        self.g.wounded(b, tgt)
+
+    def on_kill(self, b, src, tgt):
+        self.a.on_kill(b, src, tgt)
+        self.g.on_kill(b, src, tgt)
+
+    def on_faint(self, b, c, opp):
+        self.a.on_faint(b, c, opp)
+        self.g.on_faint(b, c, opp)
+
+    def on_foe_defeated(self, b, c):
+        self.a.on_foe_defeated(b, c)
+        self.g.on_foe_defeated(b, c)
+
+
+_COMBINED = {}
+
+
 def of(m):
-    """The behaviour of a monster's ability."""
-    return REGISTRY.get(m.ability, NONE)
+    """The behaviour of a monster's ability, together with its gear's if that does anything."""
+    a = REGISTRY.get(m.ability, NONE)
+    g = GEAR.get(getattr(m, "gear", ""))
+    if g is None:
+        return a
+    key = (m.ability, m.gear)
+    if key not in _COMBINED:
+        _COMBINED[key] = Combined(a, g)
+    return _COMBINED[key]
 
 
 def _dc(m, stat="CON"):
@@ -651,6 +781,46 @@ class Sovereign(Ability):
 @ability("false_appearance")
 class FalseAppearance(Ability):
     ambusher = True           # dungeon.py also places these monsters as still lurkers
+
+
+# ---------------------------------------------------------------- gear with special effects
+@gear("mending_ring")
+class MendingRing(Ability):
+    def regen(self, b, c):
+        return roll(c.mon.tier, 4)
+
+
+@gear("berserker_torc")
+class BerserkerTorc(Ability):
+    def extra_damage(self, b, user, target, tier, crit, dtype):
+        m = user.mon
+        if m.hp * 2 < m.max_hp:
+            return [(roll(tier * (2 if crit else 1), 6), dtype)]
+        return []
+
+
+@gear("displacer_cloak")
+class DisplacerCloak(Ability):
+    def defend_adv(self, b, target, user, tech, ignores_blur):
+        return -1 if not target.cloak_hit and not ignores_blur else 0
+
+    def after_damage(self, b, tgt, amount, dtype, quiet):
+        if amount > 0 and not tgt.cloak_hit:
+            tgt.cloak_hit = True
+            if tgt.mon.hp > 0 and not quiet:
+                b.msg("  {gray}%s's displacement flickers and fails.{/}" % tgt.name)
+
+    def turn_start(self, b, c):
+        c.cloak_hit = False
+
+
+@gear("periapt_of_closure")
+class PeriaptOfClosure(Ability):
+    def survive(self, b, tgt, amount, dtype):
+        if not tgt.periapt_used:
+            tgt.periapt_used = True
+            tgt.mon.hp = 1
+            b.msg("  {green}%s's periapt flares - the wound closes! (1 HP){/}" % tgt.name)
 
 
 def _name(aid):
