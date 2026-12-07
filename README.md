@@ -42,7 +42,12 @@ Garrick the Harnessmaker sells monster gear. Ollo runs the Menagerie, which is y
 Tamsin judges aptitudes, and Hob at the Last Lantern trades rumours. The well leads down.
 
 **The dungeon.** 25 floors across five biomes: Mossy Cellars, Sunken Crypts, Emberforge,
-Feywild Rift and Abyssal Deep. Past floor 25 is the Endless Below. A guardian boss waits
+Feywild Rift and Abyssal Deep. Past floor 25 is the Endless Below. Floors come in four
+layouts (halls, caverns, pillared halls and warrens), weighted by biome, and some are split by
+water, lava, a fey rift or the void, which you can see across but not cross. About a third of
+floors from floor 3 down have a condition: Lightless, Teeming, Hoard, Gleaming Vein, Blood
+Moon (battles turn frenzied sooner), Sanctuary, Migration (monsters from deeper down),
+Trapped or Restless. Guardian floors never do. A guardian boss waits
 on every 5th floor, one of two possible guardians each time the floor is made. Along the
 way you find chests (some locked, some that bite), traps, fountains, shrines, waystones, caged monsters, a wandering peddler, a hermit, a sphinx with
 riddles, rival binders, and lost delvers to rescue.
@@ -126,6 +131,7 @@ deepbound/
   monster.py     individual monsters, generation, levelling
   battle.py      battle engine and AI
   dungeon.py     floor generation, FOV, spawning
+  layouts.py     floor layouts, hazard terrain, floor conditions
   travel.py      pathfinding for auto-explore and travel-to-stairs
   events.py      dungeon NPCs and features
   town.py        town map, NPCs, shops

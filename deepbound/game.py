@@ -87,10 +87,14 @@ class Game:
             self.update_fov()
 
     # ================================================================ helpers
-    def gleam_odds(self):
+    def gleam_odds(self, floor=None):
+        """1-in-N odds of a Gleaming monster, on the given floor (default: the current one)."""
         o = GLEAM_ODDS
         if self.player.has_key("gleamcharm"):
             o //= 2
+        floor = floor or (self.floor if self.mode == "dungeon" else None)
+        if floor is not None and floor.has("gleaming_vein"):
+            o //= 3
         return o
 
     def field_active(self, skill):
@@ -105,6 +109,8 @@ class Game:
             r += 2
         if self.floor and self.floor.torch:
             r += 2
+        if self.floor and self.floor.has("lightless"):
+            r = max(2, r - 2)
         return r
 
     def gold_mult(self):
@@ -177,7 +183,10 @@ class Game:
                 if m.hp > 0:
                     self.bond_gain(m, self.BOND_PER_FLOOR)
         name, color = SP.biome_for(depth)
-        self.ui.log("{%s}Floor %d - %s{/}" % (color, depth, name))
+        from .layouts import LAYOUTS, CONDITIONS
+        self.ui.log("{%s}Floor %d - %s{/} {gray}(%s){/}" % (color, depth, name, LAYOUTS[self.floor.layout][0]))
+        for c in self.floor.mods:
+            self.ui.log("{magenta}%s:{/} %s" % CONDITIONS[c])
         if self.field_active("cartographer"):
             self.floor.reveal_all()
             self.ui.log("{blue}Your bat shrieks into the dark and maps the floor.{/}")
@@ -315,6 +324,9 @@ class Game:
         f = self.floor
         nx, ny = self.pos[0] + dx, self.pos[1] + dy
         if not f.walkable(nx, ny):
+            if f.in_bounds(nx, ny) and f.tiles[ny][nx] == DG.HAZARD:
+                from .layouts import HAZARDS, biome_index
+                self.ui.log("{gray}You can't cross %s.{/}" % HAZARDS[biome_index(self.floor_no)][0])
             return False
         e = f.entity_at(nx, ny, blocking_only=True)
         if e:
@@ -376,7 +388,7 @@ class Game:
         self.move_monsters()
         if self.mode != "dungeon":
             return
-        if f.turns % 45 == 0:
+        if f.turns % (22 if f.has("restless") else 45) == 0:
             self.respawn()
         self.update_fov()
 
@@ -388,7 +400,7 @@ class Game:
         for _ in range(20):
             spot = f.free_spot()
             if spot and spot not in f.visible:
-                mon = DG.roll_wild(self.floor_no, self.run.get("lure", 0) > 0, self.gleam_odds())
+                mon = DG.floor_wild(f, self.run.get("lure", 0) > 0, self.gleam_odds())
                 f.entities.append(DG.monster_entity(mon, *spot))
                 return
 
@@ -511,7 +523,7 @@ class Game:
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
             nx, ny = x + dx, y + dy
             if f.walkable(nx, ny) and not f.entity_at(nx, ny) and (nx, ny) != self.pos:
-                mon = DG.roll_wild(self.floor_no, False, self.gleam_odds())
+                mon = DG.floor_wild(f, False, self.gleam_odds())
                 f.entities.append(DG.monster_entity(mon, nx, ny))
                 self.ui.log("A wild %s comes to investigate!" % mon.label())
                 return

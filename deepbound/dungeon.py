@@ -3,9 +3,10 @@ from .core import RNG, RARITY_WEIGHT, MAX_FLOOR, chance, weighted_choice
 from . import species as SP
 from . import items as IT
 from .monster import Monster, generate
+from . import layouts as LO
+from .layouts import Room, WALL, FLOOR, HAZARD   # noqa: F401  (re-exported)
 
 W, H = 66, 30
-WALL, FLOOR = "#", "."
 
 
 class Entity:
@@ -41,25 +42,6 @@ class Entity:
         return cls(d["kind"], d["x"], d["y"], d["glyph"], d["color"], data, d["hidden"], d["blocks"])
 
 
-class Room:
-    def __init__(self, x, y, w, h):
-        self.x, self.y, self.w, self.h = x, y, w, h
-
-    @property
-    def center(self):
-        return (self.x + self.w // 2, self.y + self.h // 2)
-
-    def intersects(self, o, pad=1):
-        return not (self.x + self.w + pad <= o.x or o.x + o.w + pad <= self.x or
-                    self.y + self.h + pad <= o.y or o.y + o.h + pad <= self.y)
-
-    def random_point(self):
-        return (RNG.randint(self.x, self.x + self.w - 1), RNG.randint(self.y, self.y + self.h - 1))
-
-    def to_list(self):
-        return [self.x, self.y, self.w, self.h]
-
-
 class Floor:
     def __init__(self, depth):
         self.depth = depth
@@ -73,13 +55,18 @@ class Floor:
         self.torch = False
         self.boss_alive = False
         self.turns = 0
+        self.layout = "halls"
+        self.mods = []          # floor conditions, see layouts.CONDITIONS
 
     # ---------------------------------------------------------------- helpers
     def in_bounds(self, x, y):
         return 0 <= x < W and 0 <= y < H
 
     def walkable(self, x, y):
-        return self.in_bounds(x, y) and self.tiles[y][x] != WALL
+        return self.in_bounds(x, y) and self.tiles[y][x] != WALL and self.tiles[y][x] != HAZARD
+
+    def has(self, mod):
+        return mod in self.mods
 
     def entity_at(self, x, y, blocking_only=False):
         for e in self.entities:
@@ -144,7 +131,8 @@ class Floor:
         for y in range(H):
             for x in range(W):
                 if self.tiles[y][x] != WALL or any(
-                        self.walkable(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+                        self.in_bounds(x + dx, y + dy) and self.tiles[y + dy][x + dx] != WALL
+                        for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
                     self.explored[y][x] = True
 
     # ---------------------------------------------------------------- persistence
@@ -153,7 +141,7 @@ class Floor:
                     explored=["".join("1" if c else "0" for c in r) for r in self.explored],
                     entities=[e.to_dict() for e in self.entities], rooms=[r.to_list() for r in self.rooms],
                     start=self.start, stairs=self.stairs, torch=self.torch, boss_alive=self.boss_alive,
-                    turns=self.turns)
+                    turns=self.turns, layout=self.layout, mods=self.mods)
 
     @classmethod
     def from_dict(cls, d):
@@ -164,6 +152,9 @@ class Floor:
         f.rooms = [Room(*r) for r in d["rooms"]]
         f.start, f.stairs = tuple(d["start"]), tuple(d["stairs"])
         f.torch, f.boss_alive, f.turns = d["torch"], d["boss_alive"], d.get("turns", 0)
+        if "layout" not in d:          # saved before hazards existed: "~" was walkable decoration
+            f.tiles = [["'" if c == HAZARD else c for c in row] for row in f.tiles]
+        f.layout, f.mods = d.get("layout", "halls"), list(d.get("mods", []))
         return f
 
 
@@ -224,6 +215,11 @@ def spawn_table(depth, lure=False):
     return table
 
 
+def floor_wild(f, lure=False, gleam_odds=160):
+    """A wild monster for this floor, following its conditions."""
+    return roll_wild(f.depth + (3 if f.has("migration") else 0), lure, gleam_odds)
+
+
 def roll_wild(depth, lure=False, gleam_odds=160):
     sid = weighted_choice(spawn_table(depth, lure))
     s = SP.get(sid)
@@ -249,32 +245,6 @@ def monster_entity(mon, x, y):
 
 
 # ==================================================================== generation
-def carve_room(f, r):
-    for y in range(r.y, r.y + r.h):
-        for x in range(r.x, r.x + r.w):
-            f.tiles[y][x] = FLOOR
-
-
-def carve_h(f, x0, x1, y):
-    for x in range(min(x0, x1), max(x0, x1) + 1):
-        f.tiles[y][x] = FLOOR
-
-
-def carve_v(f, y0, y1, x):
-    for y in range(min(y0, y1), max(y0, y1) + 1):
-        f.tiles[y][x] = FLOOR
-
-
-def connect(f, a, b):
-    (x0, y0), (x1, y1) = a.center, b.center
-    if chance(0.5):
-        carve_h(f, x0, x1, y0)
-        carve_v(f, y0, y1, x1)
-    else:
-        carve_v(f, y0, y1, x0)
-        carve_h(f, x0, x1, y1)
-
-
 def bfs_dist(f, start):
     from collections import deque
     dist = {start: 0}
@@ -291,35 +261,26 @@ def bfs_dist(f, start):
 
 def generate_floor(depth, game):
     f = Floor(depth)
-    target = RNG.randint(9, 13)
-    for _ in range(300):
-        if len(f.rooms) >= target:
-            break
-        w, h = RNG.randint(5, 13), RNG.randint(4, 7)
-        x, y = RNG.randint(1, W - w - 2), RNG.randint(1, H - h - 2)
-        r = Room(x, y, w, h)
-        if any(r.intersects(o) for o in f.rooms):
-            continue
-        f.rooms.append(r)
-    for r in f.rooms:
-        carve_room(f, r)
-    rooms = sorted(f.rooms, key=lambda r: r.center[0])
-    for a, b in zip(rooms, rooms[1:]):
-        connect(f, a, b)
-    for _ in range(RNG.randint(2, 4)):
-        connect(f, RNG.choice(f.rooms), RNG.choice(f.rooms))
+    boss = depth in SP.BOSSES
+    f.layout = LO.choose_layout(depth, boss)
+    LO.LAYOUTS[f.layout][1](f)
+    if not boss and depth >= 2 and f.layout != "warrens" and chance(0.35):
+        LO.add_hazard(f)
+    start_room = f.rooms[0]
+    f.start = LO.anchor(f, start_room)
+    LO.ensure_connected(f, f.start)
     # decorate with rubble/fungus/bones depending on biome
-    deco = {1: ",", 2: "_", 3: ":", 4: '"', 5: "~"}[min(5, (min(depth, 25) - 1) // 5 + 1)]
+    deco = {1: ",", 2: "_", 3: ":", 4: '"', 5: "'"}[min(5, (min(depth, 25) - 1) // 5 + 1)]
     for r in f.rooms:
         for _ in range(RNG.randint(0, 4)):
             x, y = r.random_point()
-            f.tiles[y][x] = deco
-    start_room = f.rooms[0]
-    f.start = start_room.center
+            if f.tiles[y][x] == FLOOR:
+                f.tiles[y][x] = deco
     dist = bfs_dist(f, f.start)
-    far = max(f.rooms[1:], key=lambda r: dist.get(r.center, 0))
-    f.stairs = far.center
+    far = max(f.rooms[1:], key=lambda r: dist.get(LO.anchor(f, r), 0))
+    f.stairs = LO.anchor(f, far)
     f.tiles[f.stairs[1]][f.stairs[0]] = ">"
+    f.mods = LO.roll_conditions(depth, boss)
     populate(f, depth, game, start_room, far)
     return f
 
@@ -328,11 +289,14 @@ def populate(f, depth, game, start_room, stairs_room):
     p = game.player
     run = game.run
     lure = run.get("lure", 0) > 0
-    gleam_odds = game.gleam_odds()
+    gleam_odds = game.gleam_odds(f)
     others = [r for r in f.rooms if r is not start_room]
-    # stairs back up (only on the first floor of a run)
+    # stairs back up (only on the first floor of a run), in a corner of the start room
     if depth == run.get("start_floor"):
-        x, y = start_room.x, start_room.y
+        spots = [(x, y) for y in range(start_room.y, start_room.y + start_room.h)
+                 for x in range(start_room.x, start_room.x + start_room.w)
+                 if f.walkable(x, y) and (x, y) != f.start]
+        x, y = min(spots, key=lambda t: (t[1], t[0])) if spots else f.start
         f.entities.append(Entity("exit", x, y, "<", "white", blocks=False))
     # boss guards the stairs
     boss_sid = RNG.choice(SP.BOSSES[depth]) if depth in SP.BOSSES else None
@@ -354,14 +318,18 @@ def populate(f, depth, game, start_room, stairs_room):
                 f.entities.append(Entity("waystone", wp[0], wp[1], "0", "cyan", blocks=True))
     # wild monsters
     n = 6 + depth // 4
+    if f.has("teeming"):
+        n = n * 3 // 2
+    if f.has("sanctuary"):
+        n = n * 2 // 3
     for _ in range(n):
         spot = f.free_spot(RNG.choice(others))
         if not spot:
             continue
-        mon = roll_wild(depth, lure, gleam_odds)
+        mon = floor_wild(f, lure, gleam_odds)
         f.entities.append(monster_entity(mon, *spot))
     # loot
-    for _ in range(RNG.randint(2, 4)):
+    for _ in range(RNG.randint(2, 4) + (3 if f.has("hoard") else 0)):
         spot = f.free_spot()
         if spot:
             amt = RNG.randint(5, 15) * (1 + depth // 2)
@@ -371,14 +339,14 @@ def populate(f, depth, game, start_room, stairs_room):
         if spot:
             iid = roll_loot(depth, minor=True)
             f.entities.append(Entity("item", spot[0], spot[1], "!", "cyan", dict(item=iid), blocks=False))
-    for _ in range(RNG.randint(1, 3)):
+    for _ in range(RNG.randint(1, 3) + (RNG.randint(2, 3) if f.has("hoard") else 0) + f.has("trapped")):
         spot = f.free_spot(RNG.choice(others))
         if spot:
             locked = chance(0.3)
             f.entities.append(Entity("chest", spot[0], spot[1], "&", "red" if locked else "yellow",
                                      dict(locked=locked, depth=depth)))
     # traps
-    for _ in range(RNG.randint(2, 3 + depth // 5)):
+    for _ in range(RNG.randint(2, 3 + depth // 5) * (2 if f.has("trapped") else 1)):
         spot = f.free_spot()
         if spot:
             kind = RNG.choice(["dart", "dart", "fire", "net", "alarm", "pit"])
@@ -386,9 +354,9 @@ def populate(f, depth, game, start_room, stairs_room):
                                      hidden=True, blocks=False))
     # features & NPCs
     feats = []
-    if chance(0.3):
+    if chance(0.3) or f.has("sanctuary"):
         feats.append("fountain")
-    if chance(0.25):
+    if chance(0.25) or f.has("sanctuary"):
         feats.append("shrine")
     if chance(0.3):
         feats.append("peddler")
@@ -423,7 +391,7 @@ def populate(f, depth, game, start_room, stairs_room):
         elif ft == "sphinx":
             f.entities.append(Entity("npc", x, y, "@", "magenta", dict(npc="sphinx", used=False)))
         elif ft == "cage":
-            mon = roll_wild(depth + 2, True, gleam_odds)
+            mon = roll_wild(depth + 2 + (3 if f.has("migration") else 0), True, gleam_odds)
             f.entities.append(Entity("cage", x, y, "=", "cyan", dict(mon=mon)))
         elif ft == "rival":
             f.entities.append(make_rival(depth, x, y, corvin=depth in (3, 8, 13, 18, 23)))

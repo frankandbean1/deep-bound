@@ -446,6 +446,8 @@ class CursesUI:
         px, py = g.pos
         cx, cy = self.cam(px, py, mw, mh, DG.W, DG.H)
         _, bcol = SP.biome_for(g.floor_no)
+        from .layouts import HAZARDS, biome_index
+        hcol = HAZARDS[biome_index(g.floor_no)][1]
         nose = g.field_active("keen_nose")
         tsense = g.field_active("treasure_sense")
         gsense = g.field_active("gleam_sense")
@@ -468,6 +470,8 @@ class CursesUI:
                         a = self.A("gray")
                     elif ch == ">":
                         a = self.A("yellow") | curses.A_BOLD
+                    elif ch == "~":
+                        a = self.A(hcol)
                     else:
                         a = self.A(bcol)
                 else:
@@ -585,6 +589,14 @@ class CursesUI:
                     row += 1
             return
         f = g.floor
+        from .layouts import LAYOUTS, CONDITIONS
+        if row < y + h - 4:
+            self.put_mk(row, x, "{gray}%s{/}" % LAYOUTS[f.layout][0], maxw=w)
+            row += 1
+            for c in f.mods:
+                self.put_mk(row, x, "{magenta}%s{/}" % CONDITIONS[c][0], maxw=w)
+                row += 1
+            row += 1
         vis = []
         for e in f.entities:
             if e.kind in ("monster", "boss") and (e.x, e.y) in f.visible and not e.data.get("lurker"):
@@ -772,6 +784,9 @@ class CursesUI:
             out.insert(0, "You.")
         if (x, y) == tuple(f.stairs):
             out.append("{yellow}Stairs down.{/}")
+        if not out and f.tiles[y][x] == DG.HAZARD:
+            from .layouts import HAZARDS, biome_index
+            out.append("%s - you can see across, but not cross." % HAZARDS[biome_index(g.floor_no)][0].capitalize())
         if not out:
             out.append("Wall." if not f.walkable(x, y) else "Floor.")
         return "  ".join(out)
@@ -1728,7 +1743,10 @@ HELP_TEXT = (
     "{red}Reversed red{/} = floor guardian.\n"
     "{yellow}${/} gold  {cyan}!{/} item  {yellow}&{/} chest ({red}red{/} = locked; some chests bite)  "
     "{red}^{/} trap  {cyan}{{/} fountain  {yellow}_{/} shrine  {cyan}0{/} waystone  {cyan}={/} caged monster  "
-    "@ people  {yellow}>{/} stairs down  < way back to town (first floor of a run only)\n\n"
+    "@ people  {yellow}>{/} stairs down  < way back to town (first floor of a run only)\n"
+    "{blue}~{/} water, lava or rifts: you can see across but not cross\n\n"
+    "Floors come in different layouts (halls, caverns, pillared halls, warrens), and some have a\n"
+    "condition, shown on the right: Blood Moon, Teeming, Gleaming Vein, Sanctuary and more.\n\n"
     "{yellow}BATTLE{/}  Each turn either your monster uses a technique, or you act as the summoner "
     "(bind, use an item, switch, run). Summoner actions go first.\n"
     "Attack: d20 + proficiency + ability mod vs AC. Natural 20 crits (double dice). Natural 1 misses.\n"

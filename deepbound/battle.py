@@ -99,6 +99,10 @@ class Battle:
         self.martyr = {}
         self.linking = False
         self.last_vessel = None
+        fl = game.floor if game.mode == "dungeon" else None
+        self.blood_moon = bool(fl is not None and fl.has("blood_moon"))
+        if self.blood_moon:
+            self.FRENZY_ROUND = 6
         lead = self.player.first_healthy()
         self.ally = Combatant(lead, "ally")
         self.foe = Combatant(self.foe_list[0], "foe")
@@ -179,7 +183,7 @@ class Battle:
     def play_round(self):
         if self.round == self.FRENZY_ROUND:
             self.msg("{red}The fight drags on and both sides grow desperate!{/} "
-                     "{gray}(All damage +10% per round from now on.){/}")
+                     "{gray}(All damage +15% per round from now on.){/}")
         act = self.game.controller.choose_action(self)
         foe_tech = self.ai_choose(self.foe, self.ally)
         ally_tech = None

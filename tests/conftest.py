@@ -55,6 +55,7 @@ def battle_for(game):
         game.player.add_item("clay_vessel", 20)
         game.start_run(depth)
         game.floor_no = depth
+        game.floor.mods = []            # no random floor conditions in focused tests
         return Battle(game, [foe] if not isinstance(foe, list) else foe, kind=kind,
                       trainer=dict(name="Rival", reward=10) if kind == "trainer" else None)
     return make

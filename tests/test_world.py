@@ -7,10 +7,10 @@ from deepbound.monster import generate
 
 
 def test_auto_explore_reveals_every_reachable_tile(game):
-    for seed in range(8):
+    for seed in range(16):
         RNG.seed(seed)
         game.start_run(1)
-        game.go_to_floor(2 + seed * 3)
+        game.go_to_floor(2 + seed % 8 * 3)
         reason = None
         for _ in range(3000):
             game.floor.entities = [e for e in game.floor.entities if e.kind != "monster"]

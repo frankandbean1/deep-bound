@@ -78,7 +78,8 @@ def explore_path(game):
         p = bfs(game, lambda t: t in loot)
         if p:
             return p
-    return bfs(game, lambda t: frontier(game, *t))
+    avoid = _avoid(f)        # never aim at a blocked tile (a shrine, a chest) as the edge to explore from
+    return bfs(game, lambda t: t not in avoid and frontier(game, *t))
 
 
 def stairs_path(game):
