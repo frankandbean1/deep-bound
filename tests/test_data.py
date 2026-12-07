@@ -70,3 +70,22 @@ def test_every_ability_has_behaviour():
     for aid in ABILITIES:
         assert aid in AB.REGISTRY or aid in AB.HANDLED_BY_FLAGS, aid
     assert set(AB.REGISTRY) <= set(ABILITIES)
+
+
+def test_loader_rejects_bad_entries():
+    import pytest
+    from deepbound.datafiles import check, DataError
+    with pytest.raises(DataError, match=r"species.toml \[x\]: missing 'hd'"):
+        check("species.toml", "x", {"name": "X"}, ("name", "hd"))
+    with pytest.raises(DataError, match="unknown field 'colour'"):
+        check("species.toml", "x", {"name": "X", "colour": "red"}, ("name",), ("color",))
+    with pytest.raises(DataError, match="'ac' should be int"):
+        check("species.toml", "x", {"ac": "12"}, (), ("ac",), {"ac": int})
+
+
+def test_learnset_typo_is_reported():
+    import pytest
+    from deepbound.species import _parse_learnset
+    from deepbound.datafiles import DataError
+    with pytest.raises(DataError, match="bad learnset chunk 'bite'"):
+        _parse_learnset("ratling", "1:quick_strike bite")

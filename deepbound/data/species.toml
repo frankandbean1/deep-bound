@@ -1,0 +1,2983 @@
+# The bestiary of the Undervault. One table per species, in bestiary order.
+#
+# scores    STR DEX CON INT WIS CHA
+# floors    [min, max] floors where it appears wild; leave out for forms that only come from
+#           ascension (evolution) and for guardians
+# learnset  "level:tech,tech level:tech"
+# gcolor    colour when Gleaming
+# evo       { to = "species", level = N } or { to = "species", item = "catalyst" }
+# Optional, with defaults: saves res vul imm cimm wild = [], evo field = none, art = "quad",
+# stage = 1, legres = 0, boss = false, hard = 0, desc = "".
+# Abilities and field skills are listed in traits.toml; their behaviour is in abilities.py.
+
+# =========================================================== I. THE MOSSY CELLARS (1-5)
+[ratling]
+name = "Ratling"
+glyph = "r"
+color = "white"
+gcolor = "yellow"
+ctype = "Beast"
+rarity = "Common"
+floors = [1, 8]
+scores = [7, 15, 11, 3, 10, 5]
+hd = 6
+ac = 12
+learnset = "1:bite,quick_strike 4:dodge 7:venom_fang 10:rend"
+abilities = ["pack_tactics", "keen_senses"]
+hidden = "lucky"
+saves = ["DEX"]
+evo = { to = "ratlord", level = 12 }
+field = "keen_nose"
+art = "rat"
+wild = ["pilfer", "reckless_attack"]
+desc = "Cellar vermin that never travel alone. Each one makes the others braver."
+
+[ratlord]
+name = "Ratlord"
+glyph = "R"
+color = "white"
+gcolor = "yellow"
+ctype = "Beast"
+rarity = "Uncommon"
+floors = [11, 19]
+scores = [14, 16, 14, 7, 12, 10]
+hd = 8
+ac = 14
+learnset = "1:bite,quick_strike 12:rend 14:howl 16:rage 19:reckless_attack"
+abilities = ["pack_tactics", "brute"]
+hidden = "rampage"
+saves = ["DEX", "CON"]
+field = "keen_nose"
+art = "rat"
+stage = 2
+desc = "A crowned rat the size of a hound, chewing on a stolen femur."
+
+[mossling]
+name = "Mossling"
+glyph = "m"
+color = "green"
+gcolor = "magenta"
+ctype = "Plant"
+rarity = "Uncommon"
+floors = [1, 6]
+scores = [8, 10, 13, 8, 14, 10]
+hd = 8
+ac = 12
+learnset = "1:vine_lash,cure_wounds 3:entangle 6:spore_puff 9:barkskin 12:thorn_volley 16:moonbeam"
+abilities = ["verdant_mend", "thorny_body"]
+hidden = "regeneration"
+saves = ["CON", "WIS"]
+res = ["poison", "thunder"]
+vul = ["fire"]
+evo = { to = "mossgrove", level = 14 }
+field = "healer"
+art = "sprout"
+wild = ["bless", "thorn_whip"]
+desc = "A tuft of moss that learned to walk. Patient, kind, and very hard to kill."
+
+[mossgrove]
+name = "Mossgrove Warden"
+glyph = "M"
+color = "green"
+gcolor = "magenta"
+ctype = "Plant"
+rarity = "Rare"
+scores = [17, 8, 18, 10, 16, 12]
+hd = 10
+ac = 15
+learnset = "1:vine_lash,cure_wounds 14:earth_tremor 17:verdant_cataclysm 19:enlarge"
+abilities = ["verdant_mend", "thorny_body"]
+hidden = "regeneration"
+saves = ["CON", "WIS"]
+res = ["poison", "thunder", "bludgeoning"]
+vul = ["fire"]
+field = "healer"
+art = "treant"
+stage = 2
+desc = "An ancient walking mound of moss and root. Small creatures nest in its shoulders."
+
+[glimmerwisp]
+name = "Glimmerwisp"
+glyph = "w"
+color = "cyan"
+gcolor = "yellow"
+ctype = "Fey"
+rarity = "Uncommon"
+floors = [1, 9]
+scores = [3, 16, 8, 12, 14, 14]
+hd = 6
+ac = 13
+learnset = "1:sacred_flame 3:faerie_fire 5:bless 8:blindness 11:guiding_bolt 14:cure_wounds 18:sunburst"
+abilities = ["luminous", "fey_ancestry"]
+hidden = "lucky"
+saves = ["DEX", "WIS"]
+res = ["radiant"]
+vul = ["necrotic"]
+cimm = ["blinded"]
+evo = { to = "lumen_seraph", item = "sun_shard" }
+field = "light"
+art = "wisp"
+wild = ["magic_missile", "dodge"]
+desc = "A drifting mote of light. Frail in a fight, but no one gets lost with one nearby."
+
+[lumen_seraph]
+name = "Lumen Seraph"
+glyph = "S"
+color = "yellow"
+gcolor = "cyan"
+ctype = "Celestial"
+rarity = "Very Rare"
+scores = [10, 18, 14, 14, 18, 18]
+hd = 8
+ac = 16
+learnset = "1:sacred_flame,guiding_bolt,radiant_smite,faerie_fire,cure_wounds 18:sunburst 20:sun_breath"
+abilities = ["luminous", "magic_resistance"]
+hidden = "lucky"
+saves = ["DEX", "WIS", "CHA"]
+res = ["radiant", "necrotic"]
+cimm = ["blinded", "charmed"]
+field = "light"
+art = "angel"
+stage = 2
+desc = "A glimmerwisp that swallowed a sliver of the sun. Its wings are made of morning."
+
+[gloop]
+name = "Gloop"
+glyph = "o"
+color = "green"
+gcolor = "yellow"
+ctype = "Ooze"
+rarity = "Common"
+floors = [1, 8]
+scores = [10, 4, 16, 1, 6, 2]
+hd = 10
+ac = 8
+learnset = "1:acidic_touch,corrode 5:acid_spit 9:engulf 13:hibernate"
+abilities = ["amorphous", "acidic_body"]
+hidden = "regeneration"
+saves = ["CON"]
+res = ["acid"]
+cimm = ["blinded", "charmed", "frightened", "prone"]
+evo = { to = "gulpcube", level = 15 }
+field = "forager"
+art = "blob"
+wild = ["hibernate"]
+desc = "A grey-green slime that eats anything metal, including loose coins and armor."
+
+[gulpcube]
+name = "Gulpcube"
+glyph = "O"
+color = "green"
+gcolor = "yellow"
+ctype = "Ooze"
+rarity = "Uncommon"
+floors = [16, 25]
+scores = [17, 4, 22, 2, 8, 2]
+hd = 12
+ac = 9
+learnset = "1:acidic_touch,corrode 15:engulf 17:false_life"
+abilities = ["amorphous", "acidic_body"]
+hidden = "regeneration"
+saves = ["CON"]
+res = ["acid", "bludgeoning"]
+cimm = ["blinded", "charmed", "frightened", "prone"]
+field = "forager"
+art = "cube"
+stage = 2
+desc = "A transparent cube of jelly. Bones and coins hang suspended inside."
+
+[shellback]
+name = "Shellback Beetle"
+glyph = "b"
+color = "yellow"
+gcolor = "cyan"
+ctype = "Beast"
+rarity = "Common"
+floors = [1, 7]
+scores = [12, 8, 14, 2, 10, 4]
+hd = 8
+ac = 16
+learnset = "1:slam,shield 5:gore 8:second_wind 12:earth_tremor"
+abilities = ["thick_hide", "stalwart"]
+hidden = "sure_footed"
+saves = ["CON"]
+evo = { to = "ironcarapace", level = 10 }
+art = "beetle"
+wild = ["goad"]
+desc = "A beetle with a shell like a cooking pot. Slow to anger, hard to crack."
+
+[ironcarapace]
+name = "Ironcarapace"
+glyph = "B"
+color = "yellow"
+gcolor = "cyan"
+ctype = "Beast"
+rarity = "Uncommon"
+floors = [10, 18]
+scores = [16, 8, 17, 2, 10, 4]
+hd = 10
+ac = 18
+learnset = "1:slam,shield 10:stunning_strike 13:goad 16:harden 19:boulder_crash"
+abilities = ["thick_hide", "stalwart"]
+hidden = "sure_footed"
+saves = ["CON", "STR"]
+res = ["slashing"]
+art = "beetle"
+stage = 2
+desc = "Its shell has the sheen and weight of forged iron. Delvers use shed carapaces as shields."
+
+[duskbat]
+name = "Duskbat"
+glyph = "v"
+color = "blue"
+gcolor = "red"
+ctype = "Beast"
+rarity = "Common"
+floors = [1, 10]
+scores = [6, 15, 10, 2, 12, 4]
+hd = 6
+ac = 12
+learnset = "1:bite,wing_buffet 4:thunderclap 8:vampiric_bite 11:dodge"
+abilities = ["echolocation", "flyby"]
+hidden = "vampiric"
+saves = ["DEX"]
+cimm = ["blinded"]
+evo = { to = "nightwing", level = 13 }
+field = "cartographer"
+art = "bat"
+desc = "Cave bats that map tunnels with their shrieks. A binder with one never gets lost."
+
+[nightwing]
+name = "Nightwing"
+glyph = "V"
+color = "blue"
+gcolor = "red"
+ctype = "Beast"
+rarity = "Uncommon"
+floors = [12, 20]
+scores = [12, 18, 14, 4, 14, 8]
+hd = 8
+ac = 15
+learnset = "1:bite,wing_buffet 13:vampiric_touch 15:blur 18:keening_wail"
+abilities = ["echolocation", "vampiric"]
+hidden = "flyby"
+saves = ["DEX"]
+res = ["necrotic"]
+cimm = ["blinded"]
+field = "cartographer"
+art = "bat"
+stage = 2
+desc = "A man-sized bat with a taste for blood and a scream that turns legs to water."
+
+[puffcap]
+name = "Puffcap"
+glyph = "f"
+color = "magenta"
+gcolor = "cyan"
+ctype = "Plant"
+rarity = "Uncommon"
+floors = [2, 9]
+scores = [4, 6, 12, 6, 14, 8]
+hd = 6
+ac = 10
+learnset = "1:spore_puff 3:sleep 6:stinking_cloud 10:hibernate 13:poison_breath"
+abilities = ["stench", "poison_skin"]
+hidden = "spellsurge"
+saves = ["CON"]
+vul = ["fire"]
+imm = ["poison"]
+cimm = ["poisoned"]
+evo = { to = "sporeking", level = 16 }
+art = "mushroom"
+wild = ["lullaby"]
+desc = "A mushroom that puffs sleep-spores when startled. Binders prize them: it can put a drake to bed."
+
+[sporeking]
+name = "Sporeking"
+glyph = "F"
+color = "magenta"
+gcolor = "cyan"
+ctype = "Plant"
+rarity = "Rare"
+scores = [10, 6, 18, 10, 16, 12]
+hd = 10
+ac = 13
+learnset = "1:spore_puff,sleep 16:hypnotic_pattern 18:verdant_cataclysm"
+abilities = ["stench", "poison_skin"]
+hidden = "spellsurge"
+saves = ["CON", "WIS"]
+vul = ["fire"]
+imm = ["poison"]
+cimm = ["poisoned"]
+art = "mushroom"
+stage = 2
+desc = "A towering fungal monarch wreathed in drifting, glittering spores."
+
+[burrowpup]
+name = "Burrowpup"
+glyph = "d"
+color = "yellow"
+gcolor = "white"
+ctype = "Beast"
+rarity = "Common"
+floors = [1, 6]
+scores = [12, 12, 12, 3, 12, 7]
+hd = 8
+ac = 13
+learnset = "1:bite,quick_strike 5:pounce 9:rend 12:howl"
+abilities = ["keen_senses", "pack_tactics"]
+hidden = "charge"
+saves = ["STR"]
+evo = { to = "tunnelhound", level = 14 }
+field = "treasure_sense"
+art = "dog"
+wild = ["rage"]
+desc = "A mole-pawed pup that sniffs out buried treasure. Loyal to a fault."
+
+[tunnelhound]
+name = "Tunnelhound"
+glyph = "D"
+color = "yellow"
+gcolor = "white"
+ctype = "Beast"
+rarity = "Uncommon"
+floors = [10, 18]
+scores = [17, 14, 16, 4, 14, 8]
+hd = 10
+ac = 15
+learnset = "1:bite,quick_strike 14:rage 16:reckless_attack 18:earth_tremor"
+abilities = ["keen_senses", "brute"]
+hidden = "charge"
+saves = ["STR", "CON"]
+field = "treasure_sense"
+art = "dog"
+stage = 2
+desc = "A huge digging hound. It can smell gold through ten feet of stone."
+
+[mimicling]
+name = "Mimicling"
+glyph = "c"
+color = "yellow"
+gcolor = "magenta"
+ctype = "Monstrosity"
+rarity = "Rare"
+floors = [2, 14]
+scores = [14, 10, 14, 5, 12, 8]
+hd = 8
+ac = 13
+learnset = "1:bite,pilfer 5:constrict 9:acid_spit 13:mimic"
+abilities = ["adhesive", "false_appearance"]
+hidden = "opportunist"
+saves = ["STR"]
+imm = ["acid"]
+cimm = ["prone"]
+evo = { to = "grand_mimic", level = 15 }
+field = "forager"
+art = "chest"
+wild = ["engulf"]
+desc = "It looks like a treasure chest. It is not a treasure chest. It does, however, love coins."
+
+[grand_mimic]
+name = "Grand Mimic"
+glyph = "C"
+color = "yellow"
+gcolor = "magenta"
+ctype = "Monstrosity"
+rarity = "Very Rare"
+scores = [19, 10, 18, 8, 14, 10]
+hd = 10
+ac = 15
+learnset = "1:bite,pilfer 15:engulf 17:mimic 19:rend"
+abilities = ["adhesive", "false_appearance"]
+hidden = "opportunist"
+saves = ["STR", "CON"]
+imm = ["acid"]
+cimm = ["prone"]
+field = "forager"
+art = "chest"
+stage = 2
+desc = "A mimic the size of a wardrobe. Adventurers have mistaken it for a shop."
+
+[emberkit]
+name = "Emberkit"
+glyph = "k"
+color = "red"
+gcolor = "cyan"
+ctype = "Elemental"
+rarity = "Uncommon"
+floors = [2, 7]
+scores = [8, 15, 11, 10, 11, 11]
+hd = 6
+ac = 13
+learnset = "1:fire_bolt,quick_strike 4:burning_hands 8:flame_fang 11:scorching_ray 15:fireball"
+abilities = ["heated_body", "swift"]
+hidden = "opportunist"
+saves = ["DEX"]
+res = ["fire"]
+vul = ["cold"]
+evo = { to = "pyrevixen", level = 14 }
+field = "light"
+art = "fox"
+wild = ["ignite", "haste"]
+desc = "A fox with a tail of living flame. Playful, and terrible at hide and seek."
+
+[pyrevixen]
+name = "Pyrevixen"
+glyph = "K"
+color = "red"
+gcolor = "cyan"
+ctype = "Elemental"
+rarity = "Rare"
+scores = [10, 18, 14, 14, 14, 14]
+hd = 8
+ac = 15
+learnset = "1:fire_bolt,quick_strike 14:fire_breath 16:elemental_ward 18:fireball 20:haste"
+abilities = ["heated_body", "swift"]
+hidden = "opportunist"
+saves = ["DEX", "CHA"]
+vul = ["cold"]
+imm = ["fire"]
+field = "light"
+art = "fox"
+stage = 2
+desc = "A nine-tailed fox of white-hot flame. Where it runs, the stone glows for an hour."
+
+[fangvine]
+name = "Fangvine"
+glyph = "p"
+color = "green"
+gcolor = "red"
+ctype = "Plant"
+rarity = "Uncommon"
+floors = [2, 9]
+scores = [14, 8, 14, 3, 10, 5]
+hd = 8
+ac = 12
+learnset = "1:vine_lash 3:constrict 6:entangle 9:thorn_volley 13:venom_fang"
+abilities = ["false_appearance", "thorny_body"]
+hidden = "regeneration"
+saves = ["STR"]
+res = ["poison"]
+vul = ["fire"]
+cimm = ["blinded", "frightened"]
+evo = { to = "thornwarden", item = "heartwood_seed" }
+art = "vine"
+desc = "A carnivorous creeper that waits on cellar walls for something warm to wander by."
+
+[thornwarden]
+name = "Thornwarden"
+glyph = "P"
+color = "green"
+gcolor = "red"
+ctype = "Plant"
+rarity = "Rare"
+scores = [18, 8, 18, 6, 12, 8]
+hd = 10
+ac = 15
+learnset = "1:vine_lash,constrict,entangle 12:enlarge 15:verdant_cataclysm"
+abilities = ["thorny_body", "regeneration"]
+hidden = "brute"
+saves = ["STR", "CON"]
+res = ["poison", "piercing"]
+vul = ["fire"]
+cimm = ["blinded", "frightened"]
+art = "treant"
+stage = 2
+desc = "A hulking knot of thorn and heartwood that guards old groves."
+
+[bogtoad]
+name = "Bogtoad"
+glyph = "t"
+color = "green"
+gcolor = "yellow"
+ctype = "Beast"
+rarity = "Common"
+floors = [1, 7]
+scores = [10, 12, 12, 3, 8, 4]
+hd = 8
+ac = 11
+learnset = "1:tongue_lash,poison_spray 6:constrict 10:acid_spit"
+abilities = ["poison_skin", "keen_senses"]
+hidden = "stench"
+saves = ["CON"]
+res = ["poison"]
+evo = { to = "bogking", level = 12 }
+art = "toad"
+desc = "A warty cellar toad. Licking it is a bad idea, which is why it's mostly left alone."
+
+[bogking]
+name = "Bogking"
+glyph = "T"
+color = "green"
+gcolor = "yellow"
+ctype = "Beast"
+rarity = "Uncommon"
+floors = [12, 20]
+scores = [16, 10, 18, 4, 10, 6]
+hd = 10
+ac = 13
+learnset = "1:tongue_lash,poison_spray 12:engulf 14:rage 17:poison_breath"
+abilities = ["poison_skin", "brute"]
+hidden = "stench"
+saves = ["CON"]
+imm = ["poison"]
+cimm = ["poisoned"]
+art = "toad"
+stage = 2
+desc = "A toad as big as a cart, crowned in lily pads. It swallows its rivals whole."
+
+[pebblet]
+name = "Pebblet"
+glyph = "e"
+color = "white"
+gcolor = "yellow"
+ctype = "Elemental"
+rarity = "Uncommon"
+floors = [1, 6]
+scores = [14, 6, 15, 4, 10, 6]
+hd = 10
+ac = 15
+learnset = "1:slam,shield 4:stone_toss 8:earth_tremor 11:stunning_strike 15:boulder_crash"
+abilities = ["stone_skin", "siege_monster"]
+hidden = "sure_footed"
+saves = ["CON", "STR"]
+vul = ["thunder"]
+imm = ["poison"]
+cimm = ["poisoned", "petrified"]
+evo = { to = "boulderkin", level = 12 }
+art = "rock"
+wild = ["harden"]
+desc = "A living pebble with a stubborn little face. It grows by eating gravel."
+
+[boulderkin]
+name = "Boulderkin"
+glyph = "E"
+color = "white"
+gcolor = "yellow"
+ctype = "Elemental"
+rarity = "Rare"
+floors = [14, 22]
+scores = [18, 6, 18, 5, 10, 6]
+hd = 10
+ac = 17
+learnset = "1:slam,shield 12:enlarge 15:boulder_crash 18:twin_slam"
+abilities = ["stone_skin", "siege_monster"]
+hidden = "sure_footed"
+saves = ["CON", "STR"]
+vul = ["thunder"]
+imm = ["poison"]
+cimm = ["poisoned", "petrified"]
+evo = { to = "colossite", item = "titan_core" }
+art = "golem"
+stage = 2
+desc = "A boulder with arms. Its punches leave craters."
+
+[colossite]
+name = "Colossite"
+glyph = "G"
+color = "white"
+gcolor = "yellow"
+ctype = "Elemental"
+rarity = "Very Rare"
+scores = [22, 6, 22, 6, 12, 8]
+hd = 12
+ac = 19
+learnset = "1:slam,stone_toss,boulder_crash,twin_slam 20:verdant_cataclysm"
+abilities = ["stone_skin", "siege_monster"]
+hidden = "sure_footed"
+saves = ["CON", "STR"]
+vul = ["thunder"]
+imm = ["poison"]
+cimm = ["poisoned", "petrified", "frightened"]
+art = "golem"
+stage = 3
+desc = "A walking mountain. The ground forgets how to be still around it."
+
+[rustmite]
+name = "Rustmite"
+glyph = "x"
+color = "red"
+gcolor = "cyan"
+ctype = "Monstrosity"
+rarity = "Rare"
+floors = [3, 14]
+scores = [12, 14, 12, 2, 13, 6]
+hd = 8
+ac = 14
+learnset = "1:corrode,bite 5:quick_strike 9:shatter 12:reckless_attack"
+abilities = ["metal_eater", "keen_senses"]
+hidden = "lucky"
+saves = ["DEX"]
+field = "lockpick"
+art = "bug"
+desc = "An insect with feathery antennae that turn iron to rust. Armored foes dread it; locks fear it more."
+
+[snickerimp]
+name = "Snickerimp"
+glyph = "i"
+color = "red"
+gcolor = "green"
+ctype = "Fiend"
+rarity = "Rare"
+floors = [2, 15]
+scores = [6, 17, 13, 11, 12, 14]
+hd = 6
+ac = 13
+learnset = "1:pilfer,vicious_mockery 4:fire_bolt 7:blur 10:bane 14:scorching_ray"
+abilities = ["devils_sight", "magic_resistance"]
+hidden = "nimble_escape"
+saves = ["DEX", "CHA"]
+res = ["cold", "fire"]
+imm = ["poison"]
+cimm = ["poisoned"]
+field = "lockpick"
+art = "imp"
+wild = ["eldritch_blast", "magic_missile"]
+desc = "A giggling devilkin that picks pockets for fun. Teaches no one anything good."
+
+[webling]
+name = "Webling"
+glyph = "s"
+color = "white"
+gcolor = "red"
+ctype = "Beast"
+rarity = "Common"
+floors = [2, 10]
+scores = [10, 15, 11, 2, 10, 4]
+hd = 6
+ac = 13
+learnset = "1:bite,web 5:venom_fang 10:rend"
+abilities = ["web_walker", "keen_senses"]
+hidden = "opportunist"
+saves = ["DEX"]
+cimm = ["restrained"]
+evo = { to = "weaver", level = 11 }
+field = "trapsense"
+art = "spider"
+desc = "A spider the size of a cat. Feels every footstep through its silk."
+
+[weaver]
+name = "Gloomweaver"
+glyph = "S"
+color = "white"
+gcolor = "red"
+ctype = "Beast"
+rarity = "Uncommon"
+floors = [10, 18]
+scores = [14, 17, 14, 6, 12, 6]
+hd = 8
+ac = 15
+learnset = "1:bite,web 11:barbed_sting 14:poison_breath 17:blade_flurry"
+abilities = ["web_walker", "opportunist"]
+hidden = "keen_senses"
+saves = ["DEX"]
+cimm = ["restrained"]
+field = "trapsense"
+art = "spider"
+stage = 2
+desc = "A spider as big as a pony that hums while it spins."
+
+[grubling]
+name = "Grubling"
+glyph = "g"
+color = "white"
+gcolor = "magenta"
+ctype = "Beast"
+rarity = "Common"
+floors = [1, 5]
+scores = [4, 6, 10, 2, 6, 4]
+hd = 6
+ac = 10
+learnset = "1:wriggle 4:harden 7:dodge"
+abilities = ["lucky", "thick_hide"]
+hidden = "lucky"
+saves = ["CON"]
+evo = { to = "chrysalith", level = 10 }
+art = "grub"
+desc = "A pale, useless grub. Old binders say to never throw one back. Nobody listens."
+
+[chrysalith]
+name = "Chrysalith"
+glyph = "g"
+color = "yellow"
+gcolor = "magenta"
+ctype = "Beast"
+rarity = "Uncommon"
+scores = [6, 4, 18, 8, 14, 6]
+hd = 10
+ac = 18
+learnset = "1:wriggle,harden 10:hibernate 12:false_life"
+abilities = ["thick_hide", "verdant_mend"]
+hidden = "lucky"
+saves = ["CON", "WIS"]
+res = ["bludgeoning", "piercing", "slashing"]
+cimm = ["prone"]
+evo = { to = "empress_moth", item = "moonstone" }
+art = "cocoon"
+stage = 2
+desc = "A hard, humming cocoon. Something inside is waiting for moonlight."
+
+[empress_moth]
+name = "Empress Moth"
+glyph = "Q"
+color = "magenta"
+gcolor = "yellow"
+ctype = "Fey"
+rarity = "Very Rare"
+scores = [10, 20, 16, 16, 20, 18]
+hd = 10
+ac = 16
+learnset = "1:sacred_flame,moonbeam,hypnotic_pattern,cure_wounds,wing_buffet 16:sunburst 19:prismatic_spray"
+abilities = ["flyby", "magic_resistance"]
+hidden = "lucky"
+saves = ["DEX", "WIS", "CHA"]
+res = ["radiant", "psychic"]
+cimm = ["blinded"]
+field = "light"
+art = "moth"
+stage = 3
+desc = "The grub's secret. Moon-pale wings dusted with dreams. Few believe it until they see one."
+
+[gazelisk]
+name = "Gazelisk"
+glyph = "L"
+color = "green"
+gcolor = "yellow"
+ctype = "Monstrosity"
+rarity = "Very Rare"
+floors = [3, 16]
+scores = [18, 9, 18, 4, 13, 8]
+hd = 10
+ac = 15
+learnset = "1:bite,petrify_gaze 8:venom_fang 12:constrict 16:rend"
+abilities = ["brute", "stone_skin"]
+hidden = "savage"
+saves = ["CON"]
+imm = ["poison"]
+cimm = ["petrified", "poisoned"]
+art = "lizard"
+hard = 1
+desc = "An eight-legged lizard whose stare turns flesh to stone. Lurks near the statues of its victims."
+
+[goldtail]
+name = "Goldtail"
+glyph = "u"
+color = "yellow"
+gcolor = "white"
+ctype = "Beast"
+rarity = "Very Rare"
+floors = [2, 22]
+scores = [6, 20, 10, 8, 14, 16]
+hd = 6
+ac = 16
+learnset = "1:pilfer,dodge 3:quick_strike 8:blur 12:charm"
+abilities = ["skittish", "lucky"]
+hidden = "nimble_escape"
+saves = ["DEX"]
+field = "gold_sense"
+art = "ferret"
+desc = "A golden ferret that hoards coins in its cheeks. Bolts the moment it sees you."
+
+[broodmatron]
+name = "Broodmatron"
+glyph = "W"
+color = "magenta"
+gcolor = "yellow"
+ctype = "Monstrosity"
+rarity = "Very Rare"
+scores = [18, 16, 17, 8, 14, 10]
+hd = 10
+ac = 16
+learnset = "1:bite,web,venom_fang,rend,poison_breath"
+abilities = ["web_walker", "keen_senses"]
+hidden = "opportunist"
+saves = ["DEX", "CON"]
+cimm = ["restrained"]
+field = "trapsense"
+art = "spider"
+legres = 1
+boss = true
+desc = "Mother of every webling in the cellars. The Guild posts a standing bounty on her."
+
+# =========================================================== II. THE SUNKEN CRYPTS (6-10)
+[rattlebones]
+name = "Rattlebones"
+glyph = "z"
+color = "white"
+gcolor = "yellow"
+ctype = "Undead"
+rarity = "Common"
+floors = [5, 13]
+scores = [10, 14, 14, 6, 8, 5]
+hd = 8
+ac = 13
+learnset = "1:bone_shard,claw 5:shield 9:rend 12:grave_smite"
+abilities = ["reassemble", "stalwart"]
+hidden = "lucky"
+saves = ["CON"]
+vul = ["bludgeoning"]
+imm = ["poison"]
+cimm = ["poisoned", "charmed", "frightened"]
+evo = { to = "boneknight", level = 14 }
+art = "skeleton"
+desc = "A skeleton that won't stay down. It rattles when it laughs, and it laughs a lot."
+
+[boneknight]
+name = "Boneknight"
+glyph = "Z"
+color = "white"
+gcolor = "yellow"
+ctype = "Undead"
+rarity = "Rare"
+floors = [15, 23]
+scores = [16, 12, 16, 8, 10, 8]
+hd = 10
+ac = 17
+learnset = "1:bone_shard,claw 14:grave_smite 16:shield_of_faith 19:stunning_strike"
+abilities = ["reassemble", "stalwart"]
+hidden = "brute"
+saves = ["CON", "STR"]
+vul = ["bludgeoning"]
+imm = ["poison"]
+cimm = ["poisoned", "charmed", "frightened"]
+art = "skeleton"
+stage = 2
+desc = "A skeleton in rusted plate, still loyal to a kingdom long drowned."
+
+[shambler]
+name = "Shambler"
+glyph = "j"
+color = "green"
+gcolor = "white"
+ctype = "Undead"
+rarity = "Common"
+floors = [5, 13]
+scores = [13, 6, 16, 3, 6, 5]
+hd = 10
+ac = 8
+learnset = "1:slam,constrict 6:vampiric_bite 10:howl"
+abilities = ["undead_fortitude", "stench"]
+hidden = "regeneration"
+saves = ["CON", "WIS"]
+imm = ["poison"]
+cimm = ["poisoned", "charmed", "frightened"]
+evo = { to = "gravegnaw", level = 12 }
+art = "zombie"
+desc = "A slow corpse that keeps coming. Smells exactly how you'd expect."
+
+[gravegnaw]
+name = "Gravegnaw"
+glyph = "J"
+color = "green"
+gcolor = "white"
+ctype = "Undead"
+rarity = "Uncommon"
+floors = [12, 20]
+scores = [15, 15, 13, 7, 10, 6]
+hd = 8
+ac = 13
+learnset = "1:slam,claw 12:paralyzing_claw 15:vampiric_bite 18:rend"
+abilities = ["stench", "opportunist"]
+hidden = "undead_fortitude"
+saves = ["CON"]
+res = ["necrotic"]
+imm = ["poison"]
+cimm = ["poisoned", "charmed", "frightened"]
+art = "zombie"
+stage = 2
+desc = "A long-clawed ghoul. Its touch locks muscles in place."
+
+[rimeling]
+name = "Rimeling"
+glyph = "c"
+color = "cyan"
+gcolor = "magenta"
+ctype = "Elemental"
+rarity = "Common"
+floors = [6, 14]
+scores = [8, 14, 13, 6, 12, 6]
+hd = 6
+ac = 13
+learnset = "1:ray_of_frost,rime_bite 5:dodge 9:frost_breath 12:elemental_ward"
+abilities = ["luminous", "swift"]
+hidden = "sure_footed"
+saves = ["CON"]
+vul = ["fire"]
+imm = ["cold"]
+evo = { to = "frostmaw", level = 14 }
+art = "wisp"
+desc = "A drifting knot of frost from the flooded crypts. It hums when it's happy."
+
+[frostmaw]
+name = "Frostmaw"
+glyph = "C"
+color = "cyan"
+gcolor = "magenta"
+ctype = "Elemental"
+rarity = "Rare"
+floors = [16, 24]
+scores = [16, 14, 17, 6, 12, 8]
+hd = 10
+ac = 16
+learnset = "1:ray_of_frost,bite 14:frost_breath 16:rend 19:haste"
+abilities = ["brute", "stone_skin"]
+hidden = "menacing"
+saves = ["CON", "STR"]
+vul = ["fire"]
+imm = ["cold"]
+cimm = ["poisoned", "slowed"]
+stage = 2
+desc = "A wolf of packed ice. Its breath leaves the air glittering."
+
+[mournwisp]
+name = "Mournwisp"
+glyph = "w"
+color = "blue"
+gcolor = "yellow"
+ctype = "Undead"
+rarity = "Uncommon"
+floors = [6, 14]
+scores = [1, 14, 10, 10, 12, 14]
+hd = 6
+ac = 12
+learnset = "1:chill_touch,cause_fear 6:vampiric_touch 10:keening_wail 13:death_knell"
+abilities = ["incorporeal", "shadowmeld"]
+hidden = "consume_life"
+saves = ["DEX", "WIS"]
+res = ["acid", "cold", "fire", "lightning", "thunder"]
+vul = ["radiant"]
+imm = ["necrotic", "poison"]
+cimm = ["poisoned", "charmed", "frightened", "prone", "restrained"]
+evo = { to = "keening_shade", level = 15 }
+art = "ghost"
+desc = "The lingering grief of a drowned mourner. It weeps cold tears that never land."
+
+[keening_shade]
+name = "Keening Shade"
+glyph = "W"
+color = "blue"
+gcolor = "yellow"
+ctype = "Undead"
+rarity = "Rare"
+floors = [16, 25]
+scores = [1, 16, 12, 12, 14, 18]
+hd = 8
+ac = 14
+learnset = "1:chill_touch,cause_fear 15:keening_wail 17:nightmare 19:hold"
+abilities = ["incorporeal", "consume_life"]
+hidden = "shadowmeld"
+saves = ["DEX", "WIS", "CHA"]
+res = ["acid", "cold", "fire", "lightning", "thunder"]
+vul = ["radiant"]
+imm = ["necrotic", "poison"]
+cimm = ["poisoned", "charmed", "frightened", "prone", "restrained"]
+art = "ghost"
+stage = 2
+desc = "A howling shade. Its wail has stopped hearts."
+
+[gravemoth]
+name = "Gravemoth"
+glyph = "a"
+color = "white"
+gcolor = "magenta"
+ctype = "Beast"
+rarity = "Uncommon"
+floors = [6, 13]
+scores = [6, 16, 10, 3, 12, 6]
+hd = 6
+ac = 13
+learnset = "1:wing_buffet,bite 4:blindness 8:death_knell 11:dodge"
+abilities = ["flyby", "blinding_dust"]
+hidden = "lucky"
+saves = ["DEX"]
+res = ["necrotic"]
+art = "moth"
+desc = "A moth that feeds on grave candles. Its wings shed blinding bone dust."
+
+[wickling]
+name = "Wickling"
+glyph = "l"
+color = "yellow"
+gcolor = "cyan"
+ctype = "Construct"
+rarity = "Uncommon"
+floors = [6, 14]
+scores = [4, 12, 12, 10, 14, 12]
+hd = 6
+ac = 12
+learnset = "1:produce_flame,death_knell 5:faerie_fire 9:burning_hands 13:false_life"
+abilities = ["heated_body", "luminous"]
+hidden = "spellsurge"
+saves = ["WIS"]
+res = ["fire"]
+vul = ["cold"]
+cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed"]
+evo = { to = "gloamchandelier", level = 15 }
+field = "light"
+art = "candle"
+desc = "A grave candle that got up and walked off. It is very proud of its flame."
+
+[gloamchandelier]
+name = "Gloamchandelier"
+glyph = "L"
+color = "yellow"
+gcolor = "cyan"
+ctype = "Construct"
+rarity = "Rare"
+scores = [8, 10, 16, 14, 16, 16]
+hd = 8
+ac = 15
+learnset = "1:produce_flame,death_knell 15:fireball 17:keening_wail 19:hypnotic_pattern"
+abilities = ["heated_body", "luminous"]
+hidden = "spellsurge"
+saves = ["WIS", "CHA"]
+res = ["fire", "necrotic"]
+vul = ["cold"]
+cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed"]
+field = "light"
+art = "candle"
+stage = 2
+desc = "A haunted chandelier dripping with ghostfire. It sings dirges in a dozen voices."
+
+[tombhound]
+name = "Tombhound"
+glyph = "d"
+color = "white"
+gcolor = "red"
+ctype = "Undead"
+rarity = "Uncommon"
+floors = [6, 13]
+scores = [14, 14, 13, 3, 12, 6]
+hd = 8
+ac = 13
+learnset = "1:bite,howl 5:pounce 9:hunters_mark 11:rend 13:necrotic_breath"
+abilities = ["pack_tactics", "keen_senses"]
+hidden = "undead_fortitude"
+saves = ["CON"]
+imm = ["poison"]
+cimm = ["poisoned", "charmed", "frightened"]
+field = "keen_nose"
+art = "dog"
+desc = "A skeletal hound that still answers a dead master's whistle."
+
+[gloomshade]
+name = "Gloomshade"
+glyph = "h"
+color = "blue"
+gcolor = "white"
+ctype = "Undead"
+rarity = "Rare"
+floors = [7, 17]
+scores = [8, 16, 14, 8, 12, 10]
+hd = 8
+ac = 13
+learnset = "1:chill_touch,enervate 6:blur 10:umbral_strike 14:blindness 17:false_life"
+abilities = ["shadowmeld", "incorporeal"]
+hidden = "opportunist"
+saves = ["DEX"]
+res = ["acid", "cold", "fire", "lightning"]
+vul = ["radiant"]
+imm = ["necrotic", "poison"]
+cimm = ["poisoned", "charmed", "frightened", "prone"]
+art = "ghost"
+desc = "A living shadow that drains the strength from whatever it touches."
+
+[ossuary]
+name = "Ossuary Golem"
+glyph = "G"
+color = "white"
+gcolor = "yellow"
+ctype = "Construct"
+rarity = "Rare"
+floors = [8, 17]
+scores = [20, 6, 20, 3, 8, 3]
+hd = 10
+ac = 15
+learnset = "1:slam,bone_shard 8:stunning_strike 12:earth_tremor 15:twin_slam"
+abilities = ["siege_monster", "thick_hide"]
+hidden = "stalwart"
+saves = ["CON"]
+res = ["necrotic"]
+imm = ["poison", "psychic"]
+cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed", "paralyzed"]
+art = "golem"
+desc = "A thousand bones bound into one hulking guardian by a long-dead priest."
+
+[bloodmote]
+name = "Bloodmote"
+glyph = "V"
+color = "red"
+gcolor = "white"
+ctype = "Undead"
+rarity = "Very Rare"
+floors = [8, 22]
+scores = [16, 18, 16, 11, 10, 14]
+hd = 8
+ac = 15
+learnset = "1:vampiric_bite,charm 8:rend 12:vampiric_touch 16:hypnotic_pattern 19:blur"
+abilities = ["regeneration", "vampiric"]
+hidden = "magic_resistance"
+saves = ["DEX", "WIS"]
+res = ["necrotic"]
+vul = ["radiant"]
+imm = ["poison"]
+cimm = ["poisoned", "charmed", "frightened"]
+art = "vampire"
+hard = 1
+desc = "A young vampire with old manners. It will be very polite while it drinks you."
+
+[hollow_abbot]
+name = "The Hollow Abbot"
+glyph = "A"
+color = "magenta"
+gcolor = "yellow"
+ctype = "Undead"
+rarity = "Very Rare"
+scores = [10, 14, 19, 16, 18, 18]
+hd = 10
+ac = 17
+learnset = "1:inflict_wounds,death_knell,hold,keening_wail,unholy_mend,bane"
+abilities = ["magic_resistance", "undead_fortitude"]
+hidden = "consume_life"
+saves = ["WIS", "CHA"]
+res = ["necrotic", "cold"]
+vul = ["radiant"]
+imm = ["poison"]
+cimm = ["poisoned", "charmed", "frightened"]
+art = "lich"
+legres = 1
+boss = true
+desc = "The last priest of the drowned abbey, still saying mass for a congregation of bones."
+
+[vael]
+name = "Vael the Undying"
+glyph = "N"
+color = "magenta"
+gcolor = "white"
+ctype = "Undead"
+rarity = "Legendary"
+floors = [9, 99]
+scores = [11, 16, 16, 20, 16, 16]
+hd = 10
+ac = 17
+learnset = "1:ray_of_frost,chill_touch,hold,cause_fear,shield 8:finger_of_death 12:power_word_stun 16:disintegrate"
+abilities = ["magic_resistance", "undead_fortitude"]
+hidden = "consume_life"
+saves = ["CON", "INT", "WIS"]
+res = ["cold", "lightning", "necrotic"]
+vul = ["radiant"]
+imm = ["poison"]
+cimm = ["poisoned", "charmed", "frightened", "paralyzed"]
+art = "lich"
+legres = 2
+hard = 2
+desc = "An archmage who outlived death. Some say Vael wants to be bound, to finally rest."
+
+# =========================================================== III. THE EMBERFORGE HALLS (11-15)
+[cinderling]
+name = "Cinderling"
+glyph = "c"
+color = "red"
+gcolor = "white"
+ctype = "Elemental"
+rarity = "Common"
+floors = [10, 18]
+scores = [8, 15, 12, 6, 10, 7]
+hd = 6
+ac = 13
+learnset = "1:fire_bolt,ignite 5:burning_hands 9:scorching_ray 13:fire_breath"
+abilities = ["heated_body", "swift"]
+hidden = "death_burst"
+saves = ["DEX"]
+vul = ["cold"]
+imm = ["fire", "poison"]
+cimm = ["poisoned"]
+evo = { to = "blazeheart", level = 14 }
+field = "light"
+art = "flame"
+desc = "A flicker of living flame that escaped the old forges."
+
+[blazeheart]
+name = "Blazeheart"
+glyph = "C"
+color = "red"
+gcolor = "white"
+ctype = "Elemental"
+rarity = "Rare"
+floors = [17, 25]
+scores = [12, 17, 16, 8, 12, 10]
+hd = 8
+ac = 15
+learnset = "1:fire_bolt,ignite 14:fireball 16:fire_breath 18:haste"
+abilities = ["heated_body", "death_burst"]
+hidden = "swift"
+saves = ["DEX", "CON"]
+vul = ["cold"]
+imm = ["fire", "poison"]
+cimm = ["poisoned", "restrained"]
+field = "light"
+art = "flame"
+stage = 2
+desc = "A roaring pillar of fire with a molten core."
+
+[cogbug]
+name = "Cogbug"
+glyph = "q"
+color = "cyan"
+gcolor = "yellow"
+ctype = "Construct"
+rarity = "Common"
+floors = [10, 18]
+scores = [10, 12, 12, 4, 10, 3]
+hd = 8
+ac = 15
+learnset = "1:shocking_grasp,shield 5:quick_strike 9:claw 12:shatter"
+abilities = ["thick_hide", "overclock"]
+hidden = "lucky"
+saves = ["CON"]
+imm = ["poison", "psychic"]
+cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed"]
+evo = { to = "clockwork_mantis", level = 15 }
+field = "lockpick"
+art = "beetle"
+desc = "A clockwork beetle built to clean the forges. It still tidies things, aggressively."
+
+[clockwork_mantis]
+name = "Clockwork Mantis"
+glyph = "Q"
+color = "cyan"
+gcolor = "yellow"
+ctype = "Construct"
+rarity = "Rare"
+scores = [16, 18, 14, 6, 12, 4]
+hd = 8
+ac = 17
+learnset = "1:shocking_grasp,quick_strike 15:blade_flurry 17:stunning_strike 19:haste"
+abilities = ["overclock", "savage"]
+hidden = "thick_hide"
+saves = ["DEX"]
+imm = ["poison", "psychic"]
+cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed"]
+field = "lockpick"
+art = "mantis"
+stage = 2
+desc = "Scything brass forearms and a ticking heart. Extremely precise."
+
+[slagmander]
+name = "Slagmander"
+glyph = "n"
+color = "red"
+gcolor = "yellow"
+ctype = "Elemental"
+rarity = "Uncommon"
+floors = [10, 17]
+scores = [14, 12, 15, 4, 10, 6]
+hd = 10
+ac = 14
+learnset = "1:bite,ember_spit 6:fire_breath 10:tail_sweep 14:rage"
+abilities = ["heated_body", "brute"]
+hidden = "regeneration"
+saves = ["CON"]
+vul = ["cold"]
+imm = ["fire"]
+evo = { to = "magma_drake", item = "ember_core" }
+art = "lizard"
+desc = "A salamander that bathes in slag. Its footprints smoke."
+
+[magma_drake]
+name = "Magma Drake"
+glyph = "N"
+color = "red"
+gcolor = "yellow"
+ctype = "Dragon"
+rarity = "Very Rare"
+scores = [19, 12, 19, 8, 12, 12]
+hd = 10
+ac = 17
+learnset = "1:bite,ember_spit,fire_breath,tail_sweep 15:rend 18:frightful_presence"
+abilities = ["heated_body", "brute"]
+hidden = "menacing"
+saves = ["CON", "DEX"]
+vul = ["cold"]
+imm = ["fire"]
+art = "dragon"
+stage = 2
+desc = "The slagmander's true shape: a squat drake with lava running in its veins."
+
+[hollowplate]
+name = "Hollowplate"
+glyph = "H"
+color = "white"
+gcolor = "yellow"
+ctype = "Construct"
+rarity = "Uncommon"
+floors = [10, 18]
+scores = [15, 11, 15, 3, 8, 3]
+hd = 8
+ac = 18
+learnset = "1:slam,shield 5:twin_slam 9:stunning_strike 12:goad 14:second_wind"
+abilities = ["stalwart", "thick_hide"]
+hidden = "reassemble"
+saves = ["CON"]
+imm = ["poison", "psychic"]
+cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed", "blinded", "paralyzed"]
+evo = { to = "bulwark", level = 16 }
+art = "armor"
+desc = "An empty suit of armor still guarding a forge that went cold centuries ago."
+
+[bulwark]
+name = "Bulwark Sentinel"
+glyph = "H"
+color = "cyan"
+gcolor = "yellow"
+ctype = "Construct"
+rarity = "Rare"
+scores = [19, 10, 18, 3, 10, 3]
+hd = 10
+ac = 20
+learnset = "1:slam,shield 16:shield_of_faith 18:boulder_crash 20:goad"
+abilities = ["stalwart", "thick_hide"]
+hidden = "reassemble"
+saves = ["CON", "STR"]
+imm = ["poison", "psychic"]
+cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed", "blinded", "paralyzed"]
+art = "armor"
+stage = 2
+desc = "A tower shield with legs. Nothing gets past it. Nothing."
+
+[gargrin]
+name = "Gargrin"
+glyph = "g"
+color = "white"
+gcolor = "red"
+ctype = "Elemental"
+rarity = "Uncommon"
+floors = [10, 19]
+scores = [15, 11, 16, 6, 11, 7]
+hd = 8
+ac = 15
+learnset = "1:claw,bite 6:wing_buffet 10:pounce 14:stunning_strike"
+abilities = ["false_appearance", "stone_skin"]
+hidden = "keen_senses"
+saves = ["CON"]
+imm = ["poison"]
+cimm = ["petrified", "poisoned"]
+field = "trapsense"
+art = "gargoyle"
+desc = "A grinning gargoyle that sits so still you'll swear it's a statue. Until it isn't."
+
+[sootmeph]
+name = "Sootmeph"
+glyph = "i"
+color = "white"
+gcolor = "red"
+ctype = "Elemental"
+rarity = "Common"
+floors = [10, 17]
+scores = [5, 14, 10, 9, 11, 10]
+hd = 6
+ac = 12
+learnset = "1:claw,soot_cloud 4:fire_bolt 8:volatile_burst 11:blur"
+abilities = ["death_burst", "devils_sight"]
+hidden = "lucky"
+saves = ["DEX"]
+imm = ["fire", "poison"]
+cimm = ["poisoned"]
+art = "imp"
+desc = "A sooty little imp of smoke. It sulks, swears, and occasionally explodes."
+
+[voltwisp]
+name = "Voltwisp"
+glyph = "w"
+color = "yellow"
+gcolor = "cyan"
+ctype = "Elemental"
+rarity = "Uncommon"
+floors = [10, 18]
+scores = [4, 17, 10, 10, 12, 10]
+hd = 6
+ac = 14
+learnset = "1:shocking_grasp,quick_strike 5:thunderwave 9:lightning_bolt 13:storm_lash"
+abilities = ["static_body", "swift"]
+hidden = "luminous"
+saves = ["DEX"]
+res = ["thunder"]
+imm = ["lightning", "poison"]
+cimm = ["poisoned", "paralyzed"]
+evo = { to = "tempest_djinn", item = "storm_shard" }
+field = "light"
+art = "wisp"
+desc = "A crackling ball of lightning that lives in the forge's old lightning rods."
+
+[tempest_djinn]
+name = "Tempest Djinn"
+glyph = "J"
+color = "yellow"
+gcolor = "cyan"
+ctype = "Elemental"
+rarity = "Very Rare"
+scores = [16, 20, 16, 14, 14, 16]
+hd = 8
+ac = 17
+learnset = "1:shocking_grasp,storm_lash,thunderwave,lightning_bolt,haste 18:lightning_breath"
+abilities = ["static_body", "swift"]
+hidden = "magic_resistance"
+saves = ["DEX", "WIS"]
+imm = ["lightning", "poison", "thunder"]
+cimm = ["poisoned", "paralyzed", "prone"]
+field = "light"
+art = "djinn"
+stage = 2
+desc = "A storm with a face. It laughs in thunderclaps."
+
+[brassjaw]
+name = "Brassjaw"
+glyph = "d"
+color = "yellow"
+gcolor = "cyan"
+ctype = "Construct"
+rarity = "Rare"
+floors = [11, 19]
+scores = [17, 12, 17, 4, 10, 6]
+hd = 10
+ac = 17
+learnset = "1:bite,fire_breath 8:pounce 12:rend 15:howl"
+abilities = ["heated_body", "keen_senses"]
+hidden = "charge"
+saves = ["CON"]
+imm = ["fire", "poison", "psychic"]
+cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed"]
+field = "treasure_sense"
+art = "dog"
+desc = "A clockwork hound with a furnace for a belly. It sniffs out metal."
+
+[emberwyrmling]
+name = "Emberwyrmling"
+glyph = "n"
+color = "red"
+gcolor = "yellow"
+ctype = "Dragon"
+rarity = "Very Rare"
+floors = [11, 24]
+scores = [17, 12, 16, 12, 11, 15]
+hd = 10
+ac = 17
+learnset = "1:bite,fire_breath 6:claw 10:frightful_presence 14:wing_buffet 17:fireball"
+abilities = ["menacing", "brute"]
+hidden = "magic_resistance"
+saves = ["DEX", "CON", "CHA"]
+imm = ["fire"]
+evo = { to = "elder_emberwyrm", level = 18 }
+art = "dragon"
+hard = 1
+desc = "A young red dragon, arrogant and sulky. It will be enormous one day, and it knows it."
+
+[elder_emberwyrm]
+name = "Elder Emberwyrm"
+glyph = "D"
+color = "red"
+gcolor = "yellow"
+ctype = "Dragon"
+rarity = "Legendary"
+scores = [23, 10, 21, 14, 13, 19]
+hd = 12
+ac = 19
+learnset = "1:bite,fire_breath,claw,frightful_presence,fireball 18:rend"
+abilities = ["menacing", "brute"]
+hidden = "magic_resistance"
+saves = ["DEX", "CON", "WIS", "CHA"]
+imm = ["fire"]
+art = "dragon"
+stage = 2
+legres = 1
+desc = "A dragon in its terrible prime. Its scales are hot enough to forge on."
+
+[forgefather]
+name = "The Forgefather"
+glyph = "F"
+color = "yellow"
+gcolor = "cyan"
+ctype = "Construct"
+rarity = "Very Rare"
+scores = [22, 9, 20, 8, 12, 6]
+hd = 12
+ac = 19
+learnset = "1:slam,twin_slam,fire_breath,stunning_strike,shield,earth_tremor"
+abilities = ["siege_monster", "magic_resistance"]
+hidden = "overclock"
+saves = ["CON", "STR"]
+imm = ["fire", "poison", "psychic"]
+cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed", "paralyzed"]
+art = "golem"
+legres = 1
+boss = true
+desc = "The great automaton that ran the Emberforge. It is still waiting for its next order."
+
+[aurelion]
+name = "Aurelion, the Sunwyrm"
+glyph = "A"
+color = "yellow"
+gcolor = "white"
+ctype = "Celestial"
+rarity = "Legendary"
+floors = [12, 99]
+scores = [21, 14, 20, 16, 18, 20]
+hd = 12
+ac = 19
+learnset = "1:bite,sun_breath,guiding_bolt,cure_wounds 8:sunburst 12:frightful_presence 16:radiant_smite"
+abilities = ["magic_resistance", "luminous"]
+hidden = "menacing"
+saves = ["DEX", "CON", "WIS", "CHA"]
+imm = ["radiant", "fire"]
+cimm = ["blinded", "charmed", "frightened"]
+field = "light"
+art = "dragon"
+legres = 2
+hard = 2
+desc = "A golden dragon of the sun, imprisoned beneath the earth for a crime no one remembers."
+
+# =========================================================== IV. THE FEYWILD RIFT (16-20)
+[pixling]
+name = "Pixling"
+glyph = "y"
+color = "magenta"
+gcolor = "cyan"
+ctype = "Fey"
+rarity = "Common"
+floors = [15, 22]
+scores = [3, 18, 10, 14, 13, 15]
+hd = 6
+ac = 15
+learnset = "1:vicious_mockery,faerie_fire 4:sleep 8:blur 12:charm 15:hypnotic_pattern"
+abilities = ["fey_ancestry", "magic_resistance"]
+hidden = "lucky"
+saves = ["DEX", "CHA"]
+art = "fairy"
+wild = ["eldritch_blast", "magic_missile"]
+desc = "A rude little fairy. Will put you to sleep and draw on your face."
+
+[thornhart]
+name = "Thornhart"
+glyph = "h"
+color = "green"
+gcolor = "yellow"
+ctype = "Fey"
+rarity = "Uncommon"
+floors = [15, 22]
+scores = [16, 14, 14, 4, 13, 8]
+hd = 10
+ac = 14
+learnset = "1:gore,entangle 6:pounce 10:thorn_volley 14:cure_wounds"
+abilities = ["charge", "stalwart"]
+hidden = "verdant_mend"
+saves = ["STR", "WIS"]
+evo = { to = "elderhart", level = 17 }
+art = "deer"
+desc = "A stag with antlers of living briar. It charges anything that threatens the grove."
+
+[elderhart]
+name = "Elderhart"
+glyph = "H"
+color = "green"
+gcolor = "yellow"
+ctype = "Fey"
+rarity = "Rare"
+scores = [20, 14, 18, 8, 16, 12]
+hd = 10
+ac = 16
+learnset = "1:gore,entangle 17:moonbeam 18:earth_tremor 20:verdant_cataclysm"
+abilities = ["charge", "verdant_mend"]
+hidden = "stalwart"
+saves = ["STR", "WIS"]
+art = "deer"
+stage = 2
+desc = "The grove's old king. Flowers bloom where it steps."
+
+[lullabaa]
+name = "Lullabaa"
+glyph = "b"
+color = "white"
+gcolor = "magenta"
+ctype = "Fey"
+rarity = "Uncommon"
+floors = [15, 22]
+scores = [8, 10, 14, 8, 14, 14]
+hd = 8
+ac = 12
+learnset = "1:slam,lullaby 6:psychic_needle 10:hypnotic_pattern 14:hibernate"
+abilities = ["binding_aura", "fey_ancestry"]
+hidden = "telepathic"
+saves = ["WIS"]
+art = "sheep"
+desc = "A dream-sheep with wool like clouds. Binders swear by them: everything is easier to bind when you're sleepy."
+
+[flickerfox]
+name = "Flickerfox"
+glyph = "k"
+color = "cyan"
+gcolor = "magenta"
+ctype = "Fey"
+rarity = "Rare"
+floors = [15, 24]
+scores = [10, 19, 12, 10, 14, 12]
+hd = 8
+ac = 15
+learnset = "1:bite,quick_strike 5:blur 9:hunters_mark 13:phase_strike"
+abilities = ["blink", "swift"]
+hidden = "opportunist"
+saves = ["DEX"]
+art = "fox"
+desc = "A fox that is never quite where it appears to be."
+
+[moonmoth]
+name = "Moonmoth"
+glyph = "a"
+color = "blue"
+gcolor = "yellow"
+ctype = "Fey"
+rarity = "Uncommon"
+floors = [15, 21]
+scores = [5, 16, 10, 10, 15, 12]
+hd = 6
+ac = 13
+learnset = "1:sacred_flame,wing_buffet 5:moonbeam 9:cure_wounds 13:blindness"
+abilities = ["flyby", "luminous"]
+hidden = "magic_resistance"
+saves = ["DEX", "WIS"]
+res = ["radiant"]
+field = "light"
+art = "moth"
+desc = "A moth that glows like the full moon. It heals what it lands on."
+
+[lurelight]
+name = "Lurelight"
+glyph = "o"
+color = "yellow"
+gcolor = "blue"
+ctype = "Undead"
+rarity = "Rare"
+floors = [16, 25]
+scores = [1, 22, 10, 13, 14, 11]
+hd = 6
+ac = 18
+learnset = "1:shocking_grasp,blur 6:vampiric_touch 10:lightning_bolt"
+abilities = ["incorporeal", "consume_life"]
+hidden = "luminous"
+saves = ["DEX"]
+res = ["acid", "cold", "fire", "necrotic", "thunder"]
+imm = ["lightning", "poison"]
+cimm = ["poisoned", "charmed", "frightened", "prone", "restrained"]
+field = "light"
+art = "wisp"
+desc = "A will-o'-the-wisp that leads delvers into pits, then feeds on their fading lives."
+
+[pipesong]
+name = "Pipesong"
+glyph = "f"
+color = "green"
+gcolor = "magenta"
+ctype = "Fey"
+rarity = "Uncommon"
+floors = [15, 22]
+scores = [12, 16, 11, 12, 10, 14]
+hd = 8
+ac = 14
+learnset = "1:gore,vicious_mockery 5:charm 9:inspiring_tune 13:hypnotic_pattern"
+abilities = ["binding_aura", "magic_resistance"]
+hidden = "lucky"
+saves = ["DEX", "CHA"]
+art = "satyr"
+desc = "A goat-legged piper. Its songs make monsters forget why they were angry."
+
+[thoughtleech]
+name = "Thoughtleech"
+glyph = "l"
+color = "magenta"
+gcolor = "green"
+ctype = "Aberration"
+rarity = "Rare"
+floors = [16, 25]
+scores = [6, 12, 12, 18, 15, 10]
+hd = 8
+ac = 13
+learnset = "1:psychic_needle,leech 6:mind_blast 11:hold 15:nightmare"
+abilities = ["telepathic", "magic_resistance"]
+hidden = "opportunist"
+saves = ["INT", "WIS"]
+res = ["psychic"]
+art = "worm"
+desc = "A glistening worm that feeds on thoughts. It knows what you'll do next."
+
+[starhorn]
+name = "Starhorn"
+glyph = "U"
+color = "white"
+gcolor = "yellow"
+ctype = "Celestial"
+rarity = "Very Rare"
+floors = [16, 25]
+scores = [18, 14, 15, 11, 17, 16]
+hd = 10
+ac = 16
+learnset = "1:gore,cure_wounds 5:radiant_smite 9:shield_of_faith 13:sunburst 17:blur"
+abilities = ["magic_resistance", "verdant_mend"]
+hidden = "charge"
+saves = ["WIS", "CHA"]
+res = ["radiant"]
+imm = ["poison"]
+cimm = ["charmed", "paralyzed", "poisoned"]
+art = "deer"
+hard = 1
+desc = "A horned steed of starlight. It only allows the pure of heart to bind it. (It's not very strict about it.)"
+
+[prismwing]
+name = "Prismwing"
+glyph = "n"
+color = "magenta"
+gcolor = "cyan"
+ctype = "Dragon"
+rarity = "Very Rare"
+floors = [16, 25]
+scores = [6, 20, 13, 14, 12, 16]
+hd = 6
+ac = 16
+learnset = "1:bite,euphoria_breath 5:chromatic_orb 9:blur 13:hypnotic_pattern 17:prismatic_spray"
+abilities = ["blink", "magic_resistance"]
+hidden = "lucky"
+saves = ["DEX", "CHA"]
+art = "dragon"
+hard = 1
+wild = ["magic_missile"]
+desc = "A tiny dragon with butterfly wings that shift through every color. Mischievous beyond reason."
+
+[thorn_queen]
+name = "The Thorn Queen"
+glyph = "Q"
+color = "green"
+gcolor = "magenta"
+ctype = "Fey"
+rarity = "Very Rare"
+scores = [14, 18, 20, 16, 18, 20]
+hd = 10
+ac = 17
+learnset = "1:eldritch_blast,entangle,moonbeam,thorn_volley,hold,verdant_cataclysm"
+abilities = ["magic_resistance", "fey_ancestry"]
+hidden = "verdant_mend"
+saves = ["DEX", "WIS", "CHA"]
+res = ["poison", "psychic"]
+art = "fairy"
+legres = 1
+boss = true
+desc = "Monarch of the Rift, crowned in brambles. She collects binders the way they collect monsters."
+
+[sylvanthe]
+name = "Sylvanthe, Heart of the Wood"
+glyph = "Y"
+color = "green"
+gcolor = "yellow"
+ctype = "Fey"
+rarity = "Legendary"
+floors = [16, 99]
+scores = [16, 18, 20, 18, 22, 20]
+hd = 10
+ac = 18
+learnset = "1:entangle,moonbeam,cure_wounds,hypnotic_pattern 8:thorn_volley 14:verdant_cataclysm"
+abilities = ["verdant_mend", "magic_resistance"]
+hidden = "fey_ancestry"
+saves = ["CON", "WIS", "CHA"]
+res = ["poison", "psychic", "radiant"]
+cimm = ["charmed", "frightened"]
+field = "healer"
+art = "treant"
+legres = 2
+hard = 2
+desc = "The living soul of every forest that ever grew. It dreams in seasons."
+
+# =========================================================== V. THE ABYSSAL DEEP (21-25)
+[cindermaw]
+name = "Cindermaw"
+glyph = "d"
+color = "red"
+gcolor = "magenta"
+ctype = "Fiend"
+rarity = "Uncommon"
+floors = [20, 99]
+scores = [17, 12, 14, 6, 13, 6]
+hd = 8
+ac = 15
+learnset = "1:bite,fire_breath 6:pounce 10:rend"
+abilities = ["pack_tactics", "keen_senses"]
+hidden = "brute"
+saves = ["DEX"]
+imm = ["fire"]
+field = "keen_nose"
+art = "dog"
+desc = "A hellhound pup with smoke for breath. It is a very good boy, by fiend standards."
+
+[gremspawn]
+name = "Gremspawn"
+glyph = "i"
+color = "green"
+gcolor = "magenta"
+ctype = "Fiend"
+rarity = "Common"
+floors = [20, 99]
+scores = [5, 17, 10, 7, 10, 10]
+hd = 6
+ac = 13
+learnset = "1:claw,cause_fear 5:blur 9:barbed_sting"
+abilities = ["magic_resistance", "nimble_escape"]
+hidden = "devils_sight"
+saves = ["DEX"]
+res = ["cold", "fire", "lightning"]
+imm = ["poison"]
+cimm = ["poisoned"]
+art = "imp"
+desc = "A spiteful little demon that cackles from the shadows."
+
+[babblemaw]
+name = "Babblemaw"
+glyph = "o"
+color = "magenta"
+gcolor = "green"
+ctype = "Aberration"
+rarity = "Uncommon"
+floors = [20, 99]
+scores = [10, 8, 16, 3, 10, 6]
+hd = 10
+ac = 9
+learnset = "1:bite,maddening_gibber 6:blindness 10:engulf"
+abilities = ["gibbering", "amorphous"]
+hidden = "regeneration"
+saves = ["CON"]
+cimm = ["prone"]
+art = "blob"
+desc = "A heap of eyes and mouths, all talking at once. None of them are saying anything good."
+
+[oculoth]
+name = "Oculoth"
+glyph = "e"
+color = "magenta"
+gcolor = "yellow"
+ctype = "Aberration"
+rarity = "Rare"
+floors = [20, 99]
+scores = [3, 14, 14, 16, 14, 12]
+hd = 8
+ac = 14
+learnset = "1:eye_ray,psychic_needle 5:blindness 9:hold 13:mind_blast"
+abilities = ["all_seeing", "telepathic"]
+hidden = "magic_resistance"
+saves = ["WIS"]
+cimm = ["blinded", "prone"]
+art = "eye"
+desc = "A floating eye with a crown of stalks. Each one fires something different."
+
+[voidjelly]
+name = "Voidjelly"
+glyph = "o"
+color = "blue"
+gcolor = "magenta"
+ctype = "Ooze"
+rarity = "Rare"
+floors = [20, 99]
+scores = [14, 6, 18, 6, 10, 4]
+hd = 10
+ac = 10
+learnset = "1:acidic_touch,psychic_needle 6:engulf 10:mind_blast"
+abilities = ["amorphous", "acidic_body"]
+hidden = "telepathic"
+saves = ["CON"]
+res = ["acid", "psychic", "cold"]
+cimm = ["blinded", "charmed", "frightened", "prone"]
+art = "blob"
+desc = "A jelly of starless black that dissolves flesh and memory alike."
+
+[hookfiend]
+name = "Hookfiend"
+glyph = "B"
+color = "red"
+gcolor = "white"
+ctype = "Fiend"
+rarity = "Rare"
+floors = [21, 99]
+scores = [16, 15, 16, 10, 12, 10]
+hd = 10
+ac = 16
+learnset = "1:rend,barbed_sting 6:cause_fear 10:hold"
+abilities = ["devils_sight", "magic_resistance"]
+hidden = "savage"
+saves = ["STR", "CON"]
+res = ["cold", "slashing"]
+imm = ["fire", "poison"]
+cimm = ["poisoned"]
+art = "devil"
+desc = "A bony devil hung with hooks. It collects trophies from every binder it beats."
+
+[umbraldrake]
+name = "Umbraldrake"
+glyph = "D"
+color = "blue"
+gcolor = "magenta"
+ctype = "Dragon"
+rarity = "Very Rare"
+floors = [21, 99]
+scores = [19, 14, 18, 12, 13, 17]
+hd = 10
+ac = 18
+learnset = "1:bite,necrotic_breath 6:rend 10:frightful_presence 14:umbral_strike"
+abilities = ["shadowmeld", "menacing"]
+hidden = "brute"
+saves = ["DEX", "CON", "CHA"]
+res = ["poison"]
+imm = ["necrotic"]
+art = "dragon"
+hard = 1
+desc = "A dragon that fell into the dark and was changed by it. It breathes shadow."
+
+[maw_of_deep]
+name = "The Maw of the Deep"
+glyph = "M"
+color = "magenta"
+gcolor = "yellow"
+ctype = "Aberration"
+rarity = "Very Rare"
+scores = [22, 10, 24, 18, 18, 18]
+hd = 12
+ac = 18
+learnset = "1:mind_blast,engulf,eye_ray,rend,nightmare"
+abilities = ["magic_resistance", "telepathic"]
+hidden = "regeneration"
+saves = ["CON", "INT", "WIS"]
+res = ["psychic", "acid"]
+cimm = ["prone", "frightened"]
+art = "eye"
+legres = 2
+boss = true
+desc = "The thing at the bottom. Everything in the Undervault fled downward from it, once."
+
+[malgareth]
+name = "Malgareth, the Ashen Duke"
+glyph = "M"
+color = "red"
+gcolor = "yellow"
+ctype = "Fiend"
+rarity = "Legendary"
+floors = [21, 99]
+scores = [24, 14, 24, 18, 16, 22]
+hd = 12
+ac = 19
+learnset = "1:rend,fire_breath,frightful_presence,hold,fireball 10:power_word_stun"
+abilities = ["magic_resistance", "menacing"]
+hidden = "devils_sight"
+saves = ["STR", "CON", "WIS", "CHA"]
+res = ["cold"]
+imm = ["fire", "poison"]
+cimm = ["poisoned", "frightened"]
+art = "devil"
+legres = 2
+hard = 2
+desc = "A duke of the Nine Ashes, sealed below the world. He offers deals. Do not take them."
+
+[unblinking]
+name = "The Unblinking"
+glyph = "E"
+color = "magenta"
+gcolor = "white"
+ctype = "Aberration"
+rarity = "Legendary"
+floors = [21, 99]
+scores = [10, 14, 20, 22, 22, 20]
+hd = 12
+ac = 18
+learnset = "1:eye_ray,mind_blast,hold,disintegrate,nightmare 10:power_word_stun"
+abilities = ["all_seeing", "telepathic"]
+hidden = "magic_resistance"
+saves = ["INT", "WIS", "CHA"]
+res = ["psychic"]
+cimm = ["blinded", "prone", "charmed"]
+art = "eye"
+legres = 2
+hard = 2
+desc = "An eye the size of a house that has never once closed. It has seen your future."
+
+# =========================================================== SECOND WAVE
+# ---------------------------------------------------------- I. Mossy Cellars
+[sludgeling]
+name = "Sludgeling"
+glyph = "o"
+color = "cyan"
+gcolor = "yellow"
+ctype = "Ooze"
+rarity = "Common"
+floors = [1, 7]
+scores = [9, 5, 15, 1, 6, 3]
+hd = 10
+ac = 8
+learnset = "1:acidic_touch,mitosis 5:corrode 8:acid_spit 11:engulf"
+abilities = ["amorphous", "adaptive"]
+hidden = "salvager"
+saves = ["CON"]
+res = ["acid"]
+cimm = ["blinded", "charmed", "frightened", "prone"]
+evo = { to = "sludgemother", level = 13 }
+field = "scavenger"
+art = "jelly"
+wild = ["hibernate"]
+desc = "A dripping puddle that splits in two when frightened. Both halves come back later."
+
+[sludgemother]
+name = "Sludgemother"
+glyph = "O"
+color = "cyan"
+gcolor = "yellow"
+ctype = "Ooze"
+rarity = "Uncommon"
+floors = [14, 22]
+scores = [15, 5, 20, 2, 8, 4]
+hd = 12
+ac = 9
+learnset = "1:acidic_touch,mitosis 13:engulf 15:devour 18:acid_spit"
+abilities = ["amorphous", "adaptive"]
+hidden = "salvager"
+saves = ["CON"]
+res = ["acid", "poison"]
+cimm = ["blinded", "charmed", "frightened", "prone"]
+field = "scavenger"
+art = "jelly"
+stage = 2
+desc = "A heaving pool of sludge with a dozen little sludgelings riding in it."
+
+[herbling]
+name = "Herbling"
+glyph = "h"
+color = "green"
+gcolor = "yellow"
+ctype = "Plant"
+rarity = "Common"
+floors = [1, 6]
+scores = [5, 10, 12, 8, 14, 9]
+hd = 6
+ac = 11
+learnset = "1:thorn_whip,cure_wounds 4:spore_puff 7:purify 10:pollen_burst"
+abilities = ["verdant_mend", "photosynth"]
+hidden = "lucky"
+saves = ["WIS"]
+res = ["poison"]
+vul = ["fire"]
+evo = { to = "mandrake", level = 12 }
+field = "herbalist"
+art = "sprout"
+wild = ["bless"]
+desc = "A bundle of cellar herbs that pulled itself out of the ground. It leaves useful leaves wherever it naps."
+
+[mandrake]
+name = "Mandrake"
+glyph = "H"
+color = "green"
+gcolor = "yellow"
+ctype = "Plant"
+rarity = "Rare"
+scores = [10, 10, 16, 10, 16, 14]
+hd = 8
+ac = 13
+learnset = "1:thorn_whip,cure_wounds 12:mandrake_shriek 14:rot_spores 17:verdant_cataclysm"
+abilities = ["verdant_mend", "photosynth"]
+hidden = "lucky"
+saves = ["WIS", "CON"]
+res = ["poison"]
+vul = ["fire"]
+field = "herbalist"
+art = "mandrake"
+stage = 2
+desc = "A root with a screaming face. Delvers stuff wax in their ears before binding one."
+
+[gumsnail]
+name = "Gumsnail"
+glyph = "s"
+color = "yellow"
+gcolor = "cyan"
+ctype = "Beast"
+rarity = "Common"
+floors = [1, 8]
+scores = [8, 3, 16, 2, 10, 5]
+hd = 10
+ac = 17
+learnset = "1:wriggle,harden 5:acid_spit 9:hibernate 13:shield"
+abilities = ["salvager", "adhesive"]
+hidden = "thick_hide"
+saves = ["CON"]
+res = ["acid"]
+cimm = ["prone"]
+art = "snail"
+desc = "A slow, sticky snail. Binders keep one around: it glues failed vessels back together."
+
+[hoardling]
+name = "Hoardling"
+glyph = "n"
+color = "yellow"
+gcolor = "magenta"
+ctype = "Dragon"
+rarity = "Very Rare"
+floors = [2, 14]
+scores = [10, 14, 13, 12, 10, 14]
+hd = 8
+ac = 15
+learnset = "1:bite,pilfer 4:avarice_breath 8:claw 12:frightful_presence"
+abilities = ["dragons_hoard", "lucky"]
+hidden = "sticky_fingers"
+saves = ["DEX", "CHA"]
+res = ["fire"]
+evo = { to = "hoardwyrm", level = 15 }
+field = "scavenger"
+art = "dragon"
+hard = 1
+desc = "A dragon no bigger than a cat, curled on a nest of stolen coins. The more gold you carry, the braver it gets."
+
+[hoardwyrm]
+name = "Hoardwyrm"
+glyph = "N"
+color = "yellow"
+gcolor = "magenta"
+ctype = "Dragon"
+rarity = "Very Rare"
+scores = [18, 12, 18, 14, 12, 18]
+hd = 10
+ac = 17
+learnset = "1:bite,pilfer,avarice_breath 15:rend 17:frightful_presence 19:fireball"
+abilities = ["dragons_hoard", "lucky"]
+hidden = "sticky_fingers"
+saves = ["DEX", "CON", "CHA"]
+res = ["fire"]
+imm = ["poison"]
+field = "scavenger"
+art = "dragon"
+stage = 2
+desc = "A gilded wyrm armored in fused coins. It can tell the weight of your purse from across a cavern."
+
+[lanternfly]
+name = "Lanternfly"
+glyph = "a"
+color = "yellow"
+gcolor = "white"
+ctype = "Beast"
+rarity = "Uncommon"
+floors = [1, 9]
+scores = [3, 16, 8, 4, 14, 8]
+hd = 6
+ac = 13
+learnset = "1:wing_buffet,faerie_fire 5:dodge 9:blindness 12:sacred_flame"
+abilities = ["luminous", "flyby"]
+hidden = "lucky"
+saves = ["DEX"]
+cimm = ["blinded"]
+field = "gleam_sense"
+art = "moth"
+desc = "A beetle whose tail-lamp flickers brighter near anything Gleaming. Shiny hunters carry one everywhere."
+
+[cave_newt]
+name = "Cave Newt"
+glyph = "t"
+color = "white"
+gcolor = "magenta"
+ctype = "Beast"
+rarity = "Common"
+floors = [1, 7]
+scores = [9, 14, 11, 4, 12, 5]
+hd = 6
+ac = 12
+learnset = "1:bite,tongue_lash 4:quick_strike 8:acid_spit 11:dodge"
+abilities = ["keen_senses", "swift"]
+hidden = "regeneration"
+saves = ["DEX"]
+evo = { to = "grottolotl", level = 12 }
+field = "pathfinder"
+art = "lizard"
+desc = "A pale, blind little newt that always knows which way is down."
+
+[grottolotl]
+name = "Grottolotl"
+glyph = "T"
+color = "magenta"
+gcolor = "white"
+ctype = "Beast"
+rarity = "Uncommon"
+floors = [13, 20]
+scores = [14, 14, 16, 6, 14, 10]
+hd = 10
+ac = 14
+learnset = "1:bite,tongue_lash 12:second_wind 14:rend 16:cure_wounds 18:tail_sweep"
+abilities = ["keen_senses", "regeneration"]
+hidden = "swift"
+saves = ["DEX", "CON"]
+res = ["acid"]
+field = "pathfinder"
+art = "lizard"
+stage = 2
+desc = "A frilled, smiling cave salamander. Cut off a limb and it grows two."
+
+[mold_monarch]
+name = "The Mold Monarch"
+glyph = "K"
+color = "green"
+gcolor = "magenta"
+ctype = "Plant"
+rarity = "Very Rare"
+scores = [17, 8, 20, 12, 16, 16]
+hd = 10
+ac = 16
+learnset = "1:slam,sleep,stinking_cloud,poison_breath,rot_spores,constrict"
+abilities = ["stench", "poison_skin"]
+hidden = "regeneration"
+saves = ["CON", "WIS"]
+vul = ["fire"]
+imm = ["poison"]
+cimm = ["poisoned"]
+art = "mushroom"
+legres = 1
+boss = true
+desc = "A bloated fungal king on a throne of rot. Half the cellar's mushrooms are its children, and all of them are listening."
+
+# ---------------------------------------------------------- II. Sunken Crypts
+[censerling]
+name = "Censerling"
+glyph = "l"
+color = "yellow"
+gcolor = "white"
+ctype = "Celestial"
+rarity = "Uncommon"
+floors = [6, 14]
+scores = [6, 10, 12, 10, 15, 13]
+hd = 8
+ac = 13
+learnset = "1:sacred_flame,bless 4:turn_undead 8:cure_wounds 11:purify 14:guiding_bolt"
+abilities = ["radiant_aura", "luminous"]
+hidden = "binding_aura"
+saves = ["WIS"]
+res = ["radiant"]
+cimm = ["blinded"]
+evo = { to = "sanctum_bell", level = 15 }
+field = "light"
+art = "censer"
+desc = "A swinging incense burner that still says its prayers. The dead in the crypts hate the smell."
+
+[sanctum_bell]
+name = "Sanctum Bell"
+glyph = "L"
+color = "yellow"
+gcolor = "white"
+ctype = "Celestial"
+rarity = "Rare"
+scores = [14, 8, 18, 10, 18, 16]
+hd = 10
+ac = 17
+learnset = "1:sacred_flame,bless 15:lay_on_hands 17:dispel 19:sunburst"
+abilities = ["radiant_aura", "luminous"]
+hidden = "binding_aura"
+saves = ["WIS", "CHA"]
+res = ["radiant", "necrotic"]
+cimm = ["blinded", "frightened"]
+field = "light"
+art = "bell"
+stage = 2
+desc = "A great bronze chapel bell that rings on its own. Every toll burns the restless dead."
+
+[skullcrab]
+name = "Skullcrab"
+glyph = "x"
+color = "white"
+gcolor = "yellow"
+ctype = "Beast"
+rarity = "Common"
+floors = [6, 13]
+scores = [12, 10, 14, 2, 10, 4]
+hd = 8
+ac = 16
+learnset = "1:claw,shield 5:bite 9:harden 12:rend"
+abilities = ["false_appearance", "thick_hide"]
+hidden = "sticky_fingers"
+saves = ["CON"]
+res = ["necrotic"]
+field = "scavenger"
+art = "crab"
+desc = "A hermit crab that lives in a stolen skull. It picks through grave goods for shiny things."
+
+[carrion_swarm]
+name = "Carrion Swarm"
+glyph = "m"
+color = "white"
+gcolor = "green"
+ctype = "Beast"
+rarity = "Common"
+floors = [6, 14]
+scores = [6, 14, 10, 1, 10, 2]
+hd = 8
+ac = 11
+learnset = "1:bite,quick_strike 5:venom_fang 9:blade_flurry"
+abilities = ["swarm", "keen_senses"]
+hidden = "opportunist"
+saves = ["DEX"]
+cimm = ["charmed", "frightened", "prone", "restrained"]
+art = "bug"
+desc = "A hissing carpet of crypt beetles. Swords pass right through it; fire does not."
+
+[embalmer_ooze]
+name = "Embalmer Ooze"
+glyph = "o"
+color = "magenta"
+gcolor = "cyan"
+ctype = "Ooze"
+rarity = "Uncommon"
+floors = [6, 14]
+scores = [13, 5, 17, 3, 8, 3]
+hd = 10
+ac = 9
+learnset = "1:acidic_touch,rot_spores 6:engulf 10:mitosis 13:poison_breath"
+abilities = ["adaptive", "amorphous"]
+hidden = "regeneration"
+saves = ["CON"]
+res = ["necrotic", "acid"]
+imm = ["poison"]
+cimm = ["blinded", "charmed", "frightened", "prone", "poisoned"]
+art = "jelly"
+desc = "Old embalming fluid that got up and wandered off. It preserves whatever it eats - for later."
+
+[gravecrow]
+name = "Gravecrow"
+glyph = "v"
+color = "white"
+gcolor = "red"
+ctype = "Beast"
+rarity = "Uncommon"
+floors = [6, 14]
+scores = [6, 16, 10, 8, 14, 8]
+hd = 6
+ac = 13
+learnset = "1:bite,pilfer 4:wing_buffet 8:death_knell 11:cause_fear 14:blur"
+abilities = ["sticky_fingers", "flyby"]
+hidden = "jinx"
+saves = ["DEX", "WIS"]
+res = ["necrotic"]
+evo = { to = "omen_raven", level = 15 }
+field = "pathfinder"
+art = "bird"
+desc = "A black crow that steals coins from the eyes of the dead. It knows every way out of the crypts."
+
+[omen_raven]
+name = "Omen Raven"
+glyph = "V"
+color = "magenta"
+gcolor = "red"
+ctype = "Beast"
+rarity = "Rare"
+floors = [17, 25]
+scores = [10, 18, 14, 12, 16, 14]
+hd = 8
+ac = 15
+learnset = "1:bite,pilfer 15:death_knell 16:nightmare 18:bane 20:keening_wail"
+abilities = ["jinx", "flyby"]
+hidden = "sticky_fingers"
+saves = ["DEX", "WIS", "CHA"]
+res = ["necrotic"]
+field = "pathfinder"
+art = "bird"
+stage = 2
+desc = "A raven whose shadow falls a moment before it does. Bad luck follows it like a smell."
+
+[poppet]
+name = "Poppet"
+glyph = "p"
+color = "magenta"
+gcolor = "yellow"
+ctype = "Construct"
+rarity = "Rare"
+floors = [7, 16]
+scores = [4, 14, 10, 12, 14, 14]
+hd = 6
+ac = 12
+learnset = "1:vicious_mockery,voodoo_link 5:bane 9:psychic_needle 13:cause_fear 16:nightmare"
+abilities = ["martyr", "reassemble"]
+hidden = "jinx"
+saves = ["WIS", "CHA"]
+vul = ["fire"]
+imm = ["poison"]
+cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed"]
+art = "doll"
+desc = "A stitched cloth doll with button eyes and a pincushion heart. Whatever it feels, its enemy feels too."
+
+[bonewyrm]
+name = "Bonewyrm"
+glyph = "D"
+color = "white"
+gcolor = "magenta"
+ctype = "Dragon"
+rarity = "Very Rare"
+floors = [8, 20]
+scores = [17, 12, 17, 10, 12, 14]
+hd = 10
+ac = 16
+learnset = "1:bite,necrotic_breath 6:claw 10:frightful_presence 13:grave_smite 17:rend"
+abilities = ["undead_fortitude", "menacing"]
+hidden = "consume_life"
+saves = ["CON", "WIS"]
+vul = ["radiant"]
+imm = ["necrotic", "poison"]
+cimm = ["poisoned", "charmed", "frightened"]
+field = "warden"
+art = "dragon"
+hard = 1
+desc = "The rattling skeleton of a drake that died on its hoard and refused to leave it."
+
+[drowned_knight]
+name = "The Drowned Knight"
+glyph = "K"
+color = "blue"
+gcolor = "yellow"
+ctype = "Undead"
+rarity = "Very Rare"
+scores = [18, 10, 18, 10, 12, 14]
+hd = 10
+ac = 18
+learnset = "1:grave_smite,shield,stunning_strike,rend,cause_fear,unholy_mend"
+abilities = ["undead_fortitude", "stalwart"]
+hidden = "blood_frenzy"
+saves = ["STR", "CON"]
+res = ["necrotic", "cold"]
+vul = ["radiant"]
+imm = ["poison"]
+cimm = ["poisoned", "charmed", "frightened"]
+art = "armor"
+legres = 1
+boss = true
+desc = "A knight who swore to hold the crypt gate until relieved. Nobody came. He is still holding it."
+
+# ---------------------------------------------------------- III. Emberforge Halls
+[chainling]
+name = "Chainling"
+glyph = "i"
+color = "red"
+gcolor = "yellow"
+ctype = "Fiend"
+rarity = "Uncommon"
+floors = [10, 18]
+scores = [13, 13, 13, 8, 10, 10]
+hd = 8
+ac = 14
+learnset = "1:claw,goad 5:hellfire_chains 9:cause_fear 12:barbed_sting 15:reckless_attack"
+abilities = ["devils_sight", "blood_frenzy"]
+hidden = "magic_resistance"
+saves = ["STR", "CON"]
+res = ["cold"]
+imm = ["fire", "poison"]
+cimm = ["poisoned"]
+evo = { to = "chain_devil", level = 16 }
+art = "imp"
+desc = "A little devil wrapped in rattling chains, escaped from some forgotten forge-prison."
+
+[chain_devil]
+name = "Chain Devil"
+glyph = "I"
+color = "red"
+gcolor = "yellow"
+ctype = "Fiend"
+rarity = "Rare"
+scores = [18, 15, 18, 10, 12, 14]
+hd = 10
+ac = 16
+learnset = "1:claw,hellfire_chains 16:rend 18:hold 20:frightful_presence"
+abilities = ["devils_sight", "blood_frenzy"]
+hidden = "magic_resistance"
+saves = ["STR", "CON"]
+res = ["cold", "slashing"]
+imm = ["fire", "poison"]
+cimm = ["poisoned"]
+art = "devil"
+stage = 2
+desc = "A towering devil of hooks and chain. It drags its victims into the dark, slowly."
+
+[scrapling]
+name = "Scrapling"
+glyph = "q"
+color = "white"
+gcolor = "cyan"
+ctype = "Construct"
+rarity = "Common"
+floors = [10, 18]
+scores = [10, 10, 13, 6, 10, 4]
+hd = 8
+ac = 14
+learnset = "1:slam,pilfer 4:shield 8:stone_toss 12:twin_slam"
+abilities = ["salvager", "overclock"]
+hidden = "sticky_fingers"
+saves = ["CON"]
+imm = ["poison", "psychic"]
+cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed"]
+evo = { to = "scrap_titan", level = 16 }
+field = "scavenger"
+art = "golem"
+desc = "A rattling heap of forge scrap that collects more scrap. It is never, ever finished."
+
+[scrap_titan]
+name = "Scrap Titan"
+glyph = "Q"
+color = "white"
+gcolor = "cyan"
+ctype = "Construct"
+rarity = "Rare"
+scores = [20, 6, 20, 6, 10, 4]
+hd = 12
+ac = 17
+learnset = "1:slam,pilfer 16:boulder_crash 18:stunning_strike 20:devour"
+abilities = ["salvager", "overclock"]
+hidden = "sticky_fingers"
+saves = ["CON", "STR"]
+res = ["piercing"]
+imm = ["poison", "psychic"]
+cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed"]
+field = "scavenger"
+art = "golem"
+stage = 2
+desc = "A walking junkyard the size of a house. Somewhere inside it, the first scrapling still steers."
+
+[glasswing]
+name = "Glasswing"
+glyph = "g"
+color = "cyan"
+gcolor = "magenta"
+ctype = "Elemental"
+rarity = "Rare"
+floors = [11, 20]
+scores = [6, 18, 10, 12, 14, 12]
+hd = 6
+ac = 15
+learnset = "1:wing_buffet,crystal_lance 5:blur 9:faerie_fire 13:chromatic_orb 17:prismatic_spray"
+abilities = ["spell_mirror", "flyby"]
+hidden = "luminous"
+saves = ["DEX"]
+res = ["fire", "radiant"]
+vul = ["thunder", "bludgeoning"]
+imm = ["poison"]
+cimm = ["poisoned"]
+art = "bird"
+desc = "A bird of blown forge-glass. Spells that strike it come back the way they came."
+
+[slag_ooze]
+name = "Slag Ooze"
+glyph = "o"
+color = "red"
+gcolor = "yellow"
+ctype = "Ooze"
+rarity = "Uncommon"
+floors = [11, 19]
+scores = [15, 4, 18, 2, 8, 3]
+hd = 12
+ac = 9
+learnset = "1:acidic_touch,ember_spit 6:engulf 10:mitosis 14:fire_breath"
+abilities = ["heated_body", "amorphous"]
+hidden = "adaptive"
+saves = ["CON"]
+res = ["acid"]
+vul = ["cold"]
+imm = ["fire"]
+cimm = ["blinded", "charmed", "frightened", "prone"]
+art = "jelly"
+desc = "A glowing puddle of molten slag that crawls toward heat. It cools into a crust when it sleeps."
+
+[cinderfeather]
+name = "Cinderfeather"
+glyph = "f"
+color = "red"
+gcolor = "yellow"
+ctype = "Elemental"
+rarity = "Very Rare"
+floors = [12, 22]
+scores = [8, 17, 12, 10, 14, 15]
+hd = 8
+ac = 15
+learnset = "1:fire_bolt,wing_buffet 4:ignite 8:cure_wounds 12:fire_breath 16:fireball"
+abilities = ["heated_body", "swift"]
+hidden = "rebirth"
+saves = ["DEX", "WIS"]
+vul = ["cold"]
+imm = ["fire"]
+evo = { to = "phoenix", item = "eternal_flame" }
+field = "light"
+art = "bird"
+hard = 1
+desc = "A fledgling firebird wrapped in sparks. Legends say that, given the right flame, it will never die again."
+
+[phoenix]
+name = "Sunfire Phoenix"
+glyph = "F"
+color = "yellow"
+gcolor = "red"
+ctype = "Celestial"
+rarity = "Legendary"
+scores = [14, 20, 16, 14, 18, 20]
+hd = 10
+ac = 17
+learnset = "1:fire_bolt,fire_breath,cure_wounds,sun_breath,fireball 18:starfall"
+abilities = ["rebirth", "luminous"]
+hidden = "rebirth"
+saves = ["DEX", "WIS", "CHA"]
+imm = ["fire", "radiant"]
+cimm = ["blinded", "frightened"]
+field = "light"
+art = "bird"
+stage = 2
+legres = 1
+desc = "Rebirth in feathered flame. It has died a thousand times and remembers every one."
+
+[smeltmaw]
+name = "Smeltmaw, the Furnace Wyrm"
+glyph = "W"
+color = "red"
+gcolor = "yellow"
+ctype = "Dragon"
+rarity = "Very Rare"
+scores = [20, 10, 20, 10, 12, 14]
+hd = 12
+ac = 18
+learnset = "1:bite,fire_breath,claw,tail_sweep,frightful_presence,flame_fang"
+abilities = ["heated_body", "brute"]
+hidden = "menacing"
+saves = ["DEX", "CON"]
+vul = ["cold"]
+imm = ["fire"]
+art = "dragon"
+legres = 1
+boss = true
+desc = "A wyrm that crawled into the great furnace to sleep and has been smelting ever since."
+
+# ---------------------------------------------------------- IV. Feywild Rift
+[wishpuff]
+name = "Wishpuff"
+glyph = "w"
+color = "white"
+gcolor = "yellow"
+ctype = "Plant"
+rarity = "Common"
+floors = [15, 23]
+scores = [3, 16, 10, 8, 14, 12]
+hd = 6
+ac = 13
+learnset = "1:pollen_burst,dodge 5:faerie_fire 9:bless 12:purify"
+abilities = ["jinx", "lucky"]
+hidden = "flyby"
+saves = ["DEX"]
+vul = ["fire"]
+art = "puff"
+desc = "A drifting dandelion clock. Make a wish on one and it makes sure nothing goes right for your enemies."
+
+[sprite_swarm]
+name = "Sprite Swarm"
+glyph = "y"
+color = "cyan"
+gcolor = "yellow"
+ctype = "Fey"
+rarity = "Uncommon"
+floors = [15, 22]
+scores = [4, 18, 10, 12, 12, 14]
+hd = 8
+ac = 12
+learnset = "1:vicious_mockery,quick_strike 5:faerie_fire 9:magic_missile 13:hypnotic_pattern"
+abilities = ["swarm", "fey_ancestry"]
+hidden = "blink"
+saves = ["DEX", "CHA"]
+cimm = ["charmed", "prone", "restrained"]
+art = "fairy"
+desc = "A hundred giggling sprites flying in formation. Hit one and the rest laugh at you."
+
+[changeling]
+name = "Changeling"
+glyph = "c"
+color = "magenta"
+gcolor = "white"
+ctype = "Fey"
+rarity = "Rare"
+floors = [16, 24]
+scores = [10, 16, 14, 14, 12, 18]
+hd = 8
+ac = 15
+learnset = "1:mimic,eldritch_blast,vicious_mockery 5:charm 9:siphon_magic 13:blur 16:phase_strike"
+abilities = ["adaptive", "fey_ancestry"]
+hidden = "spell_mirror"
+saves = ["DEX", "CHA"]
+art = "fairy"
+desc = "A Fey with a borrowed face. It copies whatever you do, a little better each time."
+
+[astral_owl]
+name = "Astral Owl"
+glyph = "O"
+color = "blue"
+gcolor = "yellow"
+ctype = "Celestial"
+rarity = "Uncommon"
+floors = [15, 23]
+scores = [8, 15, 12, 14, 17, 12]
+hd = 8
+ac = 14
+learnset = "1:sacred_flame,guiding_bolt 5:dispel 9:purify 12:moonbeam 16:hold"
+abilities = ["all_seeing", "keen_senses"]
+hidden = "magic_resistance"
+saves = ["WIS", "INT"]
+res = ["radiant"]
+cimm = ["blinded"]
+field = "pathfinder"
+art = "owl"
+desc = "A star-feathered owl that sees through every glamour. Lost delvers follow its hoots home."
+
+[dream_eater]
+name = "Dream Eater"
+glyph = "e"
+color = "magenta"
+gcolor = "cyan"
+ctype = "Aberration"
+rarity = "Uncommon"
+floors = [15, 23]
+scores = [10, 10, 14, 14, 14, 10]
+hd = 8
+ac = 12
+learnset = "1:leech,dream_eat 6:lullaby 9:psychic_needle 13:hypnotic_pattern"
+abilities = ["telepathic", "opportunist"]
+hidden = "consume_life"
+saves = ["WIS"]
+res = ["psychic"]
+evo = { to = "nightmare_tapir", item = "dream_pearl" }
+art = "tapir"
+desc = "A snuffling, trunked thing that eats dreams. It is gentle, unless you're asleep."
+
+[nightmare_tapir]
+name = "Nightmare Tapir"
+glyph = "E"
+color = "magenta"
+gcolor = "cyan"
+ctype = "Aberration"
+rarity = "Rare"
+scores = [16, 12, 18, 16, 16, 12]
+hd = 10
+ac = 15
+learnset = "1:leech,dream_eat,lullaby 16:nightmare 18:mind_blast"
+abilities = ["telepathic", "opportunist"]
+hidden = "consume_life"
+saves = ["WIS", "INT"]
+res = ["psychic"]
+cimm = ["asleep", "frightened"]
+art = "tapir"
+stage = 2
+desc = "A dream eater grown fat on nightmares. It breathes out the ones it doesn't like."
+
+[gloomrose]
+name = "Gloomrose"
+glyph = "r"
+color = "magenta"
+gcolor = "red"
+ctype = "Plant"
+rarity = "Rare"
+floors = [16, 24]
+scores = [8, 12, 14, 12, 16, 18]
+hd = 8
+ac = 14
+learnset = "1:vine_lash,charm 5:pollen_burst 9:rot_spores 13:entangle 17:verdant_cataclysm"
+abilities = ["thorny_body", "binding_aura"]
+hidden = "regeneration"
+saves = ["CON", "CHA"]
+res = ["poison", "psychic"]
+vul = ["fire"]
+art = "vine"
+desc = "A black rose that sings. Monsters that hear it lie down among its thorns, and some never get up."
+
+[erlking]
+name = "The Erlking"
+glyph = "K"
+color = "green"
+gcolor = "yellow"
+ctype = "Fey"
+rarity = "Very Rare"
+scores = [18, 18, 19, 14, 18, 18]
+hd = 10
+ac = 17
+learnset = "1:gore,hunters_mark,pounce,rend,thorn_volley,phase_strike"
+abilities = ["blood_frenzy", "charge"]
+hidden = "keen_senses"
+saves = ["DEX", "WIS", "CHA"]
+res = ["poison"]
+cimm = ["charmed", "frightened"]
+art = "deer"
+legres = 1
+boss = true
+desc = "The antlered master of the Wild Hunt. He rides down binders for sport and keeps their vessels as trophies."
+
+# ---------------------------------------------------------- V. Abyssal Deep & Endless Below
+[shoggling]
+name = "Shoggling"
+glyph = "o"
+color = "green"
+gcolor = "magenta"
+ctype = "Ooze"
+rarity = "Rare"
+floors = [20, 99]
+scores = [16, 8, 20, 6, 10, 4]
+hd = 12
+ac = 10
+learnset = "1:acidic_touch,maddening_gibber 6:engulf 10:mitosis 14:devour"
+abilities = ["amorphous", "regeneration"]
+hidden = "adaptive"
+saves = ["CON"]
+res = ["acid", "psychic"]
+cimm = ["blinded", "charmed", "frightened", "prone"]
+art = "tentacle"
+desc = "A bubbling mass of eyes and pseudopods that hums a tune nobody taught it."
+
+[grasping_dark]
+name = "Grasping Dark"
+glyph = "X"
+color = "blue"
+gcolor = "white"
+ctype = "Aberration"
+rarity = "Uncommon"
+floors = [20, 99]
+scores = [16, 12, 14, 6, 12, 6]
+hd = 10
+ac = 13
+learnset = "1:constrict,umbral_strike 6:blindness 10:enervate 14:engulf"
+abilities = ["shadowmeld", "adhesive"]
+hidden = "chilling_aura"
+saves = ["STR"]
+res = ["necrotic", "cold"]
+vul = ["radiant"]
+cimm = ["prone", "blinded"]
+art = "tentacle"
+desc = "A knot of shadowy tentacles that reaches out of cracks in the floor."
+
+[soul_broker]
+name = "Soul Broker"
+glyph = "B"
+color = "magenta"
+gcolor = "yellow"
+ctype = "Fiend"
+rarity = "Very Rare"
+floors = [21, 99]
+scores = [10, 14, 16, 18, 16, 20]
+hd = 10
+ac = 16
+learnset = "1:eldritch_blast,siphon_magic,charm 6:hold 10:soul_swap 14:finger_of_death"
+abilities = ["magic_resistance", "sticky_fingers"]
+hidden = "jinx"
+saves = ["WIS", "CHA"]
+res = ["cold", "fire"]
+imm = ["poison"]
+cimm = ["poisoned", "charmed"]
+art = "devil"
+hard = 1
+desc = "A smiling fiend in a velvet coat. It will trade anything for anything, and it always comes out ahead."
+
+[astral_wyrm]
+name = "Astral Wyrm"
+glyph = "n"
+color = "blue"
+gcolor = "white"
+ctype = "Dragon"
+rarity = "Very Rare"
+floors = [22, 99]
+scores = [18, 14, 18, 16, 16, 18]
+hd = 10
+ac = 18
+learnset = "1:bite,crystal_lance 6:frightful_presence 10:starfall 14:haste"
+abilities = ["magic_resistance", "luminous"]
+hidden = "spell_mirror"
+saves = ["DEX", "CON", "WIS"]
+res = ["radiant", "cold", "force"]
+art = "dragon"
+hard = 1
+desc = "A dragon of night sky. Constellations wheel slowly across its hide."
+
+[fallen_seraph]
+name = "Fallen Seraph"
+glyph = "S"
+color = "white"
+gcolor = "red"
+ctype = "Celestial"
+rarity = "Very Rare"
+floors = [21, 99]
+scores = [18, 16, 16, 14, 16, 18]
+hd = 10
+ac = 17
+learnset = "1:radiant_smite,umbral_strike,cause_fear 8:lay_on_hands 12:inflict_wounds 16:keening_wail"
+abilities = ["blood_frenzy", "magic_resistance"]
+hidden = "radiant_aura"
+saves = ["WIS", "CHA"]
+res = ["radiant", "necrotic"]
+cimm = ["charmed", "frightened"]
+field = "warden"
+art = "angel"
+hard = 1
+desc = "An angel that followed something into the Deep and never came back up. One wing is still white."
+
+[chronoveil]
+name = "Chronoveil, the Hour-Serpent"
+glyph = "H"
+color = "cyan"
+gcolor = "yellow"
+ctype = "Dragon"
+rarity = "Legendary"
+floors = [22, 99]
+scores = [16, 20, 18, 20, 20, 18]
+hd = 10
+ac = 18
+learnset = "1:bite,temporal_shift,hold,crystal_lance 8:siphon_magic 12:power_word_stun 16:disintegrate"
+abilities = ["sovereign", "wellspring"]
+hidden = "jinx"
+saves = ["DEX", "INT", "WIS", "CHA"]
+res = ["force", "psychic"]
+cimm = ["slowed", "paralyzed"]
+art = "serpent"
+legres = 2
+hard = 2
+desc = "A serpent of clockwork and starlight, forever eating its own tail. It remembers tomorrow."
+
+[solenne]
+name = "Solenne, the Last Dawn"
+glyph = "L"
+color = "yellow"
+gcolor = "white"
+ctype = "Celestial"
+rarity = "Legendary"
+floors = [26, 99]
+scores = [18, 16, 20, 18, 22, 22]
+hd = 12
+ac = 19
+learnset = "1:sacred_flame,radiant_smite,lay_on_hands,dispel,sunburst 10:starfall 16:sun_breath"
+abilities = ["sovereign", "radiant_aura"]
+hidden = "rebirth"
+saves = ["CON", "WIS", "CHA"]
+res = ["necrotic"]
+imm = ["radiant"]
+cimm = ["blinded", "charmed", "frightened"]
+field = "light"
+art = "angel"
+legres = 2
+hard = 2
+desc = "The last light at the bottom of the world. Only the deepest delvers have seen her, and none have bound her - yet."
+
+[zarvoth]
+name = "Zarvoth, Lord of Chains"
+glyph = "Z"
+color = "red"
+gcolor = "yellow"
+ctype = "Fiend"
+rarity = "Very Rare"
+scores = [22, 12, 24, 16, 16, 20]
+hd = 12
+ac = 19
+learnset = "1:hellfire_chains,rend,hold,frightful_presence,fire_breath,finger_of_death"
+abilities = ["magic_resistance", "blood_frenzy"]
+hidden = "devils_sight"
+saves = ["STR", "CON", "WIS", "CHA"]
+res = ["cold"]
+imm = ["fire", "poison"]
+cimm = ["poisoned", "frightened", "charmed"]
+art = "devil"
+legres = 2
+boss = true
+desc = "The jailer of the Deep, wrapped in a thousand chains - one for every binder who tried to bind him."

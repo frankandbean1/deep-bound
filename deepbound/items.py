@@ -1,8 +1,10 @@
-"""Items: consumables, binding vessels, catalysts and curios."""
+"""Items: consumables, binding vessels, catalysts and curios, loaded from data/items.toml."""
+from .datafiles import load, check, DataError
 
-# kind: heal | revive | cure | restore | vessel | bait | battle | field | catalyst | key | growth
-# use: 'battle', 'field', 'both' or None (passive / sold only)
 ITEMS = {}
+USES = ("battle", "field", "both", "passive")
+_OPTIONAL = ("use", "unlock", "amount", "party", "pct", "cures", "bonus", "vs", "helpless", "quick", "heart",
+             "cond", "save", "dur", "dmg", "dtype")
 
 
 def item(id, name, kind, price, desc, use="both", **kw):
@@ -11,81 +13,16 @@ def item(id, name, kind, price, desc, use="both", **kw):
     ITEMS[id] = d
 
 
-# --- healing
-item("healing_draught", "Healing Draught", "heal", 25, "Restores 20 HP.", amount=20)
-item("greater_draught", "Greater Draught", "heal", 70, "Restores 50 HP.", amount=50)
-item("superior_draught", "Superior Draught", "heal", 160, "Restores 120 HP.", amount=120)
-item("supreme_draught", "Supreme Draught", "heal", 350, "Restores all HP.", amount=9999)
-item("revival_feather", "Revival Feather", "revive", 150, "Revives a fainted monster at half HP.", pct=50)
-item("phoenix_ash", "Phoenix Ash", "revive", 450, "Revives a fainted monster at full HP.", pct=100)
-item("antitoxin", "Antitoxin", "cure", 15, "Cures Poisoned and Burning.", use="battle",
-     cures=["poisoned", "burning"])
-item("smelling_salts", "Smelling Salts", "cure", 30, "Ends Asleep, Paralyzed, Stunned, Dazed, Charmed and Confused.",
-     use="battle", cures=["asleep", "paralyzed", "stunned", "dazed", "charmed", "confused"])
-item("panacea", "Panacea", "cure", 80, "Ends every harmful condition.", use="battle", cures=["*"])
-item("focus_elixir", "Focus Elixir", "restore", 110, "Restores all technique uses and recharges of one monster.")
-item("trail_rations", "Trail Rations", "heal", 12, "Out of battle only: the whole party restores 10 HP.",
-     use="field", amount=10, party=True)
-# --- binding vessels: bonus to binding DC
-item("clay_vessel", "Clay Vessel", "vessel", 20, "A simple binding vessel. +0 to binding DC.", use="battle", bonus=0)
-item("silver_vessel", "Silver Vessel", "vessel", 60, "Silver-chased binding vessel. +3 to binding DC.", use="battle", bonus=3)
-item("runed_vessel", "Runed Vessel", "vessel", 150, "Etched with binding runes. +5 to binding DC.", use="battle", bonus=5,
-     unlock=5)
-item("astral_vessel", "Astral Vessel", "vessel", 400, "Holds a fragment of the night sky. +8 to binding DC.",
-     use="battle", bonus=8, unlock=15)
-item("dusk_vessel", "Dusk Vessel", "vessel", 120, "+6 vs Undead and Fiends, otherwise +1.", use="battle", bonus=1,
-     vs={"Undead": 6, "Fiend": 6}, unlock=5)
-item("verdant_vessel", "Verdant Vessel", "vessel", 120, "+6 vs Beasts, Plants and Fey, otherwise +1.", use="battle",
-     bonus=1, vs={"Beast": 6, "Plant": 6, "Fey": 6})
-item("gearlock_vessel", "Gearlock Vessel", "vessel", 120, "+6 vs Constructs, Elementals and Oozes, otherwise +1.",
-     use="battle", bonus=1, vs={"Construct": 6, "Elemental": 6, "Ooze": 6}, unlock=10)
-item("wyrm_vessel", "Wyrm Vessel", "vessel", 200, "+6 vs Dragons, Aberrations, Celestials and Monstrosities, otherwise +1.",
-     use="battle", bonus=1, vs={"Dragon": 6, "Aberration": 6, "Celestial": 6, "Monstrosity": 6}, unlock=10)
-item("lullaby_vessel", "Lullaby Vessel", "vessel", 110, "+7 if the target is Asleep, Paralyzed, Stunned, Petrified or Dazed.",
-     use="battle", bonus=0, helpless=7)
-item("quick_vessel", "Quick Vessel", "vessel", 100, "+7 if thrown in the first round of battle, otherwise +0.",
-     use="battle", bonus=0, quick=7)
-item("heart_vessel", "Heart Vessel", "vessel", 160, "+2. The bound monster is fully healed and gains 50% more XP for life.",
-     use="battle", bonus=2, heart=True)
-item("cracked_vessel", "Cracked Vessel", "vessel", 5, "A chipped old vessel. -2 to binding DC.", use="battle", bonus=-2)
-item("sovereign_seal", "Sovereign Seal", "vessel", 0, "A seal of the old binder-kings. +25 to binding DC.",
-     use="battle", bonus=25)
-# --- battle tools
-item("honey_bait", "Honeyed Bait", "bait", 15, "Thrown to a wild monster: +2 binding DC this battle (max +6).",
-     use="battle")
-item("binding_net", "Binding Net", "battle", 35, "Thrown: DEX save (DC 13 + floor/4) or Restrained for 2 turns.",
-     use="battle", cond="restrained", save="DEX", dur=2)
-item("sleep_dust", "Sleep Dust", "battle", 70, "Thrown: CON save (DC 13 + floor/4) or Asleep for 2 turns.",
-     use="battle", cond="asleep", save="CON", dur=2)
-item("smoke_bomb", "Smoke Bomb", "battle", 40, "Escape any wild battle. (Not bosses or rival binders.)", use="battle")
-item("alchemist_fire", "Alchemist's Fire", "battle", 45, "Thrown: 3d6 fire and sets the target Burning.",
-     use="battle", dmg="3d6", dtype="fire", cond="burning", dur=3)
-# --- field items
-item("recall_scroll", "Recall Scroll", "field", 120, "Returns you safely to Lanternfall with everything you carry.",
-     use="field")
-item("torch", "Torch", "field", 10, "+2 light radius for the rest of this floor.", use="field")
-item("lure_incense", "Lure Incense", "field", 90, "For 150 turns rare monsters appear 3x as often, and Gleaming ones 2x.",
-     use="field")
-item("ward_chalk", "Ward Chalk", "field", 50, "For 150 turns weaker monsters won't approach you.", use="field")
-item("skeleton_key", "Skeleton Key", "key", 40, "Opens a locked chest.", use=None)
-# --- growth
-item("tincture_of_growth", "Tincture of Growth", "growth", 600, "A monster gains one level.", use="field")
-item("tome_of_technique", "Tome of Technique", "tome", 300, "A monster may relearn any technique it could have learned.",
-     use="field")
-# --- ascension catalysts
-item("sun_shard", "Sun Shard", "catalyst", 450, "A sliver of trapped daylight. Ascends a Glimmerwisp.", use="field")
-item("moonstone", "Moonstone", "catalyst", 450, "Cool, pale and humming. Ascends a Chrysalith.", use="field")
-item("heartwood_seed", "Heartwood Seed", "catalyst", 350, "Warm to the touch. Ascends a Fangvine.", use="field")
-item("ember_core", "Ember Core", "catalyst", 450, "A coal that never cools. Ascends a Slagmander.", use="field")
-item("storm_shard", "Storm Shard", "catalyst", 450, "Crackles in the hand. Ascends a Voltwisp.", use="field")
-item("titan_core", "Titan Core", "catalyst", 600, "A heart of mountain-stone. Ascends a Boulderkin.", use="field")
-item("dream_pearl", "Dream Pearl", "catalyst", 500, "A pearl with a sleeping face inside. Ascends a Dream Eater.", use="field")
-item("eternal_flame", "Eternal Flame", "catalyst", 1200,
-     "A flame in a glass bead that has never gone out. Ascends a Cinderfeather.", use="field")
-# --- key items (not lost on wipe)
-item("gleamcharm", "Gleamcharm", "keyitem", 0, "Doubles the chance of meeting Gleaming monsters. (Never lost.)", use=None)
-item("binders_lens", "Binder's Lens", "keyitem", 0, "Shows a wild monster's binding odds before you throw. (Never lost.)",
-     use=None)
+for _iid, _d in load("items.toml").items():
+    check("items.toml", _iid, _d, ("name", "kind", "price", "desc"), _OPTIONAL,
+          dict(name=str, kind=str, price=int, desc=str, use=str, unlock=int, amount=int, pct=int, cures=list,
+               bonus=int, vs=dict))
+    _kw = dict(_d)
+    if _kw.get("use", "both") not in USES:
+        raise DataError("items.toml [%s]: use should be one of %s" % (_iid, ", ".join(USES)))
+    if _kw.get("use") == "passive":
+        _kw["use"] = None
+    item(_iid, **_kw)
 
 # --- legendary sigils: one per wild Legendary. Used on its floors, it calls that Legendary to the floor.
 SIGIL_STOCK = []    # (item id, deepest floor needed before Thessaly will sell it)

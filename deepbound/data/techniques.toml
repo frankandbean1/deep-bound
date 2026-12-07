@@ -1,0 +1,1456 @@
+# Techniques: the attacks, spells and tricks monsters use in battle.
+#
+# kind      attack | save | auto | heal | buff | curse | temphp | special
+# stat      ability that powers it (attack bonus, save DC, healing)
+# dice      written at tier 1; multiplied by the user's tier (levels 1-4 x1, 5-10 x2,
+#           11-16 x3, 17-20 x4), like 5e cantrip scaling
+# uses      0 or left out = at-will; recharge = 5 means "Recharge 5-6"
+# save      the save it forces (or a rider save for attacks); half = half damage on a save
+# cond/dur/chance   condition applied, for how many turns, and how often
+# extra     ["dice", "dtype"] bonus damage on hit
+# melee     defaults to true for STR attacks, false for everything else
+# flags     special behaviour handled in battle.py
+
+# ---------------------------------------------------------------- at-will strikes
+[bite]
+name = "Bite"
+kind = "attack"
+stat = "STR"
+dice = "1d8"
+dtype = "piercing"
+desc = "A solid bite."
+
+[claw]
+name = "Claws"
+kind = "attack"
+stat = "STR"
+dice = "1d4"
+dtype = "slashing"
+hits = 2
+desc = "Two raking claw attacks."
+
+[slam]
+name = "Slam"
+kind = "attack"
+stat = "STR"
+dice = "1d8"
+dtype = "bludgeoning"
+desc = "Hurls its body at the foe."
+
+[gore]
+name = "Gore"
+kind = "attack"
+stat = "STR"
+dice = "1d10"
+dtype = "piercing"
+desc = "Impales the foe on horns or tusks."
+
+[wriggle]
+name = "Wriggle"
+kind = "attack"
+stat = "DEX"
+dice = "1d4"
+dtype = "bludgeoning"
+melee = true
+desc = "A pitiful squirm. It's trying its best."
+
+[quick_strike]
+name = "Quick Strike"
+kind = "attack"
+stat = "DEX"
+dice = "1d6"
+dtype = "piercing"
+prio = 1
+melee = true
+desc = "Always acts first."
+
+[vine_lash]
+name = "Vine Lash"
+kind = "attack"
+stat = "DEX"
+dice = "1d6"
+dtype = "slashing"
+melee = true
+desc = "A whipping thorny vine."
+
+[acidic_touch]
+name = "Acidic Touch"
+kind = "attack"
+stat = "STR"
+dice = "1d8"
+dtype = "acid"
+desc = "A dissolving pseudopod."
+
+[corrode]
+name = "Corrode"
+kind = "attack"
+stat = "DEX"
+dice = "1d4"
+dtype = "acid"
+flags = ["corrode"]
+melee = true
+desc = "Rusts and eats armor: target's AC drops by 1 for the battle (max -4)."
+
+[pilfer]
+name = "Pilfer"
+kind = "attack"
+stat = "DEX"
+dice = "1d4"
+dtype = "slashing"
+flags = ["pilfer"]
+melee = true
+desc = "A cheeky swipe that steals coins on a hit."
+
+[tongue_lash]
+name = "Tongue Lash"
+kind = "attack"
+stat = "DEX"
+dice = "1d6"
+dtype = "bludgeoning"
+cond = "prone"
+chance = 0.3
+melee = true
+desc = "A sticky tongue. 30% to knock prone."
+
+[bone_shard]
+name = "Bone Shard"
+kind = "attack"
+stat = "DEX"
+dice = "1d8"
+dtype = "piercing"
+desc = "Hurls a splinter of bone."
+
+[stone_toss]
+name = "Stone Toss"
+kind = "attack"
+stat = "STR"
+dice = "1d10"
+dtype = "bludgeoning"
+melee = false
+desc = "Lobs a rock."
+
+[ember_spit]
+name = "Ember Spit"
+kind = "attack"
+stat = "DEX"
+dice = "1d8"
+dtype = "fire"
+desc = "Spits a glob of embers."
+
+[ignite]
+name = "Ignite"
+kind = "attack"
+stat = "DEX"
+dice = "1d6"
+dtype = "fire"
+cond = "burning"
+chance = 0.3
+melee = true
+desc = "A searing touch. 30% to set the target burning."
+
+[reckless_attack]
+name = "Reckless Attack"
+kind = "attack"
+stat = "STR"
+dice = "1d12"
+dtype = "slashing"
+flags = ["reckless"]
+desc = "Attacks with advantage, but attacks against it have advantage until its next turn."
+
+# ---------------------------------------------------------------- at-will spells
+[fire_bolt]
+name = "Fire Bolt"
+kind = "attack"
+stat = "INT"
+dice = "1d10"
+dtype = "fire"
+desc = "A mote of flame."
+
+[ray_of_frost]
+name = "Ray of Frost"
+kind = "attack"
+stat = "INT"
+dice = "1d8"
+dtype = "cold"
+cond = "slowed"
+dur = 1
+desc = "A frigid beam that slows the target."
+
+[shocking_grasp]
+name = "Shocking Grasp"
+kind = "attack"
+stat = "DEX"
+dice = "1d8"
+dtype = "lightning"
+flags = ["adv_vs_armor"]
+melee = true
+desc = "Advantage against targets with AC 16 or higher."
+
+[chill_touch]
+name = "Chill Touch"
+kind = "attack"
+stat = "CHA"
+dice = "1d8"
+dtype = "necrotic"
+cond = "withered"
+dur = 1
+desc = "A ghostly grip. The target can't heal until its next turn."
+
+[eldritch_blast]
+name = "Eldritch Blast"
+kind = "attack"
+stat = "CHA"
+dice = "1d10"
+dtype = "force"
+desc = "A crackling beam of force."
+
+[produce_flame]
+name = "Produce Flame"
+kind = "attack"
+stat = "WIS"
+dice = "1d8"
+dtype = "fire"
+desc = "Hurls a handful of flame."
+
+[thorn_whip]
+name = "Thorn Whip"
+kind = "attack"
+stat = "WIS"
+dice = "1d6"
+dtype = "piercing"
+desc = "A lash of thorns."
+
+[sacred_flame]
+name = "Sacred Flame"
+kind = "save"
+stat = "WIS"
+dice = "1d8"
+dtype = "radiant"
+save = "DEX"
+desc = "Radiant fire descends. DEX save negates."
+
+[death_knell]
+name = "Death Knell"
+kind = "save"
+stat = "WIS"
+dice = "1d8"
+dtype = "necrotic"
+save = "WIS"
+flags = ["death_knell"]
+desc = "A tolling bell. Deals 1d12 instead if the target is already wounded."
+
+[vicious_mockery]
+name = "Vicious Mockery"
+kind = "save"
+stat = "CHA"
+dice = "1d4"
+dtype = "psychic"
+save = "WIS"
+cond = "distracted"
+dur = 1
+desc = "An insult laced with magic; on a failed save the target has disadvantage on its next attack."
+
+[poison_spray]
+name = "Poison Spray"
+kind = "save"
+stat = "CON"
+dice = "1d12"
+dtype = "poison"
+save = "CON"
+desc = "A puff of noxious gas."
+
+[thunderclap]
+name = "Screech"
+kind = "save"
+stat = "CON"
+dice = "1d6"
+dtype = "thunder"
+save = "CON"
+desc = "An ear-splitting shriek."
+
+[acid_splash]
+name = "Acid Splash"
+kind = "save"
+stat = "INT"
+dice = "1d6"
+dtype = "acid"
+save = "DEX"
+desc = "A bubble of acid."
+
+[rime_bite]
+name = "Rime Bite"
+kind = "save"
+stat = "WIS"
+dice = "1d6"
+dtype = "cold"
+save = "CON"
+cond = "distracted"
+dur = 1
+desc = "Frost forms on the target; on a failed save it has disadvantage on its next attack."
+
+[psychic_needle]
+name = "Psychic Needle"
+kind = "save"
+stat = "INT"
+dice = "1d6"
+dtype = "psychic"
+save = "INT"
+cond = "baned"
+dur = 1
+desc = "A spike of thought; failed save also gives -1d4 to its next rolls."
+
+[spore_puff]
+name = "Spore Puff"
+kind = "save"
+stat = "CON"
+dice = "1d4"
+dtype = "poison"
+save = "CON"
+cond = "poisoned"
+desc = "A cloud of spores. Failed save: poisoned."
+
+[wing_buffet]
+name = "Wing Buffet"
+kind = "save"
+stat = "STR"
+dice = "1d6"
+dtype = "bludgeoning"
+save = "DEX"
+cond = "prone"
+dur = 1
+desc = "A gust of wings. Failed save: knocked prone."
+
+# ---------------------------------------------------------------- limited strikes
+[venom_fang]
+name = "Venom Fang"
+kind = "attack"
+stat = "DEX"
+dice = "1d6"
+dtype = "piercing"
+uses = 4
+save = "CON"
+cond = "poisoned"
+extra = ["1d6", "poison"]
+melee = true
+desc = "Extra poison damage; CON save or poisoned."
+
+[rend]
+name = "Rend"
+kind = "attack"
+stat = "STR"
+dice = "1d10"
+dtype = "slashing"
+uses = 4
+hits = 2
+desc = "Two savage tearing attacks."
+
+[pounce]
+name = "Pounce"
+kind = "attack"
+stat = "STR"
+dice = "1d8"
+dtype = "slashing"
+uses = 4
+save = "STR"
+cond = "prone"
+dur = 1
+desc = "Leaps on the foe; STR save or knocked prone."
+
+[constrict]
+name = "Constrict"
+kind = "attack"
+stat = "STR"
+dice = "1d8"
+dtype = "bludgeoning"
+cond = "restrained"
+desc = "Wraps around the foe, restraining it."
+
+[engulf]
+name = "Engulf"
+kind = "attack"
+stat = "STR"
+dice = "2d6"
+dtype = "acid"
+uses = 3
+cond = "restrained"
+desc = "Swallows the foe into its body: acid and restrained."
+
+[acid_spit]
+name = "Acid Spit"
+kind = "attack"
+stat = "DEX"
+dice = "2d6"
+dtype = "acid"
+uses = 4
+desc = "A stream of caustic spit."
+
+[stunning_strike]
+name = "Stunning Strike"
+kind = "attack"
+stat = "STR"
+dice = "1d8"
+dtype = "bludgeoning"
+uses = 3
+save = "CON"
+cond = "stunned"
+dur = 1
+desc = "A crushing blow; CON save or stunned for a turn."
+
+[vampiric_bite]
+name = "Vampiric Bite"
+kind = "attack"
+stat = "STR"
+dice = "1d6"
+dtype = "piercing"
+uses = 4
+extra = ["1d6", "necrotic"]
+flags = ["drain"]
+desc = "Drinks blood: heals half the damage dealt."
+
+[vampiric_touch]
+name = "Vampiric Touch"
+kind = "attack"
+stat = "WIS"
+dice = "2d6"
+dtype = "necrotic"
+uses = 3
+flags = ["drain"]
+desc = "Steals life: heals half the damage dealt."
+
+[flame_fang]
+name = "Searing Fang"
+kind = "attack"
+stat = "STR"
+dice = "1d6"
+dtype = "piercing"
+uses = 4
+cond = "burning"
+chance = 0.5
+extra = ["1d6", "fire"]
+desc = "A burning bite; 50% to set the target burning."
+
+[guiding_bolt]
+name = "Guiding Bolt"
+kind = "attack"
+stat = "WIS"
+dice = "2d8"
+dtype = "radiant"
+uses = 3
+cond = "marked"
+desc = "A flash of light; the next attack against the target has advantage."
+
+[inflict_wounds]
+name = "Inflict Wounds"
+kind = "attack"
+stat = "WIS"
+dice = "3d10"
+dtype = "necrotic"
+uses = 2
+desc = "A touch that rots flesh."
+
+[radiant_smite]
+name = "Radiant Smite"
+kind = "attack"
+stat = "STR"
+dice = "1d8"
+dtype = "slashing"
+uses = 3
+extra = ["2d8", "radiant"]
+flags = ["undead_bane"]
+desc = "A holy strike. +1d8 radiant vs Undead and Fiends."
+
+[grave_smite]
+name = "Grave Smite"
+kind = "attack"
+stat = "STR"
+dice = "1d8"
+dtype = "slashing"
+uses = 3
+cond = "frightened"
+chance = 0.3
+extra = ["2d6", "necrotic"]
+desc = "A deathly strike. 30% to frighten."
+
+[paralyzing_claw]
+name = "Paralyzing Claw"
+kind = "attack"
+stat = "DEX"
+dice = "1d6"
+dtype = "slashing"
+uses = 3
+save = "CON"
+cond = "paralyzed"
+dur = 1
+melee = true
+desc = "A ghoulish claw; CON save or paralyzed for a turn."
+
+[umbral_strike]
+name = "Umbral Strike"
+kind = "attack"
+stat = "DEX"
+dice = "2d8"
+dtype = "psychic"
+uses = 3
+melee = true
+desc = "A blade of solid shadow."
+
+[enervate]
+name = "Enervate"
+kind = "attack"
+stat = "DEX"
+dice = "1d6"
+dtype = "necrotic"
+uses = 4
+cond = "weakened"
+dur = 3
+melee = true
+desc = "Drains strength: target's STR attacks deal less damage."
+
+[scorching_ray]
+name = "Scorching Ray"
+kind = "attack"
+stat = "INT"
+dice = "1d6"
+dtype = "fire"
+uses = 3
+hits = 3
+desc = "Three rays of fire, each rolled separately."
+
+[blade_flurry]
+name = "Blade Flurry"
+kind = "attack"
+stat = "DEX"
+dice = "1d6"
+dtype = "slashing"
+uses = 3
+hits = 3
+melee = true
+desc = "Three rapid scything strikes."
+
+[twin_slam]
+name = "Twin Slam"
+kind = "attack"
+stat = "STR"
+dice = "1d6"
+dtype = "bludgeoning"
+uses = 5
+hits = 2
+desc = "Two heavy blows."
+
+[thorn_volley]
+name = "Thorn Volley"
+kind = "attack"
+stat = "DEX"
+dice = "1d4"
+dtype = "piercing"
+uses = 4
+hits = 3
+desc = "Fires three thorns."
+
+[phase_strike]
+name = "Phase Strike"
+kind = "attack"
+stat = "DEX"
+dice = "2d8"
+dtype = "force"
+uses = 3
+flags = ["autohit_if_blur"]
+melee = true
+desc = "Blinks behind the foe and strikes."
+
+[barbed_sting]
+name = "Barbed Sting"
+kind = "attack"
+stat = "DEX"
+dice = "1d8"
+dtype = "piercing"
+uses = 4
+save = "CON"
+cond = "poisoned"
+extra = ["2d6", "poison"]
+melee = true
+desc = "A venomous tail barb; CON save or poisoned."
+
+[leech]
+name = "Leech"
+kind = "attack"
+stat = "INT"
+dice = "1d8"
+dtype = "psychic"
+flags = ["drain"]
+desc = "Sips thoughts: heals half the damage dealt."
+
+[tail_sweep]
+name = "Tail Sweep"
+kind = "attack"
+stat = "STR"
+dice = "1d10"
+dtype = "bludgeoning"
+uses = 4
+save = "DEX"
+cond = "prone"
+dur = 1
+desc = "A sweeping tail; DEX save or knocked prone."
+
+[storm_lash]
+name = "Storm Lash"
+kind = "attack"
+stat = "DEX"
+dice = "2d8"
+dtype = "lightning"
+uses = 4
+cond = "stunned"
+dur = 1
+chance = 0.2
+desc = "A whip of lightning. 20% to stun."
+
+[chromatic_orb]
+name = "Chromatic Orb"
+kind = "attack"
+stat = "INT"
+dice = "3d8"
+dtype = "fire"
+uses = 2
+flags = ["chromatic"]
+desc = "An orb of energy that takes whatever damage type the target is weakest to."
+
+[magic_missile]
+name = "Magic Missile"
+kind = "auto"
+stat = "INT"
+dice = "1d4+1"
+dtype = "force"
+uses = 3
+hits = 3
+desc = "Three darts of force that never miss."
+
+# ---------------------------------------------------------------- limited area / save techniques
+[burning_hands]
+name = "Burning Hands"
+kind = "save"
+stat = "INT"
+dice = "2d6"
+dtype = "fire"
+uses = 3
+save = "DEX"
+half = true
+desc = "A fan of flame."
+
+[fireball]
+name = "Fireball"
+kind = "save"
+stat = "INT"
+dice = "3d8"
+dtype = "fire"
+uses = 1
+save = "DEX"
+half = true
+desc = "A roaring explosion."
+
+[lightning_bolt]
+name = "Lightning Bolt"
+kind = "save"
+stat = "INT"
+dice = "3d8"
+dtype = "lightning"
+uses = 1
+save = "DEX"
+half = true
+desc = "A searing bolt."
+
+[thunderwave]
+name = "Thunderwave"
+kind = "save"
+stat = "INT"
+dice = "2d8"
+dtype = "thunder"
+uses = 3
+save = "CON"
+half = true
+cond = "prone"
+dur = 1
+desc = "A wave of force; failed save also knocks prone."
+
+[shatter]
+name = "Shatter"
+kind = "save"
+stat = "INT"
+dice = "3d8"
+dtype = "thunder"
+uses = 2
+save = "CON"
+half = true
+flags = ["construct_disadv"]
+desc = "A painful ringing. Constructs and Elementals save with disadvantage."
+
+[moonbeam]
+name = "Moonbeam"
+kind = "save"
+stat = "WIS"
+dice = "2d10"
+dtype = "radiant"
+uses = 2
+save = "CON"
+half = true
+desc = "A column of pale light."
+
+[sunburst]
+name = "Sunburst"
+kind = "save"
+stat = "WIS"
+dice = "3d8"
+dtype = "radiant"
+uses = 1
+save = "CON"
+half = true
+cond = "blinded"
+desc = "Blinding sunlight; failed save also blinds."
+
+[earth_tremor]
+name = "Earth Tremor"
+kind = "save"
+stat = "STR"
+dice = "2d8"
+dtype = "bludgeoning"
+uses = 3
+save = "DEX"
+half = true
+cond = "prone"
+dur = 1
+desc = "The ground heaves; failed save also knocks prone."
+
+[boulder_crash]
+name = "Boulder Crash"
+kind = "save"
+stat = "STR"
+dice = "3d8"
+dtype = "bludgeoning"
+uses = 2
+save = "DEX"
+half = true
+cond = "prone"
+dur = 1
+desc = "Brings the ceiling down."
+
+[keening_wail]
+name = "Keening Wail"
+kind = "save"
+stat = "CHA"
+dice = "3d6"
+dtype = "psychic"
+uses = 1
+save = "CON"
+half = true
+cond = "frightened"
+desc = "A soul-rending scream; failed save also frightens."
+
+[mind_blast]
+name = "Mind Blast"
+kind = "save"
+stat = "INT"
+dice = "2d8"
+dtype = "psychic"
+recharge = 5
+save = "INT"
+half = true
+cond = "stunned"
+dur = 1
+desc = "A psychic shockwave; failed save also stuns. Recharge 5-6."
+
+[nightmare]
+name = "Nightmare"
+kind = "save"
+stat = "WIS"
+dice = "3d10"
+dtype = "psychic"
+uses = 1
+save = "WIS"
+half = true
+cond = "frightened"
+desc = "Conjures its victim's worst fear."
+
+[finger_of_death]
+name = "Finger of Death"
+kind = "save"
+stat = "INT"
+dice = "4d8"
+dtype = "necrotic"
+uses = 1
+save = "CON"
+half = true
+desc = "Negative energy tears through the body."
+
+[disintegrate]
+name = "Disintegrate"
+kind = "save"
+stat = "INT"
+dice = "4d10"
+dtype = "force"
+uses = 1
+save = "DEX"
+desc = "A thin green ray. All or nothing."
+
+[verdant_cataclysm]
+name = "Verdant Cataclysm"
+kind = "save"
+stat = "WIS"
+dice = "4d8"
+dtype = "piercing"
+uses = 1
+save = "STR"
+half = true
+cond = "restrained"
+desc = "The world becomes thorns."
+
+[volatile_burst]
+name = "Volatile Burst"
+kind = "save"
+stat = "CON"
+dice = "4d10"
+dtype = "fire"
+uses = 1
+save = "DEX"
+half = true
+flags = ["explode"]
+desc = "Explodes violently. The user faints afterward."
+
+[soot_cloud]
+name = "Soot Cloud"
+kind = "save"
+stat = "CON"
+uses = 3
+save = "CON"
+cond = "blinded"
+desc = "Choking soot blinds the foe."
+
+# breath weapons (recharge 5-6)
+[fire_breath]
+name = "Fire Breath"
+kind = "save"
+stat = "CON"
+dice = "3d6"
+dtype = "fire"
+recharge = 5
+save = "DEX"
+half = true
+desc = "Exhales fire. Recharge 5-6."
+
+[frost_breath]
+name = "Frost Breath"
+kind = "save"
+stat = "CON"
+dice = "3d6"
+dtype = "cold"
+recharge = 5
+save = "CON"
+half = true
+cond = "slowed"
+desc = "Exhales a freezing blast; failed save also slows. Recharge 5-6."
+
+[lightning_breath]
+name = "Lightning Breath"
+kind = "save"
+stat = "CON"
+dice = "3d6"
+dtype = "lightning"
+recharge = 5
+save = "DEX"
+half = true
+desc = "Exhales lightning. Recharge 5-6."
+
+[poison_breath]
+name = "Poison Breath"
+kind = "save"
+stat = "CON"
+dice = "3d6"
+dtype = "poison"
+recharge = 5
+save = "CON"
+half = true
+cond = "poisoned"
+desc = "Exhales toxic gas. Recharge 5-6."
+
+[necrotic_breath]
+name = "Necrotic Breath"
+kind = "save"
+stat = "CON"
+dice = "3d6"
+dtype = "necrotic"
+recharge = 5
+save = "DEX"
+half = true
+cond = "withered"
+dur = 1
+desc = "Exhales shadow; failed save also prevents healing. Recharge 5-6."
+
+[sun_breath]
+name = "Sunfire Breath"
+kind = "save"
+stat = "CON"
+dice = "4d6"
+dtype = "radiant"
+recharge = 5
+save = "DEX"
+half = true
+cond = "blinded"
+dur = 1
+desc = "Exhales sunlight. Recharge 5-6."
+
+[euphoria_breath]
+name = "Euphoria Breath"
+kind = "save"
+stat = "CHA"
+recharge = 5
+save = "WIS"
+cond = "dazed"
+desc = "A puff of giddy gas; failed save leaves the target dazed. Recharge 5-6."
+
+# ---------------------------------------------------------------- control
+[entangle]
+name = "Entangle"
+kind = "save"
+stat = "WIS"
+uses = 3
+save = "STR"
+cond = "restrained"
+desc = "Grasping roots restrain the foe."
+
+[web]
+name = "Web"
+kind = "save"
+stat = "DEX"
+uses = 3
+save = "DEX"
+cond = "restrained"
+desc = "Sticky webbing restrains the foe."
+
+[faerie_fire]
+name = "Faerie Fire"
+kind = "save"
+stat = "CHA"
+uses = 3
+save = "DEX"
+cond = "outlined"
+dur = 3
+desc = "Outlines the foe in light: attacks against it have advantage."
+
+[blindness]
+name = "Blinding Dust"
+kind = "save"
+stat = "WIS"
+uses = 2
+save = "CON"
+cond = "blinded"
+desc = "Blinds the foe."
+
+[cause_fear]
+name = "Cause Fear"
+kind = "save"
+stat = "CHA"
+uses = 3
+save = "WIS"
+cond = "frightened"
+desc = "Fills the foe with dread."
+
+[howl]
+name = "Dread Howl"
+kind = "save"
+stat = "CHA"
+uses = 3
+save = "WIS"
+cond = "frightened"
+desc = "A bone-chilling howl."
+
+[charm]
+name = "Charm"
+kind = "save"
+stat = "CHA"
+uses = 2
+save = "WIS"
+cond = "charmed"
+dur = 3
+desc = "Beguiles the foe."
+
+[hold]
+name = "Hold"
+kind = "save"
+stat = "INT"
+uses = 1
+save = "WIS"
+cond = "paralyzed"
+desc = "Paralyzes the foe. It repeats the save each turn."
+
+[lullaby]
+name = "Lullaby"
+kind = "save"
+stat = "CHA"
+uses = 2
+save = "WIS"
+cond = "asleep"
+desc = "A soft song. Failed save: asleep."
+
+[hypnotic_pattern]
+name = "Hypnotic Pattern"
+kind = "save"
+stat = "CHA"
+uses = 1
+save = "WIS"
+cond = "dazed"
+dur = 3
+desc = "Swirling colors. Failed save: dazed until damaged."
+
+[stinking_cloud]
+name = "Stinking Cloud"
+kind = "save"
+stat = "CON"
+uses = 2
+save = "CON"
+cond = "stunned"
+dur = 1
+flags = ["and_poison"]
+desc = "Nauseating gas: failed save poisons and stuns for a turn."
+
+[petrify_gaze]
+name = "Petrifying Gaze"
+kind = "save"
+stat = "CON"
+uses = 3
+save = "CON"
+cond = "restrained"
+flags = ["petrify"]
+desc = "Failed save: restrained. If already restrained, petrified."
+
+[bane]
+name = "Bane"
+kind = "save"
+stat = "CHA"
+uses = 2
+save = "CHA"
+cond = "baned"
+dur = 3
+desc = "-1d4 to the foe's attacks and saves."
+
+[goad]
+name = "Goad"
+kind = "save"
+stat = "CHA"
+uses = 3
+save = "WIS"
+cond = "goaded"
+dur = 3
+desc = "Taunts the foe: it can only use damaging techniques."
+
+[frightful_presence]
+name = "Frightful Presence"
+kind = "save"
+stat = "CHA"
+uses = 1
+save = "WIS"
+cond = "frightened"
+dur = 3
+desc = "An overwhelming, terrifying aura."
+
+[maddening_gibber]
+name = "Maddening Gibber"
+kind = "save"
+stat = "CHA"
+dice = "1d6"
+dtype = "psychic"
+uses = 3
+save = "WIS"
+cond = "confused"
+desc = "A babble of a hundred mouths; failed save confuses."
+
+[hunters_mark]
+name = "Hunter's Mark"
+kind = "curse"
+stat = "WIS"
+uses = 2
+cond = "hunted"
+dur = 5
+prio = 1
+desc = "Marks the foe: your hits deal +1d6 per tier."
+
+# ---------------------------------------------------------------- self buffs & healing
+[dodge]
+name = "Dodge"
+kind = "buff"
+stat = "WIS"
+cond = "dodging"
+dur = 1
+prio = 2
+desc = "Attacks against it have disadvantage until its next turn."
+
+[shield]
+name = "Shield"
+kind = "buff"
+stat = "WIS"
+uses = 3
+cond = "shielded"
+dur = 1
+prio = 2
+desc = "+5 AC until its next turn. Acts first."
+
+[harden]
+name = "Harden"
+kind = "buff"
+stat = "WIS"
+uses = 3
+cond = "warded"
+dur = 4
+desc = "+2 AC for 4 turns."
+
+[shield_of_faith]
+name = "Shield of Faith"
+kind = "buff"
+stat = "WIS"
+uses = 2
+cond = "warded"
+dur = 5
+desc = "+2 AC for 5 turns."
+
+[bless]
+name = "Bless"
+kind = "buff"
+stat = "WIS"
+uses = 2
+cond = "blessed"
+dur = 3
+desc = "+1d4 to attack rolls and saves for 3 turns."
+
+[blur]
+name = "Blur"
+kind = "buff"
+stat = "WIS"
+uses = 1
+cond = "blurred"
+dur = 3
+desc = "Attacks against it have disadvantage for 3 turns."
+
+[haste]
+name = "Haste"
+kind = "buff"
+stat = "WIS"
+uses = 1
+cond = "hasted"
+dur = 3
+desc = "+2 AC, acts first, advantage on DEX saves for 3 turns."
+
+[enlarge]
+name = "Enlarge"
+kind = "buff"
+stat = "WIS"
+uses = 2
+cond = "enlarged"
+dur = 4
+desc = "STR attacks deal +1d4 per tier for 4 turns."
+
+[rage]
+name = "Rage"
+kind = "buff"
+stat = "WIS"
+uses = 1
+cond = "raging"
+dur = 4
+desc = "Resist bludgeoning/piercing/slashing, +2/tier STR damage for 4 turns."
+
+[barkskin]
+name = "Barkskin"
+kind = "buff"
+stat = "WIS"
+uses = 1
+cond = "barkskin"
+dur = 99
+desc = "AC can't fall below 16 for the rest of the battle."
+
+[inspiring_tune]
+name = "Inspiring Tune"
+kind = "buff"
+stat = "WIS"
+uses = 2
+cond = "blessed"
+dur = 3
+desc = "A rousing melody: +1d4 to attacks and saves."
+
+[elemental_ward]
+name = "Elemental Ward"
+kind = "buff"
+stat = "WIS"
+uses = 2
+cond = "elemward"
+dur = 4
+prio = 1
+desc = "Resists the damage type it was last hit by, for 4 turns."
+
+[cure_wounds]
+name = "Cure Wounds"
+kind = "heal"
+stat = "WIS"
+dice = "1d8+2"
+uses = 3
+desc = "Heals itself."
+
+[unholy_mend]
+name = "Unholy Mend"
+kind = "heal"
+stat = "CHA"
+dice = "2d6"
+uses = 2
+desc = "Knits dead flesh back together."
+
+[false_life]
+name = "False Life"
+kind = "temphp"
+stat = "CON"
+dice = "1d4+4"
+uses = 2
+desc = "Gains temporary hit points."
+
+[second_wind]
+name = "Second Wind"
+kind = "special"
+stat = "CON"
+dice = "1d10"
+uses = 1
+flags = ["second_wind"]
+desc = "Heals 1d10 + its level."
+
+[hibernate]
+name = "Hibernate"
+kind = "special"
+stat = "CON"
+uses = 1
+flags = ["hibernate"]
+desc = "Falls asleep for 2 turns and heals half its maximum HP."
+
+# ---------------------------------------------------------------- oddities
+[sleep]
+name = "Sleep"
+kind = "special"
+stat = "INT"
+dice = "5d8"
+uses = 2
+flags = ["sleep_pool"]
+desc = "Rolls 5d8 per tier; if the foe's current HP is at or below the total, it falls asleep. No save."
+
+[power_word_stun]
+name = "Power Word: Stun"
+kind = "special"
+stat = "INT"
+uses = 1
+flags = ["pwstun"]
+desc = "If the foe is below 40% HP, it is stunned for 2 turns. No save."
+
+[mimic]
+name = "Mimicry"
+kind = "special"
+stat = "CHA"
+uses = 3
+flags = ["mimic"]
+desc = "Copies the last technique the foe used."
+
+[eye_ray]
+name = "Eye Ray"
+kind = "special"
+stat = "INT"
+dice = "2d8"
+flags = ["eye_ray"]
+desc = "Fires one random ray: fire, cold, sleep, fear, paralysis, or a psychic jolt."
+
+[prismatic_spray]
+name = "Prismatic Spray"
+kind = "special"
+stat = "INT"
+dice = "4d8"
+uses = 1
+flags = ["prismatic"]
+desc = "A spray of seven colors: random damage type, maybe a condition."
+
+# ---------------------------------------------------------------- second wave
+[crystal_lance]
+name = "Crystal Lance"
+kind = "attack"
+stat = "DEX"
+dice = "2d10"
+dtype = "force"
+uses = 3
+desc = "A spear of humming crystal."
+
+[hellfire_chains]
+name = "Hellfire Chains"
+kind = "attack"
+stat = "STR"
+dice = "2d6"
+dtype = "fire"
+uses = 3
+save = "STR"
+cond = "restrained"
+desc = "Burning chains lash out; STR save or restrained."
+
+[devour]
+name = "Devour"
+kind = "attack"
+stat = "STR"
+dice = "2d10"
+dtype = "piercing"
+uses = 2
+flags = ["devour"]
+desc = "A huge gulping bite. If it fells the foe, the user heals half its max HP."
+
+[dream_eat]
+name = "Dream Eater"
+kind = "attack"
+stat = "INT"
+dice = "1d6"
+dtype = "psychic"
+flags = ["dream_eat", "drain"]
+desc = "Feeds on the mind: 4d8 instead against a sleeping or dazed foe. Heals half the damage dealt."
+
+[pollen_burst]
+name = "Bewildering Pollen"
+kind = "save"
+stat = "WIS"
+dice = "1d6"
+dtype = "poison"
+uses = 3
+save = "CON"
+cond = "confused"
+desc = "A golden cloud; failed save confuses."
+
+[rot_spores]
+name = "Rot Spores"
+kind = "save"
+stat = "CON"
+dice = "2d6"
+dtype = "necrotic"
+uses = 3
+save = "CON"
+half = true
+cond = "withered"
+desc = "Spores of decay; failed save also stops healing."
+
+[starfall]
+name = "Starfall"
+kind = "save"
+stat = "WIS"
+dice = "4d10"
+dtype = "radiant"
+uses = 1
+save = "DEX"
+half = true
+desc = "Pulls a star down on the foe."
+
+[mandrake_shriek]
+name = "Mandrake Shriek"
+kind = "save"
+stat = "CHA"
+dice = "3d6"
+dtype = "thunder"
+uses = 1
+save = "CON"
+half = true
+cond = "stunned"
+dur = 1
+desc = "A scream that stops hearts; failed save also stuns."
+
+[turn_undead]
+name = "Turn the Unholy"
+kind = "save"
+stat = "WIS"
+dice = "2d8"
+dtype = "radiant"
+uses = 2
+save = "WIS"
+half = true
+cond = "stunned"
+dur = 1
+flags = ["unholy_only"]
+desc = "Holy light. Undead and Fiends that fail the save are also stunned."
+
+[avarice_breath]
+name = "Avarice Breath"
+kind = "save"
+stat = "CON"
+dice = "3d6"
+dtype = "force"
+recharge = 5
+save = "DEX"
+half = true
+flags = ["avarice"]
+desc = "A blast of molten coin. +1d6 per tier for each point of Dragon's Hoard. Recharge 5-6."
+
+[voodoo_link]
+name = "Voodoo Link"
+kind = "curse"
+stat = "CHA"
+uses = 2
+cond = "linked"
+dur = 4
+desc = "Pins the foe's fate to its own: for 4 turns, damage the user takes is also dealt to the foe."
+
+[lay_on_hands]
+name = "Lay on Hands"
+kind = "special"
+stat = "WIS"
+uses = 1
+flags = ["lay_hands"]
+desc = "Heals 4 HP per level and ends all harmful conditions."
+
+[purify]
+name = "Purify"
+kind = "special"
+stat = "WIS"
+uses = 2
+flags = ["purify"]
+prio = 1
+desc = "Ends all its harmful conditions and heals 1d4 per tier. Acts early."
+
+[dispel]
+name = "Dispel Magic"
+kind = "special"
+stat = "INT"
+uses = 2
+flags = ["dispel"]
+desc = "Strips every beneficial effect and all temporary HP from the foe."
+
+[mitosis]
+name = "Mitosis"
+kind = "special"
+stat = "CON"
+uses = 2
+flags = ["mitosis"]
+desc = "Buds off a spare body: gains temporary HP equal to half its current HP."
+
+[siphon_magic]
+name = "Siphon Magic"
+kind = "special"
+stat = "INT"
+uses = 3
+flags = ["siphon"]
+desc = "Drains a use from one of the foe's limited techniques and restores one of its own."
+
+[soul_swap]
+name = "Soul Swap"
+kind = "special"
+stat = "CHA"
+uses = 1
+flags = ["soul_swap"]
+desc = "CHA save, or the user and the foe trade their HP percentages."
+
+[temporal_shift]
+name = "Temporal Shift"
+kind = "special"
+stat = "INT"
+uses = 1
+flags = ["timeshift"]
+prio = 2
+desc = "Steps sideways in time: Hasted and Blurred for 3 turns. Acts first."
+
+# A move used when nothing else can be
+[struggle]
+name = "Struggle"
+kind = "attack"
+stat = "STR"
+dice = "1d4"
+dtype = "bludgeoning"
+desc = "Flails desperately."

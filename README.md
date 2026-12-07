@@ -6,7 +6,7 @@ turn-based battles that use 5e-style dice.
 
 ## Running it
 
-Requires Python 3.8+ and a terminal at least 80×24 (bigger is better).
+Requires Python 3.11+ (for the built-in TOML reader) and a terminal at least 80×24 (bigger is better).
 
 ```
 python3 play.py          # or: python3 -m deepbound
@@ -96,19 +96,53 @@ deeper.
 
 ```
 deepbound/
+  data/          the game's content, as TOML you can edit without touching code
+    species.toml     140 species: stats, learnsets, evolutions, art, flavour
+    techniques.toml  ~140 techniques
+    items.toml       items, vessels, catalysts
+    traits.toml      names and text for abilities, traits and field skills
+  datafiles.py   loads and checks the data files (a typo stops start-up with file, entry and field)
   core.py        dice, constants, 5e math
   conditions.py  status conditions
-  techniques.py  ~140 techniques
-  traits.py      abilities, traits, field skills
-  species.py     140 species, evolutions, guardians, biomes
-  items.py       items, vessels, catalysts, shop stock
+  techniques.py  the Tech type, loaded from techniques.toml
+  traits.py      abilities, traits, field skills, loaded from traits.toml
+  abilities.py   what each ability does, as a registry of battle hooks
+  species.py     species, guardians, biomes
+  items.py       items, legendary sigils, shop stock
   monster.py     individual monsters, generation, levelling
   battle.py      battle engine and AI
   dungeon.py     floor generation, FOV, spawning
+  travel.py      pathfinding for auto-explore and travel-to-stairs
   events.py      dungeon NPCs and features
   town.py        town map, NPCs, shops
   quests.py      contracts
   game.py        game state, save/load, run flow
   ui.py          curses interface
   bot.py, botplay.py   headless auto-player used for testing (python3 -m deepbound --bot)
+tests/           pytest suite
+tools/bosssim.py guardian balance simulator
+```
+
+### Adding content
+
+- **A monster:** add a table to `data/species.toml`. If it needs a new portrait, add one to
+  `art.py`.
+- **A technique or item:** add a table to `data/techniques.toml` or `data/items.toml`. Special
+  behaviour, through `flags`, goes in `battle.py`.
+- **An ability:** add its name and text under `[abilities.<id>]` in `data/traits.toml`. Then
+  give it behaviour in `abilities.py` by subclassing `Ability`, registering it with
+  `@ability("<id>")`, and overriding the hooks it needs, such as `on_enter`,
+  `opponent_turn_start`, `regen`, `attack_adv`, `save_adv`, `resists`, `survive`, `on_kill`
+  or `on_faint`. Simple passives only need class attributes like `ac = 2` or
+  `cond_immune = ("prone",)`.
+
+Then run the tests. They check that every reference between the data files resolves and that
+every ability has behaviour.
+
+## Tests and tools
+
+```
+python3 -m pytest              # whole suite, about 5 seconds
+python3 tools/bosssim.py 200   # win rate of a typical party against each guardian
+python3 -m deepbound --bot     # 20,000 steps of auto-play, looking for crashes
 ```

@@ -1,0 +1,374 @@
+# Items. Legendary sigils are generated in items.py, one per wild Legendary.
+#
+# kind      heal | revive | cure | restore | vessel | bait | battle | field | catalyst | key |
+#           keyitem | growth | tome
+# use       battle | field | both (the default) | passive (never used directly)
+# unlock    deepest floor reached before the shop stocks it
+
+# --- healing
+[healing_draught]
+name = "Healing Draught"
+kind = "heal"
+price = 25
+desc = "Restores 20 HP."
+amount = 20
+
+[greater_draught]
+name = "Greater Draught"
+kind = "heal"
+price = 70
+desc = "Restores 50 HP."
+amount = 50
+
+[superior_draught]
+name = "Superior Draught"
+kind = "heal"
+price = 160
+desc = "Restores 120 HP."
+amount = 120
+
+[supreme_draught]
+name = "Supreme Draught"
+kind = "heal"
+price = 350
+desc = "Restores all HP."
+amount = 9999
+
+[revival_feather]
+name = "Revival Feather"
+kind = "revive"
+price = 150
+desc = "Revives a fainted monster at half HP."
+pct = 50
+
+[phoenix_ash]
+name = "Phoenix Ash"
+kind = "revive"
+price = 450
+desc = "Revives a fainted monster at full HP."
+pct = 100
+
+[antitoxin]
+name = "Antitoxin"
+kind = "cure"
+price = 15
+desc = "Cures Poisoned and Burning."
+use = "battle"
+cures = ["poisoned", "burning"]
+
+[smelling_salts]
+name = "Smelling Salts"
+kind = "cure"
+price = 30
+desc = "Ends Asleep, Paralyzed, Stunned, Dazed, Charmed and Confused."
+use = "battle"
+cures = ["asleep", "paralyzed", "stunned", "dazed", "charmed", "confused"]
+
+[panacea]
+name = "Panacea"
+kind = "cure"
+price = 80
+desc = "Ends every harmful condition."
+use = "battle"
+cures = ["*"]
+
+[focus_elixir]
+name = "Focus Elixir"
+kind = "restore"
+price = 110
+desc = "Restores all technique uses and recharges of one monster."
+
+[trail_rations]
+name = "Trail Rations"
+kind = "heal"
+price = 12
+desc = "Out of battle only: the whole party restores 10 HP."
+use = "field"
+amount = 10
+party = true
+
+# --- binding vessels: bonus to binding DC
+[clay_vessel]
+name = "Clay Vessel"
+kind = "vessel"
+price = 20
+desc = "A simple binding vessel. +0 to binding DC."
+use = "battle"
+bonus = 0
+
+[silver_vessel]
+name = "Silver Vessel"
+kind = "vessel"
+price = 60
+desc = "Silver-chased binding vessel. +3 to binding DC."
+use = "battle"
+bonus = 3
+
+[runed_vessel]
+name = "Runed Vessel"
+kind = "vessel"
+price = 150
+desc = "Etched with binding runes. +5 to binding DC."
+use = "battle"
+bonus = 5
+unlock = 5
+
+[astral_vessel]
+name = "Astral Vessel"
+kind = "vessel"
+price = 400
+desc = "Holds a fragment of the night sky. +8 to binding DC."
+use = "battle"
+bonus = 8
+unlock = 15
+
+[dusk_vessel]
+name = "Dusk Vessel"
+kind = "vessel"
+price = 120
+desc = "+6 vs Undead and Fiends, otherwise +1."
+use = "battle"
+bonus = 1
+vs = { Undead = 6, Fiend = 6 }
+unlock = 5
+
+[verdant_vessel]
+name = "Verdant Vessel"
+kind = "vessel"
+price = 120
+desc = "+6 vs Beasts, Plants and Fey, otherwise +1."
+use = "battle"
+bonus = 1
+vs = { Beast = 6, Plant = 6, Fey = 6 }
+
+[gearlock_vessel]
+name = "Gearlock Vessel"
+kind = "vessel"
+price = 120
+desc = "+6 vs Constructs, Elementals and Oozes, otherwise +1."
+use = "battle"
+bonus = 1
+vs = { Construct = 6, Elemental = 6, Ooze = 6 }
+unlock = 10
+
+[wyrm_vessel]
+name = "Wyrm Vessel"
+kind = "vessel"
+price = 200
+desc = "+6 vs Dragons, Aberrations, Celestials and Monstrosities, otherwise +1."
+use = "battle"
+bonus = 1
+vs = { Dragon = 6, Aberration = 6, Celestial = 6, Monstrosity = 6 }
+unlock = 10
+
+[lullaby_vessel]
+name = "Lullaby Vessel"
+kind = "vessel"
+price = 110
+desc = "+7 if the target is Asleep, Paralyzed, Stunned, Petrified or Dazed."
+use = "battle"
+bonus = 0
+helpless = 7
+
+[quick_vessel]
+name = "Quick Vessel"
+kind = "vessel"
+price = 100
+desc = "+7 if thrown in the first round of battle, otherwise +0."
+use = "battle"
+bonus = 0
+quick = 7
+
+[heart_vessel]
+name = "Heart Vessel"
+kind = "vessel"
+price = 160
+desc = "+2. The bound monster is fully healed and gains 50% more XP for life."
+use = "battle"
+bonus = 2
+heart = true
+
+[cracked_vessel]
+name = "Cracked Vessel"
+kind = "vessel"
+price = 5
+desc = "A chipped old vessel. -2 to binding DC."
+use = "battle"
+bonus = -2
+
+[sovereign_seal]
+name = "Sovereign Seal"
+kind = "vessel"
+price = 0
+desc = "A seal of the old binder-kings. +25 to binding DC."
+use = "battle"
+bonus = 25
+
+# --- battle tools
+[honey_bait]
+name = "Honeyed Bait"
+kind = "bait"
+price = 15
+desc = "Thrown to a wild monster: +2 binding DC this battle (max +6)."
+use = "battle"
+
+[binding_net]
+name = "Binding Net"
+kind = "battle"
+price = 35
+desc = "Thrown: DEX save (DC 13 + floor/4) or Restrained for 2 turns."
+use = "battle"
+cond = "restrained"
+save = "DEX"
+dur = 2
+
+[sleep_dust]
+name = "Sleep Dust"
+kind = "battle"
+price = 70
+desc = "Thrown: CON save (DC 13 + floor/4) or Asleep for 2 turns."
+use = "battle"
+cond = "asleep"
+save = "CON"
+dur = 2
+
+[smoke_bomb]
+name = "Smoke Bomb"
+kind = "battle"
+price = 40
+desc = "Escape any wild battle. (Not bosses or rival binders.)"
+use = "battle"
+
+[alchemist_fire]
+name = "Alchemist's Fire"
+kind = "battle"
+price = 45
+desc = "Thrown: 3d6 fire and sets the target Burning."
+use = "battle"
+dmg = "3d6"
+dtype = "fire"
+cond = "burning"
+dur = 3
+
+# --- field items
+[recall_scroll]
+name = "Recall Scroll"
+kind = "field"
+price = 120
+desc = "Returns you safely to Lanternfall with everything you carry."
+use = "field"
+
+[torch]
+name = "Torch"
+kind = "field"
+price = 10
+desc = "+2 light radius for the rest of this floor."
+use = "field"
+
+[lure_incense]
+name = "Lure Incense"
+kind = "field"
+price = 90
+desc = "For 150 turns rare monsters appear 3x as often, and Gleaming ones 2x."
+use = "field"
+
+[ward_chalk]
+name = "Ward Chalk"
+kind = "field"
+price = 50
+desc = "For 150 turns weaker monsters won't approach you."
+use = "field"
+
+[skeleton_key]
+name = "Skeleton Key"
+kind = "key"
+price = 40
+desc = "Opens a locked chest."
+use = "passive"
+
+# --- growth
+[tincture_of_growth]
+name = "Tincture of Growth"
+kind = "growth"
+price = 600
+desc = "A monster gains one level."
+use = "field"
+
+[tome_of_technique]
+name = "Tome of Technique"
+kind = "tome"
+price = 300
+desc = "A monster may relearn any technique it could have learned."
+use = "field"
+
+# --- ascension catalysts
+[sun_shard]
+name = "Sun Shard"
+kind = "catalyst"
+price = 450
+desc = "A sliver of trapped daylight. Ascends a Glimmerwisp."
+use = "field"
+
+[moonstone]
+name = "Moonstone"
+kind = "catalyst"
+price = 450
+desc = "Cool, pale and humming. Ascends a Chrysalith."
+use = "field"
+
+[heartwood_seed]
+name = "Heartwood Seed"
+kind = "catalyst"
+price = 350
+desc = "Warm to the touch. Ascends a Fangvine."
+use = "field"
+
+[ember_core]
+name = "Ember Core"
+kind = "catalyst"
+price = 450
+desc = "A coal that never cools. Ascends a Slagmander."
+use = "field"
+
+[storm_shard]
+name = "Storm Shard"
+kind = "catalyst"
+price = 450
+desc = "Crackles in the hand. Ascends a Voltwisp."
+use = "field"
+
+[titan_core]
+name = "Titan Core"
+kind = "catalyst"
+price = 600
+desc = "A heart of mountain-stone. Ascends a Boulderkin."
+use = "field"
+
+[dream_pearl]
+name = "Dream Pearl"
+kind = "catalyst"
+price = 500
+desc = "A pearl with a sleeping face inside. Ascends a Dream Eater."
+use = "field"
+
+[eternal_flame]
+name = "Eternal Flame"
+kind = "catalyst"
+price = 1200
+desc = "A flame in a glass bead that has never gone out. Ascends a Cinderfeather."
+use = "field"
+
+# --- key items (not lost on wipe)
+[gleamcharm]
+name = "Gleamcharm"
+kind = "keyitem"
+price = 0
+desc = "Doubles the chance of meeting Gleaming monsters. (Never lost.)"
+use = "passive"
+
+[binders_lens]
+name = "Binder's Lens"
+kind = "keyitem"
+price = 0
+desc = "Shows a wild monster's binding odds before you throw. (Never lost.)"
+use = "passive"
