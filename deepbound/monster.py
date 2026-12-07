@@ -6,6 +6,7 @@ from .core import (RNG, ABILS, mod, prof_for, tier_for, xp_to_next, MAX_LEVEL, R
 from . import species as SP
 from . import techniques as TQ
 from .traits import TRAITS, ABILITIES
+from . import abilities as AB
 
 ASI_LEVELS = (4, 8, 12, 16, 19)
 _uid = itertools.count(int(RNG.random() * 1e6))
@@ -115,8 +116,7 @@ class Monster:
         base_dex = mod(self.sp["scores"][1])
         dex_shift = max(-2, min(2, self.mod("DEX") - base_dex))
         ac = self.sp["ac"] + dex_shift + self.trait_sum("ac")
-        if self.ability == "thick_hide":
-            ac += 2
+        ac += AB.of(self).ac
         if self.gleaming:
             ac += 1
         return ac
@@ -126,8 +126,7 @@ class Monster:
         r = set(self.sp["res"])
         for t in self.traits:
             r.update(TRAITS[t].get("resist", ()))
-        if self.ability == "incorporeal":
-            r.update(("bludgeoning", "piercing", "slashing"))
+        r.update(AB.of(self).resist)
         return r
 
     @property
@@ -144,18 +143,7 @@ class Monster:
     @property
     def cond_immunes(self):
         c = set(self.sp["cimm"])
-        if self.ability in ("amorphous",):
-            c.update(("restrained", "prone"))
-        if self.ability in ("stalwart", "flyby"):
-            c.add("prone")
-        if self.ability == "web_walker":
-            c.add("restrained")
-        if self.ability in ("luminous", "echolocation", "devils_sight", "all_seeing"):
-            c.add("blinded")
-        if self.ability == "fey_ancestry":
-            c.add("asleep")
-        if self.ability == "telepathic":
-            c.update(("dazed", "confused"))
+        c.update(AB.of(self).cond_immune)
         return c
 
     def save_bonus(self, a):
@@ -171,24 +159,19 @@ class Monster:
     @property
     def crit_min(self):
         c = 20 - self.trait_sum("crit")
-        if self.ability == "savage":
-            c -= 1
+        c -= AB.of(self).crit
         return c
 
     @property
     def init_bonus(self):
         b = self.mod("DEX") + self.trait_sum("init")
-        if self.ability == "swift":
-            b += 5
-        if self.ability == "keen_senses":
-            b += 3
+        b += AB.of(self).init
         return b
 
     @property
     def passive_perception(self):
         p = 10 + self.mod("WIS")
-        if self.ability == "keen_senses":
-            p += 2 + self.prof
+        p += AB.of(self).perception(self)
         return p
 
     @property
@@ -238,8 +221,7 @@ class Monster:
         n = t.uses
         if self.trait_flag("gifted"):
             n += 1
-        if self.ability == "spellsurge":
-            n += 1
+        n += AB.of(self).extra_uses
         return n
 
     def restore(self):

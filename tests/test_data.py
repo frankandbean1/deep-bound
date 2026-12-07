@@ -63,3 +63,10 @@ def test_art_fits_portrait_box():
 def test_sigils_cover_every_wild_legendary():
     legends = {sid for sid, s in SP.SPECIES.items() if s["rarity"] == "Legendary" and s["floors"]}
     assert {IT.get(i)["summons"] for i, _ in IT.SIGIL_STOCK} == legends
+
+
+def test_every_ability_has_behaviour():
+    from deepbound import abilities as AB
+    for aid in ABILITIES:
+        assert aid in AB.REGISTRY or aid in AB.HANDLED_BY_FLAGS, aid
+    assert set(AB.REGISTRY) <= set(ABILITIES)

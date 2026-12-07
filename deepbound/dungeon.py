@@ -237,12 +237,14 @@ def roll_wild(depth, lure=False, gleam_odds=160):
 
 
 def monster_entity(mon, x, y):
-    lurker = mon.ability == "false_appearance" and mon.sid in ("mimicling", "grand_mimic")
+    from . import abilities as AB
+    ambusher = AB.of(mon).ambusher
+    lurker = ambusher and mon.sid in ("mimicling", "grand_mimic")
     from .core import RARITY_COLOR
     color = "yellow" if mon.gleaming else RARITY_COLOR[mon.rarity]
     glyph = "&" if lurker else mon.glyph
     return Entity("monster", x, y, glyph, color, dict(mon=mon, cooldown=0, lurker=lurker,
-                                                       still=mon.ability == "false_appearance"))
+                                                       still=ambusher))
 
 
 # ==================================================================== generation

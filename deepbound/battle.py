@@ -5,6 +5,7 @@ from .conditions import (CONDITIONS, INCAP, WAKE_ON_DAMAGE, FAILS_STR_DEX, ADV_A
                          DISADV_ON_ATTACK, START_OF_TURN_EXPIRE, BIND_COND_BONUS, cond_label, cond_color)
 from . import techniques as TQ
 from . import items as IT
+from . import abilities as AB
 
 HARD_CONDS = INCAP | {"restrained", "charmed", "frightened", "blinded", "confused"}
 
@@ -62,8 +63,8 @@ class Combatant:
             a -= 2
         if self.has("barkskin"):
             a = max(a, 16)
-        if m.hp * 2 < m.max_hp and (m.ability == "nimble_escape" or m.trait_flag("cowardly")):
-            a += 2
+        if m.hp * 2 < m.max_hp:
+            a += AB.of(m).bloodied_ac or (2 if m.trait_flag("cowardly") else 0)
         return a
 
     def bad_conditions(self):
@@ -128,8 +129,8 @@ class Battle:
         self.msg("Go, %s!" % self.ally.name)
         self.enter(self.ally, first=True)
         self.enter(self.foe, first=True)
-        if self.ambush and self.foe.mon.ability == "false_appearance":
-            if self.ally.mon.ability == "keen_senses":
+        if self.ambush and AB.of(self.foe.mon).ambusher:
+            if AB.of(self.ally.mon).spots_ambush:
                 self.msg("%s's keen senses spot the ambush!" % self.ally.name)
             else:
                 self.foe.ambush = True
@@ -151,12 +152,7 @@ class Battle:
     def enter(self, c, first=False):
         c.init = d20()[0] + c.mon.init_bonus
         c.entered_round = self.round
-        if c.mon.ability == "dragons_hoard":
-            c.hoard = min(3, self.player.run_gold // 300) if c.side == "ally" else 2
-            if c.hoard:
-                self.msg("%s's eyes glitter at the hoard. (+%d AC and to hit)" % (c.name, c.hoard))
-        side = c.side
-        if self.martyr.pop(side, False) and c.alive:
+        if self.martyr.pop(c.side, False) and c.alive:
             self.msg("{yellow}The fallen ally's sacrifice lingers...{/}")
             for k in [k for k in c.st if CONDITIONS[k]["bad"]]:
                 c.st.pop(k, None)
@@ -168,13 +164,7 @@ class Battle:
             if extra > 0:
                 c.temp_hp = max(c.temp_hp, extra)
                 self.msg("  The martyr's gift wraps %s in {cyan}%d temporary HP{/}." % (c.name, extra))
-        if c.mon.ability == "menacing":
-            o = self.other(c)
-            if o.alive:
-                dc = 8 + c.mon.prof + c.mon.mod("CHA")
-                self.msg("%s looms menacingly!" % c.name)
-                if not self.saving_throw(o, "WIS", dc, cond="frightened"):
-                    self.apply_cond(o, "frightened", 1, dc, "WIS")
+        AB.of(c.mon).on_enter(self, c)
 
     FRENZY_ROUND = 10
 
@@ -241,7 +231,7 @@ class Battle:
         if self.kind != "wild":
             self.msg("{red}There's no escape from this fight!{/}")
             return
-        if self.ally.mon.ability == "nimble_escape":
+        if AB.of(self.ally.mon).flees_freely:
             self.msg("%s darts away, and you follow!" % self.ally.name)
             self.result = "fled"
             return
@@ -321,9 +311,10 @@ class Battle:
             parts.append(("bait", self.bait))
             dc += self.bait
         lead = self.ally.mon
-        if lead.ability == "binding_aura" and self.ally.alive:
-            parts.append(("%s's Binding Aura" % lead.name, 2))
-            dc += 2
+        aura = AB.of(lead).bind_dc
+        if aura and self.ally.alive:
+            parts.append(("%s's Binding Aura" % lead.name, aura))
+            dc += aura
         cha = max(0, lead.mod("CHA"))
         if cha and self.ally.alive:
             parts.append(("%s's presence (CHA)" % lead.name, cha))
@@ -338,7 +329,7 @@ class Battle:
             return 0.0
         dc, _ = self.bind_dc(vessel_id)
         will = self.foe.mon.will
-        jinx = self.ally.alive and self.ally.mon.ability == "jinx"
+        jinx = self.ally.alive and AB.of(self.ally.mon).jinx
         # outcomes of a single d20 (natural 2-19 compared to the DC)
         mid_pass = sum(1 for r in range(2, 20) if r + will >= dc) / 20.0
         mid_fail = sum(1 for r in range(2, 20) if r + will < dc) / 20.0
@@ -366,7 +357,7 @@ class Battle:
 
     def sovereign_blocks(self):
         fm = self.foe.mon
-        return fm.ability == "sovereign" and fm.hp * 2 > fm.max_hp
+        return AB.of(fm).blocks_bind(fm)
 
     def attempt_bind(self, vessel_id):
         if self.kind == "trainer":
@@ -388,7 +379,7 @@ class Battle:
         self.pause()
         fails = succ = 0
         will = f.mon.will
-        jinx = self.ally.alive and self.ally.mon.ability == "jinx"
+        jinx = self.ally.alive and AB.of(self.ally.mon).jinx
         while fails < 2 and succ < 2:
             r = d20()[0]
             if r == 20 and jinx:
@@ -427,7 +418,7 @@ class Battle:
             self.pause()
         else:
             self.msg("{red}%s breaks free!{/}" % f.name)
-            if self.ally.alive and self.ally.mon.ability == "salvager":
+            if self.ally.alive and AB.of(self.ally.mon).salvages:
                 p.add_item(vessel_id)
                 self.msg("%s gums the pieces back together. {cyan}You recover the %s.{/}" % (self.ally.name, it["name"]))
 
@@ -469,26 +460,8 @@ class Battle:
     def start_of_turn(self, c):
         m = c.mon
         o = self.other(c)
-        if o.alive and o.mon.ability == "stench" and not c.stench_immune and "poisoned" not in m.cond_immunes:
-            dc = 8 + o.mon.prof + o.mon.mod("CON")
-            if self.saving_throw(c, "CON", dc, quiet=True):
-                c.stench_immune = True
-            else:
-                self.msg("%s gags on %s's stench!" % (c.name, o.name))
-                self.apply_cond(c, "poisoned", 1, None, None)
-        if o.alive and o.mon.ability == "gibbering" and "confused" not in m.cond_immunes and not c.has("confused"):
-            dc = 8 + o.mon.prof + o.mon.mod("CON")
-            if not self.saving_throw(c, "WIS", dc, quiet=True, cond="confused"):
-                self.msg("%s's gibbering fills %s's mind!" % (o.name, c.name))
-                self.apply_cond(c, "confused", 1, None, None)
-        if o.alive and o.mon.ability == "chilling_aura" and "slowed" not in m.cond_immunes and not c.has("slowed"):
-            dc = 8 + o.mon.prof + o.mon.mod("CON")
-            if not self.saving_throw(c, "CON", dc, quiet=True):
-                self.msg("%s's chilling aura numbs %s." % (o.name, c.name))
-                self.apply_cond(c, "slowed", 1, None, None)
-        if o.alive and o.mon.ability == "radiant_aura" and m.ctype in ("Undead", "Fiend"):
-            self.msg("%s's holy radiance sears %s!" % (o.name, c.name))
-            self.deal_damage(o, c, roll(o.mon.tier, 6), "radiant")
+        if o.alive:
+            AB.of(o.mon).opponent_turn_start(self, o, c)
         if c.alive and c.has("burning"):
             d = roll(c.mon.tier, 6)
             self.msg("%s burns!" % c.name)
@@ -500,25 +473,12 @@ class Battle:
         if not c.alive:
             self.check_faints()
             return False
-        heal = 0
-        if m.ability == "regeneration":
-            if c.took_fire_acid:
-                self.msg("{gray}%s's wounds smoulder and don't regenerate.{/}" % c.name)
-            else:
-                heal = roll(m.tier, 6)
-        elif m.ability in ("verdant_mend",):
-            heal = roll(m.tier, 4)
-        elif m.ability == "photosynth" and any(x.field == "light" and x.hp > 0 for x in self.player.party):
-            heal = roll(m.tier, 4)
+        hook = AB.of(m)
+        heal = hook.regen(self, c)
         c.took_fire_acid = False
         if heal and m.hp < m.max_hp:
             self.heal(c, heal, "regenerates")
-        if m.ability == "wellspring":
-            spent = [t for t in m.techs if TQ.get(t).uses and m.uses.get(t, 0) < m.max_uses(t)]
-            if spent and roll(1, 6) >= 5:
-                t = RNG.choice(spent)
-                m.uses[t] = m.uses.get(t, 0) + 1
-                self.msg("{gray}%s's wellspring restores a use of %s.{/}" % (c.name, TQ.get(t).name))
+        hook.turn_start(self, c)
         return True
 
     def end_of_turn(self, c):
@@ -559,10 +519,7 @@ class Battle:
             self.consume(m, tech)
             self.msg("%s uses {cyan}%s{/}!" % (user.name, tech.name))
         user.last_tech = tech.id
-        if (target is not user and target.alive and target.mon.ability == "spell_mirror" and not target.mirror_used
-                and tech.damaging and not tech.melee):
-            target.mirror_used = True
-            self.msg("  {magenta}%s's mirrored hide flings the %s back!{/}" % (target.name, tech.name))
+        if target is not user and target.alive and AB.of(target.mon).reflects(self, target, user, tech):
             target = user
         k = tech.kind
         if k == "attack":
@@ -613,19 +570,18 @@ class Battle:
             adv = True
         if any(user.has(c) for c in DISADV_ON_ATTACK):
             dis = True
-        sees_all = um.ability in ("echolocation", "all_seeing")
-        ignores_blur = sees_all or um.ability in ("devils_sight", "luminous")
+        uh, th = AB.of(um), AB.of(target.mon)
+        sees_all = uh.sees_all
+        ignores_blur = sees_all or uh.ignores_blur
         if target.has("dodging") and not sees_all:
             dis = True
         if target.has("blurred") and not ignores_blur:
             dis = True
-        if target.mon.ability == "blink" and not target.blink_broken and not ignores_blur:
-            dis = True
-        if target.mon.ability == "shadowmeld" and self.round - target.entered_round <= 1:
+        if th.defend_adv(self, target, user, tech, ignores_blur) < 0:
             dis = True
         if "adv_vs_armor" in tech.flags and target.ac() >= 16:
             adv = True
-        if um.ability == "blood_frenzy" and target.mon.hp * 2 < target.mon.max_hp and target is not user:
+        if uh.attack_adv(self, user, target, tech) > 0:
             adv = True
         if user.ambush and self.round == 1:
             adv = True
@@ -634,10 +590,7 @@ class Battle:
     def attack_bonus(self, user, tech):
         m = user.mon
         b = m.prof + m.mod(tech.stat) + m.hit_bonus + user.hoard
-        if m.ability == "pack_tactics":
-            allies = sum(1 for x in self._side_party(user) if x is not m and x.hp > 0)
-            b += min(3, allies)
-        return b
+        return b + AB.of(m).attack_bonus(self, user, tech)
 
     def _side_party(self, c):
         if c.side == "ally":
@@ -652,7 +605,7 @@ class Battle:
             r = r2
         if r == 20:
             opp = self.foe if m is self.ally.mon else (self.ally if m is self.foe.mon else None)
-            if opp is not None and opp.alive and opp.mon.ability == "jinx":
+            if opp is not None and opp.alive and AB.of(opp.mon).jinx:
                 r = d20()[0]
                 rolls.append(r)
         return r, rolls
@@ -682,14 +635,9 @@ class Battle:
                 b = roll(1, 4)
                 bonus -= b
                 extra_txt += " -%d bane" % b
-            if tm.ability == "flyby" and tech.melee:
-                bonus -= 1
+            bonus -= AB.of(tm).defend_penalty(self, target, tech)
             total = r + bonus
-            crit_min = m.crit_min
-            if m.ability == "web_walker" and target.has("restrained"):
-                crit_min = min(crit_min, 18)
-            if m.ability == "metal_eater" and target.ac() >= 16:
-                crit_min = min(crit_min, 18)
+            crit_min = AB.of(m).crit_min(self, user, target, m.crit_min)
             crit = r >= crit_min
             ac = target.ac()
             hit = r != 1 and (crit or total >= ac)
@@ -718,7 +666,7 @@ class Battle:
                 h = dealt // 2 if "drain" in tech.flags else dealt // 4
                 if h:
                     self.heal(user, h, "drains life and heals")
-            if "corrode" in tech.flags or (m.ability == "metal_eater" and target.ac_pen < 4 and tm.ctype == "Construct"):
+            if "corrode" in tech.flags or (AB.of(m).corrodes_constructs and target.ac_pen < 4 and tm.ctype == "Construct"):
                 if target.ac_pen < 4:
                     target.ac_pen += 1
                     self.msg("  %s's armor corrodes! (AC -%d)" % (target.name, target.ac_pen))
@@ -747,9 +695,7 @@ class Battle:
         tier = m.tier
         base = roll_dice(dice, tier, crit) + m.mod(tech.stat) + m.trait_sum("dmg")
         if tech.stat == "STR":
-            if m.ability == "brute":
-                n = roll_dice("1d%d" % _die(dice), 1, crit)
-                base += n
+            base += AB.of(m).strength_damage(self, user, dice, crit)
             if user.has("raging"):
                 base += 2 * tier
             if user.has("enlarged"):
@@ -763,12 +709,7 @@ class Battle:
             parts.append((roll(tier * (2 if crit else 1), 8), "radiant"))
         if target.has("hunted") and target.st["hunted"].get("val") == user.side:
             parts.append((roll(tier * (2 if crit else 1), 6), dtype))
-        if m.ability == "opportunist" and target.bad_conditions():
-            parts.append((roll(tier * (2 if crit else 1), 6), dtype))
-        if m.ability == "charge" and not user.charged:
-            user.charged = True
-            parts.append((roll(tier * (2 if crit else 1), 8), dtype))
-            self.msg("  %s charges in!" % user.name)
+        parts += AB.of(m).extra_damage(self, user, target, tier, crit, dtype)
         for t in m.traits:
             from .traits import TRAITS
             rd = TRAITS[t].get("rider")
@@ -778,27 +719,11 @@ class Battle:
 
     def retaliate(self, attacker, defender):
         dm = defender.mon
-        if not defender.alive and dm.ability != "acidic_body":
-            pass
-        tier = dm.tier
-        aura = {"thorny_body": "piercing", "heated_body": "fire", "static_body": "lightning", "acidic_body": "acid"}
-        if dm.ability in aura and defender.alive:
-            dt = aura[dm.ability]
-            d = roll(tier, 4)
-            self.msg("  %s is hurt by %s's %s!" % (attacker.name, defender.name, _abil_nm(dm.ability)))
-            self.deal_damage(defender, attacker, d, dt, quiet_crit=True)
-            if dm.ability == "acidic_body" and attacker.ac_pen < 4:
-                attacker.ac_pen += 1
+        hook = AB.of(dm)
+        hook.contact_damage(self, defender, attacker)
         if dm.trait_flag("thorny") and defender.alive:
-            self.deal_damage(defender, attacker, roll(tier, 4), "piercing")
-        saves = {"poison_skin": ("CON", "poisoned", 2), "adhesive": ("STR", "restrained", 1),
-                 "blinding_dust": ("CON", "blinded", 1)}
-        if dm.ability in saves and attacker.alive:
-            sv, cond, dur = saves[dm.ability]
-            dc = 8 + dm.prof + dm.mod("CON")
-            if not attacker.has(cond) and not self.saving_throw(attacker, sv, dc, quiet=True, cond=cond):
-                self.msg("  %s's %s affects %s!" % (defender.name, _abil_nm(dm.ability), attacker.name))
-                self.apply_cond(attacker, cond, dur, dc, sv)
+            self.deal_damage(defender, attacker, roll(dm.tier, 4), "piercing")
+        hook.contact_effect(self, defender, attacker)
 
     def do_auto(self, user, target, tech):
         m = user.mon
@@ -966,21 +891,11 @@ class Battle:
             if not quiet:
                 self.msg("  %s automatically fails the %s save!" % (name, abil))
             return False
-        adv = 0
-        if tm.ability == "magic_resistance":
-            adv += 1
+        adv = AB.of(tm).save_adv(self, target, abil, cond)
         if abil == "DEX" and target.has("hasted"):
             adv += 1
         if abil == "DEX" and target.has("restrained"):
             adv -= 1
-        if tm.ability == "sure_footed" and abil in ("STR", "DEX"):
-            adv += 1
-        if tm.ability == "telepathic" and abil in ("INT", "WIS", "CHA"):
-            adv += 1
-        if cond == "charmed" and tm.ability in ("fey_ancestry", "stalwart"):
-            adv += 1
-        if cond == "frightened" and tm.ability == "stalwart":
-            adv += 1
         if tech is not None and "construct_disadv" in tech.flags and tm.ctype in ("Construct", "Elemental"):
             adv -= 1
         adv = max(-1, min(1, adv))
@@ -1044,14 +959,14 @@ class Battle:
         if self.round >= self.FRENZY_ROUND and not self.linking:
             amount = int(round(amount * self.frenzy_mult()))
         m = tgt.mon
+        hook = AB.of(m)
         if dtype in m.immunes:
             if not quiet:
                 self.msg("  %s is {gray}immune{/} to %s!" % (tgt.name, dmg_word(dtype)))
             return 0
         resisted = (dtype in m.resists or (tgt.has("raging") and dtype in PHYSICAL) or tgt.has("petrified")
                     or (tgt.has("elemward") and tgt.st["elemward"].get("val") == dtype)
-                    or (m.ability == "adaptive" and tgt.adapt == dtype)
-                    or (attack and m.ability == "swarm" and m.hp * 2 > m.max_hp))
+                    or hook.resists(self, tgt, dtype, attack))
         vuln = dtype in m.vulns
         note = ""
         if resisted and not vuln:
@@ -1060,11 +975,11 @@ class Battle:
         elif vuln and not resisted:
             amount *= 2
             note = " {yellow}(vulnerable!){/}"
-        if m.ability == "stone_skin" and dtype in PHYSICAL:
-            amount = max(0, amount - 2 * m.tier)
-        if src is not None and src.mon.ability == "siege_monster" and m.ctype == "Construct":
-            amount *= 2
-            note += " {yellow}(siege){/}"
+        amount = hook.reduce_damage(self, tgt, amount, dtype)
+        if src is not None:
+            mult, why = AB.of(src.mon).damage_mult(self, src, tgt)
+            amount *= mult
+            note += why
         absorbed = 0
         if tgt.temp_hp and amount:
             absorbed = min(tgt.temp_hp, amount)
@@ -1072,10 +987,7 @@ class Battle:
             amount -= absorbed
         m.hp -= amount
         tgt.last_dtype = dtype
-        if amount > 0 and m.ability == "adaptive" and tgt.adapt != dtype and m.hp > 0:
-            tgt.adapt = dtype
-            if not quiet:
-                self.msg("  {gray}%s's hide shifts to resist %s.{/}" % (tgt.name, dtype))
+        hook.after_damage(self, tgt, amount, dtype, quiet)
         if dtype in ("fire", "acid"):
             tgt.took_fire_acid = True
         if not quiet:
@@ -1088,25 +1000,9 @@ class Battle:
                     self.msg("  %s snaps out of it!" % tgt.name)
         if m.hp <= 0:
             m.hp = 0
-            if m.ability == "undead_fortitude" and dtype != "radiant":
-                dc = 5 + amount
-                if d20()[0] + m.save_bonus("CON") >= dc:
-                    m.hp = 1
-                    self.msg("  {green}%s refuses to fall! (Undead Fortitude){/}" % tgt.name)
-            elif m.ability == "reassemble" and not tgt.relentless_used:
-                tgt.relentless_used = True
-                m.hp = 1
-                self.msg("  {green}%s clatters back together! (1 HP){/}" % tgt.name)
-            elif m.ability == "rebirth" and not tgt.relentless_used:
-                tgt.relentless_used = True
-                m.hp = max(1, m.max_hp // 2)
-                for k in [k for k in tgt.st if CONDITIONS[k]["bad"]]:
-                    tgt.st.pop(k, None)
-                self.msg("  {yellow}%s bursts into flame and is reborn from the ashes! (%d HP){/}" % (tgt.name, m.hp))
-        if m.hp > 0 and m.ability == "overclock" and not tgt.overclocked and m.hp * 2 < m.max_hp:
-            tgt.overclocked = True
-            tgt.st["hasted"] = dict(t=3)
-            self.msg("  %s's gears whine: {yellow}Overclock!{/} It's hasted!" % tgt.name)
+            hook.survive(self, tgt, amount, dtype)
+        if m.hp > 0:
+            hook.wounded(self, tgt)
         opp = self.other(tgt)
         if (amount > 0 and not self.linking and opp.alive and opp.has("linked")
                 and opp.st["linked"].get("val") == tgt.side):
@@ -1115,12 +1011,7 @@ class Battle:
             self.deal_damage(tgt, opp, amount, "necrotic")
             self.linking = False
         if m.hp <= 0 and src is not None and src.alive:
-            sm = src.mon
-            if sm.ability == "consume_life":
-                self.heal(src, roll(2 * sm.tier, 8), "consumes the fading life and heals")
-            if sm.ability == "rampage":
-                src.temp_hp = max(src.temp_hp, sm.level)
-                self.msg("  %s rampages! (+%d temp HP)" % (src.name, sm.level))
+            AB.of(src.mon).on_kill(self, src, tgt)
         return amount
 
     # ------------------------------------------------------------------ fainting / rewards
@@ -1133,13 +1024,7 @@ class Battle:
                     c.handled = True
                     self.msg("{red}%s faints!{/}" % c.name)
                     o = self.other(c)
-                    if c.mon.ability == "martyr":
-                        self.martyr[c.side] = True
-                    if c.mon.ability == "death_burst" and o.alive:
-                        self.msg("%s explodes in a burst of flame!" % c.name)
-                        dmg = roll(2 * c.mon.tier, 6)
-                        ok = self.saving_throw(o, "DEX", 8 + c.mon.prof + c.mon.mod("CON"))
-                        self.deal_damage(None, o, dmg // 2 if ok else dmg, "fire")
+                    AB.of(c.mon).on_faint(self, c, o)
                     if c is self.foe:
                         self.foe_fainted()
                     else:
@@ -1157,11 +1042,8 @@ class Battle:
             self.ally.mon.kills += 1
         self.game.on_defeat(f, self)
         self.award_xp(f)
-        if self.ally.alive and self.ally.mon.ability == "sticky_fingers" and chance(0.35):
-            from .dungeon import roll_loot
-            iid = roll_loot(max(1, self.game.floor_no))
-            self.player.add_item(iid)
-            self.msg("%s pockets something shiny: {cyan}%s{/}!" % (self.ally.name, IT.name(iid)))
+        if self.ally.alive:
+            AB.of(self.ally.mon).on_foe_defeated(self, self.ally)
         gold = RARITY_GOLD[f.rarity] * (2 + self.game.floor_no) // 2 + roll(1, 6)
         if f.has("skittish"):
             gold += 40 * (1 + self.game.floor_no // 2)
@@ -1348,13 +1230,3 @@ def _rc(rarity):
 
 def _seals(fails, succ):
     return "{green}%s{/}{gray}%s{/}{red}%s{/}" % ("#" * fails, "." * (4 - fails - succ), "x" * succ)
-
-
-def _abil_nm(a):
-    from .traits import ability_name
-    return ability_name(a)
-
-
-def _die(dice):
-    from .core import parse_dice
-    return parse_dice(dice)[1] or 4

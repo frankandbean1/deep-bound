@@ -1,0 +1,661 @@
+"""What each monster ability *does*, as a registry of hooks.
+
+Names and descriptions live in traits.ABILITIES. Behaviour lives here: each ability is a
+subclass of Ability registered with @ability("id"), and overrides only the hooks it needs.
+The battle engine and Monster call the hooks at fixed points, so adding an ability means
+adding one class here rather than threading `if m.ability == ...` through the engine.
+
+Hooks receive the Battle (`b`) and Combatants; they may roll dice, print messages and change
+state, exactly as the engine would. Abilities that are also granted by traits (lucky,
+vampiric, skittish) are checked with Monster.has() and need no class.
+"""
+from .core import RNG, roll, roll_dice, d20, chance, parse_dice, PHYSICAL
+from .conditions import CONDITIONS
+
+REGISTRY = {}
+
+
+def ability(aid):
+    def register(cls):
+        REGISTRY[aid] = cls()
+        cls.id = aid
+        return cls
+    return register
+
+
+class Ability:
+    id = None
+
+    # ---- static modifiers, read by Monster
+    ac = 0                    # flat AC
+    bloodied_ac = 0           # AC while below half HP
+    init = 0
+    crit = 0                  # widens the crit range
+    extra_uses = 0            # extra uses of each limited technique
+    resist = ()               # damage types resisted
+    cond_immune = ()          # conditions it can't suffer
+
+    def perception(self, m):
+        return 0
+
+    # ---- vision
+    sees_all = False          # ignores Dodge, Blur and Blink
+    ignores_blur = False      # ignores Blur and Blink
+
+    # ---- flags
+    flees_freely = False      # always escapes wild battles
+    spots_ambush = False
+    ambusher = False          # lies in wait and strikes first
+    corrodes_constructs = False
+    jinx = False              # rerolls the opponent's natural 20s
+    salvages = False          # recovers the vessel after a failed bind
+    bind_dc = 0               # bonus to bind DC while leading
+
+    def blocks_bind(self, m):
+        return False
+
+    # ---- battle hooks
+    def on_enter(self, b, c):
+        """It comes into battle."""
+
+    def opponent_turn_start(self, b, owner, victim):
+        """Its opponent's turn starts (auras)."""
+
+    def regen(self, b, c):
+        """HP regained at the start of its turn."""
+        return 0
+
+    def turn_start(self, b, c):
+        """Its turn starts, after regeneration."""
+
+    def reflects(self, b, target, user, tech):
+        """True if the technique bounces back at the user."""
+        return False
+
+    def attack_adv(self, b, user, target, tech):
+        """+1 for advantage, -1 for disadvantage on its own attack."""
+        return 0
+
+    def defend_adv(self, b, target, user, tech, ignores_blur):
+        """+1/-1 on attacks made against it."""
+        return 0
+
+    def attack_bonus(self, b, user, tech):
+        return 0
+
+    def defend_penalty(self, b, target, tech):
+        """Subtracted from the attacker's roll."""
+        return 0
+
+    def crit_min(self, b, user, target, cm):
+        return cm
+
+    def strength_damage(self, b, user, dice, crit):
+        """Extra base damage on STR techniques."""
+        return 0
+
+    def extra_damage(self, b, user, target, tier, crit, dtype):
+        """Extra damage parts on a hit: list of (amount, dtype)."""
+        return []
+
+    def contact_damage(self, b, defender, attacker):
+        """It was hit in melee (damage reprisals)."""
+
+    def contact_effect(self, b, defender, attacker):
+        """It was hit in melee (lingering effects), after trait reprisals."""
+
+    def save_adv(self, b, target, abil, cond):
+        return 0
+
+    def resists(self, b, tgt, dtype, attack):
+        return False
+
+    def reduce_damage(self, b, tgt, amount, dtype):
+        return amount
+
+    def damage_mult(self, b, src, tgt):
+        """Multiplier and note on damage it deals."""
+        return 1, ""
+
+    def after_damage(self, b, tgt, amount, dtype, quiet):
+        """It took damage (and is still standing or not)."""
+
+    def survive(self, b, tgt, amount, dtype):
+        """It just dropped to 0 HP; may set HP back above 0."""
+
+    def wounded(self, b, tgt):
+        """It took damage and is still standing."""
+
+    def on_kill(self, b, src, tgt):
+        """It dropped a foe to 0 HP."""
+
+    def on_faint(self, b, c, opp):
+        """It fainted."""
+
+    def on_foe_defeated(self, b, c):
+        """A wild foe fainted while it was out."""
+
+
+NONE = Ability()
+
+
+def of(m):
+    """The behaviour of a monster's ability."""
+    return REGISTRY.get(m.ability, NONE)
+
+
+def _dc(m, stat="CON"):
+    return 8 + m.prof + m.mod(stat)
+
+
+def _cleanse(c):
+    for k in [k for k in c.st if CONDITIONS[k]["bad"]]:
+        c.st.pop(k, None)
+
+
+# ---------------------------------------------------------------- static ability modifiers
+@ability("thick_hide")
+class ThickHide(Ability):
+    ac = 2
+
+
+@ability("incorporeal")
+class Incorporeal(Ability):
+    resist = ("bludgeoning", "piercing", "slashing")
+
+
+@ability("amorphous")
+class Amorphous(Ability):
+    cond_immune = ("restrained", "prone")
+
+
+@ability("savage")
+class Savage(Ability):
+    crit = 1
+
+
+@ability("swift")
+class Swift(Ability):
+    init = 5
+
+
+@ability("keen_senses")
+class KeenSenses(Ability):
+    init = 3
+    spots_ambush = True
+
+    def perception(self, m):
+        return 2 + m.prof
+
+
+@ability("spellsurge")
+class Spellsurge(Ability):
+    extra_uses = 1
+
+
+@ability("nimble_escape")
+class NimbleEscape(Ability):
+    bloodied_ac = 2
+    flees_freely = True
+
+
+# ---------------------------------------------------------------- senses and defences
+@ability("echolocation")
+class Echolocation(Ability):
+    sees_all = True
+    cond_immune = ("blinded",)
+
+
+@ability("all_seeing")
+class AllSeeing(Echolocation):
+    pass
+
+
+@ability("devils_sight")
+class DevilsSight(Ability):
+    ignores_blur = True
+    cond_immune = ("blinded",)
+
+
+@ability("luminous")
+class Luminous(DevilsSight):
+    pass
+
+
+@ability("blink")
+class Blink(Ability):
+    def defend_adv(self, b, target, user, tech, ignores_blur):
+        return -1 if not target.blink_broken and not ignores_blur else 0
+
+
+@ability("shadowmeld")
+class Shadowmeld(Ability):
+    def defend_adv(self, b, target, user, tech, ignores_blur):
+        return -1 if b.round - target.entered_round <= 1 else 0
+
+
+@ability("flyby")
+class Flyby(Ability):
+    cond_immune = ("prone",)
+
+    def defend_penalty(self, b, target, tech):
+        return 1 if tech.melee else 0
+
+
+@ability("magic_resistance")
+class MagicResistance(Ability):
+    def save_adv(self, b, target, abil, cond):
+        return 1
+
+
+@ability("sure_footed")
+class SureFooted(Ability):
+    def save_adv(self, b, target, abil, cond):
+        return 1 if abil in ("STR", "DEX") else 0
+
+
+@ability("telepathic")
+class Telepathic(Ability):
+    cond_immune = ("dazed", "confused")
+
+    def save_adv(self, b, target, abil, cond):
+        return 1 if abil in ("INT", "WIS", "CHA") else 0
+
+
+@ability("fey_ancestry")
+class FeyAncestry(Ability):
+    cond_immune = ("asleep",)
+
+    def save_adv(self, b, target, abil, cond):
+        return 1 if cond == "charmed" else 0
+
+
+@ability("stalwart")
+class Stalwart(Ability):
+    cond_immune = ("prone",)
+
+    def save_adv(self, b, target, abil, cond):
+        return 1 if cond in ("charmed", "frightened") else 0
+
+
+@ability("stone_skin")
+class StoneSkin(Ability):
+    def reduce_damage(self, b, tgt, amount, dtype):
+        return max(0, amount - 2 * tgt.mon.tier) if dtype in PHYSICAL else amount
+
+
+@ability("adaptive")
+class Adaptive(Ability):
+    def resists(self, b, tgt, dtype, attack):
+        return tgt.adapt == dtype
+
+    def after_damage(self, b, tgt, amount, dtype, quiet):
+        if amount > 0 and tgt.adapt != dtype and tgt.mon.hp > 0:
+            tgt.adapt = dtype
+            if not quiet:
+                b.msg("  {gray}%s's hide shifts to resist %s.{/}" % (tgt.name, dtype))
+
+
+@ability("swarm")
+class Swarm(Ability):
+    def resists(self, b, tgt, dtype, attack):
+        m = tgt.mon
+        return attack and m.hp * 2 > m.max_hp
+
+
+@ability("spell_mirror")
+class SpellMirror(Ability):
+    def reflects(self, b, target, user, tech):
+        if target.mirror_used or not tech.damaging or tech.melee:
+            return False
+        target.mirror_used = True
+        b.msg("  {magenta}%s's mirrored hide flings the %s back!{/}" % (target.name, tech.name))
+        return True
+
+
+# ---------------------------------------------------------------- melee reprisals
+class _ContactDamage(Ability):
+    dtype = None
+
+    def contact_damage(self, b, defender, attacker):
+        if not defender.alive:
+            return
+        dm = defender.mon
+        d = roll(dm.tier, 4)
+        b.msg("  %s is hurt by %s's %s!" % (attacker.name, defender.name, _name(self.id)))
+        b.deal_damage(defender, attacker, d, self.dtype, quiet_crit=True)
+
+
+@ability("thorny_body")
+class ThornyBody(_ContactDamage):
+    dtype = "piercing"
+
+
+@ability("heated_body")
+class HeatedBody(_ContactDamage):
+    dtype = "fire"
+
+
+@ability("static_body")
+class StaticBody(_ContactDamage):
+    dtype = "lightning"
+
+
+@ability("acidic_body")
+class AcidicBody(_ContactDamage):
+    dtype = "acid"
+
+    def contact_damage(self, b, defender, attacker):
+        if not defender.alive:
+            return
+        super().contact_damage(b, defender, attacker)
+        if attacker.ac_pen < 4:
+            attacker.ac_pen += 1
+
+
+class _ContactSave(Ability):
+    save, cond, dur = "CON", None, 1
+
+    def contact_effect(self, b, defender, attacker):
+        if not attacker.alive:
+            return
+        dm = defender.mon
+        dc = _dc(dm)
+        if not attacker.has(self.cond) and not b.saving_throw(attacker, self.save, dc, quiet=True, cond=self.cond):
+            b.msg("  %s's %s affects %s!" % (defender.name, _name(self.id), attacker.name))
+            b.apply_cond(attacker, self.cond, self.dur, dc, self.save)
+
+
+@ability("poison_skin")
+class PoisonSkin(_ContactSave):
+    save, cond, dur = "CON", "poisoned", 2
+
+
+@ability("adhesive")
+class Adhesive(_ContactSave):
+    save, cond, dur = "STR", "restrained", 1
+
+
+@ability("blinding_dust")
+class BlindingDust(_ContactSave):
+    save, cond, dur = "CON", "blinded", 1
+
+
+# ---------------------------------------------------------------- auras on the foe's turn
+@ability("stench")
+class Stench(Ability):
+    def opponent_turn_start(self, b, owner, victim):
+        if victim.stench_immune or "poisoned" in victim.mon.cond_immunes:
+            return
+        if b.saving_throw(victim, "CON", _dc(owner.mon), quiet=True):
+            victim.stench_immune = True
+        else:
+            b.msg("%s gags on %s's stench!" % (victim.name, owner.name))
+            b.apply_cond(victim, "poisoned", 1, None, None)
+
+
+class _AuraCondition(Ability):
+    save, cond, text = "CON", None, ""
+    cond_on_save = False      # pass the condition to the save (for condition-specific advantage)
+
+    def opponent_turn_start(self, b, owner, victim):
+        if self.cond in victim.mon.cond_immunes or victim.has(self.cond):
+            return
+        kw = dict(cond=self.cond) if self.cond_on_save else {}
+        if not b.saving_throw(victim, self.save, _dc(owner.mon), quiet=True, **kw):
+            b.msg(self.text % (owner.name, victim.name))
+            b.apply_cond(victim, self.cond, 1, None, None)
+
+
+@ability("gibbering")
+class Gibbering(_AuraCondition):
+    save, cond, text = "WIS", "confused", "%s's gibbering fills %s's mind!"
+    cond_on_save = True
+
+
+@ability("chilling_aura")
+class ChillingAura(_AuraCondition):
+    save, cond, text = "CON", "slowed", "%s's chilling aura numbs %s."
+
+
+@ability("radiant_aura")
+class RadiantAura(Ability):
+    def opponent_turn_start(self, b, owner, victim):
+        if victim.mon.ctype in ("Undead", "Fiend"):
+            b.msg("%s's holy radiance sears %s!" % (owner.name, victim.name))
+            b.deal_damage(owner, victim, roll(owner.mon.tier, 6), "radiant")
+
+
+# ---------------------------------------------------------------- recovery
+@ability("regeneration")
+class Regeneration(Ability):
+    def regen(self, b, c):
+        if c.took_fire_acid:
+            b.msg("{gray}%s's wounds smoulder and don't regenerate.{/}" % c.name)
+            return 0
+        return roll(c.mon.tier, 6)
+
+
+@ability("verdant_mend")
+class VerdantMend(Ability):
+    def regen(self, b, c):
+        return roll(c.mon.tier, 4)
+
+
+@ability("photosynth")
+class Photosynth(Ability):
+    def regen(self, b, c):
+        if any(x.field == "light" and x.hp > 0 for x in b.player.party):
+            return roll(c.mon.tier, 4)
+        return 0
+
+
+@ability("wellspring")
+class Wellspring(Ability):
+    def turn_start(self, b, c):
+        from . import techniques as TQ
+        m = c.mon
+        spent = [t for t in m.techs if TQ.get(t).uses and m.uses.get(t, 0) < m.max_uses(t)]
+        if spent and roll(1, 6) >= 5:
+            t = RNG.choice(spent)
+            m.uses[t] = m.uses.get(t, 0) + 1
+            b.msg("{gray}%s's wellspring restores a use of %s.{/}" % (c.name, TQ.get(t).name))
+
+
+@ability("undead_fortitude")
+class UndeadFortitude(Ability):
+    def survive(self, b, tgt, amount, dtype):
+        m = tgt.mon
+        if dtype != "radiant" and d20()[0] + m.save_bonus("CON") >= 5 + amount:
+            m.hp = 1
+            b.msg("  {green}%s refuses to fall! (Undead Fortitude){/}" % tgt.name)
+
+
+@ability("reassemble")
+class Reassemble(Ability):
+    def survive(self, b, tgt, amount, dtype):
+        if not tgt.relentless_used:
+            tgt.relentless_used = True
+            tgt.mon.hp = 1
+            b.msg("  {green}%s clatters back together! (1 HP){/}" % tgt.name)
+
+
+@ability("rebirth")
+class Rebirth(Ability):
+    def survive(self, b, tgt, amount, dtype):
+        if not tgt.relentless_used:
+            m = tgt.mon
+            tgt.relentless_used = True
+            m.hp = max(1, m.max_hp // 2)
+            _cleanse(tgt)
+            b.msg("  {yellow}%s bursts into flame and is reborn from the ashes! (%d HP){/}" % (tgt.name, m.hp))
+
+
+@ability("overclock")
+class Overclock(Ability):
+    def wounded(self, b, tgt):
+        m = tgt.mon
+        if not tgt.overclocked and m.hp * 2 < m.max_hp:
+            tgt.overclocked = True
+            tgt.st["hasted"] = dict(t=3)
+            b.msg("  %s's gears whine: {yellow}Overclock!{/} It's hasted!" % tgt.name)
+
+
+# ---------------------------------------------------------------- offence
+@ability("pack_tactics")
+class PackTactics(Ability):
+    def attack_bonus(self, b, user, tech):
+        m = user.mon
+        return min(3, sum(1 for x in b._side_party(user) if x is not m and x.hp > 0))
+
+
+@ability("blood_frenzy")
+class BloodFrenzy(Ability):
+    def attack_adv(self, b, user, target, tech):
+        tm = target.mon
+        return 1 if tm.hp * 2 < tm.max_hp and target is not user else 0
+
+
+@ability("web_walker")
+class WebWalker(Ability):
+    cond_immune = ("restrained",)
+
+    def crit_min(self, b, user, target, cm):
+        return min(cm, 18) if target.has("restrained") else cm
+
+
+@ability("metal_eater")
+class MetalEater(Ability):
+    corrodes_constructs = True
+
+    def crit_min(self, b, user, target, cm):
+        return min(cm, 18) if target.ac() >= 16 else cm
+
+
+@ability("brute")
+class Brute(Ability):
+    def strength_damage(self, b, user, dice, crit):
+        return roll_dice("1d%d" % (parse_dice(dice)[1] or 4), 1, crit)
+
+
+@ability("opportunist")
+class Opportunist(Ability):
+    def extra_damage(self, b, user, target, tier, crit, dtype):
+        if target.bad_conditions():
+            return [(roll(tier * (2 if crit else 1), 6), dtype)]
+        return []
+
+
+@ability("charge")
+class Charge(Ability):
+    def extra_damage(self, b, user, target, tier, crit, dtype):
+        if user.charged:
+            return []
+        user.charged = True
+        part = (roll(tier * (2 if crit else 1), 8), dtype)
+        b.msg("  %s charges in!" % user.name)
+        return [part]
+
+
+@ability("siege_monster")
+class SiegeMonster(Ability):
+    def damage_mult(self, b, src, tgt):
+        return (2, " {yellow}(siege){/}") if tgt.mon.ctype == "Construct" else (1, "")
+
+
+@ability("consume_life")
+class ConsumeLife(Ability):
+    def on_kill(self, b, src, tgt):
+        b.heal(src, roll(2 * src.mon.tier, 8), "consumes the fading life and heals")
+
+
+@ability("rampage")
+class Rampage(Ability):
+    def on_kill(self, b, src, tgt):
+        sm = src.mon
+        src.temp_hp = max(src.temp_hp, sm.level)
+        b.msg("  %s rampages! (+%d temp HP)" % (src.name, sm.level))
+
+
+# ---------------------------------------------------------------- entering and leaving
+@ability("dragons_hoard")
+class DragonsHoard(Ability):
+    def on_enter(self, b, c):
+        c.hoard = min(3, b.player.run_gold // 300) if c.side == "ally" else 2
+        if c.hoard:
+            b.msg("%s's eyes glitter at the hoard. (+%d AC and to hit)" % (c.name, c.hoard))
+
+
+@ability("menacing")
+class Menacing(Ability):
+    def on_enter(self, b, c):
+        o = b.other(c)
+        if o.alive:
+            dc = 8 + c.mon.prof + c.mon.mod("CHA")
+            b.msg("%s looms menacingly!" % c.name)
+            if not b.saving_throw(o, "WIS", dc, cond="frightened"):
+                b.apply_cond(o, "frightened", 1, dc, "WIS")
+
+
+@ability("martyr")
+class Martyr(Ability):
+    def on_faint(self, b, c, opp):
+        b.martyr[c.side] = True
+
+
+@ability("death_burst")
+class DeathBurst(Ability):
+    def on_faint(self, b, c, opp):
+        if opp.alive:
+            b.msg("%s explodes in a burst of flame!" % c.name)
+            dmg = roll(2 * c.mon.tier, 6)
+            ok = b.saving_throw(opp, "DEX", _dc(c.mon))
+            b.deal_damage(None, opp, dmg // 2 if ok else dmg, "fire")
+
+
+@ability("sticky_fingers")
+class StickyFingers(Ability):
+    def on_foe_defeated(self, b, c):
+        if chance(0.35):
+            from .dungeon import roll_loot
+            from . import items as IT
+            iid = roll_loot(max(1, b.game.floor_no))
+            b.player.add_item(iid)
+            b.msg("%s pockets something shiny: {cyan}%s{/}!" % (c.name, IT.name(iid)))
+
+
+# ---------------------------------------------------------------- binding
+@ability("binding_aura")
+class BindingAura(Ability):
+    bind_dc = 2
+
+
+@ability("jinx")
+class Jinx(Ability):
+    jinx = True
+
+
+@ability("salvager")
+class Salvager(Ability):
+    salvages = True
+
+
+@ability("sovereign")
+class Sovereign(Ability):
+    def blocks_bind(self, m):
+        return m.hp * 2 > m.max_hp
+
+
+# ---------------------------------------------------------------- handled elsewhere
+# lucky, vampiric, skittish: shared with trait flags, checked through Monster.has().
+@ability("false_appearance")
+class FalseAppearance(Ability):
+    ambusher = True           # dungeon.py also places these monsters as still lurkers
+
+
+def _name(aid):
+    from .traits import ability_name
+    return ability_name(aid)
+
+
+HANDLED_BY_FLAGS = ("lucky", "vampiric", "skittish")
