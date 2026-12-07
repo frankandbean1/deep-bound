@@ -485,6 +485,8 @@ class CursesUI:
                 show, dim = True, True
             if not vis and gsense and e.kind == "monster" and e.mon.gleaming:
                 show, dim = True, False
+            if not vis and e.kind == "monster" and e.data.get("beacon"):
+                show, dim = True, False
             if not vis and f.explored[e.y][e.x] and e.kind in ("fountain", "shrine", "waystone", "exit"):
                 show, dim = True, True
             if not show:
@@ -1202,8 +1204,12 @@ class CursesUI:
                     s += "{gray}" + ", ".join("%s %s" % (n, fmt_mod(v)) for n, v in parts) + "{/}\n"
                     if lens:
                         o = b.bind_odds(vs[j])
-                        s += "Binder's Lens: %s" % ("{magenta}Legendary Resistance clouds the lens{/}" if o is None
-                                                    else "{cyan}~%d%% chance{/}" % int(o * 100))
+                        s += "Binder's Lens: {cyan}~%d%% chance{/}" % int(round(o * 100))
+                        if b.sovereign_blocks():
+                            s += " {magenta}(Sovereign: wear it below half HP first){/}"
+                        elif b.foe.legres:
+                            s += " {magenta}(%d Legendary Resistance will cancel failed seals - burn it with " \
+                                 "control techniques first){/}" % b.foe.legres
                     else:
                         s += "{gray}The monster must fail 2 saves before it passes 2. Wounds, conditions and bait help.{/}"
                     return s + "\n" + IT.get(vs[j])["desc"]
@@ -1474,7 +1480,8 @@ HELP_TEXT = (
     "{yellow}BINDING{/}  Throw a vessel: the DC is 8 + your Binder Rank + vessel bonus + wounds + the target's "
     "worst condition + bait + your lead's Charisma. The monster rolls its will save until it has failed twice "
     "(bound) or passed twice (escaped). Natural 1 = instant bind, natural 20 = instant escape. Rarer, stronger, "
-    "Gleaming and higher-level monsters have more will. Legendaries can refuse failed seals entirely.\n"
+    "Gleaming and higher-level monsters have more will. Legendaries can refuse failed seals with Legendary Resistance, "
+    "so burn it first with control techniques. Thessaly's sigils call a legendary to you.\n"
     "Binding new species raises your Binder Rank.\n\n"
     "{yellow}GROWTH{/}  Monsters level to 20, gain Ability Score Improvements at 4/8/12/16/19, learn techniques, "
     "and some ascend (evolve) by level or with a catalyst from Thessaly. Every individual has random aptitudes "

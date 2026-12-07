@@ -261,9 +261,21 @@ class Town:
         while True:
             i = ui.choose("Thessaly's Arcanum (you have %d gold)" % p.gold,
                           ["Buy catalysts & tomes", "Rite of Reshaping - reroll a monster's traits (300g)",
-                           "Awaken hidden ability (800g)", "Ascension lore", "Leave"])
-            if i is None or i == 4:
+                           "Awaken hidden ability (800g)", "Ascension lore", "Legendary sigils", "Leave"])
+            if i is None or i == 5:
                 return
+            if i == 4:
+                stock = [(it, IT.get(it)["price"]) for it, lo in IT.SIGIL_STOCK if p.deepest >= lo]
+                if not stock:
+                    ui.dialog("Thessaly", "The old names only answer to those who have walked near them. "
+                              "Reach floor 9 and come back to me.")
+                    continue
+                ui.dialog("Thessaly", "Every legendary has a true name. Carve it, speak it on the right floor, "
+                          "and it will come. Whether you can hold it once it arrives... that part is yours.\n\n"
+                          "{gray}Bring control techniques to strip its Legendary Resistance, wear it down, put it "
+                          "to sleep, and throw your best vessel. The Binder's Lens will tell you the odds.{/}")
+                shop(g, "Thessaly's Sigils", stock, sell=False)
+                continue
             if i == 0:
                 deep = max(p.waystones + [0])
                 stock = [(it, IT.get(it)["price"]) for it, unlock in IT.CATALYST_STOCK if deep >= unlock]
@@ -391,6 +403,8 @@ PELL_REWARDS = [(3, "silver_vessel", 3), (5, "binders_lens", 1), (8, "lure_incen
                 (32, "astral_vessel", 3), (40, "sovereign_seal", 1), (55, "phoenix_ash", 3)]
 
 RUMORS = [
+    "Thessaly carves sigils with the true names of legendaries. Speak one deep enough and the legend comes to you.",
+    "Legendary Resistance runs out, you know. Make the big ones resist your sleep and holds before you throw a vessel.",
     "They say the Puffcap's spores can put even a drake to sleep. A sleeping monster is easy to bind.",
     "A Glimmerwisp lights up the dark like a lantern. Some say it becomes something holy with a Sun Shard.",
     "Saw a chest bite a man's arm off on floor three. Watch for chests that breathe.",

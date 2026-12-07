@@ -330,18 +330,38 @@ class Battle:
         return dc, parts
 
     def bind_odds(self, vessel_id):
-        dc, _ = self.bind_dc(vessel_id)
-        will = self.foe.mon.will
-        p_succ_save = min(1.0, max(0.0, (21 - (dc - will)) / 20.0))
-        # nat 1 always fails the save (binds), nat 20 always succeeds
-        p_fail = max(0.05, min(0.95, 1 - p_succ_save))
-        p_s = 1 - p_fail
+        """Exact chance that one throw binds, following attempt_bind's rules: the monster rolls
+        until two failed or two passed seals; natural 1 binds, natural 20 escapes (unless your
+        lead has Jinx), and each Legendary Resistance it has left cancels one failed seal."""
         if self.sovereign_blocks():
             return 0.0
-        lr = self.foe.legres
-        if lr:
-            return None
-        return p_fail * p_fail + 2 * p_fail * p_fail * p_s
+        dc, _ = self.bind_dc(vessel_id)
+        will = self.foe.mon.will
+        jinx = self.ally.alive and self.ally.mon.ability == "jinx"
+        # outcomes of a single d20 (natural 2-19 compared to the DC)
+        mid_pass = sum(1 for r in range(2, 20) if r + will >= dc) / 20.0
+        mid_fail = sum(1 for r in range(2, 20) if r + will < dc) / 20.0
+        p_one, p_twenty = 0.05, 0.05
+        if jinx:   # a natural 20 is rerolled once
+            p_one += 0.05 * 0.05
+            mid_pass += 0.05 * mid_pass
+            mid_fail += 0.05 * mid_fail
+            p_twenty = 0.05 * 0.05
+        memo = {}
+
+        def p_bind(fails, succ, lr):
+            if fails >= 2:
+                return 1.0
+            if succ >= 2:
+                return 0.0
+            key = (fails, succ, lr)
+            if key not in memo:
+                v = p_one
+                v += mid_pass * p_bind(fails, succ + 1, lr)
+                v += mid_fail * (p_bind(fails, succ, lr - 1) if lr > 0 else p_bind(fails + 1, succ, lr))
+                memo[key] = v
+            return memo[key]
+        return p_bind(0, 0, max(0, self.foe.legres))
 
     def sovereign_blocks(self):
         fm = self.foe.mon

@@ -547,6 +547,8 @@ class Game:
         if not p.first_healthy():
             self.wipe()
             return "lose"
+        if e is not None and e.data.get("called") and b.foe.legres:
+            b.foe.legres -= 1
         self.ui.battle_start(b)
         res = b.run()
         self.ui.battle_end(b)
@@ -725,6 +727,39 @@ class Game:
             log("%s's techniques are fully restored." % m.label())
         return True
 
+    def use_sigil(self, iid, it):
+        sid = it["summons"]
+        name = SP.get(sid)["name"]
+        if self.mode != "dungeon":
+            self.ui.log("The sigil is cold here. Speak it in the depths.")
+            return False
+        if self.floor_no < it["min_floor"]:
+            self.ui.log("The sigil stays cold. %s dwells on floor %d or deeper." % (name, it["min_floor"]))
+            return False
+        f = self.floor
+        if any(e.kind == "monster" and e.mon.sid == sid for e in f.entities):
+            self.ui.log("%s is already on this floor." % name)
+            return False
+        far = [r for r in f.rooms if r is not f.room_of(*self.pos)] or f.rooms
+        spot = None
+        for _ in range(20):
+            spot = f.free_spot(RNG.choice(far))
+            if spot and spot not in f.visible:
+                break
+        if not spot:
+            self.ui.log("The sigil flickers, but finds no room for %s here." % name)
+            return False
+        self.player.take_item(iid)
+        mon = DG.generate(sid, DG.wild_level(self.floor_no, "Legendary"), gleam_odds=self.gleam_odds())
+        e = DG.monster_entity(mon, *spot)
+        e.data.update(still=True, beacon=True, called=True)
+        f.entities.append(e)
+        f.explored[spot[1]][spot[0]] = True
+        self.ui.dialog("The Sigil Answers", "You speak the true name carved on the sigil.\n\n"
+                       "Far off, something vast turns toward you. {magenta}%s{/} has come, and waits for you "
+                       "(marked on your map)." % name)
+        return True
+
     def use_field_item(self, iid, target=None):
         """Use an item from the inventory outside battle. Returns True if consumed."""
         p = self.player
@@ -756,6 +791,8 @@ class Game:
             self.update_fov()
             self.ui.log("You light a torch. The shadows retreat.")
             return True
+        if k == "sigil":
+            return self.use_sigil(iid, it)
         if iid in ("lure_incense", "ward_chalk"):
             if self.mode != "dungeon":
                 self.ui.log("Save that for the dungeon.")

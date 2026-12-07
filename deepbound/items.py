@@ -87,6 +87,27 @@ item("gleamcharm", "Gleamcharm", "keyitem", 0, "Doubles the chance of meeting Gl
 item("binders_lens", "Binder's Lens", "keyitem", 0, "Shows a wild monster's binding odds before you throw. (Never lost.)",
      use=None)
 
+# --- legendary sigils: one per wild Legendary. Used on its floors, it calls that Legendary to the floor.
+SIGIL_STOCK = []    # (item id, deepest floor needed before Thessaly will sell it)
+
+
+def _make_sigils():
+    from . import species as SP
+    for sid, s in SP.SPECIES.items():
+        if s["rarity"] != "Legendary" or not s["floors"]:
+            continue
+        lo = s["floors"][0]
+        short = s["name"].split(",")[0]
+        iid = "sigil_" + sid
+        item(iid, "Sigil of %s" % short, "sigil", 900 + 60 * lo,
+             "Carved with %s's true name. Used on floor %d or deeper, it calls %s to that floor and marks "
+             "where it waits. Called legendaries arrive drained: one less Legendary Resistance." % (short, lo, short),
+             use="field", summons=sid, min_floor=lo)
+        SIGIL_STOCK.append((iid, lo))
+
+
+_make_sigils()
+
 SHOP_STOCK = [
     ("healing_draught", 0), ("greater_draught", 5), ("superior_draught", 10), ("supreme_draught", 20),
     ("revival_feather", 0), ("phoenix_ash", 15), ("antitoxin", 0), ("smelling_salts", 0), ("panacea", 10),
