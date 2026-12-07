@@ -1,0 +1,73 @@
+"""Floors, auto-explore, field skills, sigils, saving."""
+from collections import deque
+from deepbound import species as SP, travel as TR
+from deepbound.core import RNG
+from deepbound.game import Game
+from deepbound.monster import generate
+
+
+def test_auto_explore_reveals_every_reachable_tile(game):
+    for seed in range(8):
+        RNG.seed(seed)
+        game.start_run(1)
+        game.go_to_floor(2 + seed * 3)
+        reason = None
+        for _ in range(3000):
+            game.floor.entities = [e for e in game.floor.entities if e.kind != "monster"]
+            reason = game.auto_step("explore")
+            if reason in ("done", "left"):
+                break
+        if reason == "left":
+            continue            # fell through a pit trap
+        f = game.floor
+        seen, q, missing = {tuple(game.pos)}, deque([tuple(game.pos)]), 0
+        while q:
+            x, y = q.popleft()
+            if not f.explored[y][x]:
+                missing += 1
+                continue
+            for dx, dy in TR.DIRS:
+                n = (x + dx, y + dy)
+                if n not in seen and f.walkable(*n):
+                    seen.add(n)
+                    q.append(n)
+        assert missing == 0
+
+
+def test_both_guardians_appear(game):
+    RNG.seed(4)
+    seen = set()
+    game.start_run(1)
+    for _ in range(12):
+        for depth in SP.BOSSES:
+            game.go_to_floor(depth)
+            seen |= {e.mon.sid for e in game.floor.entities if e.kind == "boss"}
+    assert seen == {sid for sids in SP.BOSSES.values() for sid in sids}
+
+
+def test_sigil_calls_legendary_and_survives_save(game):
+    game.player.add_item("sigil_vael")
+    game.start_run(5)
+    game.go_to_floor(5)
+    assert not game.use_field_item("sigil_vael")         # too shallow
+    game.go_to_floor(12)
+    assert game.use_field_item("sigil_vael")
+    game.save()
+    g2 = Game(game.ui)
+    g2.load()
+    called = [e for e in g2.floor.entities if e.kind == "monster" and e.data.get("called")]
+    assert [e.mon.sid for e in called] == ["vael"]
+
+
+def test_loadouts_swap_and_persist(game):
+    p = game.player
+    p.party = [generate(s, 5) for s in ("ratling", "gloop", "pebblet")]
+    p.vault = [generate(s, 5) for s in ("mossling", "duskbat")]
+    p.save_loadout(1)
+    p.party, p.vault = p.vault, p.party
+    assert p.apply_loadout(1) == 0
+    assert [m.sid for m in p.party] == ["ratling", "gloop", "pebblet"]
+    game.save()
+    g2 = Game(game.ui)
+    g2.load()
+    assert g2.player.loadouts == {"1": [m.uid for m in p.party]}

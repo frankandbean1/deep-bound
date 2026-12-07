@@ -1,0 +1,65 @@
+"""Every species, technique, item and portrait refers only to things that exist."""
+from deepbound import species as SP, techniques as TQ, items as IT
+from deepbound.traits import ABILITIES, FIELD_SKILLS, TRAITS
+from deepbound.conditions import CONDITIONS
+from deepbound.core import RARITIES, CTYPES, DTYPES
+from deepbound.art import ART
+
+
+def test_species_references():
+    for sid, s in SP.SPECIES.items():
+        assert s["rarity"] in RARITIES, sid
+        assert s["ctype"] in CTYPES, sid
+        assert len(s["scores"]) == 6 and len(s["glyph"]) == 1, sid
+        assert s["art"] in ART, sid
+        for _, t in s["learnset"]:
+            assert t in TQ.TECHS, (sid, t)
+        assert any(lv <= 1 for lv, _ in s["learnset"]), sid
+        for t in s["wild"]:
+            assert t in TQ.TECHS, (sid, t)
+        for a in s["abilities"] + [s["hidden"]]:
+            assert a in ABILITIES, (sid, a)
+        if s["field"]:
+            assert s["field"] in FIELD_SKILLS, (sid, s["field"])
+        for c in s["cimm"]:
+            assert c in CONDITIONS, (sid, c)
+        for d in s["res"] + s["vul"] + s["imm"]:
+            assert d in DTYPES, (sid, d)
+        if s["evo"]:
+            assert s["evo"]["to"] in SP.SPECIES, sid
+            if s["evo"].get("item"):
+                assert IT.get(s["evo"]["item"])["kind"] == "catalyst", sid
+
+
+def test_every_ascended_form_is_reachable_only_from_one_species():
+    targets = [s["evo"]["to"] for s in SP.SPECIES.values() if s["evo"]]
+    assert len(targets) == len(set(targets))
+
+
+def test_guardians():
+    for floor, sids in SP.BOSSES.items():
+        assert len(sids) == 2, floor
+        for sid in sids:
+            assert SP.SPECIES[sid]["boss"] and SP.SPECIES[sid]["floors"] is None
+
+
+def test_techniques_and_traits():
+    for t in TQ.TECHS.values():
+        if t.cond:
+            assert t.cond in CONDITIONS, t.id
+        if t.dtype:
+            assert t.dtype in DTYPES, t.id
+    for tid, tr in TRAITS.items():
+        for d in tr.get("resist", []) + tr.get("vuln", []):
+            assert d in DTYPES, tid
+
+
+def test_art_fits_portrait_box():
+    for key, lines in ART.items():
+        for line in lines:
+            assert len(line) <= 13, (key, line)
+
+
+def test_sigils_cover_every_wild_legendary():
+    legends = {sid for sid, s in SP.SPECIES.items() if s["rarity"] == "Legendary" and s["floors"]}
+    assert {IT.get(i)["summons"] for i, _ in IT.SIGIL_STOCK} == legends
