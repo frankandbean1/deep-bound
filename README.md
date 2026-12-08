@@ -324,7 +324,9 @@ deepbound/
   town.py        town map, NPCs, shops
   quests.py      contracts
   summoner.py    loads summoner paths, backgrounds and talents
-  game.py        game state, save/load, run flow
+  game/          game state, one module per part (Game in __init__.py puts them together):
+                 setup (new game, save, load), helpers, runs (town, trips, floors, wipes),
+                 movement, interactions, battles, growth, useitems
   modes.py       difficulty, run challenges and the Daily Delve
   replay.py      recording runs key by key and playing them back
   validate.py    checks across data files (run at start-up when data packs are installed)

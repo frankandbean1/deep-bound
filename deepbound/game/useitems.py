@@ -1,0 +1,171 @@
+"""Using items on the map, and gear."""
+from ..core import RNG, xp_to_next
+from .. import species as SP
+from .. import items as IT
+from .. import techniques as TQ
+from .. import dungeon as DG
+
+
+class ItemsMixin:
+    # ================================================================ items
+    def apply_item(self, m, iid, combatant=None, log=None):
+        log = log or self.ui.log
+        it = IT.get(iid)
+        k = it["kind"]
+        if k == "heal":
+            if m.hp <= 0:
+                log("It has no effect on a fainted monster.")
+                return False
+            amt = it["amount"]
+            if m.trait_flag("gluttonous"):
+                amt = int(amt * 1.5)
+            amt = int(amt * (1 + self.player.perk("heal_pct") / 100.0))
+            if combatant is not None and combatant.has("withered"):
+                log("%s is withered and can't heal!" % m.label())
+                return True
+            before = m.hp
+            m.hp = min(m.max_hp, m.hp + amt)
+            log("%s recovers {green}%d HP{/}." % (m.label(), m.hp - before))
+            if combatant is None and m.hp > before and m.personality == "gentle" and m in self.player.party:
+                self.bond_gain(m, 1)
+        elif k == "revive":
+            if m.hp > 0:
+                log("%s isn't fainted." % m.label())
+                return False
+            m.hp = max(1, m.max_hp * it["pct"] // 100)
+            log("%s is revived with {green}%d HP{/}!" % (m.label(), m.hp))
+        elif k == "cure":
+            if combatant is None:
+                log("Nothing to cure.")
+                return True
+            cures = it["cures"]
+            from ..conditions import CONDITIONS
+            removed = [c for c in list(combatant.st) if (c in cures or ("*" in cures and CONDITIONS[c]["bad"]))]
+            for c in removed:
+                combatant.st.pop(c, None)
+            log("%s is cured%s." % (m.label(), (" of " + ", ".join(removed)) if removed else " (nothing to cure)"))
+        elif k == "restore":
+            m.restore_uses()
+            log("%s's techniques are fully restored." % m.label())
+        return True
+
+    def use_sigil(self, iid, it):
+        sid = it["summons"]
+        name = SP.get(sid)["name"]
+        if self.mode != "dungeon":
+            self.ui.log("The sigil is cold here. Speak it in the depths.")
+            return False
+        if self.floor_no < it["min_floor"]:
+            self.ui.log("The sigil stays cold. %s dwells on floor %d or deeper." % (name, it["min_floor"]))
+            return False
+        f = self.floor
+        if any(e.kind == "monster" and e.mon.sid == sid for e in f.entities):
+            self.ui.log("%s is already on this floor." % name)
+            return False
+        far = [r for r in f.rooms if r is not f.room_of(*self.pos)] or f.rooms
+        spot = None
+        for _ in range(20):
+            spot = f.free_spot(RNG.choice(far))
+            if spot and spot not in f.visible:
+                break
+        if not spot:
+            self.ui.log("The sigil flickers, but finds no room for %s here." % name)
+            return False
+        self.player.take_item(iid)
+        mon = DG.generate(sid, DG.wild_level(self.floor_no, "Legendary"), gleam_odds=self.gleam_odds())
+        e = DG.monster_entity(mon, *spot)
+        e.data.update(still=True, beacon=True, called=True)
+        f.entities.append(e)
+        f.explored[spot[1]][spot[0]] = True
+        self.ui.dialog("The Sigil Answers", "You speak the true name carved on the sigil.\n\n"
+                       "Far off, something vast turns toward you. {magenta}%s{/} has come, and waits for you "
+                       "(marked on your map)." % name)
+        return True
+
+    def use_field_item(self, iid, target=None):
+        """Use an item from the inventory outside battle. Returns True if consumed."""
+        p = self.player
+        it = IT.get(iid)
+        k = it["kind"]
+        if k in ("vessel", "bait", "battle", "cure") or it["use"] == "battle":
+            self.ui.log("That can only be used in battle.")
+            return False
+        if iid == "trail_rations":
+            for m in p.party:
+                if m.hp > 0:
+                    m.hp = min(m.max_hp, m.hp + it["amount"])
+            p.take_item(iid)
+            self.ui.log("The party shares trail rations. {green}+10 HP each.{/}")
+            return True
+        if iid == "recall_scroll":
+            if self.mode != "dungeon":
+                self.ui.log("You're already in town.")
+                return False
+            p.take_item(iid)
+            self.ui.log("The scroll crumbles to light...")
+            self.return_to_town("safe")
+            return True
+        if iid == "torch":
+            if self.mode != "dungeon":
+                return False
+            p.take_item(iid)
+            self.floor.torch = True
+            self.update_fov()
+            self.ui.log("You light a torch. The shadows retreat.")
+            return True
+        if k == "sigil":
+            return self.use_sigil(iid, it)
+        if k == "gear":
+            return target is not None and self.equip(target, iid)
+        if iid in ("lure_incense", "ward_chalk"):
+            if self.mode != "dungeon":
+                self.ui.log("Save that for the dungeon.")
+                return False
+            p.take_item(iid)
+            self.run["lure" if iid == "lure_incense" else "ward"] = 150
+            self.ui.log("You light the incense. Rare things stir in the dark..." if iid == "lure_incense"
+                        else "You draw warding circles. Weaker monsters will keep their distance.")
+            return True
+        if target is None:
+            return False
+        m = target
+        if k in ("heal", "revive", "restore"):
+            if self.apply_item(m, iid):
+                p.take_item(iid)
+                return True
+            return False
+        if k == "catalyst":
+            evo = m.sp["evo"]
+            if evo and evo.get("item") == iid:
+                p.take_item(iid)
+                self.do_evolve(m, evo["to"])
+                return True
+            self.ui.log("The %s has no effect on %s." % (it["name"], m.label()))
+            return False
+        if k == "growth":
+            if m.level >= 20:
+                self.ui.log("%s is already at its peak." % m.label())
+                return False
+            p.take_item(iid)
+            need = xp_to_next(m.level) - m.xp
+            ev = m.gain_xp(need)
+            self.ui.log("%s grew to level %d!" % (m.label(), m.level))
+            for e in ev:
+                if e[0] == "learned":
+                    self.ui.log("%s learned {cyan}%s{/}!" % (m.label(), TQ.get(e[1]).name))
+            self.growth(m)
+            return True
+        if k == "tome":
+            opts = [t for t in m.learnable_upto() + m.sp["wild"] if t not in m.techs]
+            opts = list(dict.fromkeys(opts))
+            if not opts:
+                self.ui.log("%s has nothing to relearn." % m.label())
+                return False
+            i = self.ui.choose_tech("Teach %s which technique?" % m.name, opts, m)
+            if i is None:
+                return False
+            p.take_item(iid)
+            m.pending_learn.append(opts[i])
+            self.growth(m)
+            return True
+        return False

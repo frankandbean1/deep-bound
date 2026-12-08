@@ -1,0 +1,247 @@
+"""Battles: fights, guardians, binding, defeats and what they bring."""
+from ..core import RNG, MAX_FLOOR
+from .. import species as SP
+from .. import items as IT
+from .. import techniques as TQ
+from .. import dungeon as DG
+from .. import quests as QS
+from .. import history as HI
+from .. import milestones as MS
+from ..battle import Battle
+
+
+class BattlesMixin:
+    # ================================================================ battles
+    def encounter(self, e):
+        if not self.player.first_healthy():
+            self.wipe()
+            return
+        if e.kind == "boss":
+            minions = DG.guardian_minions(e.mon, self.floor_no)
+            if minions and e.mon.hp > 0:
+                self.fight(Battle(self, [e.mon] + minions, kind="boss", double=True), e)
+                return
+            kind = "boss"
+        else:
+            kind = "wild"
+        ambush = e.data.get("lurker") or e.data.get("still")
+        if e.data.get("lurker"):
+            self.ui.log("{red}The chest opens its mouth!{/}")
+        mate = e.data.get("pack")
+        if kind == "wild" and mate is not None and mate.hp > 0 and e.mon.hp > 0:
+            self.fight(Battle(self, [e.mon, mate], kind=kind, double=True), e)
+            return
+        self.fight(Battle(self, [e.mon], kind=kind, ambush=bool(ambush)), e)
+
+    def trainer_battle(self, e):
+        if not self.player.first_healthy():
+            self.wipe()
+            return "lose"
+        d = e.data
+        for m in d["team"]:
+            m.restore()
+        b = Battle(self, d["team"], kind="trainer", trainer=dict(
+            name=d["name"], reward=d["reward"], quote_lose=d.get("quote_lose")), double=d.get("double", False))
+        return self.fight(b, e)
+
+    def fight(self, b, e=None):
+        self.fights = getattr(self, "fights", 0) + 1
+        p = self.player
+        if not p.first_healthy():
+            self.wipe()
+            return "lose"
+        if e is not None and e.data.get("called") and b.foe.legres:
+            b.foe.legres -= 1
+        kills0 = {m.uid: m.kills for m in p.party}
+        standing0 = {m.uid for m in p.party if m.hp > 0}
+        self.battle_spot = (e.x, e.y) if e is not None else None      # (where the fight is, for the map)
+        self.ui.battle_start(b)
+        res = b.run()
+        self.ui.battle_end(b)
+        f = self.floor
+        if b.gold_won:
+            self.gain_gold(b.gold_won, log=False)
+        if res == "win":
+            if e is not None and e in f.entities:
+                f.entities.remove(e)
+            if e is not None and e.kind == "boss" and b.foe_list[0] not in b.bound_all:
+                f.boss_alive = False
+                self.boss_down(b.foe_list[0], bound=False)    # (a bound guardian is handled by on_bind)
+            if b.kind == "trainer":
+                p.stats["rivals"] = p.stats.get("rivals", 0) + 1
+                if e is not None and e.data.get("corvin"):
+                    p.add_item(RNG.choice(["runed_vessel", "superior_draught", "focus_elixir", "phoenix_ash"]))
+        elif res == "bound":
+            if e is not None and e in f.entities:
+                f.entities.remove(e)
+        if res in ("win", "bound", "foe_fled"):
+            for m in b.bound_all:
+                self.on_bind(m, e)
+        elif b.bound_all:
+            self.ui.log("{red}In the chaos, the vessel%s you sealed crack%s open and %s slip%s away.{/}" % (
+                ("s", "", "they", "") if len(b.bound_all) > 1 else ("", "s", "it", "s")))
+        elif res == "fled":
+            if e is not None:
+                e.data["cooldown"] = 6
+        elif res == "foe_fled":
+            if e is not None and e in f.entities:
+                f.entities.remove(e)
+        if res == "lose":
+            self.run["fell_to"] = HI.describe_foes(b)
+            self.wipe()
+            return res
+        MS.check(self, "battle", battle=b, result=res,
+                 fainted=any(m.uid in standing0 and m.hp <= 0 for m in p.party + p.vault))
+        for m in p.party:
+            if m.uid in b.participants:
+                n = 2 if res in ("win", "bound") and m.hp > 0 else 1
+                self.bond_gain(m, n + self.personality_bond(m, b, res, kills0.get(m.uid, m.kills)))
+        self.growth_all()
+        self.check_talents()
+        return res
+
+    BOND_PER_FLOOR = 1
+
+    def personality_bond(self, m, b, res, kills_before):
+        """Extra bond a monster's personality earns it from a battle it fought in."""
+        won = res in ("win", "bound")
+        pers = m.personality
+        if pers == "brave" and m.kills > kills_before:
+            return 1
+        if pers == "proud" and res == "win" and b.kind in ("trainer", "boss"):
+            return 2
+        if pers == "steadfast" and won and 0 < m.hp * 4 < m.max_hp:
+            return 1
+        return 0
+
+    def bond_gain(self, m, n):
+        """Add bond points; announce a new bond level."""
+        from ..monster import BOND_LEVELS
+        before = m.bond_level
+        m.bond += n * (1 + self.player.perk("bond_pct") / 100.0)
+        if m.bond_level > before:
+            need, name, perk = BOND_LEVELS[m.bond_level]
+            extra = ""
+            if before < m.LOYAL <= m.bond_level and m.bond_tech:
+                t = TQ.get(m.bond_tech)
+                m.uses[t.id] = m.max_uses(t.id)
+                extra += "\n\n{cyan}%s unlocks its bond technique: %s!{/} %s {gray}(A fifth technique, " \
+                         "using its best ability.){/}" % (m.name, t.name, t.desc)
+            to = m.sp["evo"] and m.sp["evo"].get("to")
+            if to and m.sp["evo"].get("bond", 99) <= m.bond_level and before < m.sp["evo"]["bond"]:
+                extra += "\n\n{yellow}%s trusts you enough to ascend%s.{/}" % (
+                    m.name, "" if m.level >= m.sp["evo"]["level"] else " when it reaches level %d" % m.sp["evo"]["level"])
+            self.ui.dialog("Bond", "{magenta}Your bond with %s deepens: %s!{/}\n\n%s%s" % (m.name, name, perk, extra))
+
+    def equip(self, m, iid):
+        """Give m a piece of gear from the pack; whatever it held goes back in the pack."""
+        p = self.player
+        if not p.take_item(iid):
+            return False
+        old = m.gear
+        if old:
+            p.add_item(old)
+        m.gear = iid
+        m.hp = min(m.hp, m.max_hp)
+        self.ui.log("%s now holds the {cyan}%s{/}%s." % (
+            m.label(), IT.name(iid), " (the %s goes back in your pack)" % IT.name(old) if old else ""))
+        return True
+
+    def unequip(self, m):
+        if not m.gear:
+            return False
+        self.player.add_item(m.gear)
+        self.ui.log("You take the %s from %s." % (IT.name(m.gear), m.label()))
+        m.gear = ""
+        m.hp = min(m.hp, m.max_hp)
+        return True
+
+    def boss_down(self, boss, bound):
+        p = self.player
+        depth = self.floor_no
+        if depth not in p.bosses:
+            p.bosses.append(depth)
+        QS.on_boss(self, depth)
+        self.floor.boss_alive = False
+        prize = RNG.choice(IT.LOOT_GEAR)
+        p.add_item(prize)
+        attuned = ""
+        if depth != MAX_FLOOR and depth not in p.waystones:     # (no need to walk over and touch it)
+            p.waystones.append(depth)
+            p.waystones.sort()
+            attuned = ("\n\nThe waystone by the stairs wakes. {cyan}Attuned to floor %d:{/} from now on you can "
+                       "start runs from floor %d." % (depth, depth + 1))
+        deep = ""
+        if DG.is_deep_guardian_floor(depth):         # a deep guardian: a bigger hoard, and the lineup moves on
+            gold = 250 * ((depth - MAX_FLOOR) // DG.DEEP_EVERY + 1)
+            p.run_gold += gold
+            p.add_item("astral_vessel")
+            p.flags["deep_rotate"] = True
+            deep = ("\n\n{magenta}A deep guardian's hoard:{/} {yellow}%d gold{/} and an {cyan}Astral Vessel{/}. "
+                    "When you next come home, the deep guardians change places." % gold)
+        self.ui.dialog("Guardian Defeated", "{yellow}The guardian of floor %d has fallen!{/}\n"
+                       "The seal on the stairs breaks.\n\nAmong its hoard you find a {cyan}%s{/}: %s%s%s" % (
+                           depth, IT.name(prize), IT.get(prize)["desc"], deep, attuned))
+        if deep:
+            MS.check(self, "deep_challenge")
+        if depth == MAX_FLOOR:
+            first = not p.flags.get("victory")
+            p.flags["victory"] = True
+            p.victories += 1
+            self.ui.victory(first, SP.get(boss.sid)["name"])
+
+    def on_bind(self, m, e=None):
+        p = self.player
+        was_elite = m.elite
+        m.elite = False
+        if len(m.techs) > 4:
+            from ..monster import choose_techs
+            m.techs = choose_techs(m)
+            m.restore_uses()
+        m.hp = min(m.hp, m.max_hp)
+        for s in list(m.uses):
+            m.uses[s] = min(m.uses[s], m.max_uses(s))
+        if m.heart:
+            m.hp = m.max_hp
+        m.caught_floor = self.floor_no
+        entry = p.dex(m.sid)
+        first = not entry["bound"]
+        entry["bound"] = True
+        entry["seen"] = True
+        if m.gleaming:
+            entry["gbound"] = True
+            p.stats["gleam_bound"] = p.stats.get("gleam_bound", 0) + 1
+        p.stats["bound"] = p.stats.get("bound", 0) + 1
+        if self.run:
+            self.run["bound"] = self.run.get("bound", 0) + 1
+        old_rank = p.rank()
+        nick = self.ui.ask_text("Give %s a name? (Enter to skip)" % m.sp["name"], "")
+        if nick:
+            m.nick = nick[:16]
+        where = p.add_monster(m)
+        if where == "vault":
+            self.ui.log("%s is sent to Ollo's Menagerie (your party is full)." % m.label())
+        else:
+            self.ui.log("%s joins your party!" % m.label())
+        if first:
+            self.ui.log("{cyan}New bestiary entry: %s!{/}" % m.sp["name"])
+            for x in p.party:
+                if x is not m and x.hp > 0 and x.personality == "curious":
+                    self.bond_gain(x, 1)
+        if p.rank() > old_rank:
+            self.ui.dialog("Binder Rank Up!", "Your Binder Rank rose to {yellow}%d (%s){/}!\n"
+                           "Your binding DC is now higher." % (p.rank(), p.rank_title()))
+        QS.on_bind(self, m)
+        MS.check(self, "bind", mon=m)
+        if was_elite and e is not None and e.kind == "boss":
+            self.boss_down(m, bound=True)
+
+    def on_defeat(self, mon, battle):
+        self.player.dex(mon.sid)["defeated"] = self.player.dex(mon.sid).get("defeated", 0) + 1
+        self.player.stats["defeated"] = self.player.stats.get("defeated", 0) + 1
+        if self.run:
+            self.run["defeated"] = self.run.get("defeated", 0) + 1
+        QS.on_defeat(self, mon)
+
+    def after_xp(self, lines):
+        pass
