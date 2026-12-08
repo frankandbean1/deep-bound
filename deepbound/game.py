@@ -154,7 +154,10 @@ class Game:
         path = slot_path(self.slot)
         with open(path) as fh:
             d = json.load(fh)
+        current = d.get("version", 1) == saves.VERSION
         self.load_dict(saves.migrate(d, path))
+        if current:
+            saves.drop_upgrade_backups(path)
 
     def load_dict(self, d):
         from .town import Town

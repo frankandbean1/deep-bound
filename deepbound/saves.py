@@ -79,7 +79,8 @@ def upgrade(from_version):
 
 def migrate(d, path=None):
     """Bring a loaded save dict up to VERSION. The first time a save is upgraded, the file at `path` is
-    copied to <path>.v<old version>.bak, in case anything goes wrong."""
+    copied to <path>.v<old version>.bak, in case anything goes wrong. (It's deleted the next time the save
+    loads already up to date: see drop_upgrade_backups.)"""
     v = d.get("version", 1)
     if v > VERSION:
         raise SaveError("this save is from a newer version of Deepbound (save format %d, this game reads up to %d)"
@@ -103,3 +104,15 @@ def _hazard_tiles(d):
         f["layout"] = "halls"
         f.setdefault("mods", [])
     return d
+
+
+def drop_upgrade_backups(path):
+    """Delete <path>.vN.bak copies made when the save was upgraded: it has since been saved in the current
+    format and loaded fine, so they're no longer needed."""
+    import glob
+    import os
+    for bak in glob.glob(glob.escape(path) + ".v*.bak"):
+        try:
+            os.remove(bak)
+        except OSError:
+            pass

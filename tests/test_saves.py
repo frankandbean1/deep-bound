@@ -83,3 +83,12 @@ def test_save_slots_keep_separate_games(game):
     assert g1.player.name == "Tester" and g1.player.gold != 777
     Game.delete_save(2)
     assert not Game.has_save(2) and Game.has_save()
+
+
+def test_upgrade_backups_go_once_the_save_loads_up_to_date(game):
+    game.save()
+    bak = G.SAVE_PATH + ".v1.bak"
+    with open(bak, "w") as fh:
+        fh.write("{}")
+    Game(game.ui).load()                    # an up-to-date save loads fine: the old backup goes
+    assert not os.path.exists(bak)
