@@ -6,6 +6,8 @@ turn-based battles that use 5e-style dice.
 
 ## Running it
 
+**Just want to play?** Double-click `Play Deepbound (Windows).bat` or `Play Deepbound (Mac).command`. They find Python (and point you to the download if it's missing) and set up anything else the game needs. `START HERE.txt` walks through it step by step.
+
 Requires Python 3.11+ (for the built-in TOML reader) and a terminal at least 80×24 (bigger is better).
 
 ```

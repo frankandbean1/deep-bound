@@ -1,0 +1,56 @@
+DEEPBOUND - how to start playing
+================================
+
+You don't need to know anything about programming. You need two things:
+
+  * this folder, unzipped somewhere (your Desktop or Documents is fine), and
+  * Python, a free program the game runs on. You install it once.
+
+
+ON WINDOWS
+----------
+1. Double-click "Play Deepbound (Windows)".
+
+   If Windows shows "Windows protected your PC", click "More info", then "Run anyway".
+   (It says that about any file downloaded from the internet that it doesn't know.)
+
+2. If you don't have Python yet, a web page opens and the black window tells you what to do:
+     - Click the yellow "Download Python" button and open the file it downloads.
+     - IMPORTANT: on the installer's first screen, tick "Add python.exe to PATH".
+     - Click "Install Now" and wait for it to finish.
+   Then double-click "Play Deepbound (Windows)" again.
+
+3. The very first time, it downloads one small add-on (you need to be online for this).
+   After that, the game starts. From then on, double-clicking starts the game straight away.
+
+
+ON A MAC
+--------
+1. Double-click "Play Deepbound (Mac)".
+
+   The first time, your Mac will probably refuse because the file came from the internet.
+   Click "Done" (or "OK"), then open System Settings > Privacy & Security, scroll down, and
+   click "Open Anyway" next to "Play Deepbound (Mac)". Confirm, and it opens.
+   (On older Macs: right-click the file, choose Open, then click Open.)
+
+2. If you don't have Python yet, a web page opens and the window tells you what to do:
+   click the yellow "Download Python" button, open the file it downloads, and click
+   through the installer. Then double-click "Play Deepbound (Mac)" again.
+
+
+PLAYING
+-------
+The game runs in a text window and is played entirely with the keyboard (no mouse).
+Make the window big if the picture looks cramped.
+
+  Arrow keys or W A S D ... move (walk into people and things to use them)
+  Enter ................... choose     Esc ... go back
+  o ....................... explore the floor automatically
+  > ....................... go down the stairs (or walk to them, once you've seen them)
+  i / p ................... your items / your monsters
+  ? ....................... the full help: every key, and how battles and binding work
+  Q (capital) ............. save and quit
+
+The game saves when you quit with Q, and picks up where you left off next time.
+Your save lives in a hidden ".deepbound" folder in your user folder, not in this one,
+so you can move or replace this folder without losing it.
