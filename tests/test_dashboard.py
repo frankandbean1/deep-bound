@@ -32,3 +32,13 @@ def test_dashboard_runs_and_compares(tmp_path):
 def test_axis_tops_are_round():
     assert dashboard.nice_max(7.3)[0] == 8 and dashboard.nice_max(37)[0] == 40
     assert dashboard.nice_max(0)[0] == 1 and dashboard.nice_max(0.4)[0] >= 0.4
+
+
+def test_a_guardian_is_only_flagged_when_the_gap_is_not_chance():
+    lo, hi = dashboard.wilson(50, 400)
+    assert 44 < lo < 50 < hi < 56
+    assert dashboard.wilson(39, 120)[1] > 40                    # 39% of 120 fights: could be chance
+    assert dashboard.guardian_state(dict(win=39, n=120)) == "watch"
+    assert dashboard.guardian_state(dict(win=35, n=2000)) == "too hard"
+    assert dashboard.guardian_state(dict(win=75, n=2000)) == "too easy"
+    assert dashboard.guardian_state(dict(win=55, n=50)) == "on target"

@@ -35,6 +35,31 @@ PAIR_TARGET = (1.5, 2.5)        # a wild pair should cost about twice a single f
 RARITIES = ["Common", "Uncommon", "Rare", "Very Rare", "Legendary"]
 
 
+def wilson(pct, n, z=1.96):
+    """The 95% range a win rate of pct% over n fights could really be (Wilson score interval), in %."""
+    if not n:
+        return 0.0, 100.0
+    p = pct / 100.0
+    d = 1 + z * z / n
+    mid = (p + z * z / (2 * n)) / d
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
+    return 100.0 * max(0.0, mid - half), 100.0 * min(1.0, mid + half)
+
+
+def guardian_state(g):
+    """'too hard' / 'too easy' only when the whole likely range is outside the target; 'watch' when the
+    measured rate is outside but chance could explain it; else 'on target'."""
+    lo, hi = GUARDIAN_TARGET
+    clo, chi = g.get("ci") or wilson(g["win"], g["n"])
+    if chi < lo:
+        return "too hard"
+    if clo > hi:
+        return "too easy"
+    if not lo <= g["win"] <= hi:
+        return "watch"
+    return "on target"
+
+
 # ==================================================================== collecting
 def boss_job(args):
     sid, floor, n, seed = args
@@ -47,7 +72,7 @@ def boss_job(args):
         wins += res == "win"
         rounds.append(rd)
     return dict(floor=floor, sid=sid, name=SP.SPECIES[sid]["name"], n=n, win=100.0 * wins / n,
-                rounds=statistics.mean(rounds), party_level=BS.party_level(floor))
+                ci=wilson(100.0 * wins / n, n), rounds=statistics.mean(rounds), party_level=BS.party_level(floor))
 
 
 def pack_job(args):
@@ -180,6 +205,7 @@ th { color: var(--text-secondary); font-weight: 500; }
 .status { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); display: inline-block; }
 .status.bad i { background: var(--critical); }
+.status.quiet i { background: var(--text-secondary); }
 .banner { background: var(--surface-1); border: 1px solid var(--border); border-left: 4px solid var(--critical);
   border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; white-space: pre-wrap; }
 #tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
@@ -304,7 +330,8 @@ def columns(cats, series, *, stacked=False, unit="", width=640, height=200, tips
 
 
 def hbars(rows, *, vmax=100, unit="%", band=None, width=640, label_w=230):
-    """Horizontal bars, one series. rows = [(label, value, tip, baseline value or None)]."""
+    """Horizontal bars, one series. rows = [(label, value, tip, baseline value or None[, (lo, hi)])]: the
+    optional range is drawn as a thin line with end ticks."""
     rh, bh, top = 30, 14, 6
     pw = width - label_w - 60
     height = top + rh * len(rows) + 22
@@ -320,19 +347,24 @@ def hbars(rows, *, vmax=100, unit="%", band=None, width=640, label_w=230):
             x, x, top, top + rh * len(rows), "axis" if t == 0 else "grid"))
         out.append('<text x="%.1f" y="%d" text-anchor="middle">%d%s</text>' % (
             x, top + rh * len(rows) + 16, t, unit))
-    for i, (label, v, tip, base) in enumerate(rows):
+    for i, (label, v, tip, base, *rest) in enumerate(rows):
         y = top + rh * i + (rh - bh) / 2
         out.append('<text class="ink" x="%d" y="%.1f" dominant-baseline="middle">%s</text>' % (
             0, y + bh / 2, esc(label)))
         w = pw * min(v, vmax) / vmax
         out.append('<path class="mark" tabindex="0" d="%s" fill="var(--series-1)" data-tip="%s"/>' % (
             bar_path(x0, y, w, bh), esc(tip)))
+        if rest and rest[0]:
+            lx, hx, cy = x0 + pw * rest[0][0] / vmax, x0 + pw * min(rest[0][1], vmax) / vmax, y + bh / 2
+            out.append('<path d="M%.1f %.1fH%.1fM%.1f %.1fV%.1fM%.1f %.1fV%.1f" stroke="var(--text-secondary)" '
+                       'stroke-width="1.5" fill="none"/>' % (lx, cy, hx, lx, cy - 5, cy + 5, hx, cy - 5, cy + 5))
         if base is not None:
             bx = x0 + pw * min(base, vmax) / vmax
             out.append('<line x1="%.1f" x2="%.1f" y1="%.1f" y2="%.1f" stroke="var(--text-primary)" '
                        'stroke-width="2"/>' % (bx, bx, y - 3, y + bh + 3))
+        right = max(w, pw * min(rest[0][1], vmax) / vmax if rest and rest[0] else 0)
         out.append('<text class="ink" x="%.1f" y="%.1f" dominant-baseline="middle">%s%s</text>' % (
-            x0 + w + 6, y + bh / 2, fmt(v), unit))
+            x0 + right + 6, y + bh / 2, fmt(v), unit))
     out.append("</svg>")
     return "".join(out)
 
@@ -403,23 +435,29 @@ def render(m, base=None):
     rows, trows = [], []
     for g in m["guardians"]:
         b = bg.get((g["floor"], g["sid"]))
-        lo, hi = GUARDIAN_TARGET
-        state = "too easy" if g["win"] > hi else ("too hard" if g["win"] < lo else "on target")
+        state = guardian_state(g)
+        ci = tuple(g.get("ci") or wilson(g["win"], g["n"]))
         rows.append(("Floor %d  %s" % (g["floor"], g["name"]), g["win"],
-                     "won %s%% of %d fights\n%s (floor %d)\n%s rounds on average, party level %d%s" % (
-                         fmt(g["win"]), g["n"], g["name"], g["floor"], fmt(g["rounds"], 1), g["party_level"],
-                         "\nbaseline %s%%" % fmt(b) if b is not None else ""), b))
-        trows.append([g["floor"], g["name"], "%s%%" % fmt(g["win"]), fmt(g["rounds"], 1),
-                      "%s%%" % fmt(b) if b is not None else "-", state])
+                     "won %s%% of %d fights (likely %s-%s%%)\n%s (floor %d)\n%s rounds on average, "
+                     "party level %d%s" % (
+                         fmt(g["win"]), g["n"], fmt(ci[0]), fmt(ci[1]), g["name"], g["floor"], fmt(g["rounds"], 1),
+                         g["party_level"], "\nbaseline %s%%" % fmt(b) if b is not None else ""), b, ci))
+        trows.append([g["floor"], g["name"], "%s%%" % fmt(g["win"]), "%s-%s%%" % (fmt(ci[0]), fmt(ci[1])),
+                      fmt(g["rounds"], 1), "%s%%" % fmt(b) if b is not None else "-", state])
+    notes = {"too hard": "too hard", "too easy": "too easy",
+             "watch": "outside the target, but chance could explain it - worth watching"}
     off = [r for r in trows if r[-1] != "on target"]
-    status = "".join('<div class="status%s"><i></i>%s: %s</div>' % (" bad" if r[-1] == "too hard" else "",
-                                                                   esc(r[1]), esc(r[-1])) for r in off)
+    status = "".join('<div class="status%s"><i></i>%s: %s</div>' % (
+        " bad" if r[-1] == "too hard" else (" quiet" if r[-1] == "watch" else ""), esc(r[1]), esc(notes[r[-1]]))
+        for r in off)
     g_fig = figure("Guardian fights won", "A typical party for the depth (the best four of eight monsters at "
                    "about the local level, with the draughts the shop sells by then) against each guardian and "
-                   "its minions. The shaded band is the %d-%d%% target%s." % (
+                   "its minions. The shaded band is the %d-%d%% target; the thin line on each bar is the range its "
+                   "true rate likely lies in (95%%), and a guardian is only called off target when that whole "
+                   "range is outside the band%s." % (
                        GUARDIAN_TARGET + ("; the black tick is the baseline run" if base else "",)),
                    hbars(rows, band=GUARDIAN_TARGET, width=760, label_w=250) + status,
-                   table(["Floor", "Guardian", "Won", "Rounds", "Baseline", ""], trows))
+                   table(["Floor", "Guardian", "Won", "Likely range", "Rounds", "Baseline", ""], trows))
 
     # where runs end
     fl = sorted({int(f) for f in m["ends"]} | {int(f) for f in m["floors"]})
@@ -516,7 +554,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     a.seeds = a.seeds or ("1-4" if a.quick else "1-8")
     a.steps = a.steps or (4000 if a.quick else 15000)
-    a.boss = a.boss or (30 if a.quick else 120)
+    a.boss = a.boss or (40 if a.quick else 400)
     a.pack = a.pack or (30 if a.quick else 120)
     a.pack_floors = [int(x) for x in a.pack_floors.split(",")]
     base = None
