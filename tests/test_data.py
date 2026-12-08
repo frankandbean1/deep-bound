@@ -89,3 +89,21 @@ def test_learnset_typo_is_reported():
     from deepbound.datafiles import DataError
     with pytest.raises(DataError, match="bad learnset chunk 'bite'"):
         _parse_learnset("ratling", "1:quick_strike bite")
+
+
+def test_unknown_technique_flag_is_rejected():
+    import pytest
+    from deepbound import techniques as TQ
+    from deepbound.datafiles import DataError
+    with pytest.raises(DataError, match="unknown flag 'aera'"):
+        TQ._add("typo_tech", dict(name="Typo", kind="save", stat="INT", flags=["aera"]))
+    assert "typo_tech" not in TQ.TECHS
+
+
+def test_every_flag_is_used_by_the_engine():
+    import glob
+    import os
+    from deepbound import techniques as TQ
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "deepbound")
+    code = "".join(open(p).read() for p in glob.glob(os.path.join(here, "*.py")) if not p.endswith("techniques.py"))
+    assert [f for f in TQ.FLAGS if '"%s"' % f not in code] == []

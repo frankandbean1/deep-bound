@@ -44,11 +44,51 @@ _TYPES = dict(name=str, kind=str, stat=str, dice=str, dtype=str, uses=int, recha
               desc=str)
 KINDS = ("attack", "save", "auto", "heal", "buff", "curse", "temphp", "special")
 
+# Every flag the battle engine understands. A flag that isn't here is a typo, and stops start-up.
+FLAGS = {
+    "adv_vs_armor": "advantage against targets with high AC",
+    "and_poison": "a failed save also poisons",
+    "area": "hits every foe in a double battle, for 75% each",
+    "autohit_if_blur": "never misses while the user is Blurred",
+    "avarice": "more dice the more Dragon's Hoard the user has",
+    "chromatic": "deals whichever element the foe is weakest to",
+    "construct_disadv": "Constructs and Elementals save with disadvantage",
+    "corrode": "lowers the target's AC",
+    "death_knell": "bigger damage die against a wounded target",
+    "devour": "heals the user when it knocks the target out",
+    "dispel": "strips the target's beneficial effects",
+    "drain": "heals the user for half the damage",
+    "dream_eat": "much stronger against a sleeping or dazed target",
+    "explode": "the user faints afterwards",
+    "eye_ray": "one random ray",
+    "hibernate": "sleeps and heals",
+    "lay_hands": "big heal and cures conditions",
+    "mimic": "copies the foe's last technique",
+    "mitosis": "temporary HP from its own HP",
+    "petrify": "petrifies a target that is already restrained",
+    "pilfer": "steals gold",
+    "prismatic": "random damage type and condition",
+    "purify": "cures the user's conditions",
+    "pwstun": "stuns a badly wounded target, no save",
+    "reckless": "the user is easier to hit until its next turn",
+    "second_wind": "heals the user",
+    "siphon": "drains a use from one of the foe's techniques",
+    "sleep_pool": "puts the target to sleep if its HP is low enough",
+    "soul_swap": "swaps HP percentages",
+    "timeshift": "hastes and blurs the user",
+    "undead_bane": "extra damage against Undead",
+    "unholy_only": "the condition only lands on Undead and Fiends",
+}
+
 
 def _add(tid, d):
     check("techniques.toml", tid, d, ("name", "kind", "stat"), set(_FIELDS) - {"id"}, _TYPES)
     if d["kind"] not in KINDS:
         raise DataError("techniques.toml [%s]: unknown kind %r" % (tid, d["kind"]))
+    bad = [f for f in d.get("flags", ()) if f not in FLAGS]
+    if bad:
+        raise DataError("techniques.toml [%s]: unknown flag %s (known flags are listed in techniques.py)" % (
+            tid, ", ".join(repr(f) for f in bad)))
     kw = dict(d)
     kw.setdefault("melee", kw["kind"] == "attack" and kw["stat"] == "STR")
     for k in ("extra", "flags"):

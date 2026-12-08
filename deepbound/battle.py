@@ -956,6 +956,8 @@ class Battle:
             crit = r >= crit_min
             ac = target.ac()
             hit = r != 1 and (crit or total >= ac)
+            sure = "autohit_if_blur" in tech.flags and user.has("blurred")
+            hit = hit or sure
             target.st.pop("marked", None)
             user.st.pop("distracted", None)
             advtxt = " (adv)" if adv > 0 else (" (dis)" if adv < 0 else "")
@@ -968,6 +970,8 @@ class Battle:
                 crit = True
             parts = self.damage_parts(user, target, tech, dice, dtype, crit)
             head = "{yellow}CRITICAL HIT!{/}" if crit else "Hit!"
+            if sure and (r == 1 or total < ac):
+                head += " {cyan}(it blinks in from nowhere){/}"
             self.msg("  %s %s" % (rolltxt, head))
             dealt = 0
             for amt, dt in parts:
@@ -1470,6 +1474,8 @@ class Battle:
                     avg += avg_dice(t.extra[0], m.tier) * t.hits
                 need = foe.ac() - self.attack_bonus(me, t)
                 p = max(0.05, min(0.95, (21 - need) / 20.0))
+                if "autohit_if_blur" in t.flags and me.has("blurred"):
+                    p = 1.0
                 adv = self.attack_adv(me, foe, t)
                 if adv > 0:
                     p = 1 - (1 - p) ** 2

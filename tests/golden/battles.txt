@@ -216,7 +216,7 @@ luminous 1 1 5fe6b995e8942cc0
 luminous 1 2 d4f9d68399b011bc
 luminous 1 3 1a9207ad6542b2b7
 magic_resistance 0 0 80a1e6ff47f355ef
-magic_resistance 0 1 d8788192daa1f18f
+magic_resistance 0 1 d4abfede09dc43c0
 magic_resistance 0 2 e71076bf4f94f2f4
 magic_resistance 0 3 5b381aa119c5ee50
 magic_resistance 1 0 5568362fe8bf8555

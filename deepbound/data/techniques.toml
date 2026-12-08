@@ -556,7 +556,7 @@ dtype = "force"
 uses = 3
 flags = ["autohit_if_blur"]
 melee = true
-desc = "Blinks behind the foe and strikes."
+desc = "Blinks behind the foe and strikes. Never misses while the user is Blurred."
 
 [barbed_sting]
 name = "Barbed Sting"
