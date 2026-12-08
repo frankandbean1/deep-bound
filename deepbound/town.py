@@ -180,6 +180,7 @@ class Town:
             "Collars, charms, bracers - every critter fights better with something to wear.",
             "One piece each, mind. Stack two charms on a ratling and it just chews them both.",
             "The good stuff - cloaks, periapts, brands that burn? That's guardian hoard. Bring me stories.",
+            "Bring me any piece you've got - even hoard gear - and I'll reinforce it. Twice, if you go deep enough.",
         ]))
         deep = max(p.waystones + [0])
         stock = [(i, IT.get(i)["price"]) for i in IT.GEAR_STOCK if deep >= IT.get(i).get("unlock", 0)]
@@ -188,10 +189,17 @@ class Town:
             nxt = min(IT.get(i)["unlock"] for i in locked)
             g.ui.log("{gray}Garrick's back room holds %d more pieces; the next unlock with the floor %d waystone.{/}"
                      % (len(locked), nxt))
-        shop(g, "Garrick's Harnessry", stock, sell=False)
-        held = [m for m in p.party + p.vault]
-        if any(IT.get(i)["kind"] == "gear" for i in p.inv) and held and g.ui.confirm("Fit gear on your monsters now?"):
-            g.ui.gear_menu()
+        while True:
+            k = g.ui.choose("Garrick's Harnessry", ["Browse his wares", "Reinforce a piece of gear",
+                                                    "Fit gear on your monsters", "Leave"])
+            if k is None or k == 3:
+                return
+            if k == 0:
+                shop(g, "Garrick's Harnessry", stock, sell=False)
+            elif k == 1:
+                reinforce_menu(g)
+            else:
+                g.ui.gear_menu()
 
     def npc_ysolde(self, n):
         g = self.game
@@ -519,6 +527,75 @@ def shop(game, title, stock, sell=False):
             continue
         p.add_item(iid, n)
         ui.log("Bought %d x %s." % (n, IT.name(iid)))
+
+
+def reinforceable(game):
+    """Every piece of gear you could have reinforced: (owner or None for the pack, item id)."""
+    p = game.player
+    out = [(None, i) for i in sorted(p.inv, key=IT.name) if IT.get(i)["kind"] == "gear"]
+    out += [(m, m.gear) for m in p.party + p.vault if m.gear]
+    return out
+
+
+def reinforce(game, owner, iid):
+    """Pay Garrick to reinforce one piece (worn by `owner`, or from the pack). Returns a reason it
+    can't be done, or None once it is."""
+    p = game.player
+    nxt = IT.reinforced_id(iid)
+    if nxt is None:
+        return "That piece can't take any more work."
+    step = IT.split(nxt)[1]
+    if max(p.waystones + [0]) < IT.PLUS_UNLOCK[step]:
+        return "Garrick needs better stock for +%d work. (Attune the floor %d waystone.)" % (step, IT.PLUS_UNLOCK[step])
+    cost = IT.reinforce_cost(iid)
+    if not game.spend(cost):
+        return "You can't afford that (%dg)." % cost
+    if owner is None:
+        p.take_item(iid)
+        p.add_item(nxt)
+    else:
+        owner.gear = nxt
+        owner.hp = min(owner.hp, owner.max_hp)
+    game.ui.log("Garrick hammers and stitches: {cyan}%s{/}%s." % (
+        IT.name(nxt), (" for %s" % owner.label()) if owner is not None else ""))
+    return None
+
+
+def reinforce_menu(game):
+    ui = game.ui
+    p = game.player
+    while True:
+        pieces = reinforceable(game)
+        if not pieces:
+            ui.dialog("Garrick", "Bring me something to work on - a collar, a charm, anything you've fitted.")
+            return
+        labels = []
+        for owner, iid in pieces:
+            nxt = IT.reinforced_id(iid)
+            where = owner.name if owner is not None else "pack"
+            labels.append("%-22s %-10s %s" % (IT.name(iid), where, ("{yellow}%dg{/}" % IT.reinforce_cost(iid))
+                                                                   if nxt else "{gray}max{/}"))
+
+        def desc(k):
+            owner, iid = pieces[k]
+            nxt = IT.reinforced_id(iid)
+            s = IT.get(iid)["desc"]
+            if nxt:
+                step = IT.split(nxt)[1]
+                s += "\n\n{cyan}%s{/}: %s" % (IT.name(nxt), IT.get(nxt)["desc"])
+                if max(p.waystones + [0]) < IT.PLUS_UNLOCK[step]:
+                    s += "\n{gray}(Needs the floor %d waystone.){/}" % IT.PLUS_UNLOCK[step]
+            return s
+        k = ui.choose("Reinforce which piece?  -  Gold: %d%s" % (p.gold, (" (+%d carried)" % p.run_gold)
+                                                                if p.run_gold else ""), labels, desc=desc)
+        if k is None:
+            return
+        owner, iid = pieces[k]
+        if IT.reinforced_id(iid) and not ui.confirm("Reinforce the %s for %dg?" % (IT.name(iid), IT.reinforce_cost(iid))):
+            continue
+        why = reinforce(game, owner, iid)
+        if why:
+            ui.dialog("Garrick", why)
 
 
 def sell_menu(game):

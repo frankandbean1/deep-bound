@@ -65,11 +65,72 @@ CATALYST_STOCK = [("heartwood_seed", 5), ("sun_shard", 5), ("moonstone", 10), ("
 
 
 def get(iid):
-    return ITEMS[iid]
+    d = ITEMS.get(iid)
+    if d is None:
+        d = _reinforced(iid)
+    return d
 
 
 def name(iid):
-    return ITEMS[iid]["name"]
+    return get(iid)["name"]
+
+
+# ---------------------------------------------------------------- reinforced gear
+# Garrick can reinforce a piece of gear up to +2. A reinforced piece is its own item, "<id>+<n>",
+# so it stacks, saves and equips like any other; its numbers are worked out here.
+MAX_PLUS = 2
+PLUS_UNLOCK = {1: 5, 2: 15}             # the waystone Garrick needs to have heard of before each step
+UPGRADE_STEP = dict(ac=1, hit=1, init=2, saves=1, hp_pct=5, xp=0.1)
+_STEP_TEXT = dict(ac="+%d AC", hit="+%d to hit", init="+%d initiative", saves="+%d to saves",
+                  hp_pct="+%d%% max HP", xp="+%d%% XP")
+_PLUS = {}
+
+
+def split(iid):
+    """(base id, reinforcement level) of an item id."""
+    base, _, n = iid.partition("+")
+    return base, int(n) if n.isdigit() else 0
+
+
+def base(iid):
+    return split(iid)[0]
+
+
+def reinforced_id(iid):
+    """The id of the next step of reinforcement for this gear, or None at the top."""
+    b, n = split(iid)
+    if ITEMS.get(b, {}).get("kind") != "gear" or n >= MAX_PLUS:
+        return None
+    return "%s+%d" % (b, n + 1)
+
+
+def reinforce_cost(iid):
+    b, n = split(iid)
+    return ITEMS[b]["price"] * (n + 1)
+
+
+def _reinforced(iid):
+    if iid in _PLUS:
+        return _PLUS[iid]
+    b, n = split(iid)
+    src = ITEMS.get(b)
+    if src is None or src["kind"] != "gear" or not 1 <= n <= MAX_PLUS:
+        raise KeyError(iid)
+    d = dict(src, id=iid, name="%s +%d" % (src["name"], n), price=src["price"] * (1 + n), plus=n, base=b)
+    gains = []
+    if src.get("mods"):
+        d["mods"] = {a: v + n for a, v in src["mods"].items()}
+        gains += ["+%d %s" % (n, a) for a in src["mods"]]
+    stats = [k for k in UPGRADE_STEP if k in src]
+    if not stats and not src.get("mods"):
+        stats = ["saves"]                   # a piece with a special effect gets sturdier instead
+    for k in stats:
+        step = UPGRADE_STEP[k] * n
+        d[k] = round(src.get(k, 1.0 if k == "xp" else 0) + step, 2)
+        gains.append(_STEP_TEXT[k] % (round(step * 100) if k == "xp" else step))
+    d["desc"] = "%s Reinforced +%d: a further %s." % (src["desc"], n, ", ".join(gains))
+    _PLUS[iid] = d
+    return d
 
 
 # Monster gear. Garrick sells the plain pieces once you have reached their unlock floor;

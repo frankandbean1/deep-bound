@@ -172,6 +172,12 @@ def bot_town(game):
             game.equip(bare[0], iid)
         elif RNG.random() < 0.2:
             game.equip(RNG.choice(p.party), iid)
+    # have Garrick reinforce worn gear when rich
+    if p.gold > 1500 and RNG.random() < 0.3:
+        from .town import reinforceable, reinforce
+        worn = [(o, i) for o, i in reinforceable(game) if o is not None and IT.reinforced_id(i)]
+        if worn:
+            reinforce(game, *RNG.choice(worn))
     # use catalysts
     for m in list(p.party):
         evo = m.sp["evo"]

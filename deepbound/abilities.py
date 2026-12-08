@@ -267,7 +267,7 @@ def of(m):
     """The behaviour of a monster: its ability, plus its gear and its bond with you where those
     do anything in battle. Hooks run in that order."""
     a = REGISTRY.get(m.ability, NONE)
-    g = GEAR.get(getattr(m, "gear", ""))
+    g = GEAR.get(getattr(m, "gear", "").partition("+")[0])     # reinforced gear keeps its effect
     bl = m.bond_level if hasattr(m, "bond") else 0
     bd = BOND.get(bl)
     if g is None and bd is None:

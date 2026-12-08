@@ -143,6 +143,10 @@ from chests, the peddler and guardians, and every guardian you beat drops one. T
 Displacer Cloak, a Periapt of Closure (survive one knockout), a Mending Ring and a Berserker
 Torc. Fit gear from the party screen (`p`, then Gear), at Garrick's, or at the Menagerie.
 Gear stays on a monster in the vault.
+Garrick can also reinforce a piece, worn or in the pack. The floor 5 waystone allows +1
+and the floor 15 waystone allows +2. Each step adds +1 AC, accuracy or saves, +1 to a raised
+ability, or +5% HP, depending on the piece. Pieces without numbers, such as mantles and
+brands, gain +1 to saves instead. A step costs the base price times the next rank.
 
 **Bonds.** Every monster that fights beside you, and every floor you go down together,
 deepens its bond with you. Bonds climb from Wary to Familiar (+1 to saves, more XP), Trusting

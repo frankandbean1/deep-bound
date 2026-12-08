@@ -143,3 +143,61 @@ def test_every_townsperson_is_reachable(game):
                 q.append(n)
     for npc in t.npcs:
         assert any((npc.x + dx, npc.y + dy) in seen for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))), npc.name
+
+
+# ---------------------------------------------------------------- reinforced gear
+def test_reinforced_gear_is_its_own_item():
+    import pytest
+    one, two = IT.get("iron_collar+1"), IT.get("iron_collar+2")
+    assert one["ac"] == 2 and two["ac"] == 3 and two["name"] == "Iron Collar +2"
+    assert IT.base("iron_collar+2") == "iron_collar" and IT.split("iron_collar+2") == ("iron_collar", 2)
+    assert IT.reinforced_id("iron_collar") == "iron_collar+1" and IT.reinforced_id("iron_collar+2") is None
+    assert IT.get("scholars_bell+1")["xp"] == 1.4
+    assert IT.get("salamander_scale+1")["saves"] == 1 and IT.get("salamander_scale+1")["resist"] == ["fire"]
+    for bad in ("iron_collar+3", "healing_draught+1", "nonsense+1"):
+        with pytest.raises(KeyError):
+            IT.get(bad)
+
+
+def test_reinforced_gear_works_on_a_monster(game):
+    m = plain()
+    ac0 = m.ac
+    game.player.add_item("iron_collar+2")
+    assert game.equip(m, "iron_collar+2") and m.ac == ac0 + 3
+    game.player.party = [m]
+    game.save()
+    from deepbound.game import Game
+    g2 = Game(game.ui)
+    g2.load()
+    assert g2.player.party[0].gear == "iron_collar+2" and g2.player.party[0].ac == ac0 + 3
+
+
+def test_special_gear_keeps_its_effect_when_reinforced():
+    special = sorted(AB.GEAR)[0]
+    m = plain()
+    m.gear = special
+    plain_hook = AB.of(m)
+    m.gear = special + "+1"
+    assert AB.of(m) is not AB.of(plain())
+    assert type(AB.of(m)) is type(plain_hook)
+
+
+def test_garrick_reinforces(game):
+    from deepbound import town as TOWN
+    p = game.player
+    m = plain()
+    p.party = [m]
+    m.gear = "whetstone_charm"
+    p.gold, p.run_gold, p.waystones = 1000, 0, []
+    assert "waystone" in TOWN.reinforce(game, m, "whetstone_charm")     # +1 needs the floor 5 waystone
+    p.waystones = [5]
+    assert TOWN.reinforce(game, m, "whetstone_charm") is None
+    assert m.gear == "whetstone_charm+1" and p.gold == 1000 - IT.get("whetstone_charm")["price"]
+    assert "waystone" in TOWN.reinforce(game, m, "whetstone_charm+1")   # +2 needs floor 15
+    p.waystones = [5, 15]
+    p.add_item("iron_collar")
+    assert TOWN.reinforce(game, None, "iron_collar") is None
+    assert p.count("iron_collar") == 0 and p.count("iron_collar+1") == 1
+    p.gold = 0
+    assert "afford" in TOWN.reinforce(game, None, "iron_collar+1")
+    assert ("iron_collar+1" in [i for _, i in TOWN.reinforceable(game)])
