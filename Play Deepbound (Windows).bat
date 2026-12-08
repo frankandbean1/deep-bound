@@ -1,31 +1,14 @@
 @echo off
-rem Double-click this file to play Deepbound on Windows.
+rem Double-click this file to play Deepbound on Windows. It opens in your web browser.
 cd /d "%~dp0"
-title Deepbound
+title Deepbound (keep this window open while you play)
 
 set PY=
 py -3 -c "import sys; sys.exit(sys.version_info < (3, 11))" >nul 2>nul
-if not errorlevel 1 (set "PY=py -3" & goto havepython)
+if not errorlevel 1 (set "PY=py -3" & goto play)
 python -c "import sys; sys.exit(sys.version_info < (3, 11))" >nul 2>nul
-if not errorlevel 1 (set "PY=python" & goto havepython)
-goto nopython
+if not errorlevel 1 (set "PY=python" & goto play)
 
-:havepython
-%PY% -c "import curses" >nul 2>nul
-if not errorlevel 1 goto play
-echo.
-echo   Setting Deepbound up for the first time. This needs the internet and takes a moment...
-echo.
-%PY% -m pip install --user --quiet windows-curses
-%PY% -c "import curses" >nul 2>nul
-if errorlevel 1 goto nocurses
-
-:play
-%PY% play.py
-if errorlevel 1 (echo. & echo   Something went wrong - see above. & pause)
-exit /b
-
-:nopython
 echo.
 echo   Deepbound needs Python 3.11 or newer, and this computer doesn't have it yet.
 echo.
@@ -38,10 +21,7 @@ start "" "https://www.python.org/downloads/"
 pause
 exit /b
 
-:nocurses
-echo.
-echo   Couldn't download the add-on Deepbound needs on Windows (windows-curses).
-echo   Check that you're connected to the internet, then double-click this file again.
-echo.
-pause
+:play
+%PY% play.py --web
+if errorlevel 1 (echo. & echo   Something went wrong - see above. & pause)
 exit /b

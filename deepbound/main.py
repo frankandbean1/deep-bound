@@ -1,4 +1,6 @@
-"""Entry point: python -m deepbound  (or python play.py). Add --web to play in a web browser."""
+"""Entry point: python -m deepbound  (or python play.py). Add --web to play in a web browser.
+
+The built app (tools/build_app.py) opens in the browser unless given --terminal."""
 import os
 import sys
 
@@ -71,6 +73,15 @@ def self_test():
     print("Deepbound self-test OK (reached floor %d)" % g.player.deepest)
 
 
+def wants_web(argv):
+    """Play in the browser? Asked for with --web; and the built app opens there by default (it can't
+    know it has a decent terminal), unless --terminal, --bot or --replay says otherwise."""
+    if "--web" in argv:
+        return True
+    others = ("--terminal", "--bot", "--replay", "--self-test")
+    return bool(getattr(sys, "frozen", False)) and not any(a in argv for a in others)
+
+
 def main():
     os.environ.setdefault("ESCDELAY", "25")
     if "--self-test" in sys.argv:
@@ -78,7 +89,7 @@ def main():
     use_utf8()
     if not check_data():
         sys.exit(1)
-    if "--web" in sys.argv:
+    if wants_web(sys.argv):
         from . import webplay
         webplay.run(sys.argv)
         return

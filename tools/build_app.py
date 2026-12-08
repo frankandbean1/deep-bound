@@ -20,6 +20,8 @@ PLAYER_NOTE = """DEEPBOUND
 =========
 
 Double-click "{exe}" to play. Nothing else needs installing.
+The game opens in a tab in your web browser. A small window opens too: keep it open while you
+play, because closing it stops the game.
 
 The first time, your computer will probably warn you, because the game comes from the internet
 and isn't signed by a big company:
@@ -28,16 +30,10 @@ and isn't signed by a big company:
   Mac:     "cannot be opened" - click "Done", then open System Settings > Privacy & Security,
            scroll down, and click "Open Anyway" next to Deepbound. Confirm, and it opens.
 
-PLAY IN YOUR WEB BROWSER INSTEAD
---------------------------------
-Double-click "{web}". The game opens in a browser tab, which can be easier on the eyes.
-Keep the small window that also opens: closing it stops the game.
-
 PLAYING
 -------
-The game runs in a text window. Use the keyboard, or click: menu options, a spot on the map
-to walk there, a monster or person to walk up to them. Right-click goes back.
-Make the window bigger if the picture looks cramped.
+Use the keyboard, or click: menu options, a spot on the map to walk there, a monster or person
+to walk up to them. Right-click goes back.
 
   Arrow keys or W A S D ... move (walk into people and things to use them)
   Enter ................... choose     Esc ... go back
@@ -47,15 +43,19 @@ Make the window bigger if the picture looks cramped.
   Q (capital) ............. save and quit
 
 New players get a guided first floor, with tips as things happen.
+
+Prefer a plain text window (a terminal)? Double-click "{text}" instead.
+
 Your save lives in a hidden ".deepbound" folder in your user folder, so you can replace this
 folder with a newer version without losing it.
 """
 
 
-WEB_LAUNCHER = {      # (Windows?) -> (file name, script): starts the app in its play-in-a-browser mode
-    True: ("Play in a browser.bat", '@echo off\ntitle Deepbound (keep this window open while you play)\n'
-                                    '"%~dp0Deepbound.exe" --web\nif errorlevel 1 pause\n'),
-    False: ("Play in a browser.command", '#!/bin/bash\n"$(dirname "$0")/Deepbound" --web\n'),
+TEXT_LAUNCHER = {     # (Windows?) -> (file name, script): starts the app in a text window instead
+    True: ("Play in a text window.bat", '@echo off\ntitle Deepbound\n"%~dp0Deepbound.exe" --terminal\n'
+                                        'if errorlevel 1 pause\n'),
+    False: ("Play in a text window.command", '#!/bin/bash\nprintf \'\\e[8;40;120t\'\n'
+                                             '"$(dirname "$0")/Deepbound" --terminal\n'),
 }
 
 
@@ -89,11 +89,11 @@ def package(exe):
         info.compress_type = zipfile.ZIP_DEFLATED
         with open(exe, "rb") as fh:
             z.writestr(info, fh.read())
-        web, script = WEB_LAUNCHER[os.name == "nt"]
-        info = zipfile.ZipInfo("Deepbound/" + web)
+        text, script = TEXT_LAUNCHER[os.name == "nt"]
+        info = zipfile.ZipInfo("Deepbound/" + text)
         info.external_attr = 0o100755 << 16
         z.writestr(info, script.replace("\n", "\r\n") if os.name == "nt" else script)
-        note = PLAYER_NOTE.format(exe=name, web=web)
+        note = PLAYER_NOTE.format(exe=name, text=text)
         z.writestr("Deepbound/START HERE.txt", note.replace("\n", "\r\n") if os.name == "nt" else note)
     return out
 

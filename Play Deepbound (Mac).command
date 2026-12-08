@@ -1,7 +1,6 @@
 #!/bin/bash
-# Double-click this file to play Deepbound on a Mac.
+# Double-click this file to play Deepbound on a Mac. It opens in your web browser.
 cd "$(dirname "$0")" || exit 1
-printf '\e[8;40;120t'                       # make the window big enough for the game
 
 PY=""
 for c in /Library/Frameworks/Python.framework/Versions/3.*/bin/python3 /opt/homebrew/bin/python3 \
@@ -26,4 +25,4 @@ if [ -z "$PY" ]; then
     exit 1
 fi
 
-"$PY" play.py || { echo; read -n 1 -s -r -p "  Something went wrong (see above). Press any key to close."; }
+"$PY" play.py --web || { echo; read -n 1 -s -r -p "  Something went wrong (see above). Press any key to close."; }

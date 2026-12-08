@@ -1,6 +1,8 @@
 #!/bin/bash
-# Double-click this file to play Deepbound in your web browser on a Mac.
-cd "$(dirname "$0")" || exit 1
+# Double-click this file to play Deepbound in a text window (Terminal) on a Mac.
+# (Most players use "Play Deepbound (Mac)" instead, which opens in the web browser.)
+cd "$(dirname "$0")/.." || exit 1
+printf '\e[8;40;120t'                       # make the window big enough for the game
 
 PY=""
 for c in /Library/Frameworks/Python.framework/Versions/3.*/bin/python3 /opt/homebrew/bin/python3 \
@@ -18,11 +20,11 @@ if [ -z "$PY" ]; then
     echo
     echo "  1. On the page that just opened, click the yellow 'Download Python' button."
     echo "  2. Open the file it downloads and click through the installer."
-    echo "  3. Double-click 'Play Deepbound in a browser (Mac)' again."
+    echo "  3. Double-click 'Play in a text window (Mac)' again."
     echo
     open "https://www.python.org/downloads/"
     read -n 1 -s -r -p "  Press any key to close this window."
     exit 1
 fi
 
-"$PY" play.py --web || { echo; read -n 1 -s -r -p "  Something went wrong (see above). Press any key to close."; }
+"$PY" play.py || { echo; read -n 1 -s -r -p "  Something went wrong (see above). Press any key to close."; }

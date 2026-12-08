@@ -6,7 +6,7 @@ turn-based battles that use 5e-style dice.
 
 ## Running it
 
-**Just want to play?** Download the zip for your computer from the repository's **Releases** page, unzip it and double-click Deepbound: nothing to install. Or, with the source, double-click `Play Deepbound (Windows).bat` or `Play Deepbound (Mac).command`. They find Python (and point you to the download if it's missing) and set up anything else the game needs. `START HERE.txt` walks through it step by step.
+**Just want to play?** Download the zip for your computer from the repository's **Releases** page, unzip it and double-click Deepbound: nothing to install, and it opens in your web browser (*Play in a text window* beside it runs it in a terminal instead). Or, with the source, double-click `Play Deepbound (Windows).bat` or `Play Deepbound (Mac).command`, which find Python (and point you to the download if it's missing) and open the game in the browser; `More ways to play/` has launchers for a text window. `START HERE.txt` walks through it step by step.
 
 New players are asked if it's their first time: if so, short tips guide the first trip down (the first battle, a monster weak enough to bind, the stairs, coming home), each shown once at the moment it matters, and battles show plain results. Both can be changed in Options (O).
 
@@ -18,9 +18,8 @@ python3 play.py          # or: python3 -m deepbound
 
 On **Windows**, install curses support first: `pip install windows-curses`.
 
-**In a web browser.** `python3 play.py --web` (or double-click `Play Deepbound in a browser (Windows).bat` /
-`(Mac).command`; the built app has a *Play in a browser* launcher too) runs the same game and shows it in
-a browser tab instead of a terminal. A small server on 127.0.0.1 (only this computer can reach it, and
+**In a web browser.** `python3 play.py --web` (what the launchers and the built app do; the app takes
+`--terminal` for a text window) runs the same game and shows it in a browser tab instead of a terminal. A small server on 127.0.0.1 (only this computer can reach it, and
 only through the secret link it opens) sends the page the screen and passes keys and clicks back
 (`deepbound/webplay.py`, drawing through `deepbound/webcurses.py`, a stand-in for curses). It needs
 nothing installed, not even windows-curses. Keep its window open while playing; it stops a couple of

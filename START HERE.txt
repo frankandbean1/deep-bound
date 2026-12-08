@@ -20,8 +20,8 @@ ON WINDOWS
      - Click "Install Now" and wait for it to finish.
    Then double-click "Play Deepbound (Windows)" again.
 
-3. The very first time, it downloads one small add-on (you need to be online for this).
-   After that, the game starts. From then on, double-clicking starts the game straight away.
+3. The game opens in a tab in your web browser. It runs on your computer, not on the internet.
+   A small black window opens too: keep it open while you play, because closing it stops the game.
 
 
 ON A MAC
@@ -37,20 +37,21 @@ ON A MAC
    click the yellow "Download Python" button, open the file it downloads, and click
    through the installer. Then double-click "Play Deepbound (Mac)" again.
 
+3. The game opens in a tab in your web browser. It runs on your computer, not on the internet.
+   A small Terminal window opens too: keep it open while you play, because closing it stops the game.
 
-PLAY IN YOUR WEB BROWSER INSTEAD
---------------------------------
-Double-click "Play Deepbound in a browser (Windows)" or "Play Deepbound in a browser (Mac)".
-The game opens in a browser tab (it runs on your computer, not on the internet).
-Keep the small window that also opens: closing it stops the game.
-On Windows this one doesn't even need the add-on download.
+
+PREFER A PLAIN TEXT WINDOW?
+---------------------------
+The folder "More ways to play" has "Play in a text window" for Windows and Mac. It runs the
+same game in a terminal window instead of the browser. (On Windows it downloads one small
+add-on the first time, so be online for that.)
 
 
 PLAYING
 -------
-The game runs in a text window (or the browser tab). Use the keyboard, or the mouse:
-click a menu option to choose it, click the map to walk there, click a monster or person
-to walk up to them. Right-click goes back. Make the window big if the picture looks cramped.
+Use the keyboard, or the mouse: click a menu option to choose it, click the map to walk there,
+click a monster or person to walk up to them. Right-click goes back. A bigger window shows more.
 
   Arrow keys or W A S D ... move (walk into people and things to use them)
   Enter ................... choose     Esc ... go back
