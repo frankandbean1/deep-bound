@@ -223,7 +223,7 @@ class Battle:
     def tech_options(self, c):
         """Techniques c can pick this turn: its own with uses left, Help and Guard beside a partner, Struggle."""
         m = c.mon
-        return [t for t in m.techs if m.has_uses(t)] + (list(SUPPORT) if self.double and self.partners(c) else []) + \
+        return [t for t in m.battle_techs() if m.has_uses(t)] + (list(SUPPORT) if self.double and self.partners(c) else []) + \
             ["struggle"]
 
     def on_field(self, m):
@@ -879,7 +879,7 @@ class Battle:
     # ------------------------------------------------------------------ techniques
     def dc_for(self, m, tech):
         c = self.combatant_of(m) if self.double else None
-        return 8 + m.prof + m.mod(tech.stat) + (2 if c is not None and c.has("helped") else 0)
+        return 8 + m.prof + m.tmod(tech) + (2 if c is not None and c.has("helped") else 0)
 
     def use_tech(self, user, target, tech):
         m = user.mon
@@ -938,10 +938,10 @@ class Battle:
             else:
                 self.do_save_tech(user, target, tech)
         elif k == "heal":
-            amt = roll_dice(tech.dice, m.tier) + m.mod(tech.stat)
+            amt = roll_dice(tech.dice, m.tier) + m.tmod(tech)
             self.heal(self.recipient(user, target), amt, "is healed")
         elif k == "temphp":
-            amt = roll_dice(tech.dice, m.tier) + m.mod(tech.stat)
+            amt = roll_dice(tech.dice, m.tier) + m.tmod(tech)
             who = self.recipient(user, target)
             who.temp_hp = max(who.temp_hp, amt)
             self.msg("%s gains {cyan}%d temporary HP{/}." % (who.name, amt))
@@ -1001,7 +1001,7 @@ class Battle:
 
     def attack_bonus(self, user, tech):
         m = user.mon
-        b = m.prof + m.mod(tech.stat) + m.hit_bonus + user.hoard + user.boost.get("hit", 0)
+        b = m.prof + m.tmod(tech) + m.hit_bonus + user.hoard + user.boost.get("hit", 0)
         return b + AB.of(m).attack_bonus(self, user, tech)
 
     def _side_party(self, c):
@@ -1112,7 +1112,7 @@ class Battle:
     def damage_parts(self, user, target, tech, dice, dtype, crit):
         m = user.mon
         tier = m.tier
-        base = roll_dice(dice, tier, crit) + m.mod(tech.stat) + m.trait_sum("dmg")
+        base = roll_dice(dice, tier, crit) + m.tmod(tech) + m.trait_sum("dmg")
         if tech.stat == "STR":
             base += AB.of(m).strength_damage(self, user, dice, crit)
             if user.has("raging"):
@@ -1572,7 +1572,7 @@ class Battle:
         """Pick a technique id for 'me' against 'foe'."""
         m = me.mon
         best, best_s = None, -1e9
-        options = [t for t in m.techs if m.has_uses(t)] + ["struggle"]
+        options = [t for t in m.battle_techs() if m.has_uses(t)] + ["struggle"]
         for tid in options:
             t = TQ.get(tid)
             if me.has("goaded") and not t.damaging:
@@ -1621,7 +1621,7 @@ class Battle:
             if "chromatic" in t.flags:
                 dtype = self.best_dtype(foe, ["acid", "cold", "fire", "lightning", "poison", "thunder"])
             if t.kind == "attack":
-                avg += (m.mod(t.stat)) * t.hits
+                avg += m.tmod(t) * t.hits
                 if t.extra:
                     avg += avg_dice(t.extra[0], m.tier) * t.hits
                 need = foe.ac() - self.attack_bonus(me, t)

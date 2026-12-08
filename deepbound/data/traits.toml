@@ -592,3 +592,37 @@ desc = "Every chest yields one extra item."
 [field_skills.warden]
 name = "Warden"
 desc = "Weaker wild monsters keep their distance, as if you'd drawn Ward Chalk."
+
+# ---------------------------------------------------------------- personalities
+# Every monster has one, fixed for life. It sets one extra way its bond with you grows (the rule is
+# in game.py, by id) and the bond technique it unlocks at Loyal: a fifth technique, using whichever
+# of its abilities is best.
+[personalities.brave]
+name = "Brave"
+desc = "Grows closer each time it lands a knockout."
+tech = "valiant_strike"
+
+[personalities.gentle]
+name = "Gentle"
+desc = "Grows closer when you tend it with healing items between fights."
+tech = "kindly_light"
+
+[personalities.proud]
+name = "Proud"
+desc = "Grows much closer after beating a guardian or a rival binder."
+tech = "regal_roar"
+
+[personalities.playful]
+name = "Playful"
+desc = "Loves exploring: twice the bond from each new floor."
+tech = "dazzling_trick"
+
+[personalities.curious]
+name = "Curious"
+desc = "Grows closer each time you bind a species new to your bestiary."
+tech = "insight_strike"
+
+[personalities.steadfast]
+name = "Steadfast"
+desc = "Grows closer each time it comes through a won battle badly hurt."
+tech = "unyielding_stand"

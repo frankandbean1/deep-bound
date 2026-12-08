@@ -4,7 +4,7 @@ from ..art import portrait
 from ..conditions import cond_label
 from ..core import ABILS, DTYPE_COLOR, MAX_FLOOR, MAX_LEVEL, PARTY_MAX, RARITY_COLOR, fmt_mod, xp_to_next
 from ..monster import BOND_LEVELS, GRADE_COLOR
-from ..traits import FIELD_SKILLS, TRAITS, ability_desc, ability_name
+from ..traits import FIELD_SKILLS, PERSONALITIES, TRAITS, ability_desc, ability_name
 from .text import HELP_TEXT
 
 
@@ -319,6 +319,11 @@ class ScreensMixin:
                     lines.append("Bond: {magenta}%s{/}  %s" % (m.bond_name, prog))
                     for i in range(1, lv + 1):
                         lines.append("  {gray}%s: %s{/}" % (BOND_LEVELS[i][1], BOND_LEVELS[i][2]))
+                    pers = PERSONALITIES[m.personality]
+                    bt = TQ.get(pers["tech"])
+                    lines.append("Personality: {cyan}%s{/} - %s" % (pers["name"], pers["desc"]))
+                    lines.append("  {gray}Bond technique at Loyal: %s%s{/}" % (
+                        bt.name, " (unlocked)" if m.bond_tech else ""))
                 if m.legres:
                     lines.append("{magenta}Legendary Resistance (%d/battle){/}" % m.legres)
                 if m.heart:
@@ -327,9 +332,13 @@ class ScreensMixin:
                 if evo and not foe:
                     to = SP.get(evo["to"])["name"] if p.dex(evo["to"])["seen"] else "???"
                     how = ("at level %d" % evo["level"]) if evo.get("level") else ("with a %s" % IT.name(evo["item"]))
+                    if evo.get("bond"):
+                        how += " once its bond is %s" % BOND_LEVELS[evo["bond"]][1]
                     lines.append("Ascends into {yellow}%s{/} %s." % (to, how))
+                    if m.evo_waits_on_bond():
+                        lines.append("  {magenta}It is ready in body, but not yet in heart.{/}")
             elif page == 1:
-                for t in m.techs:
+                for t in m.battle_techs() if not foe else m.techs:
                     tq = TQ.get(t)
                     lines.append("{cyan}%s{/}" % tq.name)
                     lines.append("  " + self.tech_line(m, t))
@@ -424,7 +433,8 @@ class ScreensMixin:
             e = s["evo"]
             lines.append("Ascends into %s %s." % (
                 SP.get(e["to"])["name"] if self.game.player.dex(e["to"])["seen"] else "???",
-                "at level %d" % e["level"] if e.get("level") else "with a %s" % IT.name(e["item"])))
+                ("at level %d" % e["level"] + (" with a %s bond" % BOND_LEVELS[e["bond"]][1] if e.get("bond") else ""))
+                if e.get("level") else "with a %s" % IT.name(e["item"])))
         if s["prevo"]:
             lines.append("Ascended from %s." % SP.get(s["prevo"])["name"])
         if s["legres"]:

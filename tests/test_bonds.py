@@ -61,8 +61,8 @@ def test_loyal_stays_standing_once_then_periapt(battle_for):
 def test_battles_and_floors_build_bonds(game):
     from deepbound.battle import Battle
     p = game.player
-    lead, bench = plain("emberkit", 12), plain("mossling", 12)
-    p.party = [lead, bench]
+    lead, bench = with_personality("gentle", "emberkit", 12), with_personality("gentle", "mossling", 12)
+    p.party = [lead, bench]                         # (gentle: no extra bond from floors or fights)
     game.start_run(2)
     after_floor = lead.bond
     assert after_floor == 1 and bench.bond == 1
@@ -84,3 +84,113 @@ def test_level_up_is_announced(game):
     game.ui.lines.clear()
     game.bond_gain(m, 1)
     assert "Familiar" in game.ui.text()
+
+
+# ---------------------------------------------------------------- personalities and bond rewards
+def with_personality(pers, sid="shellback", level=10):
+    for _ in range(500):
+        m = plain(sid, level)
+        if m.personality == pers:
+            return m
+    raise AssertionError("no %s monster in 500 tries" % pers)
+
+
+def test_personality_is_fixed_and_varied(game):
+    from deepbound.traits import PERSONALITIES
+    from deepbound import techniques as TQ
+    ms = [plain() for _ in range(120)]
+    assert {m.personality for m in ms} == set(PERSONALITIES)
+    m = ms[0]
+    game.player.party = [m]
+    game.save()
+    g2 = Game(game.ui)
+    g2.load()
+    assert g2.player.party[0].personality == m.personality
+    for d in PERSONALITIES.values():
+        assert "best_stat" in TQ.get(d["tech"]).flags
+
+
+def test_bond_technique_at_loyal(battle_for):
+    from deepbound import techniques as TQ
+    m = plain()
+    assert m.bond_tech is None and m.battle_techs() == m.techs
+    m.bond = 80
+    bt = m.bond_tech
+    assert bt and m.battle_techs() == m.techs + [bt] and len(m.techs) <= 4
+    assert m.has_uses(bt)
+    t = TQ.get(bt)
+    assert m.tmod(t) == max(m.mod(a) for a in ("STR", "DEX", "CON", "INT", "WIS", "CHA"))
+    b = battle_for([m], plain("gloop"))
+    assert bt in b.tech_options(b.ally)
+    m.restore_uses()
+    assert m.uses[bt] == m.max_uses(bt)
+
+
+def test_some_ascensions_wait_for_trust(game):
+    m = plain("emberkit", 14)
+    assert m.evo_ready() is None and m.evo_waits_on_bond() == 2
+    m.bond = 40
+    assert m.evo_ready() == "pyrevixen" and m.evo_waits_on_bond() == 0
+    ev = plain("ratling", 12)
+    assert ev.evo_ready() == "ratlord"              # most ascensions need no bond
+
+
+def test_bad_evo_entries_are_rejected():
+    import pytest
+    from deepbound import species as SP
+    from deepbound.datafiles import DataError
+    d = dict(SP.load("species.toml")["ratling"])
+    d["evo"] = {"to": "ratlord", "item": "sun_shard", "bond": 2}
+    with pytest.raises(DataError, match="bond only with level"):
+        SP._add("bad_rat", d)
+    assert "bad_rat" not in SP.SPECIES
+
+
+def test_personalities_earn_bond_their_own_way(game, battle_for):
+    from deepbound.battle import Battle
+    from deepbound.monster import generate
+    p = game.player
+    # Playful: twice the bond from a new floor
+    a, b = with_personality("playful"), with_personality("brave")
+    p.party = [a, b]
+    game.start_run(2)
+    a.bond = b.bond = 0
+    game.go_to_floor(3)
+    assert a.bond == 2 * b.bond > 0
+    # Brave: a knockout earns more; Proud: a rival win earns more
+    brave, proud = with_personality("brave"), with_personality("proud")
+    for m in (brave, proud):
+        m.bond = 0
+    p.party = [brave, proud]
+    btl = battle_for([brave, proud], generate("ratling", 1))
+    brave.kills += 1
+    assert game.personality_bond(brave, btl, "win", brave.kills - 1) == 1
+    rival = Battle(game, [generate("ratling", 1)], kind="trainer", trainer=dict(name="R", reward=1))
+    assert game.personality_bond(proud, rival, "win", proud.kills) == 2
+    assert game.personality_bond(proud, btl, "win", proud.kills) == 0
+    # Steadfast: through a won fight badly hurt
+    st = with_personality("steadfast")
+    st.hp = max(1, st.max_hp // 5)
+    assert game.personality_bond(st, btl, "win", st.kills) == 1
+    # Gentle: tended with a healing item between fights
+    g = with_personality("gentle")
+    p.party = [g]
+    g.hp, g.bond = 1, 0
+    p.add_item("healing_draught")
+    game.use_field_item("healing_draught", g)
+    assert g.bond > 0
+    # Curious: you bind a new species
+    c = with_personality("curious")
+    c.bond = 0
+    p.party = [c]
+    new = generate("gloop", 3)
+    p.dex("gloop")["bound"] = False
+    game.on_bind(new)
+    assert c.bond > 0
+
+
+def test_personalities_follow_the_seed():
+    RNG.seed(99)
+    a = [plain().personality for _ in range(12)]
+    RNG.seed(99)
+    assert [plain().personality for _ in range(12)] == a

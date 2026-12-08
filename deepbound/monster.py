@@ -1,11 +1,12 @@
 """Individual monsters: stats, variance, growth, ascension."""
 import itertools
+import zlib
 
 from .core import (RNG, ABILS, mod, prof_for, tier_for, xp_to_next, MAX_LEVEL, RARITY_WILL, roll,
                    weighted_choice, chance)
 from . import species as SP
 from . import techniques as TQ
-from .traits import TRAITS
+from .traits import TRAITS, PERSONALITIES, PERSONALITY_ORDER
 from . import abilities as AB
 from . import items as IT
 
@@ -115,6 +116,44 @@ class Monster:
             if self.bond >= need:
                 lv = i
         return lv
+
+    LOYAL = 3
+
+    @property
+    def personality(self):
+        """Fixed for life, and drawn from the monster's id, so it never costs a dice roll. Only the id's
+        last four digits count: they come from the seeded dice (the rest is a per-session counter), so a
+        seeded game always deals the same personalities."""
+        try:
+            n = int(self.uid[-4:], 16)
+        except ValueError:
+            n = zlib.crc32(self.uid.encode())
+        return PERSONALITY_ORDER[n % len(PERSONALITY_ORDER)]
+
+    @property
+    def bond_tech(self):
+        """Its personality's bond technique, once its bond is Loyal; otherwise None."""
+        if self.bond_level < self.LOYAL:
+            return None
+        return PERSONALITIES[self.personality]["tech"]
+
+    def battle_techs(self):
+        """The techniques it can use in battle: its four, plus its bond technique."""
+        bt = self.bond_tech
+        if not bt or bt in self.techs:
+            return list(self.techs)
+        if bt not in self.uses:
+            self.uses[bt] = self.max_uses(bt)
+        return list(self.techs) + [bt]
+
+    def tech_stat(self, t):
+        if "best_stat" in t.flags:
+            return max(ABILS, key=lambda a: (self.mod(a), -ABILS.index(a)))
+        return t.stat
+
+    def tmod(self, t):
+        """The ability modifier that powers technique t for this monster."""
+        return self.mod(self.tech_stat(t))
 
     @property
     def bond_name(self):
@@ -277,10 +316,13 @@ class Monster:
 
     def restore(self):
         self.hp = self.max_hp
-        self.uses = {t: self.max_uses(t) for t in self.techs}
+        self.restore_uses()
 
     def restore_uses(self):
         self.uses = {t: self.max_uses(t) for t in self.techs}
+        bt = self.bond_tech
+        if bt:
+            self.uses[bt] = self.max_uses(bt)
 
     def has_uses(self, tid):
         t = TQ.get(tid)
@@ -345,9 +387,8 @@ class Monster:
                 else:
                     self.pending_learn.append(t)
                     ev.append(("can_learn", t))
-        evo = self.sp["evo"]
-        if evo and evo.get("level") and self.level >= evo["level"]:
-            ev.append(("can_evolve", evo["to"]))
+        if self.evo_ready():
+            ev.append(("can_evolve", self.sp["evo"]["to"]))
         return ev
 
     def apply_asi(self, a, b=None):
@@ -377,9 +418,16 @@ class Monster:
 
     def evo_ready(self):
         evo = self.sp["evo"]
-        if evo and evo.get("level") and self.level >= evo["level"]:
+        if evo and evo.get("level") and self.level >= evo["level"] and self.bond_level >= evo.get("bond", 0):
             return evo["to"]
         return None
+
+    def evo_waits_on_bond(self):
+        """The bond level its ascension still needs (it is old enough, but not close enough), or 0."""
+        evo = self.sp["evo"]
+        if evo and evo.get("level") and self.level >= evo["level"] and self.bond_level < evo.get("bond", 0):
+            return evo["bond"]
+        return 0
 
     def evolve(self, to):
         old = self.sp

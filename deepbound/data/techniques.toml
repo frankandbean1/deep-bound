@@ -1468,6 +1468,77 @@ prio = 2
 desc = "Steps sideways in time: Hasted and Blurred for 3 turns. Acts first."
 
 # A move used when nothing else can be
+# Bond techniques: a monster unlocks its personality's one at Loyal bond, as a fifth technique.
+# best_stat: they use whichever of the monster's abilities is highest.
+[valiant_strike]
+name = "Valiant Strike"
+kind = "attack"
+stat = "STR"
+dice = "2d10"
+dtype = "force"
+uses = 2
+flags = ["best_stat", "adv_vs_armor"]
+desc = "A fearless blow, struck for you. Advantage against well-armored foes."
+
+[kindly_light]
+name = "Kindly Light"
+kind = "heal"
+stat = "WIS"
+dice = "2d8"
+uses = 2
+flags = ["best_stat"]
+melee = false
+desc = "A warm glow that mends wounds. In a double battle it can mend its partner."
+
+[regal_roar]
+name = "Regal Roar"
+kind = "save"
+stat = "CHA"
+save = "WIS"
+dice = "1d8"
+dtype = "psychic"
+half = true
+cond = "frightened"
+uses = 1
+flags = ["best_stat", "area"]
+melee = false
+desc = "A roar that demands respect: psychic damage and fear."
+
+[dazzling_trick]
+name = "Dazzling Trick"
+kind = "save"
+stat = "CHA"
+save = "WIS"
+dice = "2d6"
+dtype = "psychic"
+cond = "confused"
+uses = 2
+flags = ["best_stat"]
+melee = false
+desc = "A bewildering flourish that leaves the foe confused."
+
+[insight_strike]
+name = "Insight Strike"
+kind = "attack"
+stat = "INT"
+dice = "2d8"
+dtype = "psychic"
+cond = "outlined"
+uses = 2
+flags = ["best_stat"]
+melee = false
+desc = "It sees exactly where to hit, and shows everyone else: the foe is Outlined."
+
+[unyielding_stand]
+name = "Unyielding Stand"
+kind = "temphp"
+stat = "CON"
+dice = "3d8"
+uses = 1
+flags = ["best_stat"]
+melee = false
+desc = "It plants itself and will not be moved: a large store of temporary HP."
+
 # Help and Guard: every monster can use these in a double battle while its partner stands.
 # No species learns them; the battle offers them.
 [help]

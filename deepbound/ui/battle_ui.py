@@ -368,7 +368,7 @@ class BattleMixin:
 
     def fight_menu(self, b):
         m = b.ally.mon
-        techs = list(m.techs) + (list(SUPPORT) if b.double and b.partner(b.ally) else []) + ["struggle"]
+        techs = m.battle_techs() + (list(SUPPORT) if b.double and b.partner(b.ally) else []) + ["struggle"]
         goaded = b.ally.has("goaded")
         labels = []
         for t in techs:

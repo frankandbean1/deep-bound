@@ -40,6 +40,10 @@ def _add(sid, d):
         raise DataError("%s: unknown creature type %r" % (where, d["ctype"]))
     if len(d["scores"]) != 6:
         raise DataError("%s: scores needs 6 numbers (STR DEX CON INT WIS CHA)" % where)
+    evo = d.get("evo")
+    if evo is not None and (set(evo) - {"to", "level", "item", "bond"} or "to" not in evo
+                            or ("bond" in evo and "level" not in evo)):
+        raise DataError("%s: evo needs to, and level or item (bond only with level)" % where)
     floors = d.get("floors")
     if floors is not None and (len(floors) != 2 or floors[0] > floors[1]):
         raise DataError("%s: floors should be [min, max]" % where)

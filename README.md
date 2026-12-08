@@ -150,6 +150,15 @@ deepens its bond with you. Bonds climb from Wary to Familiar (+1 to saves, more 
 Soulbound (+1 AC and to hit). Monsters bound with a Heart Vessel start out Familiar. Check a
 bond on the monster's sheet.
 
+Every monster also has a personality, which adds one way its bond grows: Brave (landing a
+knockout), Gentle (being tended with healing items between fights), Proud (beating a guardian
+or a rival), Playful (twice the bond from each new floor), Curious (binding a new species) or
+Steadfast (coming through a won battle badly hurt). At Loyal it unlocks its personality's bond
+technique, a fifth technique that uses its best ability: Valiant Strike, Kindly Light, Regal
+Roar, Dazzling Trick, Insight Strike or Unyielding Stand. Some ascensions also wait for trust:
+the three starters, Mournwisp and Thornhart ascend only at Trusting, and the two young dragons
+only at Loyal.
+
 **Death.** If your whole party faints, you lose the party, your items and the gold you were
 carrying. The Menagerie vault, your stash and banked gold stay safe, and the Guild can
 recover lost monsters for a fee. Waystones on floors 5, 10, 15 and 20 let later runs start

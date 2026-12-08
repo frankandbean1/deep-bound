@@ -220,7 +220,7 @@ class Game:
         if depth > 1:
             for m in p.party:
                 if m.hp > 0:
-                    self.bond_gain(m, self.BOND_PER_FLOOR)
+                    self.bond_gain(m, self.BOND_PER_FLOOR * (2 if m.personality == "playful" else 1))
         name, color = SP.biome_for(depth)
         from .layouts import LAYOUTS, CONDITIONS
         self.ui.log("{%s}Floor %d - %s{/} {gray}(%s){/}" % (color, depth, name, LAYOUTS[self.floor.layout][0]))
@@ -659,6 +659,7 @@ class Game:
             return "lose"
         if e is not None and e.data.get("called") and b.foe.legres:
             b.foe.legres -= 1
+        kills0 = {m.uid: m.kills for m in p.party}
         self.ui.battle_start(b)
         res = b.run()
         self.ui.battle_end(b)
@@ -695,12 +696,25 @@ class Game:
             return res
         for m in p.party:
             if m.uid in b.participants:
-                self.bond_gain(m, 2 if res in ("win", "bound") and m.hp > 0 else 1)
+                n = 2 if res in ("win", "bound") and m.hp > 0 else 1
+                self.bond_gain(m, n + self.personality_bond(m, b, res, kills0.get(m.uid, m.kills)))
         self.growth_all()
         self.check_talents()
         return res
 
     BOND_PER_FLOOR = 1
+
+    def personality_bond(self, m, b, res, kills_before):
+        """Extra bond a monster's personality earns it from a battle it fought in."""
+        won = res in ("win", "bound")
+        pers = m.personality
+        if pers == "brave" and m.kills > kills_before:
+            return 1
+        if pers == "proud" and res == "win" and b.kind in ("trainer", "boss"):
+            return 2
+        if pers == "steadfast" and won and 0 < m.hp * 4 < m.max_hp:
+            return 1
+        return 0
 
     def bond_gain(self, m, n):
         """Add bond points; announce a new bond level."""
@@ -709,7 +723,17 @@ class Game:
         m.bond += n * (1 + self.player.perk("bond_pct") / 100.0)
         if m.bond_level > before:
             need, name, perk = BOND_LEVELS[m.bond_level]
-            self.ui.dialog("Bond", "{magenta}Your bond with %s deepens: %s!{/}\n\n%s" % (m.name, name, perk))
+            extra = ""
+            if before < m.LOYAL <= m.bond_level and m.bond_tech:
+                t = TQ.get(m.bond_tech)
+                m.uses[t.id] = m.max_uses(t.id)
+                extra += "\n\n{cyan}%s unlocks its bond technique: %s!{/} %s {gray}(A fifth technique, " \
+                         "using its best ability.){/}" % (m.name, t.name, t.desc)
+            to = m.sp["evo"] and m.sp["evo"].get("to")
+            if to and m.sp["evo"].get("bond", 99) <= m.bond_level and before < m.sp["evo"]["bond"]:
+                extra += "\n\n{yellow}%s trusts you enough to ascend%s.{/}" % (
+                    m.name, "" if m.level >= m.sp["evo"]["level"] else " when it reaches level %d" % m.sp["evo"]["level"])
+            self.ui.dialog("Bond", "{magenta}Your bond with %s deepens: %s!{/}\n\n%s%s" % (m.name, name, perk, extra))
 
     def equip(self, m, iid):
         """Give m a piece of gear from the pack; whatever it held goes back in the pack."""
@@ -785,6 +809,9 @@ class Game:
             self.ui.log("%s joins your party!" % m.label())
         if first:
             self.ui.log("{cyan}New bestiary entry: %s!{/}" % m.sp["name"])
+            for x in p.party:
+                if x is not m and x.hp > 0 and x.personality == "curious":
+                    self.bond_gain(x, 1)
         if p.rank() > old_rank:
             self.ui.dialog("Binder Rank Up!", "Your Binder Rank rose to {yellow}%d (%s){/}!\n"
                            "Your binding DC is now higher." % (p.rank(), p.rank_title()))
@@ -861,6 +888,8 @@ class Game:
             before = m.hp
             m.hp = min(m.max_hp, m.hp + amt)
             log("%s recovers {green}%d HP{/}." % (m.label(), m.hp - before))
+            if combatant is None and m.hp > before and m.personality == "gentle" and m in self.player.party:
+                self.bond_gain(m, 1)
         elif k == "revive":
             if m.hp > 0:
                 log("%s isn't fainted." % m.label())

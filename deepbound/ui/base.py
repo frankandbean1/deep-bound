@@ -388,8 +388,8 @@ class BaseUI:
         tier = m.tier
         parts = []
         if t.kind == "attack":
-            hit = m.prof + m.mod(t.stat) + m.hit_bonus
-            dmg = dice_text(t.dice, tier, m.mod(t.stat) + m.trait_sum("dmg"))
+            hit = m.prof + m.tmod(t) + m.hit_bonus
+            dmg = dice_text(t.dice, tier, m.tmod(t) + m.trait_sum("dmg"))
             if "chromatic" in t.flags:
                 dt = "best type"
             else:
@@ -401,16 +401,16 @@ class BaseUI:
         elif t.kind == "auto":
             parts.append("%dx %s {magenta}force{/}, never misses" % (t.hits, dice_text(t.dice, tier)))
         elif t.kind == "save":
-            dc = 8 + m.prof + m.mod(t.stat)
+            dc = 8 + m.prof + m.tmod(t)
             s = "DC %d %s save" % (dc, t.save)
             if t.dice:
                 dd = "1d8/1d12" if "death_knell" in t.flags else dice_text(t.dice, tier)
                 s += ", %s {%s}%s{/}%s" % (dd, DTYPE_COLOR.get(t.dtype, "white"), t.dtype, " (half)" if t.half else "")
             parts.append(s)
         elif t.kind == "heal":
-            parts.append("heals %s" % dice_text(t.dice, tier, m.mod(t.stat)))
+            parts.append("heals %s" % dice_text(t.dice, tier, m.tmod(t)))
         elif t.kind == "temphp":
-            parts.append("+%s temp HP" % dice_text(t.dice, tier, m.mod(t.stat)))
+            parts.append("+%s temp HP" % dice_text(t.dice, tier, m.tmod(t)))
         elif t.kind in ("buff", "curse"):
             parts.append("%s %s" % ("self:" if t.kind == "buff" else "foe:", cond_label(t.cond)))
         if t.cond and t.kind in ("attack", "save"):

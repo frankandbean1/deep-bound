@@ -5,7 +5,8 @@
 #           ascension (evolution) and for guardians
 # learnset  "level:tech,tech level:tech"
 # gcolor    colour when Gleaming
-# evo       { to = "species", level = N } or { to = "species", item = "catalyst" }
+# evo       { to = "species", level = N } or { to = "species", item = "catalyst" }; a level ascension
+#           may add bond = N: it also needs that bond level (2 Trusting, 3 Loyal)
 # Optional, with defaults: saves res vul imm cimm wild = [], evo field = none, art = "quad",
 # stage = 1, legres = 0, boss = false, hard = 0, desc = "".
 # Abilities and field skills are listed in traits.toml; their behaviour is in abilities.py.
@@ -69,7 +70,7 @@ hidden = "regeneration"
 saves = ["CON", "WIS"]
 res = ["poison", "thunder"]
 vul = ["fire"]
-evo = { to = "mossgrove", level = 14 }
+evo = { to = "mossgrove", level = 14, bond = 2 }
 field = "healer"
 art = "sprout"
 wild = ["bless", "thorn_whip"]
@@ -415,7 +416,7 @@ hidden = "opportunist"
 saves = ["DEX"]
 res = ["fire"]
 vul = ["cold"]
-evo = { to = "pyrevixen", level = 14 }
+evo = { to = "pyrevixen", level = 14, bond = 2 }
 field = "light"
 art = "fox"
 wild = ["ignite", "haste"]
@@ -544,7 +545,7 @@ saves = ["CON", "STR"]
 vul = ["thunder"]
 imm = ["poison"]
 cimm = ["poisoned", "petrified"]
-evo = { to = "boulderkin", level = 12 }
+evo = { to = "boulderkin", level = 12, bond = 2 }
 art = "rock"
 wild = ["harden"]
 desc = "A living pebble with a stubborn little face. It grows by eating gravel."
@@ -949,7 +950,7 @@ res = ["acid", "cold", "fire", "lightning", "thunder"]
 vul = ["radiant"]
 imm = ["necrotic", "poison"]
 cimm = ["poisoned", "charmed", "frightened", "prone", "restrained"]
-evo = { to = "keening_shade", level = 15 }
+evo = { to = "keening_shade", level = 15, bond = 2 }
 art = "ghost"
 desc = "The lingering grief of a drowned mourner. It weeps cold tears that never land."
 
@@ -1469,7 +1470,7 @@ abilities = ["menacing", "brute"]
 hidden = "magic_resistance"
 saves = ["DEX", "CON", "CHA"]
 imm = ["fire"]
-evo = { to = "elder_emberwyrm", level = 18 }
+evo = { to = "elder_emberwyrm", level = 18, bond = 3 }
 art = "dragon"
 hard = 1
 desc = "A young red dragon, arrogant and sulky. It will be enormous one day, and it knows it."
@@ -1574,7 +1575,7 @@ learnset = "1:gore,entangle 6:pounce 10:thorn_volley 14:cure_wounds"
 abilities = ["charge", "stalwart"]
 hidden = "verdant_mend"
 saves = ["STR", "WIS"]
-evo = { to = "elderhart", level = 17 }
+evo = { to = "elderhart", level = 17, bond = 2 }
 art = "deer"
 desc = "A stag with antlers of living briar. It charges anything that threatens the grove."
 
@@ -2133,7 +2134,7 @@ abilities = ["dragons_hoard", "lucky"]
 hidden = "sticky_fingers"
 saves = ["DEX", "CHA"]
 res = ["fire"]
-evo = { to = "hoardwyrm", level = 15 }
+evo = { to = "hoardwyrm", level = 15, bond = 3 }
 field = "scavenger"
 art = "dragon"
 hard = 1

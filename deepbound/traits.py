@@ -34,3 +34,9 @@ def trait_name(tid):
 
 
 FIELD_SKILLS = {k: (d["name"], d["desc"]) for k, d in _DATA["field_skills"].items()}
+
+# Personalities: how a monster's bond grows, and its bond technique at Loyal.
+for _id, _d in _DATA["personalities"].items():
+    check("traits.toml", "personalities.%s" % _id, _d, ("name", "desc", "tech"), (), dict(name=str, desc=str, tech=str))
+PERSONALITIES = dict(_DATA["personalities"])
+PERSONALITY_ORDER = sorted(PERSONALITIES)

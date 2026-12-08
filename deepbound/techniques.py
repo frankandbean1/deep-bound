@@ -51,6 +51,7 @@ FLAGS = {
     "area": "hits every foe in a double battle, for 75% each",
     "autohit_if_blur": "never misses while the user is Blurred",
     "avarice": "more dice the more Dragon's Hoard the user has",
+    "best_stat": "uses whichever of the user's abilities is highest (bond techniques)",
     "chromatic": "deals whichever element the foe is weakest to",
     "construct_disadv": "Constructs and Elementals save with disadvantage",
     "corrode": "lowers the target's AC",
