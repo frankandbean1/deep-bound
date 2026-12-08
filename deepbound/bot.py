@@ -58,7 +58,7 @@ class BotUI:
     def choose_talent(self, opts):
         return RNG.choice(opts)
 
-    def victory(self, first):
+    def victory(self, first, guardian=""):
         self.out("VICTORY")
 
     # battle

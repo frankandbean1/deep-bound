@@ -823,7 +823,7 @@ class Game:
             first = not p.flags.get("victory")
             p.flags["victory"] = True
             p.victories += 1
-            self.ui.victory(first)
+            self.ui.victory(first, SP.get(boss.sid)["name"])
 
     def on_bind(self, m, e=None):
         p = self.player

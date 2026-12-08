@@ -30,3 +30,19 @@ def test_every_kind_of_battle_draws(game):
                 assert "%s  Lv %d" % (re.sub(r"\{/?[a-z]*\}", "", m.label()), m.level) in screen, (kind, double)
             foes[0].hp = 0                      # a fainted team member shows as x
             ui.draw_battle(b)
+
+
+def test_the_victory_screen_names_the_guardian_beaten(game):
+    from deepbound import species as SP
+    from deepbound.dungeon import make_guardian
+    ui = headless()
+    ui.game = game
+    game.ui = game.controller = ui
+    shown = []
+    ui.dialog = lambda title, text, *a, **k: shown.append((title, text))
+    game.start_run(1)
+    game.go_to_floor(25)
+    for sid in SP.BOSSES[25]:
+        shown.clear()
+        game.boss_down(make_guardian(sid, 25), bound=False)
+        assert shown[-1][0] == "VICTORY" and SP.get(sid)["name"] in shown[-1][1]

@@ -517,15 +517,15 @@ class ScreensMixin:
     def help_screen(self):
         self.dialog("How to play", HELP_TEXT)
 
-    def victory(self, first):
+    def victory(self, first, guardian="The Maw of the Deep"):
         p = self.game.player
         self.dialog("VICTORY", (
-            "{yellow}The Maw of the Deep is still.{/}\n\n"
+            "{yellow}%s is still.{/}\n\n"
             "For the first time in an age, nothing stirs at the bottom of the Undervault. Word travels up the well "
             "faster than you do: when you climb into Lanternfall, every lantern in town is lit.\n\n"
             "You have conquered the Undervault, Binder %s.\n\n"
             "But the stairs keep going down. Into the Endless Below, where every monster is at its peak, and "
             "legends walk more often than they should...\n\n"
             "{gray}(You can keep descending, and keep filling your bestiary: %d/%d bound.){/}" % (
-                p.name, p.bound_species(), len(SP.SPECIES))) if first else
-            "{yellow}The Maw falls again.{/} Lanternfall cheers, a little more tiredly this time.")
+                guardian, p.name, p.bound_species(), len(SP.SPECIES))) if first else
+            "{yellow}%s falls again.{/} Lanternfall cheers, a little more tiredly this time." % guardian)
