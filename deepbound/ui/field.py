@@ -1,6 +1,7 @@
 """The map view: town and dungeon drawing, the sidebar, the main loop, auto-move and look mode."""
 import curses
 
+from .. import tips as TP
 from .. import replay as RP
 from .. import dungeon as DG, items as IT, species as SP, town as TOWN
 from ..core import RARITY_COLOR
@@ -255,6 +256,10 @@ class FieldMixin:
                 return
             self.redraw_bg()
             self.scr.refresh()
+            tip = TP.field_tip(g)
+            if tip:
+                self.show_tip(tip, name=TP.hurt_name(g))
+                continue
             k = self.key()
             if k in MOVES:
                 dx, dy = MOVES[k]

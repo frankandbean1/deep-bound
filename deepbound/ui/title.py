@@ -147,6 +147,15 @@ class TitleMixin:
 
     def new_game_flow(self):
         g = self.game
+        first = self.choose("Have you played Deepbound before?",
+                            ["No, it's my first time", "Yes, I know how it works"], cancel=False,
+                            desc=lambda i: ("Short tips will guide you through your first trip down: what to "
+                                            "press, and when. Battles also show plain results instead of every "
+                                            "dice roll. You can change both in Options (press O)."
+                                            if i == 0 else "No tips. You can turn them on in Options (press O).")
+                            ) == 0
+        if first and not self.settings["compact"]:
+            self.toggle("compact")
         name = self.ask_text("What is your name, binder?", "") or "Wren"
         path, background = self.choose_origin(name)
         diff = self.choose_difficulty()
@@ -166,6 +175,7 @@ class TitleMixin:
                 break
         m = g.new_game(name, sid, previews[sid], path=path, background=background)
         g.player.flags["difficulty"] = diff
+        g.player.flags["tips"] = first
         self.bg_fn = None
         self.dialog("Old Pell", "A fine %s! It's yours. Name it, if you like." % m.name)
         n = self.ask_text("Name your %s (Enter to skip)" % m.sp["name"], "")

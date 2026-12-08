@@ -1,4 +1,5 @@
 """The battle screen and battle menus."""
+from .. import tips as TP
 from .. import items as IT, species as SP, techniques as TQ
 from ..art import portrait
 from ..battlelog import render as render_log
@@ -26,6 +27,8 @@ class BattleMixin:
         self.put(self.size()[0] - 1, 2, " [any key] ", self.A("gray"))
         self.scr.refresh()
         self.key()
+        if b.result == "bound" and TP.due(b.player, "bound"):
+            self.show_tip("bound")
         self.battle = None
         for l in b.log:
             if "gains" in l and "XP" in l or "grew to level" in l or "learned" in l:
@@ -210,6 +213,10 @@ class BattleMixin:
 
     def choose_action(self, b):
         p = b.player
+        tip = TP.battle_tip(b)
+        if tip:
+            self.draw_battle(b)
+            self.show_tip(tip)
         spent = b.double and b.summoner_used     # one summoner action per round in a double battle
         while True:
             self.draw_battle(b)

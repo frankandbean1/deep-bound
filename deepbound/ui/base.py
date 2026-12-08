@@ -89,14 +89,22 @@ class BaseUI:
             if p is not None:
                 from ..modes import DIFFICULTY, difficulty_id
                 opts.append("Difficulty (this save): %s" % DIFFICULTY[difficulty_id(p)]["name"])
+                opts.append("Tips for new players: %s" % ("ON" if p.flags.get("tips") else "off"))
 
             def desc(j):
                 if j < len(keys):
                     return descs[keys[j]]
+                if j == len(keys) + 1:
+                    return ("Short tips the first time things happen: your first battle, a monster weak enough "
+                            "to bind, the stairs, coming home. Each shows once. Turning them back on shows the "
+                            "ones you haven't seen.")
                 return DIFFICULTY[difficulty_id(p)]["desc"] + "\n\n{gray}Enter to change it.{/}"
             i = self.choose("Options", opts, desc=desc, start=i)
             if i is None:
                 return
+            if i == len(keys) + 1:
+                p.flags["tips"] = not p.flags.get("tips")
+                continue
             if i >= len(keys):
                 p.flags["difficulty"] = self.choose_difficulty(difficulty_id(p))
                 continue
@@ -323,6 +331,11 @@ class BaseUI:
 
     def log(self, text):
         self.msgs.append(text)
+
+    def show_tip(self, tid, **fmt):
+        from .. import tips as TP
+        title, text = TP.take(self.game.player, tid, **fmt)
+        self.dialog("Tip: " + title, text)
 
     def dialog(self, speaker, text):
         H, W = self.size()
