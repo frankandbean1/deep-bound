@@ -32,6 +32,8 @@ class BotUI:
         return RNG.randrange(len(options)) if options else None
 
     def confirm(self, text):
+        if text.startswith("Climb back up"):        # only when it chose to head home, not by wandering past
+            return bool(getattr(self.game, "bot_home", False))
         return RNG.random() < 0.85
 
     def ask_text(self, prompt, default=""):
@@ -218,7 +220,8 @@ def bot_step(game):
             game.use_field_item("revival_feather", m)
     hp = sum(m.hp for m in p.party) / max(1, sum(m.max_hp for m in p.party))
     pots = sum(p.count(i) for i in ("healing_draught", "greater_draught", "superior_draught"))
-    if (p.alive_count() <= 1 or (hp < 0.4 and pots == 0)):
+    game.bot_home = (len(p.party) > 1 and p.alive_count() <= 1) or (hp < 0.4 and pots == 0)
+    if game.bot_home:
         if p.count("recall_scroll"):
             game.use_field_item("recall_scroll")
             return

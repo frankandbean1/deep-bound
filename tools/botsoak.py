@@ -26,14 +26,50 @@ def soak(args):
     from deepbound import bot, summoner as S
     from deepbound import battle as BT
     from deepbound.bot import BotUI
+    from deepbound.game import Game as G
     results = Counter()
-    orig = BT.Battle.run
+    # the details tools/dashboard.py charts
+    floors = {}                 # floor -> [battles, lost, rounds]
+    binds = {}                  # rarity -> [throws, held]
+    ends = {}                   # floor -> [came home, wiped]
+    banked = []                 # gold carried home per run
+    wild = {}                   # wild species -> [battles, lost]
+    orig, orig_bind = BT.Battle.run, BT.Battle.attempt_bind
+    orig_home, orig_wipe = G.return_to_town, G.wipe
 
     def run(self):
         r = orig(self)
         results[("double" if self.double else "single", self.kind, r)] += 1
+        row = floors.setdefault(self.game.floor_no, [0, 0, 0])
+        row[0] += 1
+        row[1] += r == "lose"
+        row[2] += self.round
+        if self.kind == "wild":
+            for m in self.foe_list:
+                w = wild.setdefault(m.sid, [0, 0])
+                w[0] += 1
+                w[1] += r == "lose"
         return r
-    BT.Battle.run = run
+
+    def attempt_bind(self, vessel):
+        rarity, before, had = self.foe.mon.rarity, len(self.bound_all), self.player.count(vessel)
+        orig_bind(self, vessel)
+        if self.player.count(vessel) < had:             # (a vessel was really thrown)
+            row = binds.setdefault(rarity, [0, 0])
+            row[0] += 1
+            row[1] += len(self.bound_all) > before
+
+    def return_to_town(self, how="safe"):
+        if how == "safe" and self.mode == "dungeon":
+            ends.setdefault(self.floor_no, [0, 0])[0] += 1
+            banked.append(self.player.run_gold)
+        return orig_home(self, how)
+
+    def wipe(self):
+        ends.setdefault(self.floor_no, [0, 0])[1] += 1
+        return orig_wipe(self)
+    BT.Battle.run, BT.Battle.attempt_bind = run, attempt_bind
+    G.return_to_town, G.wipe = return_to_town, wipe
     RNG.seed(seed)
     g = Game(BotUI(False))
     g.ui.game = g
@@ -50,7 +86,8 @@ def soak(args):
         crash = traceback.format_exc()
     p = g.player
     return dict(seed=seed, deepest=p.deepest, runs=p.runs, rank=p.rank(), results=results, crash=crash,
-                dailies=p.stats.get("dailies", 0), challenges=p.stats.get("challenge_runs", 0))
+                dailies=p.stats.get("dailies", 0), challenges=p.stats.get("challenge_runs", 0),
+                floors=floors, binds=binds, ends=ends, banked=banked, wild=wild)
 
 
 def seeds(spec):

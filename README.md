@@ -310,6 +310,8 @@ python3 tools/botsoak.py           # auto-play 8 whole games in parallel: crashe
 python3 tools/bosssim.py 200       # win rate of a typical party against each guardian
 python3 tools/packsim.py 200       # what a wild pair costs a typical party, next to a single monster
 python3 -m deepbound --bot         # watch the auto-player
+python3 tools/dashboard.py         # all of the above as one page: reports/balance.html (--quick for a fast look,
+                                   #   --baseline reports/old.json to show the change since an earlier run)
 ```
 
 The seeded battles put every ability on each side of a wild fight, a guardian fight, a rival
