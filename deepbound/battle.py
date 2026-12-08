@@ -220,13 +220,12 @@ class Battle:
             self.run_intro()
         while self.result is None:
             self.round += 1
-            if self.double:
-                self.play_round_double()
-            else:
-                self.play_round()
+            self.play_round()
             if self.result is None and self.round >= 40:
                 if self.kind == "wild":
-                    self.msg("%s loses interest and slinks away." % self.foe.name)
+                    self.msg("%s %s interest and slink%s away." % (
+                        " and ".join(f.name for f in self.foes if f.alive) or self.foe.name,
+                        *(("lose", "") if sum(f.alive for f in self.foes) > 1 else ("loses", "s"))))
                     self.result = "foe_fled"
                 else:
                     self.msg("Both sides are exhausted. %s calls it a draw." % (
@@ -303,48 +302,22 @@ class Battle:
         return 1.0 + 0.15 * max(0, self.round - self.FRENZY_ROUND + 1)
 
     def play_round(self):
-        if self.round == self.FRENZY_ROUND:
-            self.msg("{red}The fight drags on and both sides grow desperate!{/} "
-                     "{gray}(All damage +15% per round from now on.){/}")
-        act = self.game.controller.choose_action(self)
-        foe_tech = self.ai_choose(self.foe, self.ally)
-        ally_tech = None
-        if act[0] == "tech":
-            ally_tech = act[1]
-        else:
-            self.summoner_action(act)
-            if self.result:
-                return
-        if self.kind == "wild" and self.foe.mon.has("skittish") and self.round >= 1 and chance(0.4):
-            if not any(self.foe.has(c) for c in INCAP | {"restrained"}):
-                self.msg("%s bolts for the shadows!" % self.foe.name)
-                self.pause()
-                self.result = "foe_fled"
-                return
-        order = [(self.ally, ally_tech), (self.foe, foe_tech)]
-        order.sort(key=lambda p: self.speed_key(p[0], p[1]), reverse=True)
-        for c, tid in order:
-            if self.result or not c.alive:
-                continue
-            self.take_turn(c, self.other(c), tid)
-            self.check_faints()
-            self.pause()
-            if self.result:
-                return
-        # a monster switched in by a faint doesn't act this round
+        """One round, for single and double battles alike.
 
-    def play_round_double(self):
-        """Each of your monsters picks a technique, or you act as summoner instead of one of them (once per
-        round). Then everyone acts in speed order."""
+        Each of your monsters picks a technique and a target, or gives its turn to you so you can act as
+        summoner (once per round). The foes choose, your summoner actions resolve, then every monster
+        takes its turn in speed order. A monster that gave its turn to you still has its start and end of
+        turn (burning, regeneration, conditions wearing off), and a monster sent in mid-round waits for
+        the next one."""
         if self.round == self.FRENZY_ROUND:
             self.msg("{red}The fight drags on and both sides grow desperate!{/} "
                      "{gray}(All damage +15% per round from now on.){/}")
-        plans = []
         self.summoner_used = False
         self.taken = {}
+        choices, summons = {}, []
         for i in range(len(self.allies)):
             a = self.allies[i]
-            if not a.alive or not any(f.alive for f in self.foes):
+            if not a.alive:
                 continue
             self._ai = i
             self.focus_alive_foe()
@@ -352,37 +325,42 @@ class Battle:
             if act[0] != "tech" and self.summoner_used:
                 act = ("tech", self.ai_choose(a, self.foe))
             if act[0] == "tech":
-                tgt = self.foes[act[2]] if len(act) > 2 and act[2] is not None else None
-                plans.append((a, act[1], tgt))
+                choices[i] = (act[1], self.foes[act[2]] if len(act) > 2 and act[2] is not None else None)
             else:
                 self.summoner_used = True
-                self.summoner_action(act)
-                if self.result:
-                    return
-        for f in self.foes:
-            if f.alive:
-                tid, tgt = self.ai_pick(f)
-                plans.append((f, tid, tgt))
+                summons.append((i, act))
+                choices[i] = (None, None)
+        foe_plans = [(f,) + self.ai_pick(f) for f in self.foes if f.alive]
+        for i, act in summons:
+            self._ai = i
+            self.summoner_action(act)
+            if self.result:
+                return
         if self.kind == "wild":
             for f in self.foes:
-                if f.alive and f.mon.has("skittish") and chance(0.4) and \
+                if f.alive and f.mon.has("skittish") and self.round >= 1 and chance(0.4) and \
                         not any(f.has(c) for c in INCAP | {"restrained"}):
                     self.msg("%s bolts for the shadows!" % f.name)
+                    self.pause()
                     f.gone = f.handled = True
             if self.field_cleared():
                 return
+        # your side acts with whoever holds each place now (a switch-in takes its place's turn)
+        plans = [(self.allies[i], tid, tgt) for i, (tid, tgt) in sorted(choices.items())] + foe_plans
         plans.sort(key=lambda p: self.speed_key(p[0], p[1]), reverse=True)
         for c, tid, tgt in plans:
             if self.result or not c.alive:
                 continue
-            t = TQ.get(tid)
             es = [e for e in self.enemies(c) if e.alive]
             if not es:
                 continue
-            if tgt is None or not tgt.alive or not any(tgt is e for e in es):
+            if tid is None:
+                tgt = self.other(c)
+            elif tgt is None or not tgt.alive or not any(tgt is e for e in es):
+                t = TQ.get(tid)
                 tgt = self.best_target(c, t) if targets_foe(t) else self.other(c)
             if c.side == "ally":
-                self._ai = self.allies.index(c)
+                self._ai = next((i for i, x in enumerate(self.allies) if x is c), self._ai)
             self.take_turn(c, tgt, tid)
             self.check_faints()
             self.pause()

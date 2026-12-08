@@ -124,7 +124,7 @@ def test_one_summoner_action_per_round(battle_for, game):
     game.player.add_item("honey_bait", 5)
     before = game.player.count("honey_bait")
     ctl = game.controller = Ctl()
-    b.play_round_double()
+    b.play_round()
     assert ctl.calls == 2 and game.player.count("honey_bait") == before - 1
 
 
@@ -173,3 +173,19 @@ def test_pack_encounter_is_a_double_battle(game):
     finally:
         BT.Battle.run = orig
     assert seen == [True]
+
+
+def test_giving_your_turn_to_the_summoner_still_ticks(battle_for, game):
+    """A monster that gives its turn so you can act still burns and still recovers, as in singles."""
+    class Ctl:
+        def choose_action(self, b):
+            return ("item", "honey_bait", None, 0) if b._ai == 0 else ("tech", "struggle", 0)
+    mine = plain()
+    b = double(battle_for, [mine, plain()], [plain("gloop"), plain("ratling")])
+    game.player.add_item("honey_bait", 2)
+    game.controller = Ctl()
+    b.allies[0].st["burning"] = dict(t=3, dc=10, save="CON", val=None)
+    b.round = 1
+    b.play_round()
+    from deepbound.core import strip_markup
+    assert "%s burns!" % strip_markup(mine.label()) in game.ui.lines
