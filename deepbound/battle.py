@@ -122,6 +122,7 @@ class Battle:
         self.spread = 1.0
         self.summoner_used = False  # double battles: one summoner action per round
         self._ai = self._fi = 0     # which of your monsters is acting, and which foe the summoner targets
+        self.taken = {}             # double battles: how many attacks are aimed at each combatant this round
         fl = game.floor if game.mode == "dungeon" else None
         self.blood_moon = bool(fl is not None and fl.has("blood_moon"))
         if self.blood_moon:
@@ -340,6 +341,7 @@ class Battle:
                      "{gray}(All damage +15% per round from now on.){/}")
         plans = []
         self.summoner_used = False
+        self.taken = {}
         for i in range(len(self.allies)):
             a = self.allies[i]
             if not a.alive or not any(f.alive for f in self.foes):
@@ -405,6 +407,16 @@ class Battle:
             return es[0] if es else self.other(c)
         return max(es, key=lambda e: (self.score_tech(c, e, t), -e.mon.hp))
 
+    FOCUS_WOUNDED = 0.5     # up to +50% for a target at low HP
+    FOCUS_GANG = 0.25       # +25% for joining an attack a partner already aimed at that target
+
+    def focus(self, target):
+        """Double battles: how much more an attack on `target` is worth, so monsters finish off the wounded
+        and gang up instead of spreading their damage."""
+        m = target.mon
+        return (1 + self.FOCUS_WOUNDED * (1 - m.hp / max(1, m.max_hp))) * \
+            (1 + self.FOCUS_GANG * min(1, self.taken.get(id(target), 0)))
+
     def ai_pick(self, me):
         """(technique id, target) for a monster in a double battle."""
         es = [e for e in self.enemies(me) if e.alive]
@@ -421,7 +433,7 @@ class Battle:
             if is_area(t):
                 cands = [(sum(self.score_tech(me, e, t) for e in es) * AREA_SPREAD, es[0])]
             elif targets_foe(t):
-                cands = [(self.score_tech(me, e, t), e) for e in es]
+                cands = [(self.score_tech(me, e, t) * (self.focus(e) if t.damaging else 1), e) for e in es]
             else:
                 cands = [(self.score_tech(me, es[0], t), es[0])]
             for sc, e in cands:
@@ -430,7 +442,10 @@ class Battle:
                     sc = min(sc, 0.5)
                 if sc > best_s:
                     best, best_s = (tid, e), sc
-        return best or (options[0], es[0])
+        best = best or (options[0], es[0])
+        if TQ.get(best[0]).damaging:
+            self.taken[id(best[1])] = self.taken.get(id(best[1]), 0) + 1
+        return best
 
     def speed_key(self, c, tid):
         prio = TQ.get(tid).prio if tid else -5

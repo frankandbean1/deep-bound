@@ -80,7 +80,9 @@ fight two at a time, and Corvin does from floor 13. In a double battle your firs
 monsters fight side by side. Each one picks a technique and a target, or gives up its turn so
 you can act as summoner. You get one summoner action per round. Area techniques (Fireball,
 breath weapons, Thunderwave, Earth Tremor and others) hit both foes for 75% damage each. You can
-bind one of a pair and keep fighting the other. A fainted monster's place is filled from your
+bind one of a pair and keep fighting the other. Monsters in a double battle
+gang up on whichever of yours is weakest, and from floor 6 the companion is a level or more
+stronger, so a pair costs about twice a single fight. A fainted monster's place is filled from your
 bench, and when the bench is empty the survivor fights on alone.
 
 - Attacks roll d20 + proficiency + ability modifier against AC. A natural 20 crits (damage
@@ -204,6 +206,7 @@ python3 tools/golden.py diff       # what a change did to 528 seeded battles, as
 python3 tools/golden.py update     # accept those changes (the suite checks the battles haven't changed)
 python3 tools/botsoak.py           # auto-play 8 whole games in parallel: crashes, depth, win/loss by battle type
 python3 tools/bosssim.py 200       # win rate of a typical party against each guardian
+python3 tools/packsim.py 200       # what a wild pair costs a typical party, next to a single monster
 python3 -m deepbound --bot         # watch the auto-player
 ```
 

@@ -239,6 +239,12 @@ PACK_DEPTH = 3             # wild monsters start running in pairs from this floo
 PACK_CHANCE = 0.15
 
 
+def pack_bonus(depth):
+    """How many levels (or floors) stronger a pack companion can be: none on the first few pack floors,
+    then 1 from floor 6, 2 from floor 14 and 3 from floor 22."""
+    return 0 if depth < 6 else 1 + (depth - 6) // 8
+
+
 def maybe_pack(f, e, lure=False, gleam_odds=160):
     """Sometimes a wild monster has a companion, and the two fight you together as a double battle.
     Half the time it's another of its own kind."""
@@ -247,10 +253,12 @@ def maybe_pack(f, e, lure=False, gleam_odds=160):
         return e
     if not chance(PACK_CHANCE * (2 if f.has("teeming") else 1)):
         return e
-    if chance(0.5):
-        mate = generate(m.sid, max(1, m.level + RNG.randint(-1, 1)), gleam_odds=gleam_odds)
-    else:
-        mate = floor_wild(f, lure, gleam_odds)
+    bonus = pack_bonus(f.depth)
+    sid, level = m.sid, m.level
+    if chance(0.5):             # something else from this floor (rolled here, so it never comes from the next biome)
+        other = floor_wild(f, lure, gleam_odds)
+        sid, level = other.sid, other.level
+    mate = generate(sid, level + RNG.randint(0, bonus), gleam_odds=gleam_odds)
     e.data["pack"] = mate
     return e
 

@@ -96,6 +96,9 @@ class BotUI:
             return ("flee",)
         if RNG.random() < 0.05 and p.count("honey_bait") and b.kind == "wild":
             return ("item", "honey_bait", None)
+        if b.double:
+            tid, tgt = b.ai_pick(a)
+            return ("tech", tid, next((i for i, x in enumerate(b.foes) if x is tgt), None))
         return ("tech", b.ai_choose(a, f))
 
     def choose_switch(self, b, forced):
