@@ -44,19 +44,9 @@ to walk up to them. Right-click goes back.
 
 New players get a guided first floor, with tips as things happen.
 
-Prefer a plain text window (a terminal)? Double-click "{text}" instead.
-
 Your save lives in a hidden ".deepbound" folder in your user folder, so you can replace this
 folder with a newer version without losing it.
 """
-
-
-TEXT_LAUNCHER = {     # (Windows?) -> (file name, script): starts the app in a text window instead
-    True: ("Play in a text window.bat", '@echo off\ntitle Deepbound\n"%~dp0Deepbound.exe" --terminal\n'
-                                        'if errorlevel 1 pause\n'),
-    False: ("Play in a text window.command", '#!/bin/bash\nprintf \'\\e[8;40;120t\'\n'
-                                             '"$(dirname "$0")/Deepbound" --terminal\n'),
-}
 
 
 def system_name():
@@ -89,11 +79,7 @@ def package(exe):
         info.compress_type = zipfile.ZIP_DEFLATED
         with open(exe, "rb") as fh:
             z.writestr(info, fh.read())
-        text, script = TEXT_LAUNCHER[os.name == "nt"]
-        info = zipfile.ZipInfo("Deepbound/" + text)
-        info.external_attr = 0o100755 << 16
-        z.writestr(info, script.replace("\n", "\r\n") if os.name == "nt" else script)
-        note = PLAYER_NOTE.format(exe=name, text=text)
+        note = PLAYER_NOTE.format(exe=name)
         z.writestr("Deepbound/START HERE.txt", note.replace("\n", "\r\n") if os.name == "nt" else note)
     return out
 

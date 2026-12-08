@@ -114,7 +114,7 @@ class BaseUI:
         return self.settings[key]
 
     def options_screen(self):
-        names = {"fast": "Fast battle text", "compact": "Compact battle log", "mouse": "Mouse",
+        names = {"fast": "Fast battle text", "compact": "Battle log", "mouse": "Mouse",
                  "plain_lines": "Simple lines", "classic_colors": "Classic colours"}
         descs = {"fast": "Battle text appears all at once instead of pausing after each turn.",
                  "classic_colors": "Use your terminal's own bright colours instead of the game's dim dungeon "
@@ -126,16 +126,17 @@ class BaseUI:
                  "mouse": "Click a menu option to choose it, or a spot on the map to walk there (a monster or "
                           "person next to you: walk into them). Right-click goes back, and the wheel scrolls "
                           "menus.\n\nTurn it off to select text in the window with the mouse.",
-                 "compact": "Hide the dice arithmetic in battle: [d20 15 +7 = 22 vs AC 16] Hit! "
-                            "becomes the damage line alone, saves read 'saves.' or 'fails its save.', "
-                            "and binding seals drop their numbers. The full text is kept, so you can "
-                            "switch back at any time, even mid-battle (c at a [v] prompt)."}
+                 "compact": "{yellow}Short{/}: what happens, without the dice. [d20 15 +7 = 22 vs AC 16] Hit! "
+                            "becomes the damage line alone, and saves read 'saves.' or 'fails its save.'\n\n"
+                            "{yellow}Full{/}: every dice roll, modifier and DC.\n\n"
+                            "Both are always kept, so you can switch at any time, even mid-battle with c."}
         keys = list(names)
         game = getattr(self, "game", None)
         p = game.player if game is not None and getattr(game, "player", None) else None
         i = 0
         while True:
-            opts = ["%s: %s" % (names[k], "ON" if self.settings[k] else "off") for k in keys]
+            opts = ["%s: %s" % (names[k], ("short" if self.settings[k] else "full (every dice roll)")
+                                    if k == "compact" else ("ON" if self.settings[k] else "off")) for k in keys]
             if p is not None:
                 from ..modes import DIFFICULTY, difficulty_id
                 opts.append("Difficulty (this save): %s" % DIFFICULTY[difficulty_id(p)]["name"])

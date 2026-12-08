@@ -6,7 +6,7 @@ turn-based battles that use 5e-style dice.
 
 ## Running it
 
-**Just want to play?** Download the zip for your computer from the repository's **Releases** page, unzip it and double-click Deepbound: nothing to install, and it opens in your web browser (*Play in a text window* beside it runs it in a terminal instead). Or, with the source, double-click `Play Deepbound (Windows).bat` or `Play Deepbound (Mac).command`, which find Python (and point you to the download if it's missing) and open the game in the browser; `More ways to play/` has launchers for a text window. `START HERE.txt` walks through it step by step.
+**Just want to play?** Download the zip for your computer from the repository's **Releases** page, unzip it and double-click Deepbound: nothing to install, and it opens in your web browser. Or, with the source, double-click `Play Deepbound (Windows).bat` or `Play Deepbound (Mac).command`, which find Python (and point you to the download if it's missing) and open the game in the browser. `START HERE.txt` walks through it step by step. (To play in a terminal instead, run `python3 play.py`, or the built app with `--terminal`.)
 
 New players are asked if it's their first time: if so, short tips guide the first trip down (the first battle, a monster weak enough to bind, the stairs, coming home), each shown once at the moment it matters, and battles show plain results. Both can be changed in Options (O).
 
@@ -49,7 +49,7 @@ continue later.
 | `.` / `z` / `5` | Wait a turn |
 | `i` `p` `b` `j` `c` `m` | Inventory, party, bestiary, contracts, binder sheet, message log |
 | `f` | Toggle fast battle text |
-| `O` | Options: fast battle text, compact battle log (hides the dice arithmetic), mouse, simple lines, classic colours. Saved in `settings.json` |
+| `O` | Options: fast battle text, battle log short (no dice arithmetic) or full, mouse, simple lines, classic colours. Saved in `settings.json` |
 | `?` | Help |
 | `Q` | Save and quit |
 
@@ -267,7 +267,7 @@ deepbound/
   items.py       items, legendary sigils, shop stock
   monster.py     individual monsters, generation, levelling
   battle.py      battle engine and AI
-  battlelog.py   the compact battle log (the same text without the dice arithmetic)
+  battlelog.py   the short battle log (the same text without the dice arithmetic)
   dungeon.py     floor generation, FOV, spawning
   layouts.py     floor layouts, hazard terrain, floor conditions
   travel.py      pathfinding for auto-explore and travel-to-stairs

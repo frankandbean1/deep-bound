@@ -41,13 +41,6 @@ ON A MAC
    A small Terminal window opens too: keep it open while you play, because closing it stops the game.
 
 
-PREFER A PLAIN TEXT WINDOW?
----------------------------
-The folder "More ways to play" has "Play in a text window" for Windows and Mac. It runs the
-same game in a terminal window instead of the browser. (On Windows it downloads one small
-add-on the first time, so be online for that.)
-
-
 PLAYING
 -------
 Use the keyboard, or the mouse: click a menu option to choose it, click the map to walk there,

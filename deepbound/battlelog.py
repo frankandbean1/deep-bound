@@ -1,4 +1,4 @@
-"""The compact battle log: the same battle text with the dice arithmetic taken out.
+"""The short battle log: the same battle text with the dice arithmetic taken out.
 
 The battle engine always writes the full text (rolls, modifiers, DCs). `compact` rewrites one line
 for display, or returns None to hide it. It only changes how a line looks, so the full log is
@@ -14,7 +14,7 @@ SAVE_RESULT = re.compile(r"^(\s*)(.+?) \{green\}Success!\{/\}$|^(\s*)(.+?) \{red
 
 
 def compact(line):
-    """The line as the compact log shows it, or None to leave it out."""
+    """The line as the short log shows it, or None to leave it out."""
     if DC_PARTS.match(line):
         return None
     if "{gray}[" not in line:

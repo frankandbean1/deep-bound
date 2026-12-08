@@ -18,7 +18,7 @@ HELP_TEXT = (
     "{yellow}.{/} or {yellow}z{/} wait a turn\n"
     "{yellow}i{/} inventory   {yellow}p{/} party   {yellow}b{/} bestiary   {yellow}j{/} contracts   "
     "{yellow}c{/} binder sheet   {yellow}m{/} message log   {yellow}f{/} fast battle text\n"
-    "{yellow}O{/} options (fast text, compact battle log, mouse, simple lines, classic colours)   {yellow}Q{/} save & quit   "
+    "{yellow}O{/} options (fast text, short or full battle log, mouse, simple lines, classic colours)   {yellow}Q{/} save & quit   "
     "Every run is recorded: watch it from the title screen.\n"
     "In menus: arrows + Enter, number keys, Esc to go back.\n"
     "{yellow}MOUSE{/}  Click a menu option to choose it. Click the map to walk there (click a monster or "
