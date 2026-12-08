@@ -276,7 +276,11 @@ deepbound/
   species.py     species, guardians, biomes
   items.py       items, legendary sigils, shop stock
   monster.py     individual monsters, generation, levelling
-  battle.py      battle engine and AI
+  battle/        battle engine and AI, one module per part (engine.py puts Battle together):
+                 combatant, targeting, flow (main loop), summoner (actions), binding, turns,
+                 techniques, effects (saves, conditions, damage), rewards, ai
+  history.py     the run history (every trip, how it ended) behind the History screen
+  theme.py       the colour theme
   battlelog.py   the short battle log (the same text without the dice arithmetic)
   dungeon.py     floor generation, FOV, spawning
   layouts.py     floor layouts, hazard terrain, floor conditions
@@ -316,9 +320,9 @@ examples/mods/    a sample data pack
 - **A summoner talent or background:** add a table to `data/summoner.toml` using the effect
   fields listed at the top of that file. A talent can be limited to one path (`path`), open at a
   rank (`rank`), be marked a trade-off, or be a path's rank-10 `capstone`. A new path also needs a
-  power, written in `Battle.use_power` in `battle.py`, and a capstone.
+  power, written in `Battle.use_power` in `battle/summoner.py`, and a capstone.
 - **A technique or item:** add a table to `data/techniques.toml` or `data/items.toml`. Special
-  behaviour, through `flags`, goes in `battle.py`. Give a save technique `flags = ["area"]` to
+  behaviour, through `flags`, goes in `battle/techniques.py`. Give a save technique `flags = ["area"]` to
   make it hit both foes in a double battle.
 - **An ability:** add its name and text under `[abilities.<id>]` in `data/traits.toml`. Then
   give it behaviour in `abilities.py` by subclassing `Ability`, registering it with
