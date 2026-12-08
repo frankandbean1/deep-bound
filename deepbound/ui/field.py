@@ -365,6 +365,10 @@ class FieldMixin:
                 note = " {gray}(guardian of this floor){/}" if e.kind == "boss" else (
                     " {green}(you have bound one){/}" if dex["bound"] else " {cyan}(new species!){/}")
                 out.append("{%s}%s{/} - %s%s" % (e.color, nm, ", ".join(bits), note))
+                if e.kind == "boss" and m.sp["minions"]:
+                    mins = [SP.get(s)["name"] if p.dex(s)["seen"] else "something" for s in m.sp["minions"]]
+                    out.append("{red}...with minions at its call:{/} %s. {gray}One fights beside it, the rest step "
+                               "in when one falls; bring the guardian down and they scatter.{/}" % ", ".join(mins))
                 mate = e.data.get("pack")
                 if mate is not None:
                     mn = mate.sp["name"] if p.dex(mate.sid)["seen"] else "an unknown monster"

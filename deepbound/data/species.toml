@@ -797,6 +797,7 @@ field = "trapsense"
 art = "spider"
 legres = 1
 boss = true
+minions = ["webling", "grubling"]
 desc = "Mother of every webling in the cellars. The Guild posts a standing bounty on her."
 
 # =========================================================== II. THE SUNKEN CRYPTS (6-10)
@@ -1147,6 +1148,7 @@ cimm = ["poisoned", "charmed", "frightened"]
 art = "lich"
 legres = 1
 boss = true
+minions = ["rattlebones", "shambler"]
 desc = "The last priest of the drowned abbey, still saying mass for a congregation of bones."
 
 [vael]
@@ -1511,6 +1513,7 @@ cimm = ["poisoned", "charmed", "frightened", "asleep", "dazed", "paralyzed"]
 art = "golem"
 legres = 1
 boss = true
+minions = ["cogbug", "scrapling"]
 desc = "The great automaton that ran the Emberforge. It is still waiting for its next order."
 
 [aurelion]
@@ -1768,6 +1771,7 @@ res = ["poison", "psychic"]
 art = "fairy"
 legres = 1
 boss = true
+minions = ["gloomrose", "thornhart", "changeling"]
 desc = "Monarch of the Rift, crowned in brambles. She collects binders the way they collect monsters."
 
 [sylvanthe]
@@ -1954,6 +1958,7 @@ cimm = ["prone", "frightened"]
 art = "eye"
 legres = 2
 boss = true
+minions = ["voidjelly", "grasping_dark"]
 desc = "The thing at the bottom. Everything in the Undervault fled downward from it, once."
 
 [malgareth]
@@ -2236,6 +2241,7 @@ cimm = ["poisoned"]
 art = "mushroom"
 legres = 1
 boss = true
+minions = ["fangvine", "puffcap", "fangvine"]
 desc = "A bloated fungal king on a throne of rot. Half the cellar's mushrooms are its children, and all of them are listening."
 
 # ---------------------------------------------------------- II. Sunken Crypts
@@ -2449,6 +2455,7 @@ cimm = ["poisoned", "charmed", "frightened"]
 art = "armor"
 legres = 1
 boss = true
+minions = ["tombhound", "rattlebones"]
 desc = "A knight who swore to hold the crypt gate until relieved. Nobody came. He is still holding it."
 
 # ---------------------------------------------------------- III. Emberforge Halls
@@ -2647,6 +2654,7 @@ imm = ["fire"]
 art = "dragon"
 legres = 1
 boss = true
+minions = ["cinderling", "slagmander"]
 desc = "A wyrm that crawled into the great furnace to sleep and has been smelting ever since."
 
 # ---------------------------------------------------------- IV. Feywild Rift
@@ -2806,6 +2814,7 @@ cimm = ["charmed", "frightened"]
 art = "deer"
 legres = 1
 boss = true
+minions = ["flickerfox", "thornhart"]
 desc = "The antlered master of the Wild Hunt. He rides down binders for sport and keeps their vessels as trophies."
 
 # ---------------------------------------------------------- V. Abyssal Deep & Endless Below
@@ -2980,4 +2989,5 @@ cimm = ["poisoned", "frightened", "charmed"]
 art = "devil"
 legres = 2
 boss = true
+minions = ["gremspawn", "cindermaw"]
 desc = "The jailer of the Deep, wrapped in a thousand chains - one for every binder who tried to bind him."

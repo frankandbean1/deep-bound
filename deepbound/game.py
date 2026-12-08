@@ -614,6 +614,10 @@ class Game:
             self.wipe()
             return
         if e.kind == "boss":
+            minions = DG.guardian_minions(e.mon, self.floor_no)
+            if minions and e.mon.hp > 0:
+                self.fight(Battle(self, [e.mon] + minions, kind="boss", double=True), e)
+                return
             kind = "boss"
         else:
             kind = "wild"
@@ -654,9 +658,9 @@ class Game:
         if res == "win":
             if e is not None and e in f.entities:
                 f.entities.remove(e)
-            if e is not None and e.kind == "boss":
+            if e is not None and e.kind == "boss" and b.foe_list[0] not in b.bound_all:
                 f.boss_alive = False
-                self.boss_down(b.foe_list[0], bound=False)
+                self.boss_down(b.foe_list[0], bound=False)    # (a bound guardian is handled by on_bind)
             if b.kind == "trainer":
                 p.stats["rivals"] = p.stats.get("rivals", 0) + 1
                 if e is not None and e.data.get("corvin"):

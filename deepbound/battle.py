@@ -140,6 +140,7 @@ class Battle:
         self.taken = {}             # double battles: how many attacks are aimed at each combatant this round
         self.struck = set()         # (id(attacker), id(target)) for every hit this round, for Pack Tactics
         self.guards = {}            # id(combatant) -> the partner standing guard over it
+        self.scattered = False      # a guardian's minions flee once it falls
         fl = game.floor if game.mode == "dungeon" else None
         self.blood_moon = bool(fl is not None and fl.has("blood_moon"))
         if self.blood_moon:
@@ -236,11 +237,22 @@ class Battle:
                     return
 
     def reserve(self):
-        """A rival's monsters that haven't been sent out yet."""
-        if self.kind != "trainer":
+        """A rival's monsters that haven't been sent out yet, or a guardian's minions waiting to step in."""
+        if self.kind not in ("trainer", "boss") or self.scattered:
             return []
         out = [c.mon for c in self.foes]
         return [m for m in self.foe_list if m.hp > 0 and not any(m is x for x in out)]
+
+    def is_guardian(self, m):
+        return self.kind == "boss" and m is self.foe_list[0]
+
+    def scatter(self):
+        """The guardian is down: its minions flee, and none come to replace them."""
+        self.scattered = True
+        for x in self.foes:
+            if x.alive:
+                x.gone = x.handled = True
+                self.msg("With its master fallen, %s flees into the dark!" % x.name)
 
     def ally_combatant(self, m):
         c = Combatant(m, "ally")
@@ -293,6 +305,13 @@ class Battle:
         if self.kind == "trainer":
             self.msg("{yellow}%s{/} wants to battle!" % self.trainer["name"])
             self.msg("%s sends out %s! {cyan}It's a double battle!{/}" % (self.trainer["name"], names))
+        elif self.kind == "boss":
+            g = fs[0]
+            self.msg("{red}A guardian of the depths blocks the way!{/}")
+            self.msg("%s (Lv %d) attacks, and %s (Lv %d) fights at its side!" % (g.label(), g.level, fs[1].label(),
+                                                                                fs[1].level))
+            if self.reserve():
+                self.msg("{gray}(More of its minions lurk nearby. Bring the guardian down and they scatter.){/}")
         else:
             self.msg("A pack of wild monsters! %s {cyan}come at you together!{/}" % names)
             for m in fs:
@@ -748,6 +767,8 @@ class Battle:
             self.bound_all.append(f.mon)
             if self.double:
                 f.gone = f.handled = True
+                if self.is_guardian(f.mon):
+                    self.scatter()
                 if not self.field_cleared():
                     self.msg("{gray}(The vessel is safe in your pack. The fight goes on!){/}")
                     self.focus_alive_foe()
@@ -1454,13 +1475,18 @@ class Battle:
         if self.kind == "wild" or self.kind == "boss":
             self.gold_won += gold
             self.msg("You find {yellow}%d gold{/} among the remains." % gold)
+        if self.is_guardian(f):
+            self.scatter()
         nxt = self.reserve()
         if nxt:
             nf = nxt[0]
             self.pause()
             nc = Combatant(nf, "foe")
             self.foes[next(i for i, x in enumerate(self.foes) if x is c)] = nc
-            self.msg("%s sends out %s (Lv %d)!" % (self.trainer["name"], nf.label(), nf.level))
+            if self.kind == "boss":
+                self.msg("%s calls %s (Lv %d) to its side!" % (self.foe_list[0].label(), nf.label(), nf.level))
+            else:
+                self.msg("%s sends out %s (Lv %d)!" % (self.trainer["name"], nf.label(), nf.level))
             self.game.see(nf)
             self.enter(nc)
             return
@@ -1499,7 +1525,7 @@ class Battle:
         base = foe.sp["xp"] * foe.level / 3.5
         if self.kind == "trainer":
             base *= 1.4
-        if self.kind == "boss":
+        if self.is_guardian(foe):
             base *= 2.0
         if foe.gleaming:
             base *= 1.5

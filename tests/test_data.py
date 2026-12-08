@@ -41,6 +41,10 @@ def test_guardians():
         assert len(sids) == 2, floor
         for sid in sids:
             assert SP.SPECIES[sid]["boss"] and SP.SPECIES[sid]["floors"] is None
+            mins = SP.SPECIES[sid]["minions"]
+            assert len(mins) >= 2, sid          # one beside the guardian, at least one waiting
+            for m in mins:
+                assert not SP.SPECIES[m]["boss"] and SP.SPECIES[m]["floors"], (sid, m)
 
 
 def test_techniques_and_traits():

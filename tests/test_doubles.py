@@ -275,3 +275,58 @@ def test_pack_tactics_partner_advantage(battle_for):
     assert b.attack_adv(w, tgt, bite) == 0
     b.deal_damage(m, tgt, 1, "piercing")
     assert b.attack_adv(w, tgt, bite) == 1 and b.attack_adv(w, b.foes[1], bite) == 0
+
+
+# ---------------------------------------------------------------- guardians and their minions
+def guardian_fight(battle_for, party):
+    from deepbound.dungeon import make_guardian, guardian_foes
+    boss = make_guardian("broodmatron", 5, gleam_odds=10 ** 9)
+    b = battle_for(party, boss, kind="boss", depth=5)
+    return Battle(b.game, guardian_foes(boss, 5), kind="boss", double=True), boss
+
+
+def test_guardian_fights_beside_a_minion_and_calls_more(battle_for):
+    b, boss = guardian_fight(battle_for, [plain(), plain("ratling")])
+    assert b.double and b.foes[0].mon is boss and len(b.reserve()) == 1
+    minion = b.foes[1].mon
+    assert minion.level == boss.level - 2 and not minion.elite
+    minion.hp = 0
+    b.check_faints()
+    assert b.foes[1].mon is b.foe_list[2] and b.result is None
+    assert any("calls" in l and "to its side" in l for l in b.log)
+
+
+def test_minions_scatter_when_the_guardian_falls(battle_for):
+    b, boss = guardian_fight(battle_for, [plain(), plain("ratling")])
+    boss.hp = 0
+    b.check_faints()
+    assert b.result == "win" and not b.reserve()
+    assert any("flees into the dark" in l for l in b.log)
+    # minions don't earn the guardian's double XP
+    assert b.is_guardian(boss) and not b.is_guardian(b.foe_list[1])
+
+
+def test_guardian_win_through_the_game(game):
+    from deepbound.dungeon import Entity, make_guardian
+    game.start_run(5)
+    game.floor_no = 5
+    boss = make_guardian("broodmatron", 5, gleam_odds=10 ** 9)
+    boss.hp = 1
+    e = Entity("boss", game.pos[0] + 1, game.pos[1], boss.glyph, "red", dict(mon=boss))
+    game.floor.entities.append(e)
+    game.floor.boss_alive = True
+    seen = []
+    orig = Battle.run
+
+    def run(b):
+        seen.append(b)
+        return orig(b)
+    Battle.run = run
+    try:
+        game.encounter(e)
+    finally:
+        Battle.run = orig
+    b = seen[0]
+    assert b.kind == "boss" and b.double and len(b.foe_list) == 3
+    if b.result == "win":
+        assert not game.floor.boss_alive and 5 in game.player.bosses

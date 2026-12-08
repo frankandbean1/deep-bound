@@ -175,7 +175,7 @@ def guardian_level(depth):
 
 
 # Guardian HP multiplier by floor: the main dial for the boss difficulty curve (see tools/bosssim.py).
-GUARDIAN_HP = {5: 1.1, 10: 2.6, 15: 2.2, 20: 3.4, 25: 3.0}
+GUARDIAN_HP = {5: 1.1, 10: 2.0, 15: 2.2, 20: 3.4, 25: 2.5}
 
 
 def make_guardian(sid, depth, gleam_odds=160):
@@ -190,6 +190,30 @@ def make_guardian(sid, depth, gleam_odds=160):
     m.restore()
     m.hp = m.max_hp
     return m
+
+
+MINION_LEVELS = 2           # a guardian's minions are this many levels below it
+
+
+def ascended(sid, level):
+    """The form a species would have grown into by `level`."""
+    while True:
+        evo = SP.SPECIES[sid]["evo"]
+        if evo and evo.get("level") and level >= evo["level"]:
+            sid = evo["to"]
+        else:
+            return sid
+
+
+def guardian_minions(boss, depth):
+    """The monsters a guardian calls to its side: one fights beside it, the rest wait to step in."""
+    lvl = max(1, boss.level - MINION_LEVELS)
+    return [generate(ascended(sid, lvl), lvl) for sid in SP.get(boss.sid)["minions"]]
+
+
+def guardian_foes(boss, depth):
+    """Everything on the guardian's side of the fight: the guardian first, then its minions."""
+    return [boss] + guardian_minions(boss, depth)
 
 
 def spawn_table(depth, lure=False):

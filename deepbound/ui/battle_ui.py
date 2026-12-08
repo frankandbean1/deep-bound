@@ -92,7 +92,8 @@ class BattleMixin:
         """Two foes above, your two monsters below, side by side (no portraits: there isn't room)."""
         self.scr.erase()
         H, W = self.size()
-        top = "Rival: %s" % b.trainer["name"] if b.kind == "trainer" else "Wild pack"
+        top = "Rival: %s" % b.trainer["name"] if b.kind == "trainer" else (
+            "Guardian" if b.kind == "boss" else "Wild pack")
         self.box(0, 0, 7, W, "%s  -  Round %d  -  Double battle" % (top, b.round),
                  self.A("red" if b.kind != "wild" else "gray"))
         half = (W - 5) // 2

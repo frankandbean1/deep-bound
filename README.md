@@ -67,7 +67,10 @@ water, lava, a fey rift or the void, which you can see across but not cross. Abo
 floors from floor 3 down have a condition: Lightless, Teeming, Hoard, Gleaming Vein, Blood
 Moon (battles turn frenzied sooner), Sanctuary, Migration (monsters from deeper down),
 Trapped or Restless. Guardian floors never do. A guardian boss waits
-on every 5th floor, one of two possible guardians each time the floor is made. Along the
+on every 5th floor, one of two possible guardians each time the floor is made. A guardian
+never fights alone: it is a double battle against the guardian and one of its minions (a
+Broodmatron's weblings, the Forgefather's cogbugs...), two levels lower, with more stepping in
+as each falls. Bring the guardian down, or bind it, and the rest scatter. Along the
 way you find chests (some locked, some that bite), traps, fountains, shrines, waystones, caged monsters, a wandering peddler, a hermit, a sphinx with
 riddles, rival binders, and lost delvers to rescue.
 
@@ -192,7 +195,8 @@ tools/bosssim.py guardian balance simulator
 
 ### Adding content
 
-- **A monster:** add a table to `data/species.toml`. If it needs a new portrait, add one to
+- **A monster:** add a table to `data/species.toml`. A guardian (`boss = true`) lists the species
+  it calls to its side in `minions`; tune it with `tools/bosssim.py`. If it needs a new portrait, add one to
   `art.py`.
 - **Monster gear:** add an item with `kind = "gear"` to `data/items.toml`, using trait-style
   fields (`ac`, `hit`, `mods`, `resist`, `cond_immune`, `flags`, `rider`...). For a special

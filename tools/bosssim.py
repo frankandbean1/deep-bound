@@ -6,6 +6,8 @@ the best four of eight monsters at about the local wild level, drawn from specie
 The party is played by the auto-player (heals, switches, never binds).
 
     python3 tools/bosssim.py [battles_per_guardian] [floor ...]
+
+Guardians fight beside their minions, as in the game; NO_MINIONS=1 pits the guardian alone.
 """
 import os
 import sys
@@ -19,7 +21,7 @@ from deepbound.game import Game                # noqa: E402
 from deepbound.bot import BotUI                # noqa: E402
 from deepbound.battle import Battle            # noqa: E402
 from deepbound.monster import generate         # noqa: E402
-from deepbound.dungeon import make_guardian    # noqa: E402
+from deepbound.dungeon import make_guardian, guardian_foes    # noqa: E402
 from deepbound.core import RNG                 # noqa: E402
 from deepbound import species as SP            # noqa: E402
 from deepbound import dungeon as DG            # noqa: E402
@@ -90,7 +92,10 @@ def trial(boss_sid, depth):
     g.start_run(depth)
     g.floor_no = depth
     boss = make_guardian(boss_sid, depth, gleam_odds=10 ** 9)
-    b = Battle(g, [boss], kind="boss")
+    if os.environ.get("NO_MINIONS"):
+        b = Battle(g, [boss], kind="boss")
+    else:
+        b = Battle(g, guardian_foes(boss, depth), kind="boss", double=True)
     return b.run(), b.round
 
 

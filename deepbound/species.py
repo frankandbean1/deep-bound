@@ -12,11 +12,11 @@ ORDER = []
 _REQUIRED = ("name", "glyph", "color", "gcolor", "ctype", "rarity", "scores", "hd", "ac", "learnset",
              "abilities", "hidden")
 _OPTIONAL = ("floors", "saves", "res", "vul", "imm", "cimm", "evo", "field", "art", "desc", "wild", "legres",
-             "boss", "stage", "hard")
+             "boss", "stage", "hard", "minions")
 _TYPES = dict(name=str, glyph=str, color=str, gcolor=str, ctype=str, rarity=str, floors=list, scores=list,
               hd=int, ac=int, learnset=str, abilities=list, hidden=str, saves=list, res=list, vul=list, imm=list,
               cimm=list, evo=dict, field=str, art=str, desc=str, wild=list, legres=int, boss=bool, stage=int,
-              hard=int)
+              hard=int, minions=list)
 
 
 def _parse_learnset(sid, learn):
@@ -53,7 +53,7 @@ def _add(sid, d):
         evo=d.get("evo"), field=d.get("field"), art=d.get("art", "quad"), desc=d.get("desc", ""),
         wild=list(d.get("wild", [])), legres=d.get("legres", 0), boss=boss, stage=stage,
         xp=RARITY_XP[d["rarity"]] + 15 * (stage - 1) + (40 if boss else 0), hard=d.get("hard", 0),
-        prevo=None,
+        prevo=None, minions=list(d.get("minions", [])),
     )
     ORDER.append(sid)
 
@@ -65,6 +65,9 @@ for _sid, _d in load("species.toml").items():
 for _sid, _s in SPECIES.items():
     if _s["evo"]:
         SPECIES[_s["evo"]["to"]]["prevo"] = _sid
+    for _m in _s["minions"]:
+        if _m not in SPECIES:
+            raise DataError("species.toml [%s]: unknown minion %r" % (_sid, _m))
 
 # Each guardian floor rolls one of two guardians whenever the floor is generated.
 BOSSES = {5: ["broodmatron", "mold_monarch"], 10: ["hollow_abbot", "drowned_knight"], 15: ["forgefather", "smeltmaw"],
