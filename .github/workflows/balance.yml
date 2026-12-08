@@ -1,0 +1,33 @@
+# Every week, run the full balance check (tools/dashboard.py): whole games played by the auto-player, 400
+# simulated fights per guardian, and the wild-pair test. The run's page shows a summary table, and the full
+# report (balance.html, balance.json) is attached. The run fails, and GitHub emails about it, if a guardian
+# is clearly out of its 40-70% target. It can also be started by hand: Actions > Weekly balance report >
+# Run workflow.
+name: Weekly balance report
+
+on:
+  schedule:
+    - cron: "23 3 * * 0"        # Sundays, 03:23 UTC
+  workflow_dispatch:
+
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run the balance check
+        env:
+          DEEPBOUND_MODS_DIR: ${{ runner.temp }}/no-mods
+        run: |
+          mkdir -p "$DEEPBOUND_MODS_DIR"
+          python tools/dashboard.py --jobs 4 --check --summary "$GITHUB_STEP_SUMMARY"
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: balance-report
+          path: reports/

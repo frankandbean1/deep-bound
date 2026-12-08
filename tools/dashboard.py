@@ -10,6 +10,7 @@ simulator in parallel, then writes:
     python3 tools/dashboard.py --quick               # smaller samples, for a quick look
     python3 tools/dashboard.py --baseline old.json   # show what changed since an earlier run
     python3 tools/dashboard.py --render balance.json # redraw the page from saved numbers
+    python3 tools/dashboard.py --check               # fail if a guardian is clearly out of range (CI)
 
 With data packs in $DEEPBOUND_MODS_DIR, the numbers include them (the page says which).
 """
@@ -551,6 +552,9 @@ def main(argv=None):
     ap.add_argument("--out", default=os.path.join(ROOT, "reports"))
     ap.add_argument("--baseline", help="an earlier balance.json to compare against")
     ap.add_argument("--render", help="redraw the page from a saved balance.json instead of running")
+    ap.add_argument("--check", action="store_true",
+                    help="exit with an error if a guardian is clearly out of its target range (for CI)")
+    ap.add_argument("--summary", help="also write a short Markdown summary to this file (CI: $GITHUB_STEP_SUMMARY)")
     a = ap.parse_args(argv)
     a.seeds = a.seeds or ("1-4" if a.quick else "1-8")
     a.steps = a.steps or (4000 if a.quick else 15000)
@@ -578,7 +582,33 @@ def main(argv=None):
     k = m["kpi"]
     print("wild battles lost %.1f%%   guardian fights won %.0f%%   binds that hold %.0f%%   deepest %.1f   "
           "gold per run %d" % (k["wild_loss"], k["guardian_win"], k["bind_hold"], k["deepest"], k["banked"]))
-    return 1 if any(s["crash"] for s in m["seeds"]) else 0
+    off = [g for g in m["guardians"] if guardian_state(g) in ("too hard", "too easy")]
+    if a.summary:
+        with open(a.summary, "a") as fh:
+            fh.write(summary_markdown(m, off))
+    for g in off:
+        print("OUT OF RANGE: floor %d %s wins %.0f%% (likely %.0f-%.0f%%; target %d-%d%%)" % (
+            g["floor"], g["name"], g["win"], *(g.get("ci") or wilson(g["win"], g["n"])), *GUARDIAN_TARGET))
+    crashed = any(s["crash"] for s in m["seeds"])
+    return 1 if crashed or (a.check and off) else 0
+
+
+def summary_markdown(m, off):
+    """A short report for a CI job's summary page."""
+    k = m["kpi"]
+    out = ["## Deepbound balance report", "",
+           "%s on `%s`" % (m["meta"]["date"], m["meta"]["commit"]), "",
+           "**%s**" % ("All guardians are inside the %d-%d%% target." % GUARDIAN_TARGET if not off else
+                       "%d guardian%s clearly out of range." % (len(off), "" if len(off) == 1 else "s")), "",
+           "| Floor | Guardian | Wins | Likely range | Verdict |", "|---|---|---|---|---|"]
+    for g in m["guardians"]:
+        lo, hi = g.get("ci") or wilson(g["win"], g["n"])
+        out.append("| %d | %s | %.0f%% | %.0f-%.0f%% | %s |" % (g["floor"], g["name"], g["win"], lo, hi,
+                                                         guardian_state(g)))
+    out += ["", "Wild battles lost %.1f%%, binds that hold %.0f%%, deepest floor %.1f, gold per run %d." % (
+        k["wild_loss"], k["bind_hold"], k["deepest"], k["banked"]), "",
+        "The full report (balance.html) is attached to this run.", ""]
+    return "\n".join(out)
 
 
 if __name__ == "__main__":

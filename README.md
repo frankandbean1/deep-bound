@@ -412,8 +412,14 @@ python3 -m deepbound --bot         # watch the auto-player
 python3 tools/build_app.py --zip   # a standalone app for this computer (needs: pip install pyinstaller)
 python3 -m deepbound --self-test   # load everything and play a few hundred moves, no window
 python3 tools/dashboard.py         # all of the above as one page: reports/balance.html (--quick for a fast look,
-                                   #   --baseline reports/old.json to show the change since an earlier run)
+                                   #   --baseline reports/old.json to show the change since an earlier run,
+                                   #   --check to fail if a guardian is clearly out of range)
 ```
+
+Every Sunday GitHub runs the full balance check (`.github/workflows/balance.yml`; it can also be started by
+hand from the Actions tab). The run's page shows a table of the guardians' win rates with their likely ranges,
+the full report is attached to the run, and the run fails (GitHub sends an email) if a guardian is clearly
+outside its 40-70% target.
 
 The seeded battles put every ability on each side of a wild fight, a guardian fight, a rival
 fight, an ambush, a wild pair and a double rival battle. If `test_golden` fails after a rules change you meant to make, run
