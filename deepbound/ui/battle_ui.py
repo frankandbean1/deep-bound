@@ -64,7 +64,7 @@ class BattleMixin:
         n = len(strip_markup(line))
         self.put_mk(y + 2, x + max(2, (w - n) // 2), line, maxw=w - 4)
         self.scr.refresh()
-        self.nap(250 if self.fast else 900)
+        self.nap({"slow": 1300, "normal": 900, "fast": 250}[self.speed])
 
     def battle_kind(self, b):
         """(title, colour) for a battle."""
@@ -153,6 +153,8 @@ class BattleMixin:
             return
         self.draw_battle(b)
         self.scr.refresh()
+        if self.speed == "slow":
+            self.nap(260)                       # (one message at a time)
 
     def battle_pause(self, b):
         if not self.unpaused:
@@ -173,8 +175,8 @@ class BattleMixin:
             if k == "c":
                 self.toggle("compact")
             elif k == "f":
-                self.toggle("fast")
-                return
+                if self.cycle_speed() == "fast":
+                    return
             elif k == "tab":
                 self.peek_map(b)
             else:
@@ -270,8 +272,9 @@ class BattleMixin:
         lw = W - 48 if W >= 110 else W
         d = self.gl["dot"]
         lead = "{yellow}any key{/} continue %s " % d if self.battle_waiting else ""
-        self.put_mk(H - 1, 1, "%s{yellow}Tab{/} map %s {yellow}c{/} %s log %s {yellow}f{/} %s text" % (
-            lead, d, "full" if self.settings["compact"] else "short", d, "slower" if self.fast else "fast"),
+        self.put_mk(H - 1, 1, "%s{yellow}Tab{/} map %s {yellow}c{/} %s log %s {yellow}f{/} %s" % (
+            lead, d, "full" if self.settings["compact"] else "short", d,
+            "speed: %s" % self.speed),
             maxw=W - 10)
         self.box(logy, 0, logh, lw, "Battle log", self.A("gray"))
         width = lw - 4
@@ -430,7 +433,10 @@ class BattleMixin:
                 self.peek_map(b)
                 continue
             if i in ("c", "f"):
-                self.toggle({"c": "compact", "f": "fast"}[i])
+                if i == "c":
+                    self.toggle("compact")
+                else:
+                    self.cycle_speed()
                 continue
             if spent and (i in (1, 2, 3, 4) or i >= 6):
                 self.flash(b, "You've already acted as summoner this round.")

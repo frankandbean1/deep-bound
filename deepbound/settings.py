@@ -2,8 +2,10 @@
 import json
 import os
 
+SPEEDS = ("slow", "normal", "fast")
+
 DEFAULTS = {
-    "fast": False,       # battle text appears without pauses
+    "speed": "normal",   # battle speed: slow (one message at a time), normal, fast (no pauses)
     "compact": False,    # battle log without the dice arithmetic
     "mouse": True,       # clicks choose menu options and walk the map
     "plain_lines": False,  # draw boxes with +-| even where the terminal could show solid lines
@@ -22,7 +24,11 @@ def load():
     try:
         with open(path()) as fh:
             d = json.load(fh)
+        if "speed" not in d and d.get("fast"):
+            d["speed"] = "fast"             # (the old on/off "fast battle text" setting)
         out.update({k: type(DEFAULTS[k])(v) for k, v in d.items() if k in DEFAULTS})
+        if out["speed"] not in SPEEDS:
+            out["speed"] = DEFAULTS["speed"]
     except (OSError, ValueError, TypeError):
         pass
     return out

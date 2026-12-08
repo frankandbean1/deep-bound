@@ -104,7 +104,19 @@ class BaseUI:
     # ================================================================ settings
     @property
     def fast(self):
-        return self.settings["fast"]
+        return self.settings["speed"] == "fast"
+
+    @property
+    def speed(self):
+        return self.settings["speed"]
+
+    def cycle_speed(self):
+        """Battle speed: slow -> normal -> fast -> slow. Saves it and returns the new speed."""
+        order = SETTINGS.SPEEDS
+        self.settings["speed"] = order[(order.index(self.settings["speed"]) + 1) % len(order)]
+        if self.replay_keys is None:
+            SETTINGS.save(self.settings)
+        return self.settings["speed"]
 
     def toggle(self, key):
         """Flip an on/off setting, save it, and return the new value."""
@@ -114,10 +126,13 @@ class BaseUI:
         return self.settings[key]
 
     def options_screen(self):
-        names = {"fast": "Fast battle text", "compact": "Battle log", "mouse": "Mouse",
+        names = {"speed": "Battle speed", "compact": "Battle log", "mouse": "Mouse",
                  "plain_lines": "Simple lines", "classic_colors": "Classic colours",
                  "colorblind": "Colour-blind colours"}
-        descs = {"fast": "Battle text appears all at once instead of pausing after each turn.",
+        descs = {"speed": "{yellow}Slow{/}: battle messages appear one at a time, and the battle waits for a "
+                          "key after each turn.\n\n{yellow}Normal{/}: each message appears at once, and the "
+                          "battle waits for a key after each turn.\n\n{yellow}Fast{/}: no waiting; a whole turn "
+                          "appears at once.\n\nf changes it any time, in battle or on the map.",
                  "classic_colors": "Use your terminal's own bright colours instead of the game's dim dungeon "
                                    "colours (parchment, old gold, oxblood, moss...). The dungeon colours need a "
                                    "terminal with 256 colours; the browser always has them.",
@@ -140,7 +155,7 @@ class BaseUI:
         p = game.player if game is not None and getattr(game, "player", None) else None
         i = 0
         while True:
-            opts = ["%s: %s" % (names[k], ("short" if self.settings[k] else "full")
+            opts = ["%s: %s" % (names[k], self.settings[k] if k == "speed" else ("short" if self.settings[k] else "full")
                                     if k == "compact" else ("ON" if self.settings[k] else "off")) for k in keys]
             if p is not None:
                 from ..modes import DIFFICULTY, difficulty_id
@@ -167,6 +182,9 @@ class BaseUI:
                 continue
             if i >= len(keys):
                 p.flags["difficulty"] = self.choose_difficulty(difficulty_id(p))
+                continue
+            if keys[i] == "speed":
+                self.cycle_speed()
                 continue
             self.toggle(keys[i])
             if keys[i] == "mouse":

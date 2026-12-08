@@ -51,8 +51,8 @@ continue later.
 | `l` | Look: move a cursor to identify things, Tab jumps between them |
 | `.` / `z` / `5` | Wait a turn |
 | `i` `p` `b` `j` `c` `m` | Inventory, party, bestiary, contracts, binder sheet, message log |
-| `f` | Toggle fast battle text |
-| `O` | Options: fast battle text, battle log short (no dice arithmetic) or full, mouse, simple lines, classic colours, colour-blind colours. Saved in `settings.json` |
+| `f` | Battle speed: slow, normal or fast |
+| `O` | Options: battle speed, battle log short (no dice arithmetic) or full, mouse, simple lines, classic colours, colour-blind colours. Saved in `settings.json` |
 | `?` | Help |
 | `Q` | Save and quit |
 
@@ -62,8 +62,8 @@ In menus: arrows and Enter, number keys, Esc to go back.
 The battle screen shows the foe's card (top right), yours (left), the battle log, and on wide
 windows your whole team beside the log, where the command menu opens. The log keeps the last round
 bright and dims older ones. `Tab` (or clicking `[Tab] map` on the top line) shows the dungeon map
-mid-fight; `c` switches between the short and full log and `f` toggles fast text, at pauses and in
-the command menu. A card at the end sums up the battle: what was defeated or bound, gold, XP per
+mid-fight; `c` switches between the short and full log and `f` changes the battle speed (slow, normal,
+fast), at pauses and in the command menu. A card at the end sums up the battle: what was defeated or bound, gold, XP per
 monster, level-ups, anything that fainted, and the team's health. Then you're back on the map, where
 the messages from your last move are bright and older ones dimmed.
 

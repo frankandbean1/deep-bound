@@ -177,3 +177,19 @@ def test_the_remaining_screens_draw_as_lists_with_details(game):
         drawn.clear()
         screen()
         assert any(expect in t for t in drawn), (screen.__name__, expect)
+
+
+def test_battle_speed_has_three_settings_and_the_old_fast_switch_carries_over(tmp_path, monkeypatch):
+    import json
+    from deepbound import game as G, settings as SETTINGS
+    monkeypatch.setattr(G, "SAVE_DIR", str(tmp_path))
+    with open(tmp_path / "settings.json", "w") as fh:
+        json.dump({"fast": True}, fh)
+    assert SETTINGS.load()["speed"] == "fast"
+    with open(tmp_path / "settings.json", "w") as fh:
+        json.dump({"speed": "nonsense"}, fh)
+    assert SETTINGS.load()["speed"] == "normal"
+    ui = headless()
+    ui.settings = dict(SETTINGS.DEFAULTS)
+    seen = [ui.cycle_speed() for _ in range(3)]
+    assert seen == ["fast", "slow", "normal"] and ui.fast is False

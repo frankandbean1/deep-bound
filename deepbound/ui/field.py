@@ -369,7 +369,7 @@ class FieldMixin:
             elif k == "?":
                 self.help_screen()
             elif k == "f":
-                self.log("Fast battle text: %s" % ("ON" if self.toggle("fast") else "OFF"))
+                self.log("Battle speed: {yellow}%s{/} (f changes it)" % self.cycle_speed())
             elif k == "O":
                 self.options_screen()
             elif k == "Q":
