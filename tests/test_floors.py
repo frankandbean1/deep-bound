@@ -144,3 +144,10 @@ def test_a_saved_floor_that_was_cut_off_is_opened_on_load(game):
     g2.load_dict(game.save_dict())
     sphinx = [e for e in g2.floor.entities if e.kind == "npc"][-1]
     assert g2.floor.keeps_open() and (sphinx.x, sphinx.y) != gap
+
+
+def test_pairs_grow_more_common_deeper():
+    assert DG.pack_chance(DG.PACK_DEPTH - 1) == 0
+    assert DG.pack_chance(DG.PACK_DEPTH) == DG.PACK_CHANCE
+    assert DG.pack_chance(DG.PACK_FULL_DEPTH) == DG.pack_chance(30) == DG.PACK_CHANCE_DEEP
+    assert DG.pack_chance(8) < DG.pack_chance(12)

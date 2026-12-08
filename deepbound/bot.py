@@ -151,11 +151,11 @@ def bot_town(game):
         QS.accept(game, p.offers[0])
     # rebuild party
     game.ui.menagerie()
-    if p.lost and p.gold > 400:
-        m = p.lost.pop()
+    if p.lost and p.gold >= 40 * p.lost[-1].level + (200 if p.lost[-1].gleaming else 0) + 300:
+        m = p.lost.pop()                    # (the Guild's fee, keeping enough over for draughts)
         m.restore()
         p.add_monster(m)
-        p.gold -= 40 * m.level
+        p.gold -= 40 * m.level + (200 if m.gleaming else 0)
     for iid, n in (("healing_draught", 6), ("recall_scroll", 1), ("clay_vessel", 6), ("silver_vessel", 4),
                    ("revival_feather", 2), ("greater_draught", 3), ("runed_vessel", 2)):
         price = IT.get(iid)["price"]

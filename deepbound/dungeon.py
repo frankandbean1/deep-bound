@@ -205,10 +205,21 @@ class Floor:
 
 
 # ==================================================================== spawning
+# wild monsters this many levels above the base curve from these floors on (less again from floor 18,
+# where the curve has caught up with the teams that get there)
+WILD_LIFT = ((8, 1), (11, 2), (18, 1))
+
+
+def wild_lift(depth):
+    """Extra wild levels on the middle floors, where a team that has kept pace would otherwise out-level
+    everything it meets."""
+    return ([0] + [n for d, n in WILD_LIFT if depth >= d])[-1]
+
+
 def wild_level(depth, rarity):
     if depth > MAX_FLOOR:
         return 20
-    base = 1 + round((depth - 1) * 0.8)
+    base = 1 + round((depth - 1) * 0.8) + wild_lift(depth)
     base += RNG.randint(-1, 1)
     base += {"Rare": 1, "Very Rare": 2, "Legendary": 3}.get(rarity, 0)
     return max(1, min(20, base))
@@ -304,7 +315,17 @@ def roll_wild(depth, lure=False, gleam_odds=160, bonus=0):
 
 
 PACK_DEPTH = 3             # wild monsters start running in pairs from this floor
-PACK_CHANCE = 0.15
+PACK_CHANCE = 0.15         # ...on floor PACK_DEPTH, rising to
+PACK_CHANCE_DEEP = 0.35    # ...this by PACK_FULL_DEPTH
+PACK_FULL_DEPTH = 12
+
+
+def pack_chance(depth):
+    """How often a wild monster has a companion: more often the deeper you go."""
+    if depth < PACK_DEPTH:
+        return 0.0
+    t = min(1.0, (depth - PACK_DEPTH) / float(PACK_FULL_DEPTH - PACK_DEPTH))
+    return PACK_CHANCE + (PACK_CHANCE_DEEP - PACK_CHANCE) * t
 
 
 def pack_bonus(depth):
@@ -319,7 +340,10 @@ def maybe_pack(f, e, lure=False, gleam_odds=160):
     m = e.data["mon"]
     if e.data.get("lurker") or f.depth < PACK_DEPTH:
         return e
-    if not chance(PACK_CHANCE * (2 if f.has("teeming") else 1)):
+    odds = pack_chance(f.depth)
+    if f.has("teeming"):
+        odds = min(0.6, odds * 2)
+    if not chance(odds):
         return e
     bonus = pack_bonus(f.depth)
     sid, level = m.sid, m.level

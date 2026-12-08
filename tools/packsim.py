@@ -45,9 +45,9 @@ def trial(depth, pack):
         e = DG.monster_entity(DG.roll_wild(depth, gleam_odds=10 ** 9), 0, 0)
     if pack:
         f = DG.Floor(depth)
-        old, DG.PACK_CHANCE = DG.PACK_CHANCE, 1.0
+        old, DG.pack_chance = DG.pack_chance, lambda depth: 1.0
         DG.maybe_pack(f, e, gleam_odds=10 ** 9)
-        DG.PACK_CHANCE = old
+        DG.pack_chance = old
         b = Battle(g, [e.mon, e.data["pack"]], kind="wild", double=True)
     else:
         b = Battle(g, [e.mon], kind="wild")
