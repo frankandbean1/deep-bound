@@ -11,6 +11,7 @@ window, that keeps what the game last saved: it saves on every floor and wheneve
 """
 import json
 import secrets
+import socketserver
 import sys
 import threading
 import time
@@ -64,6 +65,16 @@ KEYS = {"ArrowUp": webcurses.KEY_UP, "ArrowDown": webcurses.KEY_DOWN, "ArrowLeft
 
 BUTTONS = {"left": webcurses.BUTTON1_PRESSED, "right": webcurses.BUTTON3_PRESSED,
            "wheelup": webcurses.BUTTON4_PRESSED, "wheeldown": webcurses.BUTTON5_PRESSED}
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def server_bind(self):
+        # HTTPServer looks up this computer's network name here, which on a Mac can hang for half a
+        # minute or more. It's only ever 127.0.0.1.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = "127.0.0.1", self.server_address[1]
 
 
 def make_handler(session):
@@ -149,8 +160,7 @@ def install():
 def run(argv=(), open_browser=True, port=0):
     install()
     session = Session()
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(session))
-    server.daemon_threads = True
+    server = Server(("127.0.0.1", port), make_handler(session))
     url = "http://127.0.0.1:%d/?t=%s" % (server.server_address[1], session.token)
     print("Deepbound is running in your web browser. If no tab opened, copy this link into it:\n\n"
           "  %s\n\nKeep this window open while you play. Closing it stops the game." % url, flush=True)

@@ -133,3 +133,15 @@ def test_page_events_become_curses_input():
     assert s.get_wch() == WC.KEY_RESIZE and s.getmaxyx() == (30, 90)
     s.nodelay(True)
     assert s.getch() == -1
+
+
+def test_the_server_starts_without_looking_up_the_computers_name(monkeypatch):
+    """(On a Mac that lookup can hang for half a minute before the game starts.)"""
+    import socket
+    from deepbound import webplay
+
+    def no(*a):
+        raise AssertionError("looked up the computer's name")
+    monkeypatch.setattr(socket, "getfqdn", no)
+    s = webplay.Server(("127.0.0.1", 0), webplay.make_handler(None))
+    s.server_close()
