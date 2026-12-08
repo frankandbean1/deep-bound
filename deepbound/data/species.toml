@@ -786,9 +786,9 @@ color = "magenta"
 gcolor = "yellow"
 ctype = "Monstrosity"
 rarity = "Very Rare"
-scores = [18, 16, 17, 8, 14, 10]
+scores = [18, 16, 15, 8, 14, 10]
 hd = 10
-ac = 16
+ac = 15
 learnset = "1:bite,web,venom_fang,rend,poison_breath"
 abilities = ["web_walker", "keen_senses"]
 hidden = "opportunist"
@@ -1149,7 +1149,7 @@ cimm = ["poisoned", "charmed", "frightened"]
 art = "lich"
 legres = 1
 boss = true
-minions = ["rattlebones", "shambler"]
+minions = ["rattlebones", "mournwisp", "shambler"]
 desc = "The last priest of the drowned abbey, still saying mass for a congregation of bones."
 
 [vael]
