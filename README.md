@@ -6,7 +6,7 @@ turn-based battles that use 5e-style dice.
 
 ## Running it
 
-**Just want to play?** Double-click `Play Deepbound (Windows).bat` or `Play Deepbound (Mac).command`. They find Python (and point you to the download if it's missing) and set up anything else the game needs. `START HERE.txt` walks through it step by step.
+**Just want to play?** Download the zip for your computer from the repository's **Releases** page, unzip it and double-click Deepbound: nothing to install. Or, with the source, double-click `Play Deepbound (Windows).bat` or `Play Deepbound (Mac).command`. They find Python (and point you to the download if it's missing) and set up anything else the game needs. `START HERE.txt` walks through it step by step.
 
 Requires Python 3.11+ (for the built-in TOML reader) and a terminal at least 80×24 (bigger is better).
 
@@ -312,6 +312,8 @@ python3 tools/botsoak.py           # auto-play 8 whole games in parallel: crashe
 python3 tools/bosssim.py 200       # win rate of a typical party against each guardian
 python3 tools/packsim.py 200       # what a wild pair costs a typical party, next to a single monster
 python3 -m deepbound --bot         # watch the auto-player
+python3 tools/build_app.py --zip   # a standalone app for this computer (needs: pip install pyinstaller)
+python3 -m deepbound --self-test   # load everything and play a few hundred moves, no window
 python3 tools/dashboard.py         # all of the above as one page: reports/balance.html (--quick for a fast look,
                                    #   --baseline reports/old.json to show the change since an earlier run)
 ```
@@ -319,3 +321,5 @@ python3 tools/dashboard.py         # all of the above as one page: reports/balan
 The seeded battles put every ability on each side of a wild fight, a guardian fight, a rival
 fight, an ambush, a wild pair and a double rival battle. If `test_golden` fails after a rules change you meant to make, run
 `tools/golden.py diff`, check the changes are the ones you expected, then run `tools/golden.py update`.
+
+Every push to GitHub runs the tests on Windows, Mac and Linux and builds the Windows and Mac apps (`.github/workflows/build.yml`). Pushing a version tag (`git tag v1.1 && git push --tags`) publishes them on the Releases page.

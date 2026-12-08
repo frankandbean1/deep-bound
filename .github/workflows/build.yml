@@ -1,0 +1,75 @@
+# Tests the game on Windows, Mac and Linux, and builds the Windows and Mac apps.
+# Pushing a tag like v1.0 also publishes the apps on the repository's Releases page.
+name: Test and build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install test tools
+        shell: bash
+        run: |
+          python -m pip install pytest
+          if [ "$RUNNER_OS" = "Windows" ]; then python -m pip install windows-curses; fi
+      - name: Run the tests
+        run: python -m pytest -q
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        shell: bash
+        run: |
+          python -m pip install pyinstaller
+          if [ "$RUNNER_OS" = "Windows" ]; then python -m pip install windows-curses; fi
+      - name: Build the app
+        run: python tools/build_app.py --zip
+      - name: Check the app starts
+        shell: bash
+        run: python tools/build_app.py --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Deepbound-${{ runner.os }}
+          path: dist/Deepbound-*.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/*.zip --repo "${GITHUB_REPOSITORY}" \
+            --title "Deepbound ${GITHUB_REF_NAME}" \
+            --notes "Download the zip for your computer, unzip it, and open START HERE.txt. Nothing else to install."

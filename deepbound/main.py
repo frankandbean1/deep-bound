@@ -31,8 +31,50 @@ def check_data():
     return False
 
 
+def use_utf8():
+    """Draw the screen the same way however the game was started. Python run normally switches a plain
+    "C" locale to UTF-8 by itself; a built app (tools/build_app.py) doesn't, and curses then draws with
+    escape codes some terminals get wrong."""
+    import locale
+    try:
+        locale.setlocale(locale.LC_ALL, "")
+    except locale.Error:
+        pass
+    if os.name == "nt" or locale.nl_langinfo(locale.CODESET).upper().replace("-", "") == "UTF8":
+        return
+    for name in ("C.UTF-8", "en_US.UTF-8", "UTF-8"):
+        try:
+            locale.setlocale(locale.LC_CTYPE, name)
+            return
+        except locale.Error:
+            pass
+
+
+def self_test():
+    """--self-test: load everything, check curses imports and play a few hundred bot moves, with no
+    window and nothing saved. Used to check a built app works (tools/build_app.py --check)."""
+    import tempfile
+    os.environ["DEEPBOUND_SAVE_DIR"] = tempfile.mkdtemp(prefix="deepbound-selftest-")
+    if not check_data():
+        sys.exit(1)
+    import importlib
+    importlib.import_module("curses")                  # (a built app must include it)
+    from .game import Game
+    from .bot import BotUI
+    from . import bot
+    g = Game(BotUI(False))
+    g.ui.game = g
+    g.new_game("Test", "emberkit")
+    for _ in range(600):
+        (bot.bot_town if g.mode == "town" else bot.bot_step)(g)
+    print("Deepbound self-test OK (reached floor %d)" % g.player.deepest)
+
+
 def main():
     os.environ.setdefault("ESCDELAY", "25")
+    if "--self-test" in sys.argv:
+        return self_test()
+    use_utf8()
     if not check_data():
         sys.exit(1)
     try:
