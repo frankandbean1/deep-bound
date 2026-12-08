@@ -251,6 +251,7 @@ class Game:
         else:
             self.floor = DG.generate_floor(depth, self)
         self.pos = self.floor.start
+        known = depth < p.deepest and not MD.is_daily(self)
         if depth > p.deepest:
             p.deepest = depth
         if depth > 1:
@@ -265,12 +266,12 @@ class Game:
         if self.field_active("cartographer"):
             self.floor.reveal_all()
             self.ui.log("{blue}Your bat shrieks into the dark and maps the floor.{/}")
-        if self.field_active("pathfinder") or p.has_perk("reveal_stairs"):
-            sx, sy = self.floor.stairs
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
-                    if 0 <= sy + dy < len(self.floor.explored) and 0 <= sx + dx < len(self.floor.explored[0]):
-                        self.floor.explored[sy + dy][sx + dx] = True
+        if known:
+            self.mark_way_down()
+            self.ui.log("{blue}You've been deeper than this before: the way down is marked on your map. "
+                        "(Press > to walk there.){/}")
+        elif self.field_active("pathfinder") or p.has_perk("reveal_stairs"):
+            self.mark_stairs()
             self.ui.log("{blue}Your pathfinder sniffs the air and knows the way down.{/}" if self.field_active(
                 "pathfinder") else "{blue}You read the floor's lie and mark the way down on your map.{/}")
         if self.field_active("herbalist") and chance(0.5):
@@ -298,6 +299,41 @@ class Game:
         if depth > 1 and depth % 5 == 1 and depth <= MAX_FLOOR:
             self.ui.dialog("", "You enter {%s}%s{/}." % (color, name))
         self.autosave()
+
+    def mark_stairs(self):
+        """Put the stairs (and what's around them) on the map."""
+        f = self.floor
+        sx, sy = f.stairs
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if 0 <= sy + dy < len(f.explored) and 0 <= sx + dx < len(f.explored[0]):
+                    f.explored[sy + dy][sx + dx] = True
+
+    def mark_way_down(self):
+        """Floors you've been past: put a route from where you arrive to the stairs on the map, so > walks
+        straight there."""
+        f = self.floor
+        start, goal = tuple(f.start), tuple(f.stairs)
+        for avoid in (TR._avoid(f) - {goal}, set()):     # around whatever blocks, if there's a way
+            prev = {start: None}
+            q = [start]
+            for cur in q:
+                if cur == goal:
+                    break
+                for dx, dy in TR.DIRS:
+                    n = (cur[0] + dx, cur[1] + dy)
+                    if n not in prev and n not in avoid and f.walkable(*n):
+                        prev[n] = cur
+                        q.append(n)
+            if goal in prev:
+                break
+        t = goal if goal in prev else None
+        while t is not None:
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if f.in_bounds(t[0] + dx, t[1] + dy):
+                        f.explored[t[1] + dy][t[0] + dx] = True
+            t = prev[t]
 
     def autosave(self):
         try:
@@ -816,9 +852,15 @@ class Game:
         self.floor.boss_alive = False
         prize = RNG.choice(IT.LOOT_GEAR)
         p.add_item(prize)
+        attuned = ""
+        if depth < MAX_FLOOR and depth not in p.waystones:      # (no need to walk over and touch it)
+            p.waystones.append(depth)
+            p.waystones.sort()
+            attuned = ("\n\nThe waystone by the stairs wakes. {cyan}Attuned to floor %d:{/} from now on you can "
+                       "start runs from floor %d." % (depth, depth + 1))
         self.ui.dialog("Guardian Defeated", "{yellow}The guardian of floor %d has fallen!{/}\n"
-                       "The seal on the stairs breaks.\n\nAmong its hoard you find a {cyan}%s{/}: %s" % (
-                           depth, IT.name(prize), IT.get(prize)["desc"]))
+                       "The seal on the stairs breaks.\n\nAmong its hoard you find a {cyan}%s{/}: %s%s" % (
+                           depth, IT.name(prize), IT.get(prize)["desc"], attuned))
         if depth >= MAX_FLOOR:
             first = not p.flags.get("victory")
             p.flags["victory"] = True

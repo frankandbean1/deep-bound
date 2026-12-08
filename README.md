@@ -178,7 +178,9 @@ only at Loyal.
 **Death.** If your whole party faints, you lose the party, your items and the gold you were
 carrying. The Menagerie vault, your stash and banked gold stay safe, and the Guild can
 recover lost monsters for a fee. Waystones on floors 5, 10, 15 and 20 let later runs start
-deeper.
+deeper; beating a floor's guardian attunes its waystone. On a floor shallower than the deepest
+you've reached, the way from where you arrive to the stairs is marked on your map, so `>` (or a click
+on the stairs) takes you straight through.
 
 **Difficulty.** You pick one when you start a game, and can change it from the Options screen
 (`O`).

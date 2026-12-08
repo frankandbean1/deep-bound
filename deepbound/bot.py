@@ -208,6 +208,7 @@ def bot_town(game):
 
 DRAUGHTS = ("superior_draught", "greater_draught", "healing_draught")
 EXPLORE_ENOUGH = 0.85           # leave a floor once this much of it has been seen...
+EXPLORE_KNOWN = 0.4             # ...or this much of a floor it has been past before (the way down is marked)
 FLOOR_STEPS = 700               # ...or after this many steps on it
 
 
@@ -270,7 +271,8 @@ def bot_step(game):
         # no way home on this floor: press on for the stairs (the next guardian floor has a waystone)
     if p.count("torch") and not f.torch and RNG.random() < 0.1:
         game.use_field_item("torch")
-    leaving = game.bot_home or _explored(game, f) >= EXPLORE_ENOUGH or game.bot_floor_steps > FLOOR_STEPS
+    enough = EXPLORE_KNOWN if game.floor_no < p.deepest else EXPLORE_ENOUGH
+    leaving = game.bot_home or _explored(game, f) >= enough or game.bot_floor_steps > FLOOR_STEPS
     if game.pos == f.stairs and not f.boss_alive and leaving:
         game.descend()
         return
