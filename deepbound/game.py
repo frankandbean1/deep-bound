@@ -134,6 +134,8 @@ class Game:
         self.pos = tuple(d["pos"])
         self.run = d["run"]
         self.floor = DG.Floor.from_dict(d["floor"]) if d.get("floor") else None
+        if self.floor:
+            self.floor.clear_the_way()
         self.town = Town(self)
         if self.mode == "town":
             self.enter_town()

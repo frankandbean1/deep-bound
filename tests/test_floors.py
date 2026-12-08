@@ -116,3 +116,31 @@ def test_floor_survives_save_and_old_saves_load(game, monkeypatch):
     from deepbound import saves
     old = DG.Floor.from_dict(saves.migrate(dict(version=1, floor=d))["floor"])
     assert old.layout == "halls" and old.mods == [] and old.walkable(*f.start)
+
+
+def test_nothing_that_stays_put_cuts_the_floor(game):
+    """A chest, shrine, waystone or person never stands in the only way through (a sphinx once
+    stood on the one dry tile between two halves of a flooded floor, cutting off the stairs)."""
+    for seed in range(150):
+        RNG.seed(seed)
+        game.start_run(1)
+        game.go_to_floor(2 + seed % 23)
+        assert game.floor.keeps_open(), (seed, game.floor.depth)
+
+
+def test_a_saved_floor_that_was_cut_off_is_opened_on_load(game):
+    from deepbound.dungeon import Entity
+    RNG.seed(5)
+    game.start_run(1)
+    game.go_to_floor(4)
+    f = game.floor
+    f.entities = [e for e in f.entities if not (e.blocks and e.kind in DG.FIXTURES)]
+    assert f.keeps_open()
+    gap = next((x, y) for y in range(DG.H) for x in range(DG.W)      # a tile that is the only way through
+               if f.walkable(x, y) and (x, y) not in (f.start, f.stairs) and not f.entity_at(x, y)
+               and not f.keeps_open((x, y)))
+    f.entities.append(Entity("npc", gap[0], gap[1], "@", "magenta", dict(npc="sphinx", used=True)))
+    g2 = Game(game.ui)
+    g2.load_dict(game.save_dict())
+    sphinx = [e for e in g2.floor.entities if e.kind == "npc"][-1]
+    assert g2.floor.keeps_open() and (sphinx.x, sphinx.y) != gap

@@ -44,6 +44,9 @@ class Entity:
         return cls(d["kind"], d["x"], d["y"], d["glyph"], d["color"], data, d["hidden"], d["blocks"])
 
 
+FIXTURES = ("npc", "chest", "fountain", "shrine", "cage", "waystone")    # blocking things that never move
+
+
 class Floor:
     def __init__(self, depth):
         self.depth = depth
@@ -80,15 +83,55 @@ class Floor:
     def entities_at(self, x, y):
         return [e for e in self.entities if e.x == x and e.y == y]
 
-    def free_spot(self, room=None, avoid=()):
+    def free_spot(self, room=None, avoid=(), keep_open=False):
+        """A random empty tile (in `room`, or any room). With keep_open, only a tile where something that
+        never moves (a chest, a shrine, a person) can stand without cutting off any part of the floor."""
         for _ in range(200):
             r = room or RNG.choice(self.rooms)
             x, y = r.random_point()
             if (x, y) in (self.start, self.stairs) or (x, y) in avoid:
                 continue
-            if self.walkable(x, y) and not self.entity_at(x, y):
+            if self.walkable(x, y) and not self.entity_at(x, y) and (not keep_open or self.keeps_open((x, y))):
                 return x, y
         return None
+
+    def keeps_open(self, spot=None):
+        """Can every open tile still be reached from the start with the floor's fixtures (and one more on
+        `spot`) standing where they are? Monsters don't count: they move, or are beaten."""
+        shut = {(e.x, e.y) for e in self.entities if e.blocks and e.kind in FIXTURES}
+        if spot:
+            shut.add(spot)
+        open_tiles = sum(1 for y, row in enumerate(self.tiles) for x in range(len(row))
+                         if self.walkable(x, y) and (x, y) not in shut)
+        seen = {self.start}
+        q = [self.start]
+        while q:
+            x, y = q.pop()
+            for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if n not in seen and n not in shut and self.walkable(*n):
+                    seen.add(n)
+                    q.append(n)
+        return len(seen) == open_tiles
+
+    def clear_the_way(self):
+        """Move any fixture that cuts off part of the floor to the nearest tile where it doesn't (for
+        floors saved before fixtures were placed with care). Uses no dice, so replays stay the same."""
+        moved = 0
+        for e in [e for e in self.entities if e.blocks and e.kind in FIXTURES]:
+            if self.keeps_open():
+                break
+            self.entities.remove(e)
+            if self.keeps_open():
+                spots = sorted(((x, y) for y, row in enumerate(self.tiles) for x in range(len(row))
+                                if self.walkable(x, y) and not self.entity_at(x, y)
+                                and (x, y) not in (self.start, self.stairs)),
+                               key=lambda t: (abs(t[0] - e.x) + abs(t[1] - e.y), t[1], t[0]))
+                spot = next((t for t in spots if self.keeps_open(t)), None)
+                if spot:
+                    e.x, e.y = spot
+                    moved += 1
+            self.entities.append(e)
+        return moved
 
     def room_of(self, x, y):
         for r in self.rooms:
@@ -370,7 +413,7 @@ def populate(f, depth, game, start_room, stairs_room):
         f.entities.append(e)
         f.boss_alive = True
         if depth < MAX_FLOOR:
-            wp = f.free_spot(stairs_room)
+            wp = f.free_spot(stairs_room, keep_open=True)
             if wp:
                 f.entities.append(Entity("waystone", wp[0], wp[1], "0", "cyan", blocks=True))
     # wild monsters
@@ -397,7 +440,7 @@ def populate(f, depth, game, start_room, stairs_room):
             iid = roll_loot(depth, minor=True)
             f.entities.append(Entity("item", spot[0], spot[1], "!", "cyan", dict(item=iid), blocks=False))
     for _ in range(RNG.randint(1, 3) + (RNG.randint(2, 3) if f.has("hoard") else 0) + f.has("trapped")):
-        spot = f.free_spot(RNG.choice(others))
+        spot = f.free_spot(RNG.choice(others), keep_open=True)
         if spot:
             locked = chance(0.3)
             f.entities.append(Entity("chest", spot[0], spot[1], "&", "red" if locked else "yellow",
@@ -431,7 +474,7 @@ def populate(f, depth, game, start_room, stairs_room):
         if q["type"] == "rescue" and q["floor"] == depth and not q.get("found"):
             feats.append("lost")
     for ft in feats:
-        spot = f.free_spot(RNG.choice(others))
+        spot = f.free_spot(RNG.choice(others), keep_open=True)
         if not spot:
             continue
         x, y = spot
