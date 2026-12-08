@@ -120,15 +120,22 @@ def new_game(ui, seed):
 
 
 def test_a_run_in_progress_replays_to_the_same_state():
-    for seed in (1, 2):
+    checked = 0
+    for seed in range(1, 12):           # (the first two seeds whose random wander is still underway)
         ui = headless()
         ui.scr.keys = Player(ui, seed, wander=10 ** 6, limit=500)
         g = new_game(ui, seed)
         g.start_run(1)
         play(ui)
+        if g.mode != "dungeon":
+            continue
         rec = g.run["replay"]
         assert len(rec["keys"]) > 100
         assert RP.fingerprint(replay(rec)) == RP.fingerprint(g)
+        checked += 1
+        if checked == 2:
+            break
+    assert checked == 2
 
 
 def test_a_finished_run_is_saved_and_checks_out():
