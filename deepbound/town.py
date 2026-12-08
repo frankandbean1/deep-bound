@@ -5,6 +5,7 @@ from .core import RNG, ABILS, ABIL_NAMES, MAX_FLOOR, fmt_mod
 from . import items as IT
 from . import species as SP
 from . import quests as QS
+from . import modes as MD
 from .traits import TRAITS
 from .monster import roll_traits
 
@@ -112,19 +113,69 @@ class Town:
     def enter_well(self):
         g = self.game
         p = g.player
-        opts = ["Floor 1 - The Mossy Cellars"]
-        floors = [1]
-        for w in sorted(p.waystones):
-            if w + 1 <= MAX_FLOOR + 10:
-                name, _ = SP.biome_for(w + 1)
-                opts.append("Floor %d - %s (waystone)" % (w + 1, name))
-                floors.append(w + 1)
-        i = g.ui.choose("Descend into the Undervault - where do you start?", opts + ["Not yet"],
-                        desc=lambda i: _well_desc(g, floors[i] if i < len(floors) else None))
-        if i is None or i >= len(floors):
-            g.pos = (g.pos[0], g.pos[1] + 1)
+        start = 0
+        while True:
+            cids = [c for c in p.flags.get("challenges", []) if c in MD.CHALLENGES]
+            date = MD.today()
+            opts, acts = ["Floor 1 - The Mossy Cellars"], [("floor", 1)]
+            for w in sorted(p.waystones):
+                if w + 1 <= MAX_FLOOR + 10:
+                    name, _ = SP.biome_for(w + 1)
+                    opts.append("Floor %d - %s (waystone)" % (w + 1, name))
+                    acts.append(("floor", w + 1))
+            best = MD.daily_best(p, date)
+            opts.append("{cyan}Daily Delve{/} %s%s" % (date, "  (best %d)" % best if best is not None else ""))
+            acts.append(("daily", date))
+            opts.append("Challenges: %s" % ("{magenta}%s{/}" % MD.summary(cids) if cids else "none"))
+            acts.append(("challenges", None))
+
+            def desc(i):
+                if i >= len(acts):
+                    return _well_desc(g, None)
+                kind, v = acts[i]
+                if kind == "daily":
+                    return _daily_desc(g, v)
+                if kind == "challenges":
+                    return _challenge_desc(cids)
+                s = _well_desc(g, v, 2 if "surge" in cids else 0)
+                if cids:
+                    s += "\n{magenta}%s: +%d%% gold{/}" % (MD.summary(cids), int(100 * MD.gold_bonus(cids)))
+                return s
+            i = g.ui.choose("Descend into the Undervault - where do you start?", opts + ["Not yet"], desc=desc,
+                            start=start)
+            if i is None or i >= len(acts):
+                g.pos = (g.pos[0], g.pos[1] + 1)
+                return
+            start = i
+            kind, v = acts[i]
+            if kind == "challenges":
+                self.challenge_menu()
+                continue
+            if kind == "daily":
+                if not g.ui.confirm("Take Pell's loaned monsters into today's Daily Delve? "
+                                    "Your own party and items wait in town."):
+                    continue
+                g.start_run(1, daily=v)
+                return
+            g.start_run(v, challenges=cids)
             return
-        g.start_run(floors[i])
+
+    def challenge_menu(self):
+        g = self.game
+        p = g.player
+        i = 0
+        while True:
+            cids = [c for c in p.flags.get("challenges", []) if c in MD.CHALLENGES]
+            opts = ["[%s] %s  {gray}+%d%% gold{/}" % ("x" if c in cids else " ", MD.CHALLENGES[c]["name"],
+                                                     int(100 * MD.CHALLENGES[c]["bonus"]))
+                    for c in MD.CHALLENGE_ORDER]
+            i = g.ui.choose("Challenges for your runs (Enter toggles, Esc when done)", opts, start=i,
+                            desc=lambda j: "%s\n\n%s" % (MD.CHALLENGES[MD.CHALLENGE_ORDER[j]]["desc"],
+                                                          _challenge_desc(cids)))
+            if i is None:
+                return
+            c = MD.CHALLENGE_ORDER[i]
+            p.flags["challenges"] = [x for x in MD.CHALLENGE_ORDER if (x in cids) != (x == c)]
 
     def talk(self, n):
         getattr(self, "npc_" + n.id)(n)
@@ -474,15 +525,38 @@ RUMORS = [
 ]
 
 
-def _well_desc(g, floor):
+def _well_desc(g, floor, bonus=0):
     if floor is None:
         return "Stay in Lanternfall a while longer."
     p = g.player
     name, _ = SP.biome_for(floor)
-    lv = 1 + round((min(floor, 25) - 1) * 0.8)
+    lv = min(20, 1 + round((min(floor, 25) - 1) * 0.8) + bonus)
     party = ", ".join("%s Lv%d" % (m.name, m.level) for m in p.party)
     return "%s\nWild monsters around level %d.\nYour party: %s\nCarrying %d items." % (
         name, lv, party, sum(p.inv.values()))
+
+
+def _challenge_desc(cids):
+    s = ("Challenges make a run harder and pay more: the gold you bring home is raised by each one's "
+         "bonus. They stay set for every run until you turn them off.")
+    if cids:
+        s += "\n\n{magenta}Now: %s (+%d%% gold){/}" % (MD.summary(cids), int(100 * MD.gold_bonus(cids)))
+    return s
+
+
+def _daily_desc(g, date):
+    plan = MD.daily_plan(date)
+    best = MD.daily_best(g.player, date)
+    team = ", ".join(SP.get(s)["name"] for s in plan["team"])
+    return ("The same floors for every binder today. Pell lends you three level %d monsters (%s) and a small "
+            "kit. Your own party and items stay safe in town.\n\n"
+            "Today's rule: %s\n\n"
+            "Score: 100 per floor cleared, 25 per monster bound, 5 per monster defeated, 50 for getting home. "
+            "Monsters you bind are yours to keep.%s" % (
+                MD.DAILY_LEVEL, team,
+                "{magenta}%s{/} - %s" % (MD.CHALLENGES[plan["challenge"]]["name"],
+                                         MD.CHALLENGES[plan["challenge"]]["desc"]) if plan["challenge"] else "none",
+                "\n\n{yellow}Your best today: %d{/}" % best if best is not None else ""))
 
 
 def _qstatus(q):

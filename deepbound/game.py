@@ -2,6 +2,7 @@
 import json
 import os
 
+from . import modes as MD
 from .core import RNG, d20, roll, chance, MAX_FLOOR, GLEAM_ODDS, xp_to_next
 from . import species as SP
 from . import items as IT
@@ -158,7 +159,7 @@ class Game:
         if self.field_active("gold_sense"):
             m += 0.6
         m += self.player.perk("gold_pct") / 100.0
-        return m
+        return m * MD.difficulty(self.player)["gold"]
 
     def gain_gold(self, amt, log=True):
         amt = int(amt * self.gold_mult())
@@ -197,23 +198,35 @@ class Game:
         self.run = {}
 
     # ================================================================ runs
-    def start_run(self, start_floor):
+    def start_run(self, start_floor, challenges=(), daily=None):
         p = self.player
-        if not p.first_healthy():
+        if daily:
+            start_floor = 1
+        elif not p.first_healthy():
             self.ui.dialog("Ollo", "None of your party can fight! Visit Maren at the shrine, or swap monsters at my Menagerie.")
             return False
         p.runs += 1
         p.run_gold = 0
         self.run = dict(start_floor=start_floor, lure=0, ward=0, found=0, defeated=0, bound=0)
+        MD.begin(self, challenges, daily)
         self.mode = "dungeon"
         self.ui.log("{cyan}You climb down the old well into the Undervault...{/}")
+        if daily:
+            self.ui.log("{cyan}Daily Delve %s:{/} Pell lends you %s." % (
+                daily, ", ".join(m.name for m in p.party)))
+        if self.run["challenges"]:
+            self.ui.log("{magenta}Challenges:{/} %s" % MD.summary(self.run["challenges"]))
         self.go_to_floor(start_floor)
         return True
 
     def go_to_floor(self, depth):
         p = self.player
         self.floor_no = depth
-        self.floor = DG.generate_floor(depth, self)
+        if MD.is_daily(self):
+            with MD.seeded(MD.floor_seed(self, depth)):
+                self.floor = DG.generate_floor(depth, self)
+        else:
+            self.floor = DG.generate_floor(depth, self)
         self.pos = self.floor.start
         if depth > p.deepest:
             p.deepest = depth
@@ -287,33 +300,44 @@ class Game:
         p = self.player
         if how == "safe":
             g = p.run_gold
-            p.gold += g
+            extra = int(g * MD.gold_bonus(MD.challenges(self)))
+            p.gold += g + extra
             p.run_gold = 0
             QS.on_return(self)
+            note = MD.finish(self, safe=True)
             self.ui.dialog("Lanternfall", "You climb back into the lantern-light of Lanternfall.\n"
-                           "Banked {yellow}%d gold{/} from the run." % g)
+                           "Banked {yellow}%d gold{/} from the run.%s%s" % (
+                               g, " {magenta}+%d for your challenges.{/}" % extra if extra else "",
+                               "\n\n" + note if note else ""))
+        else:
+            MD.finish(self, safe=False)
         self.enter_town()
         QS.refresh_offers(self, partial=True)
         self.autosave()
 
     def wipe(self):
         p = self.player
-        lost_items = sum(p.inv.values())
+        MD.drop_loaners(self)
+        keep = MD.difficulty(p)["keep_items"] and not MD.is_daily(self)
+        lost_items = 0 if keep else sum(p.inv.values())
         lost_gold = p.run_gold
         for m in p.party:
             m.hp = 0
         p.lost.extend(p.party)
         names = ", ".join(m.name for m in p.party)
         p.party = []
-        p.inv = {}
+        if not keep:
+            p.inv = {}
         p.run_gold = 0
         p.wipes += 1
         QS.on_wipe(self)
+        note = MD.finish(self, safe=False)
+        lost = ("Your party ({yellow}%s{/}) is lost in the depths.\n\n"
+                "Captain Ysolde at the Guild can arrange a recovery... for a price." % names) if names else \
+            "Pell's loaned monsters limp home to him, none the worse."
         self.ui.dialog("Defeat", "{red}Your party has fallen on floor %d.{/}\n\n"
                        "Scavengers drag you back to the surface. You lost the %d gold you carried and %d items.\n"
-                       "Your party ({yellow}%s{/}) is lost in the depths.\n\n"
-                       "Captain Ysolde at the Guild can arrange a recovery... for a price." % (
-                           self.floor_no, lost_gold, lost_items, names))
+                       "%s%s" % (self.floor_no, lost_gold, lost_items, lost, "\n\n" + note if note else ""))
         # move vault monsters up
         while len(p.party) < 6 and p.vault:
             p.party.append(p.vault.pop(0))

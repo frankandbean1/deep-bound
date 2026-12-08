@@ -59,6 +59,7 @@ class Floor:
         self.turns = 0
         self.layout = "halls"
         self.mods = []          # floor conditions, see layouts.CONDITIONS
+        self.level_bonus = 0    # extra levels for wild monsters (the Wild Surge challenge)
 
     # ---------------------------------------------------------------- helpers
     def in_bounds(self, x, y):
@@ -143,7 +144,8 @@ class Floor:
                     explored=["".join("1" if c else "0" for c in r) for r in self.explored],
                     entities=[e.to_dict() for e in self.entities], rooms=[r.to_list() for r in self.rooms],
                     start=self.start, stairs=self.stairs, torch=self.torch, boss_alive=self.boss_alive,
-                    turns=self.turns, layout=self.layout, mods=self.mods)
+                    turns=self.turns, layout=self.layout, mods=self.mods,
+                    level_bonus=self.level_bonus)
 
     @classmethod
     def from_dict(cls, d):
@@ -155,6 +157,7 @@ class Floor:
         f.start, f.stairs = tuple(d["start"]), tuple(d["stairs"])
         f.torch, f.boss_alive, f.turns = d["torch"], d["boss_alive"], d.get("turns", 0)
         f.layout, f.mods = d.get("layout", "halls"), list(d.get("mods", []))
+        f.level_bonus = d.get("level_bonus", 0)
         return f
 
 
@@ -241,13 +244,13 @@ def spawn_table(depth, lure=False):
 
 def floor_wild(f, lure=False, gleam_odds=160):
     """A wild monster for this floor, following its conditions."""
-    return roll_wild(f.depth + (3 if f.has("migration") else 0), lure, gleam_odds)
+    return roll_wild(f.depth + (3 if f.has("migration") else 0), lure, gleam_odds, f.level_bonus)
 
 
-def roll_wild(depth, lure=False, gleam_odds=160):
+def roll_wild(depth, lure=False, gleam_odds=160, bonus=0):
     sid = weighted_choice(spawn_table(depth, lure))
     s = SP.get(sid)
-    lvl = wild_level(depth, s["rarity"])
+    lvl = min(20, wild_level(depth, s["rarity"]) + bonus)
     # wild monsters above their ascension level would have ascended
     evo = s["evo"]
     if evo and evo.get("level") and lvl >= evo["level"] + 2 and chance(0.5):
@@ -333,6 +336,8 @@ def generate_floor(depth, game):
     f.stairs = LO.anchor(f, far)
     f.tiles[f.stairs[1]][f.stairs[0]] = ">"
     f.mods = LO.roll_conditions(depth, boss)
+    from .modes import level_bonus
+    f.level_bonus = level_bonus(game)
     populate(f, depth, game, start_room, far)
     return f
 
@@ -443,7 +448,7 @@ def populate(f, depth, game, start_room, stairs_room):
         elif ft == "sphinx":
             f.entities.append(Entity("npc", x, y, "@", "magenta", dict(npc="sphinx", used=False)))
         elif ft == "cage":
-            mon = roll_wild(depth + 2 + (3 if f.has("migration") else 0), True, gleam_odds)
+            mon = roll_wild(depth + 2 + (3 if f.has("migration") else 0), True, gleam_odds, f.level_bonus)
             f.entities.append(Entity("cage", x, y, "=", "cyan", dict(mon=mon)))
         elif ft == "rival":
             f.entities.append(make_rival(depth, x, y, corvin=depth in (3, 8, 13, 18, 23)))

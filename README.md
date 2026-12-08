@@ -168,6 +168,29 @@ carrying. The Menagerie vault, your stash and banked gold stay safe, and the Gui
 recover lost monsters for a fee. Waystones on floors 5, 10, 15 and 20 let later runs start
 deeper.
 
+**Difficulty.** You pick one when you start a game, and can change it from the Options screen
+(`O`).
+- *Lantern-lit*: your monsters take a quarter less damage, binding DCs are 2 higher, and a wipe
+  keeps your items.
+- *Undervault*: the standard game.
+- *Deep Dark*: your monsters take a quarter more damage and binding DCs are 1 lower, but gold
+  pays a quarter more.
+
+**Challenges.** At the well you can turn on rules for your runs. Each one raises the gold you
+bank at the end of a run:
+- *Lone Binder* (+50%): only your lead comes down.
+- *Empty Pockets* (+25%): your items stay in town.
+- *Oathbound* (+25%): no binding.
+- *Wild Surge* (+50%): wild monsters are two levels higher.
+
+Whatever a challenge leaves in town comes back when the run ends, even if your party wipes.
+
+**Daily Delve.** Also at the well. Everyone gets the same floors that day, made from the
+date, with the same three level 5 monsters loaned by Pell, a small kit, and sometimes a rule
+(Oathbound or Wild Surge). Your own party and items wait safely in town, and monsters you bind
+are yours to keep. The score counts floors cleared, monsters bound and defeated, and a bonus for
+getting home. Your best score for each day is kept.
+
 ## Code layout
 
 ```
@@ -197,6 +220,7 @@ deepbound/
   quests.py      contracts
   summoner.py    loads summoner paths, backgrounds and talents
   game.py        game state, save/load, run flow
+  modes.py       difficulty, run challenges and the Daily Delve
   saves.py       save-file versions and the upgrades that keep old saves loading
   settings.py    options kept between games (settings.json beside the save)
   ui/            curses interface, one mixin per area of the screen:

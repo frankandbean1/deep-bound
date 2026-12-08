@@ -58,5 +58,7 @@ HELP_TEXT = (
     "healing, mapping, finding the stairs, and scaring off weaker monsters.\n\n"
     "{yellow}RUNS{/}  Gold you carry is banked when you return safely (the < stairs, a waystone, or a Recall Scroll). "
     "If your party wipes, you lose your party, items and carried gold. The Menagerie vault, stashed items and "
-    "banked gold are always safe. Waystones on floors 5, 10, 15 and 20 let later runs start deeper."
+    "banked gold are always safe. Waystones on floors 5, 10, 15 and 20 let later runs start deeper.\n"
+    "At the well you can also set {magenta}challenges{/} (harder rules for more gold) or take the {cyan}Daily "
+    "Delve{/}: the same floors and loaned monsters for everyone that day, scored. Difficulty is in Options (O)."
 )

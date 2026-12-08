@@ -76,12 +76,25 @@ class BaseUI:
                             "and binding seals drop their numbers. The full text is kept, so you can "
                             "switch back at any time, even mid-battle (c at a [v] prompt)."}
         keys = list(names)
+        game = getattr(self, "game", None)
+        p = game.player if game is not None and getattr(game, "player", None) else None
         i = 0
         while True:
             opts = ["%s: %s" % (names[k], "ON" if self.settings[k] else "off") for k in keys]
-            i = self.choose("Options (saved between games)", opts, desc=lambda j: descs[keys[j]], start=i)
+            if p is not None:
+                from ..modes import DIFFICULTY, difficulty_id
+                opts.append("Difficulty (this save): %s" % DIFFICULTY[difficulty_id(p)]["name"])
+
+            def desc(j):
+                if j < len(keys):
+                    return descs[keys[j]]
+                return DIFFICULTY[difficulty_id(p)]["desc"] + "\n\n{gray}Enter to change it.{/}"
+            i = self.choose("Options", opts, desc=desc, start=i)
             if i is None:
                 return
+            if i >= len(keys):
+                p.flags["difficulty"] = self.choose_difficulty(difficulty_id(p))
+                continue
             self.toggle(keys[i])
 
     # ================================================================ low level

@@ -49,7 +49,8 @@ def soak(args):
     except Exception:
         crash = traceback.format_exc()
     p = g.player
-    return dict(seed=seed, deepest=p.deepest, runs=p.runs, rank=p.rank(), results=results, crash=crash)
+    return dict(seed=seed, deepest=p.deepest, runs=p.runs, rank=p.rank(), results=results, crash=crash,
+                dailies=p.stats.get("dailies", 0), challenges=p.stats.get("challenge_runs", 0))
 
 
 def seeds(spec):
@@ -72,8 +73,9 @@ def main():
     crashes = 0
     for r in reports:
         total.update(r["results"])
-        print("seed %3d  deepest %2d  runs %3d  rank %2d%s" % (
-            r["seed"], r["deepest"], r["runs"], r["rank"], "  CRASH" if r["crash"] else ""))
+        print("seed %3d  deepest %2d  runs %3d  rank %2d  dailies %2d  challenge runs %2d%s" % (
+            r["seed"], r["deepest"], r["runs"], r["rank"], r["dailies"], r["challenges"],
+            "  CRASH" if r["crash"] else ""))
         if r["crash"]:
             crashes += 1
             print(r["crash"])

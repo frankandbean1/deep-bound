@@ -135,6 +135,11 @@ class Battle:
         self.last_vessel = None
         self.bound_all = []         # every monster bound this battle (a double battle can bind two)
         self.spread = 1.0
+        from . import modes as MD
+        diff = MD.difficulty(self.player)
+        self.dmg_taken = diff["dmg_taken"]      # difficulty: scales damage to your monsters
+        self.diff_dc = diff["bind_dc"]
+        self.oathbound = MD.no_bind(game)
         self.summoner_used = False  # double battles: one summoner action per round
         self._ai = self._fi = 0     # which of your monsters is acting, and which foe the summoner targets
         self.taken = {}             # double battles: how many attacks are aimed at each combatant this round
@@ -678,6 +683,9 @@ class Battle:
         if cha and self.ally.alive:
             parts.append(("%s's presence (CHA)" % lead.name, cha))
             dc += cha
+        if self.diff_dc:
+            parts.append(("difficulty", self.diff_dc))
+            dc += self.diff_dc
         return dc, parts
 
     def bind_odds(self, vessel_id):
@@ -719,9 +727,17 @@ class Battle:
         fm = self.foe.mon
         return AB.of(fm).blocks_bind(fm)
 
-    def attempt_bind(self, vessel_id):
+    def no_bind_reason(self):
         if self.kind == "trainer":
-            self.msg("{red}You can't bind another binder's monster!{/}")
+            return "You can't bind another binder's monster!"
+        if self.oathbound:
+            return "You swore off vessels for this run (Oathbound)."
+        return None
+
+    def attempt_bind(self, vessel_id):
+        why = self.no_bind_reason()
+        if why:
+            self.msg("{red}%s{/}" % why)
             return
         p = self.player
         if self.sovereign_blocks():
@@ -1416,6 +1432,8 @@ class Battle:
             mult, why = AB.of(src.mon).damage_mult(self, src, tgt)
             amount *= mult
             note += why
+        if self.dmg_taken != 1.0 and tgt.side == "ally" and amount > 0:
+            amount = max(1, int(round(amount * self.dmg_taken)))
         absorbed = 0
         if tgt.temp_hp and amount:
             absorbed = min(tgt.temp_hp, amount)

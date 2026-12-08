@@ -211,9 +211,9 @@ class BattleMixin:
         while True:
             self.draw_battle(b)
             g = (lambda t: "{gray}%s{/}" % t) if spent else (lambda t: t)
-            opts = ["Fight", g("Bind") if b.kind != "trainer" else "{gray}Bind{/}", g("Items"), g("Party"),
+            opts = ["Fight", g("Bind") if not b.no_bind_reason() else "{gray}Bind{/}", g("Items"), g("Party"),
                     g("Run") if b.kind == "wild" else "{gray}Run{/}", "Inspect"]
-            again = b.last_vessel if (b.last_vessel and p.count(b.last_vessel) and b.kind != "trainer") else None
+            again = b.last_vessel if (b.last_vessel and p.count(b.last_vessel) and not b.no_bind_reason()) else None
             extra = []
             pw = p.power()
             if pw:
@@ -275,8 +275,8 @@ class BattleMixin:
                 if a:
                     return a
             elif i == 1:
-                if b.kind == "trainer":
-                    self.flash(b, "You can't bind another binder's monster!")
+                if b.no_bind_reason():
+                    self.flash(b, b.no_bind_reason())
                     continue
                 vs = [v for v in IT.ITEMS if IT.get(v)["kind"] == "vessel" and p.count(v)]
                 if not vs:

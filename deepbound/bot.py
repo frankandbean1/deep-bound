@@ -4,6 +4,7 @@ from collections import deque
 from .core import RNG, strip_markup
 from . import items as IT
 from . import quests as QS
+from . import modes as MD
 
 
 class BotUI:
@@ -84,7 +85,7 @@ class BotUI:
             others = [i for i, x in enumerate(p.party) if x.hp > 0 and x is not m and not b.on_field(x)]
             if others and RNG.random() < 0.5:
                 return ("switch", RNG.choice(others))
-        if b.kind in ("wild", "boss") and f.mon.hp < f.mon.max_hp * 0.55:
+        if b.kind in ("wild", "boss") and not b.no_bind_reason() and f.mon.hp < f.mon.max_hp * 0.55:
             vessels = [i for i in IT.VESSEL_STOCK + ["cracked_vessel", "sovereign_seal"] if p.count(i)]
             if vessels and RNG.random() < 0.7:
                 best = max(vessels, key=lambda v: b.bind_dc(v)[0])
@@ -194,7 +195,13 @@ def bot_town(game):
     start = max([1] + [w + 1 for w in p.waystones])
     if RNG.random() < 0.3:
         start = 1
-    game.start_run(start)
+    roll = RNG.random()
+    if roll < 0.05:                     # now and then, a Daily Delve on a fixed date (stays reproducible)
+        game.start_run(1, daily="2026-01-%02d" % RNG.randint(1, 28))
+    elif roll < 0.15:
+        game.start_run(start, challenges=RNG.sample(MD.CHALLENGE_ORDER, RNG.randint(1, 2)))
+    else:
+        game.start_run(start)
 
 
 def bot_step(game):

@@ -51,6 +51,14 @@ class TitleMixin:
                                             "is that you")):
                 return paths[i], bgs[j]
 
+    def choose_difficulty(self, current="normal"):
+        from ..modes import DIFFICULTY, DIFF_ORDER
+        i = self.choose("How deep is the dark?", ["%s (%s)" % (DIFFICULTY[d]["name"], d) for d in DIFF_ORDER],
+                        cancel=False, start=DIFF_ORDER.index(current),
+                        desc=lambda i: DIFFICULTY[DIFF_ORDER[i]]["desc"] +
+                        "\n\n{gray}You can change this later from the Options screen (O).{/}")
+        return DIFF_ORDER[i]
+
     def choose_talent(self, opts):
         from ..summoner import TALENTS, CAPSTONES, tags
         p = self.game.player
@@ -77,6 +85,7 @@ class TitleMixin:
         g = self.game
         name = self.ask_text("What is your name, binder?", "") or "Wren"
         path, background = self.choose_origin(name)
+        diff = self.choose_difficulty()
         from ..game import Game
         previews = {sid: Game.make_starter(sid) for sid in SP.STARTERS}
         blurb = {"emberkit": "Fast fire fox. Hits first, hits hard, burns things. Fragile.",
@@ -92,6 +101,7 @@ class TitleMixin:
             if self.confirm("Take the %s?" % SP.get(sid)["name"]):
                 break
         m = g.new_game(name, sid, previews[sid], path=path, background=background)
+        g.player.flags["difficulty"] = diff
         self.bg_fn = None
         self.dialog("Old Pell", "A fine %s! It's yours. Name it, if you like." % m.name)
         n = self.ask_text("Name your %s (Enter to skip)" % m.sp["name"], "")
