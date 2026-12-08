@@ -17,6 +17,14 @@ On **Windows**, install curses support first: `pip install windows-curses`.
 Your save is stored at `~/.deepbound/save.json`; set `DEEPBOUND_SAVE_DIR` to put it somewhere else.
 The game autosaves on every new floor and when you return to town. `Q` saves and quits, and so does Hob at the Last Lantern.
 
+**Replays.** Every run is recorded, and the last 20 are kept in `~/.deepbound/replays/`. A
+recording holds the game as it stood when the run began, the dice's random state, and every key
+you pressed. To watch one, pick *Watch a replay* on the title screen, or run
+`python3 -m deepbound --replay FILE`. While it plays, space pauses, `+` and `-` change the speed,
+and `q` stops. Playback uses the same dice, and at the end it checks that the run finished
+exactly as recorded. The recording carries on if you save and quit in the middle of a run and
+continue later.
+
 ## Controls
 
 | Key | Action |
@@ -221,6 +229,7 @@ deepbound/
   summoner.py    loads summoner paths, backgrounds and talents
   game.py        game state, save/load, run flow
   modes.py       difficulty, run challenges and the Daily Delve
+  replay.py      recording runs key by key and playing them back
   saves.py       save-file versions and the upgrades that keep old saves loading
   settings.py    options kept between games (settings.json beside the save)
   ui/            curses interface, one mixin per area of the screen:

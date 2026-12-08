@@ -1,6 +1,7 @@
 """The map view: town and dungeon drawing, the sidebar, the main loop, auto-move and look mode."""
 import curses
 
+from .. import replay as RP
 from .. import dungeon as DG, items as IT, species as SP, town as TOWN
 from ..core import RARITY_COLOR
 from ..traits import FIELD_SKILLS
@@ -288,7 +289,9 @@ class FieldMixin:
             elif k == "O":
                 self.options_screen()
             elif k == "Q":
+                mark = RP.key_count(g) - 1          # save-and-quit is not part of a run's replay
                 if self.confirm("Save and quit?"):
+                    RP.unrecord_since(g, max(0, mark))
                     g.save()
                     return
 
@@ -304,15 +307,15 @@ class FieldMixin:
         reason = None
         self.scr.nodelay(True)
         try:
-            for _ in range(600):
+            for step in range(600):
                 feats = TR.visible_features(g) if g.mode == "dungeon" else set()
                 reason = g.auto_step(mode)
                 if reason is not None:
                     break
                 self.redraw_bg()
                 self.scr.refresh()
-                curses.napms(12)
-                if self.scr.getch() != -1:
+                self.nap(12)
+                if self.auto_interrupt(step):
                     reason = "interrupted"
                     break
         finally:

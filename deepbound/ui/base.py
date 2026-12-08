@@ -4,7 +4,7 @@ import re
 
 from collections import deque
 
-from .. import settings as SETTINGS, techniques as TQ
+from .. import replay as RP, settings as SETTINGS, techniques as TQ
 from ..battle import is_area, partner_only, targets_ally
 from ..conditions import cond_color, cond_label
 from ..core import DTYPE_COLOR, MARK_RE, RARITY_COLOR, dice_text, fmt_mod, strip_markup
@@ -41,8 +41,12 @@ LOGO = [
 
 
 class BaseUI:
+    records_keys = True         # runs played through this UI are recorded for replays
+
     def __init__(self, scr):
         self.scr = scr
+        self.replay_keys = None     # while watching a replay: the keys still to play
+        self.replay_delay = 60      # ms between replayed keys
         self.game = None
         self.msgs = deque(maxlen=300)
         self.battle = None
@@ -65,7 +69,8 @@ class BaseUI:
     def toggle(self, key):
         """Flip an on/off setting, save it, and return the new value."""
         self.settings[key] = not self.settings[key]
-        SETTINGS.save(self.settings)
+        if self.replay_keys is None:
+            SETTINGS.save(self.settings)
         return self.settings[key]
 
     def options_screen(self):
@@ -228,6 +233,58 @@ class BaseUI:
             self.put(y, x + 3 + n, " ", attr)
 
     def key(self):
+        if self.replay_keys is not None:
+            return self.replay_key()
+        k = self.read_key()
+        RP.record(self.game, k)
+        return k
+
+    def replay_key(self):
+        """The next recorded key, after a pause the viewer controls: space pauses, + and - change the
+        speed, q or Esc stops."""
+        while self.replay_keys and self.replay_keys[0].startswith("~"):
+            self.replay_keys.pop(0)          # a stop marker nothing asked for
+        if not self.replay_keys:
+            raise RP.ReplayOver()
+        H, W = self.size()
+        bar = " REPLAY  %d keys left  space pause  +/- speed  q stop " % len(self.replay_keys)
+        self.put(H - 1, max(0, W - len(bar) - 1), bar, self.A("cyan") | curses.A_REVERSE)
+        self.scr.refresh()
+        paused = False
+        while True:
+            self.scr.timeout(-1 if paused else self.replay_delay)
+            c = self.scr.getch()
+            self.scr.timeout(-1)
+            if c in (ord("q"), ord("Q"), 27):
+                raise RP.ReplayOver()
+            if c == ord(" "):
+                paused = not paused
+                continue
+            if c in (ord("+"), ord("=")):
+                self.replay_delay = max(0, self.replay_delay // 2)
+            elif c in (ord("-"), ord("_")):
+                self.replay_delay = min(1000, max(20, self.replay_delay * 2))
+            if not paused:
+                return self.replay_keys.pop(0)
+
+    def nap(self, ms):
+        curses.napms(ms)
+
+    def auto_interrupt(self, step):
+        """Should auto-explore stop at this step? Live, when a key is waiting (and the recording notes
+        the step); in a replay, where the recording says it did."""
+        tok = "~stop:%d" % step
+        if self.replay_keys is not None:
+            if self.replay_keys and self.replay_keys[0] == tok:
+                self.replay_keys.pop(0)
+                return True
+            return False
+        if self.scr.getch() != -1:
+            RP.record(self.game, tok)
+            return True
+        return False
+
+    def read_key(self):
         while True:
             try:
                 ch = self.scr.get_wch()

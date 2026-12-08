@@ -1,0 +1,175 @@
+"""Replays: a run recorded key by key through the real curses UI (on a fake screen) plays back the same."""
+import random
+import sys
+
+from deepbound import replay as RP
+from deepbound import travel as TR
+from deepbound.core import RNG
+from deepbound.game import Game
+from deepbound.ui import CursesUI
+
+
+class OutOfKeys(BaseException):
+    pass
+
+
+class FakeScr:
+    """Enough of a curses window for the UI to draw into nothing. Keys come from a function."""
+
+    def __init__(self, keys=None):
+        self.keys = keys
+
+    def getmaxyx(self):
+        return (40, 120)
+
+    def get_wch(self):
+        k = self.keys() if self.keys else None
+        if k is None:
+            raise OutOfKeys
+        return k
+
+    def getch(self):
+        return -1
+
+    def __getattr__(self, name):
+        return lambda *a, **k: None
+
+
+class HeadlessUI(CursesUI):
+    def init_colors(self):
+        self.attrs, self.has_color = {}, False
+
+    def nap(self, ms):
+        pass
+
+
+MOVE_KEY = {(0, -1): "w", (0, 1): "s", (-1, 0): "a", (1, 0): "d", (-1, -1): "7", (1, -1): "9",
+            (-1, 1): "1", (1, 1): "3"}
+
+
+def at_map():
+    """Is the UI waiting for a key in the main map loop (not in a menu or battle)?"""
+    f = sys._getframe(1)
+    while f and f.f_code.co_name in ("get_wch", "read_key", "key", "keys", "__call__"):
+        f = f.f_back
+    return f is not None and f.f_code.co_name == "main_loop"
+
+
+class Player:
+    """Plays with random keys for a while, then heads for the way out."""
+
+    def __init__(self, ui, seed, wander, quit_after=None, limit=4000):
+        self.ui, self.r, self.n = ui, random.Random(seed), 0
+        self.wander, self.quit_after, self.limit = wander, quit_after, limit
+        self.quit = False
+
+    def __call__(self):
+        g = self.ui.game
+        self.n += 1
+        if self.n > self.limit or g.mode != "dungeon":
+            return None
+        if self.quit_after is not None and self.n > self.quit_after and at_map():
+            self.quit_after = None
+            self.quit = True
+            return "Q"
+        if self.quit:
+            self.quit = False
+            return "\n"                                     # "Save and quit?" - Yes
+        if not at_map():
+            return self.r.choice(["\n", "\n", "\n", "1", "2", "\x1b"])
+        if self.n < self.wander:
+            return self.r.choice(["w", "a", "s", "d"] * 4 + ["o", "z"])     # (no Enter: it takes the stairs)
+        path = TR.bfs(g, lambda t: any(e.kind == "exit" for e in g.floor.entities if (e.x, e.y) == t))
+        if not path:
+            return self.r.choice(["w", "a", "s", "d", "o"])
+        nx, ny = path[0]
+        return MOVE_KEY[(nx - g.pos[0], ny - g.pos[1])]
+
+
+def headless(keys=None):
+    ui = HeadlessUI(FakeScr(keys))
+    return ui
+
+
+def play(ui):
+    try:
+        ui.main_loop()
+    except OutOfKeys:
+        pass
+
+
+def replay(rec):
+    ui = headless()
+    g = Game(ui)
+    ui.game = g
+    ui.replay_keys = list(rec["keys"])
+    try:
+        RP.prepare(g, rec)
+        ui.main_loop()
+    except RP.ReplayOver:
+        pass
+    return g
+
+
+def new_game(ui, seed):
+    RNG.seed(seed)
+    g = Game(ui)
+    ui.game = g
+    g.new_game("Tester", "emberkit", path="sealwright", background="trapper")
+    return g
+
+
+def test_a_run_in_progress_replays_to_the_same_state():
+    for seed in (1, 2):
+        ui = headless()
+        ui.scr.keys = Player(ui, seed, wander=10 ** 6, limit=500)
+        g = new_game(ui, seed)
+        g.start_run(1)
+        play(ui)
+        rec = g.run["replay"]
+        assert len(rec["keys"]) > 100
+        assert RP.fingerprint(replay(rec)) == RP.fingerprint(g)
+
+
+def test_a_finished_run_is_saved_and_checks_out():
+    ui = headless()
+    ui.scr.keys = Player(ui, 3, wander=120)
+    g = new_game(ui, 3)
+    g.start_run(1)
+    play(ui)
+    assert g.mode == "town"
+    files = RP.listing()
+    assert files
+    rec = RP.load(files[0][0])
+    assert rec["outcome"]["result"] in ("safe", "wipe") and rec["end"]
+    assert replay(rec).replay_result is True
+    rec["keys"] = rec["keys"][:-3]                  # a broken recording is caught
+    assert replay(rec).replay_result is not True
+
+
+def test_save_and_quit_mid_run_carries_on_recording():
+    ui = headless()
+    ui.scr.keys = Player(ui, 4, wander=80, quit_after=40)
+    g = new_game(ui, 4)
+    g.start_run(1)
+    play(ui)                                        # stops at "Save and quit"
+    assert g.mode == "dungeon"
+    assert "Q" not in g.run["replay"]["keys"]
+    RNG.seed(999)                                   # a new session: the save brings its dice back
+    ui2 = headless()
+    g2 = Game(ui2)
+    ui2.game = g2
+    g2.load()
+    ui2.scr.keys = Player(ui2, 5, wander=0)
+    play(ui2)
+    assert g2.mode == "town"
+    rec = RP.load(RP.listing()[0][0])
+    assert replay(rec).replay_result is True
+
+
+def test_old_replays_are_pruned(tmp_path):
+    for i in range(RP.KEEP + 5):
+        (tmp_path / ("%03d.json" % i)).write_text("{}")
+    RP.prune(str(tmp_path))
+    left = sorted(p.name for p in tmp_path.iterdir())
+    assert len(left) == RP.KEEP and left[0] == "005.json"

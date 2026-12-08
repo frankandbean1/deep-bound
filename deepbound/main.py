@@ -19,7 +19,13 @@ def main():
     from .ui import CursesUI
 
     def _run(scr):
-        CursesUI(scr).run()
+        ui = CursesUI(scr)
+        if "--replay" in sys.argv:
+            i = sys.argv.index("--replay")
+            if i + 1 < len(sys.argv):
+                ui.watch_replay(sys.argv[i + 1])
+                return
+        ui.run()
 
     try:
         curses.wrapper(_run)

@@ -3,6 +3,7 @@ import json
 import os
 
 from . import modes as MD
+from . import replay as RP
 from .core import RNG, d20, roll, chance, MAX_FLOOR, GLEAM_ODDS, xp_to_next
 from . import species as SP
 from . import items as IT
@@ -31,6 +32,7 @@ class Game:
         self.run = {}
         self.town = None
         self.over = False
+        self.replaying = False      # watching a replay: never saves
 
     # ================================================================ setup / persistence
     @staticmethod
@@ -94,10 +96,18 @@ class Game:
             p.talents.append(t)
             self.ui.log("{yellow}Talent learned: %s{/} - %s" % (TALENTS[t]["name"], TALENTS[t]["desc"]))
 
-    def save(self):
-        os.makedirs(SAVE_DIR, exist_ok=True)
+    def save_dict(self):
         d = dict(version=saves.VERSION, player=self.player.to_dict(), mode=self.mode, floor_no=self.floor_no,
                  pos=self.pos, run=self.run, floor=self.floor.to_dict() if self.floor else None)
+        if self.mode == "dungeon":
+            d["rng"] = RP.rng_state()       # so a continued run (and its replay) rolls the same dice
+        return d
+
+    def save(self):
+        if self.replaying:
+            return
+        os.makedirs(SAVE_DIR, exist_ok=True)
+        d = self.save_dict()
         tmp = "%s.%d.tmp" % (SAVE_PATH, os.getpid())
         with open(tmp, "w") as fh:
             json.dump(d, fh)
@@ -108,10 +118,13 @@ class Game:
         return os.path.exists(SAVE_PATH)
 
     def load(self):
-        from .town import Town
         with open(SAVE_PATH) as fh:
             d = json.load(fh)
-        d = saves.migrate(d, SAVE_PATH)
+        self.load_dict(saves.migrate(d, SAVE_PATH))
+
+    def load_dict(self, d):
+        from .town import Town
+        d = saves.migrate(d)
         self.player = Player.from_dict(d["player"])
         self.mode = d["mode"]
         self.floor_no = d["floor_no"]
@@ -122,6 +135,8 @@ class Game:
         if self.mode == "town":
             self.enter_town()
         else:
+            if d.get("rng"):
+                RP.set_rng(d["rng"])
             self.update_fov()
 
     # ================================================================ helpers
@@ -205,9 +220,12 @@ class Game:
         elif not p.first_healthy():
             self.ui.dialog("Ollo", "None of your party can fight! Visit Maren at the shrine, or swap monsters at my Menagerie.")
             return False
+        rec = RP.begin(self, dict(start_floor=start_floor, challenges=list(challenges), daily=daily))
         p.runs += 1
         p.run_gold = 0
         self.run = dict(start_floor=start_floor, lure=0, ward=0, found=0, defeated=0, bound=0)
+        if rec is not None:
+            self.run["replay"] = rec
         MD.begin(self, challenges, daily)
         self.mode = "dungeon"
         self.ui.log("{cyan}You climb down the old well into the Undervault...{/}")
@@ -298,6 +316,7 @@ class Game:
 
     def return_to_town(self, how="safe"):
         p = self.player
+        RP.finish(self, how)
         if how == "safe":
             g = p.run_gold
             extra = int(g * MD.gold_bonus(MD.challenges(self)))
@@ -317,6 +336,7 @@ class Game:
 
     def wipe(self):
         p = self.player
+        RP.finish(self, "wipe")
         MD.drop_loaners(self)
         keep = MD.difficulty(p)["keep_items"] and not MD.is_daily(self)
         lost_items = 0 if keep else sum(p.inv.values())

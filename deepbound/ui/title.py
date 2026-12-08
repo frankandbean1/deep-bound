@@ -1,5 +1,5 @@
 """Title screen, character creation and the top-level run loop."""
-from .. import species as SP
+from .. import replay as RP, species as SP
 from .base import LOGO
 from .text import INTRO_TEXT, HELP_TEXT
 
@@ -22,6 +22,9 @@ class TitleMixin:
         while True:
             opts = ["New game", "Continue", "How to play", "Quit"] if Game.has_save() else \
                 ["New game", "How to play", "Quit"]
+            replays = RP.listing()
+            if replays:
+                opts.insert(-1, "Watch a replay")
             self.battle = None
             i = self.choose("Main menu", opts, cancel=False)
             choice = opts[i]
@@ -30,11 +33,57 @@ class TitleMixin:
             if choice == "How to play":
                 self.dialog("How to play", HELP_TEXT)
                 continue
+            if choice == "Watch a replay":
+                j = self.choose("Watch which run? (newest first)", [lbl for _, lbl in replays],
+                                desc=lambda j: "Plays the run back key by key with the same dice.\n\n"
+                                               "While it plays: space pauses, + and - change the speed, "
+                                               "q stops.")
+                if j is not None:
+                    self.watch_replay(replays[j][0])
+                    self.bg_fn = self.draw_logo
+                continue
             if choice == "Continue":
                 return "continue"
             if Game.has_save() and not self.confirm("Start over? This overwrites your saved game."):
                 continue
             return "new"
+
+    def watch_replay(self, path):
+        """Play a recorded run back in a throwaway game that never saves."""
+        from ..game import Game
+        from .. import settings as SETTINGS
+        try:
+            rec = RP.load(path)
+        except (OSError, ValueError) as e:
+            self.dialog("Replay", "Couldn't read that replay: %s" % e)
+            return
+        keep = (self.game, self.settings, list(self.msgs), self.bg_fn)
+        g = Game(self)
+        self.game, self.bg_fn = g, None
+        self.settings = dict(SETTINGS.DEFAULTS, **rec.get("settings", {}))
+        self.msgs.clear()
+        self.replay_keys = list(rec["keys"])
+        stopped = False
+        try:
+            RP.prepare(g, rec)
+            self.main_loop()
+        except RP.ReplayOver:
+            stopped = bool(self.replay_keys)
+        finally:
+            self.replay_keys = None
+            self.battle = None
+        if g.replay_result is True:
+            end = "The run played out exactly as recorded."
+        elif g.replay_result is False:
+            end = "{red}The replay drifted from the recorded run{/} (it was probably made by another version)."
+        elif stopped:
+            end = "You stopped the replay."
+        else:
+            end = "The recording ends here: the run was still going when it was last saved."
+        self.dialog("End of replay", end)
+        self.game, self.settings, self.bg_fn = keep[0], keep[1], keep[3]
+        self.msgs.clear()
+        self.msgs.extend(keep[2])
 
     def choose_origin(self, name):
         """Pick a path and a background. Returns (path, background)."""

@@ -76,8 +76,8 @@ class BattleMixin:
         for i, l in enumerate(art):
             self.put(1 + i, W - 16, l, self.A(f.mon.color))
         if b.kind == "trainer":
-            left = len(b.foe_list) - b.foe_idx
-            self.put_mk(6, W - 22, " team: %s " % ("o" * left + "x" * b.foe_idx), maxw=20)
+            team = "".join("{green}o{/}" if m.hp > 0 else "{red}x{/}" for m in b.foe_list)
+            self.put_mk(6, W - 22, " team: %s " % team, maxw=20)
         self.box(7, 0, 7, W, "Your side", self.A("gray"))
         art = portrait(a.mon.sp["art"], a.mon.gleaming)
         for i, l in enumerate(art):
