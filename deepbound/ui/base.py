@@ -95,6 +95,7 @@ class BaseUI:
         self.battle_hp0 = {}
         self.set_mouse(self.settings["mouse"])
         self.unicode = unicode_ok(scr)
+        self.in_browser = type(scr).__module__.endswith("webcurses")     # (playing through webplay.py)
         self.set_lines()
         self.init_colors()
 
@@ -125,6 +126,18 @@ class BaseUI:
             SETTINGS.save(self.settings)
         return self.settings[key]
 
+    def option_applies(self, key):
+        """Is this setting worth showing here? Some only do something in a terminal, or with the dungeon
+        colours, so they're hidden where they can't matter."""
+        can_theme = getattr(self, "has_color", False) and getattr(curses, "COLORS", 0) >= 256
+        if key in ("plain_lines", "mouse"):
+            return not self.in_browser and (key == "mouse" or self.unicode)
+        if key == "classic_colors":
+            return not self.in_browser and can_theme
+        if key == "colorblind":
+            return can_theme and not self.settings["classic_colors"]
+        return True
+
     def options_screen(self):
         names = {"speed": "Battle speed", "compact": "Battle log", "mouse": "Mouse",
                  "plain_lines": "Simple lines", "classic_colors": "Classic colours",
@@ -150,7 +163,7 @@ class BaseUI:
                             "becomes the damage line alone, and saves read 'saves.' or 'fails its save.'\n\n"
                             "{yellow}Full{/}: every dice roll, modifier and DC.\n\n"
                             "Both are always kept, so you can switch at any time, even mid-battle with c."}
-        keys = list(names)
+        keys = [k for k in names if self.option_applies(k)]
         game = getattr(self, "game", None)
         p = game.player if game is not None and getattr(game, "player", None) else None
         i = 0

@@ -175,3 +175,15 @@ def test_colour_blind_colours_swap_in_and_the_page_knows_them():
 def test_the_page_has_text_size_buttons():
     from deepbound.webpage import PAGE
     assert 'id="zminus"' in PAGE and 'id="zplus"' in PAGE and "deepbound-scale" in PAGE
+
+
+def test_options_hide_what_cant_matter_in_the_browser():
+    code = ("from deepbound import webplay; webplay.install()\n"
+            "from deepbound.ui import CursesUI\n"
+            "from deepbound import webcurses\n"
+            "ui = CursesUI(webcurses.Screen())\n"
+            "print(sorted(k for k in ('speed', 'compact', 'mouse', 'plain_lines', 'classic_colors', 'colorblind')"
+            " if ui.option_applies(k)))")
+    out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60,
+                         env=dict(os.environ, DEEPBOUND_SAVE_DIR=tempfile.mkdtemp()))
+    assert out.stdout.strip() == "['colorblind', 'compact', 'speed']", out.stderr
