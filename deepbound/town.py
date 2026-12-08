@@ -43,6 +43,7 @@ class Town:
                 elif rnd.random() < 0.10:
                     g[y][x] = '"'
         self.npcs = []
+        self.signs = set()          # the letters of the shop signs (not trees or doors)
         for label, bx, by, bw, bh, nid, name, title, color in BUILDINGS:
             for y in range(by, by + bh):
                 for x in range(bx, bx + bw):
@@ -53,6 +54,7 @@ class Town:
             lx = bx + (bw - len(label)) // 2
             for i, ch in enumerate(label):
                 g[mid][lx + i] = ch
+                self.signs.add((lx + i, mid))
             door = bx + bw // 2
             g[by + bh - 1][door] = "D"
             self.npcs.append(NPC(nid, name, title, door, by + bh, color))

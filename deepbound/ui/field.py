@@ -125,7 +125,9 @@ class FieldMixin:
                 if not (0 <= x < TOWN.TW):
                     continue
                 ch = t.grid[y][x]
-                if ch == '"':
+                if (x, y) in t.signs:
+                    a = self.A("white") | curses.A_BOLD
+                elif ch == '"':
                     a = self.A("green")
                 elif ch == "T":
                     a = self.A("green") | curses.A_BOLD
