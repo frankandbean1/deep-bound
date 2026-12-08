@@ -32,8 +32,8 @@ class BotUI:
         return RNG.randrange(len(options)) if options else None
 
     def confirm(self, text):
-        if text.startswith("Climb back up"):        # only when it chose to head home, not by wandering past
-            return bool(getattr(self.game, "bot_home", False))
+        if text.startswith(("Climb back up", "Return to Lanternfall through the waystone")):
+            return bool(getattr(self.game, "bot_home", False))   # only when it chose to head home
         return RNG.random() < 0.85
 
     def ask_text(self, prompt, default=""):
@@ -156,8 +156,8 @@ def bot_town(game):
         m.restore()
         p.add_monster(m)
         p.gold -= 40 * m.level
-    for iid, n in (("healing_draught", 6), ("clay_vessel", 6), ("silver_vessel", 4), ("revival_feather", 2),
-                   ("greater_draught", 3), ("runed_vessel", 2), ("recall_scroll", 1)):
+    for iid, n in (("healing_draught", 6), ("recall_scroll", 1), ("clay_vessel", 6), ("silver_vessel", 4),
+                   ("revival_feather", 2), ("greater_draught", 3), ("runed_vessel", 2)):
         price = IT.get(iid)["price"]
         while p.count(iid) < n and p.gold >= price + 30:
             p.gold -= price
@@ -206,37 +206,74 @@ def bot_town(game):
         game.start_run(start)
 
 
+DRAUGHTS = ("superior_draught", "greater_draught", "healing_draught")
+EXPLORE_ENOUGH = 0.85           # leave a floor once this much of it has been seen...
+FLOOR_STEPS = 700               # ...or after this many steps on it
+
+
+def _step_toward(game, path):
+    nx, ny = path[0]
+    game.try_move(nx - game.pos[0], ny - game.pos[1])
+
+
+def _explored(game, f):
+    """The share of the floor's open tiles seen so far (recounted every 25 steps: it's a full scan)."""
+    if game.bot_floor_steps % 25 == 1 or not hasattr(game, "bot_seen"):
+        open_tiles = seen = 0
+        for y, row in enumerate(f.tiles):
+            for x in range(len(row)):
+                if f.walkable(x, y):
+                    open_tiles += 1
+                    seen += f.explored[y][x]
+        game.bot_seen = seen / max(1, open_tiles)
+    return game.bot_seen
+
+
+def wants_home(game):
+    """Head home: the team is mostly down, it's hurt with no draughts left, or this trip has gone as deep as
+    planned (a few floors; chosen when the trip starts)."""
+    p = game.player
+    if getattr(game, "bot_trip", None) != p.runs:
+        game.bot_trip, game.bot_trip_floors = p.runs, RNG.randint(2, 6)
+    hp = sum(m.hp for m in p.party) / max(1, sum(m.max_hp for m in p.party))
+    pots = sum(p.count(i) for i in DRAUGHTS)
+    down = len(p.party) > 1 and p.alive_count() <= max(1, len(p.party) // 3)
+    deep = game.floor_no - game.run["start_floor"] + 1 >= game.bot_trip_floors
+    return down or (hp < 0.4 and pots == 0) or deep or game.floor.depth >= 26
+
+
 def bot_step(game):
     f = game.floor
     p = game.player
+    if getattr(game, "bot_floor", None) is not f:
+        game.bot_floor, game.bot_floor_steps = f, 0
+    game.bot_floor_steps += 1
     # heal between fights
     for m in p.party:
         if 0 < m.hp < m.max_hp * 0.4:
-            for iid in ("greater_draught", "healing_draught"):
+            for iid in DRAUGHTS:
                 if p.count(iid):
                     game.use_field_item(iid, m)
                     break
         if m.hp <= 0 and p.count("revival_feather"):
             game.use_field_item("revival_feather", m)
-    hp = sum(m.hp for m in p.party) / max(1, sum(m.max_hp for m in p.party))
-    pots = sum(p.count(i) for i in ("healing_draught", "greater_draught", "superior_draught"))
-    game.bot_home = (len(p.party) > 1 and p.alive_count() <= 1) or (hp < 0.4 and pots == 0)
+    game.bot_home = wants_home(game)
     if game.bot_home:
         if p.count("recall_scroll"):
             game.use_field_item("recall_scroll")
             return
-        ex = [e for e in f.entities if e.kind == "exit"]
-        if ex:
-            path = bfs_path(f, game.pos, lambda pos: pos == (ex[0].x, ex[0].y), game)
+        ways = {(e.x, e.y) for e in f.entities if e.kind in ("exit", "waystone")}
+        if ways:
+            path = bfs_path(f, game.pos, lambda pos: pos in ways, game)
             if path:
-                game.try_move(path[0][0] - game.pos[0], path[0][1] - game.pos[1])
-                return
-    if f.depth >= 26 or (game.floor_no - game.run["start_floor"] >= 6 and RNG.random() < 0.01):
-        if p.count("recall_scroll"):
-            game.use_field_item("recall_scroll")
-            return
+                return _step_toward(game, path)
+        # no way home on this floor: press on for the stairs (the next guardian floor has a waystone)
     if p.count("torch") and not f.torch and RNG.random() < 0.1:
         game.use_field_item("torch")
+    leaving = game.bot_home or _explored(game, f) >= EXPLORE_ENOUGH or game.bot_floor_steps > FLOOR_STEPS
+    if game.pos == f.stairs and not f.boss_alive and leaving:
+        game.descend()
+        return
     targets = set()
     for e in f.entities:
         if e.kind in ("monster", "boss", "chest", "npc", "item", "gold", "fountain", "shrine", "cage", "waystone"):
@@ -244,21 +281,23 @@ def bot_step(game):
                 continue
             if max(abs(e.x - game.pos[0]), abs(e.y - game.pos[1])) <= 1:
                 e.data["bot_tries"] = e.data.get("bot_tries", 0) + 1
-            if f.explored[e.y][e.x] or RNG.random() < 0.02:
+            if f.explored[e.y][e.x]:
                 targets.add((e.x, e.y))
-    explore_goal = lambda pos: (not f.explored[pos[1]][pos[0]])
-    if game.pos == f.stairs and not f.boss_alive and (RNG.random() < 0.4 or not targets):
-        game.descend()
-        return
-    if targets and RNG.random() < 0.8:
+    path = None
+    if leaving:
+        if f.boss_alive:                                    # the guardian holds the stairs: take it on
+            boss = {(e.x, e.y) for e in f.entities if e.kind == "boss"}
+            path = bfs_path(f, game.pos, lambda pos: pos in boss, game)
+        else:
+            path = bfs_path(f, game.pos, lambda pos: pos == tuple(f.stairs), game)
+    elif targets and RNG.random() < 0.8:
         path = bfs_path(f, game.pos, lambda pos: pos in targets, game)
-    else:
-        path = bfs_path(f, game.pos, explore_goal, game)
     if not path:
-        path = bfs_path(f, game.pos, lambda pos: pos == f.stairs or pos in targets, game)
+        path = bfs_path(f, game.pos, lambda pos: not f.explored[pos[1]][pos[0]], game)
+    if not path:
+        path = bfs_path(f, game.pos, lambda pos: pos == tuple(f.stairs) or pos in targets, game)
     if not path:
         dx, dy = RNG.choice([(1, 0), (-1, 0), (0, 1), (0, -1)])
         game.try_move(dx, dy)
         return
-    nx, ny = path[0]
-    game.try_move(nx - game.pos[0], ny - game.pos[1])
+    _step_toward(game, path)
