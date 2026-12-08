@@ -6,7 +6,7 @@ uses=0 means at-will.  recharge=5 means "Recharge 5-6" (5e breath weapons).
 The techniques themselves are in data/techniques.toml.
 """
 from dataclasses import dataclass, fields
-from .datafiles import load, check, DataError
+from .datafiles import load, check, where, DataError
 
 
 @dataclass
@@ -87,11 +87,11 @@ FLAGS = {
 def _add(tid, d):
     check("techniques.toml", tid, d, ("name", "kind", "stat"), set(_FIELDS) - {"id"}, _TYPES)
     if d["kind"] not in KINDS:
-        raise DataError("techniques.toml [%s]: unknown kind %r" % (tid, d["kind"]))
+        raise DataError("%s: unknown kind %r" % (where("techniques.toml", tid), d["kind"]))
     bad = [f for f in d.get("flags", ()) if f not in FLAGS]
     if bad:
-        raise DataError("techniques.toml [%s]: unknown flag %s (known flags are listed in techniques.py)" % (
-            tid, ", ".join(repr(f) for f in bad)))
+        raise DataError("%s: unknown flag %s (known flags are listed in techniques.py)" % (
+            where("techniques.toml", tid), ", ".join(repr(f) for f in bad)))
     kw = dict(d)
     kw.setdefault("melee", kw["kind"] == "attack" and kw["stat"] == "STR")
     for k in ("extra", "flags"):

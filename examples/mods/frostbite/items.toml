@@ -1,0 +1,24 @@
+# New items. shop = true puts one in town: vessels with Wick, catalysts with Thessaly, the rest with
+# Maren, each from its "unlock" floor. New gear goes on Garrick's shelf by itself.
+[frost_charm]
+name = "Frost Charm"
+kind = "gear"
+price = 200
+desc = "Gear: resists cold."
+use = "field"
+unlock = 5
+resist = ["cold"]
+
+[rime_vessel]
+name = "Rime Vessel"
+kind = "vessel"
+price = 90
+desc = "A frosted vessel. +5 vs Beasts, otherwise +1."
+use = "battle"
+bonus = 1
+vs = { Beast = 5 }
+shop = true
+
+# An existing id changes only the fields given, so a pack can also rebalance the base game:
+# [healing_draught]
+# price = 20

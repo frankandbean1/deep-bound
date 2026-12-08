@@ -11,6 +11,7 @@ from . import techniques as TQ
 from . import dungeon as DG
 from . import quests as QS
 from . import saves
+from .datafiles import active as active_packs
 from . import travel as TR
 from .battle import Battle
 from .monster import generate
@@ -98,7 +99,8 @@ class Game:
 
     def save_dict(self):
         d = dict(version=saves.VERSION, player=self.player.to_dict(), mode=self.mode, floor_no=self.floor_no,
-                 pos=self.pos, run=self.run, floor=self.floor.to_dict() if self.floor else None)
+                 pos=self.pos, run=self.run, floor=self.floor.to_dict() if self.floor else None,
+                 packs=[pk["id"] for pk in active_packs()])
         if self.mode == "dungeon":
             d["rng"] = RP.rng_state()       # so a continued run (and its replay) rolls the same dice
         return d
@@ -125,6 +127,7 @@ class Game:
     def load_dict(self, d):
         from .town import Town
         d = saves.migrate(d)
+        saves.check_content(d)
         self.player = Player.from_dict(d["player"])
         self.mode = d["mode"]
         self.floor_no = d["floor_no"]

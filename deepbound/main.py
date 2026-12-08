@@ -3,8 +3,38 @@ import os
 import sys
 
 
+def check_data():
+    """Load the game's data and any data packs. Print what is wrong and return False if the game
+    can't start."""
+    from .datafiles import DataError, active, mods_dir
+    packs = []
+    try:
+        packs = active()
+        import importlib
+        importlib.import_module("deepbound.game")      # loads every data file
+        from . import validate
+        problems = validate.problems() if packs else []
+    except DataError as e:
+        problems = [str(e)]
+    if not problems:
+        return True
+    print("Deepbound can't start: there is a problem with its data.\n")
+    for p in problems[:25]:
+        print("  " + p)
+    if len(problems) > 25:
+        print("  ... and %d more" % (len(problems) - 25))
+    from . import datafiles
+    names = [p["id"] for p in (datafiles.PACKS or packs)]
+    if names or any(p.startswith("mods/") for p in problems):
+        print("\nData packs in %s: %s" % (mods_dir(), ", ".join(names) or "(none loaded)"))
+        print("To play without a pack, move its folder out of mods/ or rename it to start with _.")
+    return False
+
+
 def main():
     os.environ.setdefault("ESCDELAY", "25")
+    if not check_data():
+        sys.exit(1)
     try:
         import curses
     except ImportError:

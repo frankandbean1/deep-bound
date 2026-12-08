@@ -1,0 +1,12 @@
+# New techniques use the same fields as deepbound/data/techniques.toml.
+[rime_bite]
+name = "Rime Bite"
+kind = "attack"
+stat = "STR"
+dice = "1d6"
+dtype = "cold"
+cond = "slowed"
+dur = 1
+chance = 0.3
+melee = true
+desc = "A bite rimed with frost. 30% to slow the target."

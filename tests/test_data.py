@@ -111,3 +111,8 @@ def test_every_flag_is_used_by_the_engine():
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "deepbound")
     code = "".join(open(p).read() for p in glob.glob(os.path.join(here, "*.py")) if not p.endswith("techniques.py"))
     assert [f for f in TQ.FLAGS if '"%s"' % f not in code] == []
+
+
+def test_cross_file_validation_finds_nothing_in_the_base_game():
+    from deepbound import validate
+    assert validate.problems() == []

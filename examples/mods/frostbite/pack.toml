@@ -1,0 +1,5 @@
+# A sample data pack. Copy this folder into ~/.deepbound/mods/ (or $DEEPBOUND_MODS_DIR) to play with it.
+name = "Frostbite"
+description = "A frost ferret that grows into a glacier stoat, a new technique, a charm and a vessel."
+author = "Deepbound"
+version = "1.0"

@@ -24,6 +24,7 @@ DIGESTS = os.path.join(ROOT, "tests", "golden", "battles.txt")
 def battles(root=ROOT):
     """Yield (key, log text) for every seeded battle, using the code under `root`."""
     os.environ.setdefault("DEEPBOUND_SAVE_DIR", tempfile.mkdtemp(prefix="deepbound-golden-"))
+    os.environ["DEEPBOUND_MODS_DIR"] = tempfile.mkdtemp(prefix="deepbound-golden-mods-")  # base game only
     if root not in sys.path:
         sys.path.insert(0, root)
     from deepbound.bot import BotUI

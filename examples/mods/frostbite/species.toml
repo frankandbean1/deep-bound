@@ -1,0 +1,43 @@
+# New species. Abilities, field skills and art must be ones the game already has.
+[rimeferret]
+name = "Rimeferret"
+glyph = "f"
+color = "cyan"
+gcolor = "white"
+ctype = "Beast"
+rarity = "Uncommon"
+floors = [2, 8]
+scores = [11, 14, 12, 4, 12, 8]
+hd = 8
+ac = 13
+learnset = "1:rime_bite,quick_strike 5:ray_of_frost 9:pounce 13:rend"
+abilities = ["keen_senses", "pack_tactics"]
+hidden = "charge"
+saves = ["DEX"]
+res = ["cold"]
+vul = ["fire"]
+evo = { to = "glacierstoat", level = 12 }
+field = "trapsense"
+art = "fox"
+desc = "A white-furred ferret whose breath frosts the cellar stones."
+
+[glacierstoat]
+name = "Glacierstoat"
+glyph = "F"
+color = "cyan"
+gcolor = "white"
+ctype = "Beast"
+rarity = "Uncommon"
+scores = [14, 16, 14, 5, 13, 9]
+hd = 10
+ac = 15
+learnset = "1:rime_bite,quick_strike,ray_of_frost 9:pounce 13:rend"
+abilities = ["keen_senses", "pack_tactics"]
+hidden = "charge"
+saves = ["DEX"]
+res = ["cold"]
+vul = ["fire"]
+field = "trapsense"
+art = "fox"
+stage = 2
+desc = "Grown long and fast, it leaves a trail of rime wherever it hunts."

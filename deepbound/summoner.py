@@ -1,5 +1,5 @@
 """The summoner's path, background and talents, loaded from data/summoner.toml."""
-from .datafiles import load, check, DataError
+from .datafiles import load, check, where, DataError
 
 EFFECTS = dict(bind_dc=int, bind_dc_vs=dict, mon_hit=int, mon_ac=int, mon_saves=int, mon_init=int,
                heal_pct=int, gold_pct=int, price_pct=int, xp_pct=int, bond_pct=int, floor_heal_pct=int,
@@ -21,7 +21,8 @@ for _sect, _opt in _OPT.items():
               dict(_COMMON, power=str, power_name=str, power_desc=str, path=str, rank=int, capstone=bool,
                    tradeoff=bool))
         if _sect == "paths" and _d.get("power") not in POWERS:
-            raise DataError("summoner.toml [paths.%s]: power should be one of %s" % (_id, ", ".join(POWERS)))
+            raise DataError("%s: power should be one of %s" % (where("summoner.toml", "paths." + _id),
+                                                              ", ".join(POWERS)))
 
 PATHS = _DATA["paths"]
 BACKGROUNDS = _DATA["backgrounds"]
@@ -30,10 +31,11 @@ TALENTS = _DATA["talents"]
 CAPSTONES = {}              # path -> the talent its binders gain at Binder Rank 10
 for _id, _d in TALENTS.items():
     if "path" in _d and _d["path"] not in PATHS:
-        raise DataError("summoner.toml [talents.%s]: unknown path %r" % (_id, _d["path"]))
+        raise DataError("%s: unknown path %r" % (where("summoner.toml", "talents." + _id), _d["path"]))
     if _d.get("capstone"):
         if "path" not in _d or _d["path"] in CAPSTONES:
-            raise DataError("summoner.toml [talents.%s]: a capstone needs a path, and each path has one" % _id)
+            raise DataError("%s: a capstone needs a path, and each path has one"
+                            % where("summoner.toml", "talents." + _id))
         CAPSTONES[_d["path"]] = _id
 
 

@@ -4,7 +4,7 @@ Scores are STR DEX CON INT WIS CHA.  floors=(min, max) for wild appearances,
 None if the form only appears through ascension (evolution).
 """
 from .core import RARITY_XP, RARITIES, CTYPES
-from .datafiles import load, check, DataError
+from .datafiles import load, check, where as _where, DataError
 
 SPECIES = {}
 ORDER = []
@@ -27,13 +27,13 @@ def _parse_learnset(sid, learn):
             for t in techs.split(","):
                 learnset.append((int(lv), t))
         except ValueError:
-            raise DataError("species.toml [%s]: bad learnset chunk %r" % (sid, chunk)) from None
+            raise DataError("%s: bad learnset chunk %r" % (_where("species.toml", sid), chunk)) from None
     return learnset
 
 
 def _add(sid, d):
     check("species.toml", sid, d, _REQUIRED, _OPTIONAL, _TYPES)
-    where = "species.toml [%s]" % sid
+    where = _where("species.toml", sid)
     if d["rarity"] not in RARITIES:
         raise DataError("%s: unknown rarity %r" % (where, d["rarity"]))
     if d["ctype"] not in CTYPES:
@@ -71,7 +71,7 @@ for _sid, _s in SPECIES.items():
         SPECIES[_s["evo"]["to"]]["prevo"] = _sid
     for _m in _s["minions"]:
         if _m not in SPECIES:
-            raise DataError("species.toml [%s]: unknown minion %r" % (_sid, _m))
+            raise DataError("%s: unknown minion %r" % (_where("species.toml", _sid), _m))
 
 # Each guardian floor rolls one of two guardians whenever the floor is generated.
 BOSSES = {5: ["broodmatron", "mold_monarch"], 10: ["hollow_abbot", "drowned_knight"], 15: ["forgefather", "smeltmaw"],

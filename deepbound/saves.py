@@ -21,6 +21,55 @@ class SaveError(Exception):
     pass
 
 
+def missing_content(d):
+    """Species, techniques and items the save uses that this game doesn't have (a data pack it was
+    played with is no longer installed)."""
+    from . import species as SP, techniques as TQ, items as IT
+    miss = set()
+
+    def item(iid):
+        try:
+            IT.get(iid)
+        except KeyError:
+            miss.add("item " + iid)
+
+    def mon(m):
+        if not isinstance(m, dict):
+            return
+        if m.get("sid") not in SP.SPECIES:
+            miss.add("species %s" % m.get("sid"))
+        for t in m.get("techs", []):
+            if t not in TQ.TECHS:
+                miss.add("technique " + t)
+        if m.get("gear"):
+            item(m["gear"])
+    p = d.get("player", {})
+    for k in ("party", "vault", "lost"):
+        for m in p.get(k, []):
+            mon(m)
+    for k in ("inv", "stash"):
+        for iid in p.get(k, {}):
+            item(iid)
+    for e in (d.get("floor") or {}).get("entities", []):
+        data = e.get("data", {})
+        for k in ("mon", "pack"):
+            mon(data.get(k))
+        for m in data.get("team", []):
+            mon(m)
+        if data.get("item"):
+            item(data["item"])
+    return sorted(miss)
+
+
+def check_content(d):
+    miss = missing_content(d)
+    if miss:
+        packs = d.get("packs") or []
+        raise SaveError("this save uses %s, which this game doesn't have.%s" % (
+            ", ".join(miss[:6]) + (" and %d more" % (len(miss) - 6) if len(miss) > 6 else ""),
+            " It was played with these data packs: %s." % ", ".join(packs) if packs else ""))
+
+
 def upgrade(from_version):
     def reg(fn):
         UPGRADES[from_version] = fn

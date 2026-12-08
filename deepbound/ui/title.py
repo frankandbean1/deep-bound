@@ -15,6 +15,12 @@ class TitleMixin:
         self.put(y + 5, (W - len(sub)) // 2, sub, self.A("yellow"))
         tip = "a monster-binding roguelite with d20 dice"
         self.put(y + 6, (W - len(tip)) // 2, tip, self.A("gray"))
+        from ..datafiles import active
+        packs = active()
+        if packs:
+            s = "data packs: %s" % ", ".join(pk["name"] for pk in packs)
+            s = s if len(s) < W - 2 else s[:W - 5] + "..."
+            self.put(H - 2, max(0, (W - len(s)) // 2), s, self.A("magenta"))
 
     def title_screen(self):
         from ..game import Game
@@ -63,19 +69,28 @@ class TitleMixin:
         self.settings = dict(SETTINGS.DEFAULTS, **rec.get("settings", {}))
         self.msgs.clear()
         self.replay_keys = list(rec["keys"])
-        stopped = False
+        stopped, failed = False, None
         try:
             RP.prepare(g, rec)
             self.main_loop()
         except RP.ReplayOver:
             stopped = bool(self.replay_keys)
+        except Exception as e:                  # e.g. it needs a data pack that isn't installed
+            failed = str(e)
         finally:
             self.replay_keys = None
             self.battle = None
-        if g.replay_result is True:
+        from ..datafiles import active
+        packs, now = rec["game"].get("packs") or [], [pk["id"] for pk in active()]
+        if failed:
+            end = "{red}This replay can't be played:{/} %s" % failed
+        elif g.replay_result is True:
             end = "The run played out exactly as recorded."
         elif g.replay_result is False:
-            end = "{red}The replay drifted from the recorded run{/} (it was probably made by another version)."
+            end = "{red}The replay drifted from the recorded run{/} (%s)." % (
+                "it was recorded with data packs %s, and these are loaded now: %s" % (
+                    ", ".join(packs) or "(none)", ", ".join(now) or "(none)") if packs != now
+                else "it was probably made by another version")
         elif stopped:
             end = "You stopped the replay."
         else:

@@ -1,5 +1,5 @@
 """Items: consumables, binding vessels, catalysts and curios, loaded from data/items.toml."""
-from .datafiles import load, check, DataError
+from .datafiles import load, check, where, DataError
 
 ITEMS = {}
 USES = ("battle", "field", "both", "passive")
@@ -7,7 +7,9 @@ _OPTIONAL = ("use", "unlock", "amount", "party", "pct", "cures", "bonus", "vs", 
              "cond", "save", "dur", "dmg", "dtype",
              # gear
              "mods", "ac", "hit", "init", "saves", "hp_pct", "xp", "crit", "resist", "vuln", "cond_immune",
-             "flags", "rider", "loot")
+             "flags", "rider", "loot",
+             # data packs: sold in town (consumables by Maren, vessels and catalysts by their sellers)
+             "shop")
 
 
 def item(id, name, kind, price, desc, use="both", **kw):
@@ -21,10 +23,10 @@ for _iid, _d in load("items.toml").items():
           dict(name=str, kind=str, price=int, desc=str, use=str, unlock=int, amount=int, pct=int, cures=list,
                bonus=int, vs=dict, mods=dict, ac=int, hit=int, init=int, saves=int, hp_pct=int,
                xp=(int, float), crit=int, resist=list, vuln=list, cond_immune=list, flags=list, rider=str,
-               loot=bool))
+               loot=bool, shop=bool))
     _kw = dict(_d)
     if _kw.get("use", "both") not in USES:
-        raise DataError("items.toml [%s]: use should be one of %s" % (_iid, ", ".join(USES)))
+        raise DataError("%s: use should be one of %s" % (where("items.toml", _iid), ", ".join(USES)))
     if _kw.get("use") == "passive":
         _kw["use"] = None
     item(_iid, **_kw)
@@ -62,6 +64,19 @@ VESSEL_STOCK = ["clay_vessel", "silver_vessel", "verdant_vessel", "quick_vessel"
 CATALYST_STOCK = [("heartwood_seed", 5), ("sun_shard", 5), ("moonstone", 10), ("ember_core", 10), ("storm_shard", 15),
                   ("titan_core", 15), ("dream_pearl", 15), ("eternal_flame", 20),
                   ("tome_of_technique", 0), ("tincture_of_growth", 10)]
+
+# Items a data pack marks shop = true join the right seller's stock, unlocked by their "unlock" floor.
+for _iid, _d in ITEMS.items():
+    if not _d.get("shop"):
+        continue
+    if _d["kind"] == "vessel":
+        if _iid not in VESSEL_STOCK:
+            VESSEL_STOCK.append(_iid)
+    elif _d["kind"] == "catalyst":
+        if _iid not in dict(CATALYST_STOCK):
+            CATALYST_STOCK.append((_iid, _d.get("unlock", 0)))
+    elif _d["kind"] != "gear" and _iid not in dict(SHOP_STOCK):
+        SHOP_STOCK.append((_iid, _d.get("unlock", 0)))
 
 
 def get(iid):

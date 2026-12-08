@@ -209,7 +209,7 @@ deepbound/
     items.toml       items, vessels, catalysts
     traits.toml      names and text for abilities, traits and field skills
     summoner.toml    summoner paths, backgrounds and talents
-  datafiles.py   loads and checks the data files (a typo stops start-up with file, entry and field)
+  datafiles.py   loads and checks the data files and merges in data packs from the mods folder
   core.py        dice, constants, 5e math
   conditions.py  status conditions
   techniques.py  the Tech type, loaded from techniques.toml
@@ -230,6 +230,7 @@ deepbound/
   game.py        game state, save/load, run flow
   modes.py       difficulty, run challenges and the Daily Delve
   replay.py      recording runs key by key and playing them back
+  validate.py    checks across data files (run at start-up when data packs are installed)
   saves.py       save-file versions and the upgrades that keep old saves loading
   settings.py    options kept between games (settings.json beside the save)
   ui/            curses interface, one mixin per area of the screen:
@@ -241,7 +242,8 @@ deepbound/
     text.py        the intro and help text
   bot.py, botplay.py   headless auto-player used for testing (python3 -m deepbound --bot)
 tests/           pytest suite
-tools/bosssim.py guardian balance simulator
+tools/           golden logs, bot soak, guardian and wild-pair simulators (see Tests and tools)
+examples/mods/    a sample data pack
 ```
 
 ### Adding content
@@ -269,6 +271,34 @@ tools/bosssim.py guardian balance simulator
 
 Then run the tests. They check that every reference between the data files resolves and that
 every ability has behaviour.
+
+### Data packs
+
+You can add content without touching the game's files. A data pack is a folder in
+`~/.deepbound/mods/`, or in `$DEEPBOUND_MODS_DIR` if that is set. It holds any of the data files
+(`species.toml`, `techniques.toml`, `items.toml`, `traits.toml`, `summoner.toml`) and, optionally,
+a `pack.toml` with `name`, `description`, `author`, `version` and `enabled`.
+
+- An entry with a new id adds to the game. An entry with an existing id changes only the fields it
+  gives: tables merge, other values replace. So `[healing_draught]` with just `price = 20`
+  reprices the draught and leaves the rest alone.
+- Packs load in folder-name order. A folder whose name starts with `_` or `.` is skipped, and so is
+  a pack whose `pack.toml` says `enabled = false`.
+- New items marked `shop = true` are sold in town. Vessels go to Wick, catalysts to Thessaly and
+  the rest to Maren, each from its `unlock` floor. New gear goes on Garrick's shelf without the
+  flag.
+- A pack can use any ability, field skill, condition, portrait or technique flag the game has.
+  New behaviour still needs code.
+- When packs are installed, the game checks them at start-up. A mistake stops it with the pack
+  file, the entry and the problem, for example
+  `mods/frostbite/species.toml [rimeferret]: learns unknown technique 'rime_bitt'`.
+- The loaded packs are listed on the title screen, and each save notes the packs it was played
+  with. A save or replay that needs a pack you have removed says which one.
+
+`examples/mods/frostbite/` is a small working pack: a two-stage frost ferret line, a technique, a
+charm and a vessel. Try it with `DEEPBOUND_MODS_DIR=examples/mods python3 play.py`, or soak-test
+a pack of your own with `DEEPBOUND_MODS_DIR=path/to/mods python3 tools/botsoak.py`. The test
+suite and `tools/golden.py` always run on the base game alone.
 
 ## Tests and tools
 
