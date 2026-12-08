@@ -19,6 +19,30 @@ MOVES = {
     "home": (-1, -1), "ppage": (1, -1), "end": (-1, 1), "npage": (1, 1),
 }
 
+# Lines, bars and marks. FANCY uses box-drawing characters; PLAIN is for terminals that can't show
+# them (chosen automatically when the terminal isn't UTF-8, or with the "Simple lines" option).
+FANCY = dict(tl="\u250c", tr="\u2510", bl="\u2514", br="\u2518", h="\u2500", v="\u2502", lt="\u251c",
+             rt="\u2524", tt="\u252c", bt="\u2534", full="\u2588", empty="\u2591", alive="\u25cf",
+             down="\u25cb", dot="\u00b7", arrow="\u25b6", heavy="\u2550")
+PLAIN = dict(tl="+", tr="+", bl="+", br="+", h="-", v="|", lt="+", rt="+", tt="+", bt="+", full="#", empty=".",
+             alive="o", down="x", dot="-", arrow=">", heavy="=")
+
+
+def unicode_ok(scr):
+    """Can this screen show box-drawing characters? (Browser: yes. Terminal: if it's UTF-8, or on Windows,
+    where curses writes wide characters.)"""
+    import os
+    import locale
+    if type(scr).__module__.endswith("webcurses"):
+        return True
+    if os.name == "nt":
+        return True
+    try:
+        return "utf" in (locale.nl_langinfo(locale.CODESET) or "").lower().replace("-", "")
+    except (AttributeError, ValueError):
+        return False
+
+
 # rarity as a letter, so it never depends on colour alone
 RARITY_TAG = {"Common": "C", "Uncommon": "U", "Rare": "R", "Very Rare": "V", "Legendary": "L"}
 
@@ -60,8 +84,20 @@ class BaseUI:
             pass
         scr.keypad(True)
         self.zones = []             # clickable parts of the screen as drawn now (see zone())
+        self.map_origin = None      # (screen x, screen y, map x, map y) of the map's top-left, as last drawn
+        self.blog_round = 0
+        self.round_at = {}
+        self.battle_waiting = False         # a battle pause is waiting for any key
+        self.msg_count = 0                  # messages logged so far, and how many there were when the
+        self.msg_mark = 0                   # last key was pressed on the map (newer ones are drawn bright)
+        self.battle_hp0 = {}
         self.set_mouse(self.settings["mouse"])
+        self.unicode = unicode_ok(scr)
+        self.set_lines()
         self.init_colors()
+
+    def set_lines(self):
+        self.gl = PLAIN if self.settings["plain_lines"] or not self.unicode else FANCY
 
     # ================================================================ settings
     @property
@@ -76,8 +112,12 @@ class BaseUI:
         return self.settings[key]
 
     def options_screen(self):
-        names = {"fast": "Fast battle text", "compact": "Compact battle log", "mouse": "Mouse"}
+        names = {"fast": "Fast battle text", "compact": "Compact battle log", "mouse": "Mouse",
+                 "plain_lines": "Simple lines"}
         descs = {"fast": "Battle text appears all at once instead of pausing after each turn.",
+                 "plain_lines": "Draw boxes and health bars with plain characters (+-| and #) instead of "
+                                "solid lines. Turn this on if your window shows boxes or question marks "
+                                "where lines should be.",
                  "mouse": "Click a menu option to choose it, or a spot on the map to walk there (a monster or "
                           "person next to you: walk into them). Right-click goes back, and the wheel scrolls "
                           "menus.\n\nTurn it off to select text in the window with the mouse.",
@@ -116,6 +156,8 @@ class BaseUI:
             self.toggle(keys[i])
             if keys[i] == "mouse":
                 self.set_mouse(self.settings["mouse"])
+            if keys[i] == "plain_lines":
+                self.set_lines()
 
     # ================================================================ mouse
     def set_mouse(self, on):
@@ -270,11 +312,12 @@ class BaseUI:
         if clear:
             for yy in range(y, y + h):
                 self.put(yy, x, " " * w)
-        self.put(y, x, "+" + "-" * (w - 2) + "+", attr)
+        gl = self.gl
+        self.put(y, x, gl["tl"] + gl["h"] * (w - 2) + gl["tr"], attr)
         for yy in range(y + 1, y + h - 1):
-            self.put(yy, x, "|", attr)
-            self.put(yy, x + w - 1, "|", attr)
-        self.put(y + h - 1, x, "+" + "-" * (w - 2) + "+", attr)
+            self.put(yy, x, gl["v"], attr)
+            self.put(yy, x + w - 1, gl["v"], attr)
+        self.put(y + h - 1, x, gl["bl"] + gl["h"] * (w - 2) + gl["br"], attr)
         if title:
             self.put(y, x + 2, " ", attr)
             n = self.put_mk(y, x + 3, title, maxw=w - 6, base="yellow")
@@ -372,7 +415,25 @@ class BaseUI:
         n = int(round(width * max(0, cur) / mx))
         frac = cur / mx
         color = "green" if frac > 0.5 else ("yellow" if frac > 0.25 else "red")
-        return "{%s}%s{/}{gray}%s{/}" % (color, "#" * n, "." * (width - n))
+        return "{%s}%s{/}{gray}%s{/}" % (color, self.gl["full"] * n, self.gl["empty"] * (width - n))
+
+    def rule(self, y, x, w, title=None, attr=None, joined=False):
+        """A horizontal line, optionally with a title in it; joined: it meets a box's sides."""
+        attr = self.A("gray") if attr is None else attr
+        gl = self.gl
+        line = gl["h"] * w
+        if joined:
+            line = gl["lt"] + gl["h"] * (w - 2) + gl["rt"]
+        self.put(y, x, line, attr)
+        if title:
+            self.put(y, x + 2, " ", attr)
+            n = self.put_mk(y, x + 3, title, maxw=w - 6, base="yellow")
+            self.put(y, x + 3 + n, " ", attr)
+
+    def dots(self, mons):
+        """A party at a glance: a filled mark for each monster still standing, a hollow one for each down."""
+        return "".join("{green}%s{/}" % self.gl["alive"] if m.hp > 0 else "{red}%s{/}" % self.gl["down"]
+                       for m in mons)
 
     # ================================================================ generic modals
     def redraw_bg(self):
@@ -386,6 +447,7 @@ class BaseUI:
 
     def log(self, text):
         self.msgs.append(text)
+        self.msg_count += 1
 
     def show_tip(self, tid, **fmt):
         from .. import tips as TP
@@ -415,7 +477,9 @@ class BaseUI:
                 return
             i += page
 
-    def choose(self, title, options, desc=None, cancel=True, anchor="center", start=0):
+    def choose(self, title, options, desc=None, cancel=True, anchor="center", start=0, keys=()):
+        """Pick one of options: returns its index, None if cancelled, or one of `keys` (key names that
+        close the menu and are handed back as they are, such as "tab")."""
         if not options:
             return None
         H, W = self.size()
@@ -467,11 +531,13 @@ class BaseUI:
                 self.put(y + h - 1 - (len(dlines) + 1 if dlines else 0), x + w - 4, "v", self.A("yellow"))
             if dlines:
                 yy = y + rows + 1
-                self.put(yy, x + 1, "-" * (w - 2), self.A("gray"))
+                self.rule(yy, x, w, joined=True, attr=self.A("cyan"))
                 for j, l in enumerate(dlines):
                     self.put_mk(yy + 1 + j, x + 2, l, maxw=w - 4)
             self.scr.refresh()
             k = self.key()
+            if k in keys:
+                return k
             if k.startswith("#pick"):
                 return int(k[5:])
             if k in ("up", "w", "k", "#wheelup"):

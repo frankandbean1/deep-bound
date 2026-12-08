@@ -17,11 +17,11 @@ PAGE = r"""<!DOCTYPE html>
   #screen {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     font-family: "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace;
-    line-height: 1.2; color: var(--fg); white-space: pre; cursor: default; user-select: none;
+    line-height: 1.15; color: var(--fg); white-space: pre; cursor: default; user-select: none;
   }
-  #screen div { height: 1.2em; }
+  #screen div { height: 1.15em; }
   #probe { position: absolute; visibility: hidden; white-space: pre;
-           font-family: "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace; line-height: 1.2; }
+           font-family: "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace; line-height: 1.15; }
   #note { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
           color: var(--fg); font: 18px system-ui, sans-serif; text-align: center; background: rgba(16,18,24,.92); }
   #note p { max-width: 34em; line-height: 1.5; }

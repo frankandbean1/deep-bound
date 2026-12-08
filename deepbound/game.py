@@ -816,6 +816,7 @@ class Game:
         if e is not None and e.data.get("called") and b.foe.legres:
             b.foe.legres -= 1
         kills0 = {m.uid: m.kills for m in p.party}
+        self.battle_spot = (e.x, e.y) if e is not None else None      # (where the fight is, for the map)
         self.ui.battle_start(b)
         res = b.run()
         self.ui.battle_end(b)

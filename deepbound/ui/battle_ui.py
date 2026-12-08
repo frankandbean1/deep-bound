@@ -1,4 +1,7 @@
 """The battle screen and battle menus."""
+import curses
+import re
+
 from .. import tips as TP
 from .. import items as IT, species as SP, techniques as TQ
 from ..art import portrait
@@ -10,32 +13,140 @@ from ..traits import ability_name
 from .base import RARITY_TAG
 
 
+def b_double(b):
+    return b is not None and b.double
+
+
 class BattleMixin:
     # ================================================================ battle UI
     def battle_start(self, b):
         self.battle = b
         self.blog = []
         self.unpaused = 0
+        self.blog_round = 0
+        self.round_at = {}          # round -> where its lines start in the log (older rounds are drawn dim)
+        self.battle_hp0 = {m.uid: m.hp for m in b.player.party}
+        self.encounter_banner(b)
 
+    # ---- the moment a battle starts: the map, the foe marked, and who it is
+    def encounter_banner(self, b):
+        g = self.game
+        if g is None or g.player is None or g.mode != "dungeon" or self.replay_keys is not None and self.fast:
+            return
+        H, W = self.size()
+        self.battle = None
+        self.scr.erase()
+        self.draw_main()
+        self.battle = b
+        spot = getattr(g, "battle_spot", None)
+        if spot is not None and self.map_origin is not None:
+            ox, oy, cx, cy = self.map_origin
+            sx, sy = ox + spot[0] - cx, oy + spot[1] - cy
+            e = next(iter(g.floor.entities_at(*spot)), None)
+            glyph = e.glyph if e is not None else "!"
+            self.put(sy, sx, glyph, self.A("red") | curses.A_REVERSE | curses.A_BOLD)
+        kind, color = self.battle_kind(b)
+        foes = [c.mon for c in b.foes]
+        if b.kind == "trainer":
+            line = "{magenta}%s{/} wants to battle!" % b.trainer["name"]
+        elif b.kind == "boss":
+            line = "%s, guardian of floor %d, blocks the way!" % (foes[0].label(), g.floor_no)
+        elif len(foes) > 1:
+            line = "A wild pair: %s!" % " and ".join("%s Lv %d" % (m.label(), m.level) for m in foes)
+        else:
+            m = foes[0]
+            line = "A wild %s (Lv %d, {%s}%s{/}) attacks!" % (m.label(), m.level, RARITY_COLOR[m.rarity], m.rarity)
+        w = min(W - 4, max(44, len(strip_markup(line)) + 8))
+        y, x = H // 2 - 3, (W - w) // 2
+        if spot is not None and self.map_origin is not None and y - 1 <= sy <= y + 5:
+            y = max(2, sy - 7) if sy > H // 2 else min(H - 6, sy + 3)      # (don't hide the foe)
+        self.box(y, x, 5, w, kind, self.A(color))
+        n = len(strip_markup(line))
+        self.put_mk(y + 2, x + max(2, (w - n) // 2), line, maxw=w - 4)
+        self.scr.refresh()
+        self.nap(250 if self.fast else 900)
+
+    def battle_kind(self, b):
+        """(title, colour) for a battle."""
+        if b.kind == "trainer":
+            return "Rival: %s" % b.trainer["name"], "magenta"
+        if b.kind == "boss":
+            return "Guardian", "red"
+        return ("Wild pair" if b.double else "Wild encounter"), "cyan"
+
+    # ---- the end: a card with what happened, then back to the map
     def battle_end(self, b):
         if self.unpaused:
             self.battle_pause(b)
-        res = {"win": "{green}Victory!{/}", "bound": "{green}Bound!{/}", "fled": "You escaped.",
-               "foe_fled": "The battle is over.", "lose": "{red}Defeat...{/}"}.get(b.result, "")
-        self.blog.append(res)
+        head, color = {"win": ("Victory!", "green"), "bound": ("Bound!", "green"), "fled": ("You got away", "yellow"),
+                       "foe_fled": ("The battle is over", "yellow"),
+                       "lose": ("Defeat...", "red")}.get(b.result, ("The battle is over", "yellow"))
+        lines = self.battle_results(b)
         self.draw_battle(b)
-        self.put(self.size()[0] - 1, 2, " [any key] ", self.A("gray"))
+        H, W = self.size()
+        w = min(W - 4, max(46, max([len(strip_markup(l)) for l in lines] + [0]) + 6))
+        body = []
+        for l in lines:
+            body.extend(self.wrap(l, w - 4))
+        body = body[:max(1, H - 8)]
+        h = len(body) + 4
+        y, x = max(1, (H - h) // 2), (W - w) // 2
+        self.box(y, x, h, w, "{%s}%s{/}" % (color, head), self.A(color))
+        for i, l in enumerate(body):
+            self.put_mk(y + 2 + i, x + 2, l, maxw=w - 4)
+        self.put(y + h - 1, x + w - 18, " [any key] ", self.A("gray"))
         self.scr.refresh()
         self.any_key()
         if b.result == "bound" and TP.due(b.player, "bound"):
             self.show_tip("bound")
         self.battle = None
+        names = ", ".join(strip_markup(m.label()) for m in b.defeated + list(b.bound_all)) or \
+            ", ".join(c.name for c in b.foes)
+        gold = " +%d gold" % b.gold_won if b.gold_won else ""
+        self.log("{%s}%s{/} %s%s" % (color, head, names, gold))
         for l in b.log:
-            if "gains" in l and "XP" in l or "grew to level" in l or "learned" in l:
+            if "grew to level" in l or "learned" in l:
                 self.log(l)
-        self.log("Battle: %s" % strip_markup(res))
 
+    def battle_results(self, b):
+        """Lines for the end-of-battle card."""
+        out = []
+        if b.bound_all:
+            out.append("Bound: %s" % ", ".join(m.label() for m in b.bound_all))
+        beaten = [m for m in b.defeated if m not in b.bound_all]
+        if beaten:
+            out.append("Defeated: %s" % ", ".join(m.label() for m in beaten))
+        if b.gold_won:
+            out.append("Gold found: {yellow}%d{/}" % b.gold_won)
+        xp, order = {}, []
+        for l in b.log:
+            m = re.match(r"(.+) gains \{cyan\}(\d+) XP\{/\}\.$", l)
+            if m:
+                if m.group(1) not in xp:
+                    order.append(m.group(1))
+                xp[m.group(1)] = xp.get(m.group(1), 0) + int(m.group(2))
+        if order:
+            out.append("XP: " + ", ".join("%s {cyan}+%d{/}" % (k, xp[k]) for k in order))
+        out.extend(l for l in b.log if "grew to level" in l or "learned" in l)
+        down = [m for m in b.player.party if m.hp <= 0 and self.battle_hp0.get(m.uid, 0) > 0]
+        if down and b.result != "lose":
+            out.append("{red}Fainted:{/} %s {gray}(heal them, or Maren will in town){/}" % ", ".join(
+                m.label() for m in down))
+        if b.result == "lose":
+            out.append("{red}Your whole team has fallen.{/}")
+        elif b.result == "fled":
+            out.append("You slip away. Nothing gained, nothing lost.")
+        hp = [(m, m.hp) for m in b.player.party if m.hp > 0 and m.uid in b.participants]
+        if hp and b.result != "lose":
+            out.append("{gray}Team:{/} " + "  ".join("%s %d/%d" % (m.name, h, m.max_hp) for m, h in hp[:4]))
+        return out or ["The battle is over."]
+
+    # ---- the log
     def battle_msg(self, b, text):
+        if b.round != self.blog_round and b.round > 0:
+            self.blog_round = b.round
+            self.round_at[b.round] = len(self.blog)
+            self.blog.append("{gray}%s Round %d %s{/}" % (self.gl["h"] * 2, b.round, self.gl["h"] * 2))
         self.blog.append(text)
         self.unpaused += 1
         if self.fast:
@@ -50,10 +161,12 @@ class BattleMixin:
         if self.fast:
             return
         while True:
-            self.draw_battle(b)
+            self.battle_waiting = True
+            try:
+                self.draw_battle(b)
+            finally:
+                self.battle_waiting = False
             H, W = self.size()
-            hint = " c %s log  f fast " % ("full" if self.settings["compact"] else "compact")
-            self.put(H - 1, W - 8 - len(hint), hint, self.A("gray"))
             self.put(H - 1, W - 8, " [v] ", self.A("yellow"))
             self.scr.refresh()
             k = self.any_key()
@@ -62,70 +175,136 @@ class BattleMixin:
             elif k == "f":
                 self.toggle("fast")
                 return
+            elif k == "tab":
+                self.peek_map(b)
             else:
                 return
 
-    def draw_battle(self, b):
-        if b.double:
-            return self.draw_battle_double(b)
-        self.scr.erase()
-        H, W = self.size()
-        f, a = b.foe, b.ally
-        top = "Rival: %s" % b.trainer["name"] if b.kind == "trainer" else (
-            "{red}GUARDIAN{/}" if b.kind == "boss" else "Wild encounter")
-        self.box(0, 0, 7, W, "%s  -  Round %d" % (top, b.round), self.A("red" if b.kind != "wild" else "gray"))
-        self.draw_combatant(f, 1, 2, W - 20, foe=True)
-        art = portrait(f.mon.sp["art"], f.mon.gleaming)
-        for i, l in enumerate(art):
-            self.put(1 + i, W - 16, l, self.A(f.mon.color))
-        if b.kind == "trainer":
-            team = "".join("{green}o{/}" if m.hp > 0 else "{red}x{/}" for m in b.foe_list)
-            self.put_mk(6, W - 22, " team: %s " % team, maxw=20)
-        self.box(7, 0, 7, W, "Your side", self.A("gray"))
-        art = portrait(a.mon.sp["art"], a.mon.gleaming)
-        for i, l in enumerate(art):
-            self.put(8 + i, 2, l, self.A(a.mon.color))
-        self.draw_combatant(a, 8, 18, W - 20, foe=False)
-        p = b.player
-        dots = "".join("{green}o{/}" if m.hp > 0 else "{red}x{/}" for m in p.party)
-        self.put_mk(13, W - 14, " party %s " % dots)
-        self.draw_battle_log(14)
+    # ---- glancing at the dungeon mid-fight
+    def peek_map(self, b):
+        g = self.game
+        if g is None or g.mode != "dungeon":
+            return
+        self.battle = None
+        try:
+            while True:
+                self.scr.erase()
+                self.draw_main()
+                H, W = self.size()
+                spot = getattr(g, "battle_spot", None)
+                if spot is not None and self.map_origin is not None:
+                    ox, oy, cx, cy = self.map_origin
+                    self.put(oy + spot[1] - cy, ox + spot[0] - cx, "!", self.A("red") | curses.A_REVERSE)
+                kind, color = self.battle_kind(b)
+                bar = " %s %s Round %d %s the battle is paused: any key goes back to it " % (
+                    kind, self.gl["dot"], b.round, self.gl["dot"])
+                self.put(0, 0, " " * W, self.A(color) | curses.A_REVERSE)
+                self.put(0, max(0, (W - len(bar)) // 2), bar[:W], self.A(color) | curses.A_REVERSE)
+                self.scr.refresh()
+                k = self.key()
+                if not k.startswith("#wheel") and k != "resize":
+                    return
+        finally:
+            self.battle = b
 
-    def draw_battle_double(self, b):
-        """Two foes above, your two monsters below, side by side (no portraits: there isn't room)."""
+    # ---- drawing
+    def battle_header(self, b, W):
+        kind, color = self.battle_kind(b)
+        g = self.game
+        where = ""
+        if g is not None and g.mode == "dungeon":
+            name, _ = SP.biome_for(g.floor_no)
+            where = "Floor %d %s %s" % (g.floor_no, self.gl["dot"], name)
+        left = " %s %s Round %d" % (kind, self.gl["dot"], max(1, b.round))
+        if b.double:
+            left += " %s two on two" % self.gl["dot"]
+        right = "%s   [Tab] map " % where
+        attr = self.A(color) | curses.A_REVERSE
+        self.put(0, 0, " " * W, attr)
+        self.put(0, 0, left, attr | curses.A_BOLD)
+        if W - len(right) > len(left) + 2:
+            self.put(0, W - len(right), right, attr)
+            self.zone(0, W - 10, 1, 10, "tab")
+
+    def card(self, c, y, x, w, foe, title, color, portrait_side=None, acting=False):
+        """One monster: a box with its name, HP, status and what you know of it, and its portrait beside it
+        (portrait_side 'left' or 'right', if there's room)."""
+        self.box(y, x, 6, w, title, self.A("yellow" if acting else color))
+        self.draw_combatant(c, y + 1, x + 2, w - 4, foe=foe, compact=b_double(self.battle), acting=acting)
+        if portrait_side:
+            art = portrait(c.mon.sp["art"], c.mon.gleaming)
+            ax = x - 15 if portrait_side == "left" else x + w + 2
+            for i, l in enumerate(art[:6]):
+                self.put(y + i, ax, l, self.A(c.mon.color) if c.alive else self.A("gray"))
+
+    def draw_battle(self, b):
         self.scr.erase()
         H, W = self.size()
-        top = "Rival: %s" % b.trainer["name"] if b.kind == "trainer" else (
-            "Guardian" if b.kind == "boss" else "Wild pack")
-        self.box(0, 0, 7, W, "%s  -  Round %d  -  Double battle" % (top, b.round),
-                 self.A("red" if b.kind != "wild" else "gray"))
-        half = (W - 5) // 2
-        for i, c in enumerate(b.foes):
-            self.draw_combatant(c, 1, 2 + i * (half + 2), half, foe=True, compact=True)
-        if b.kind == "trainer":
-            team = "".join("{green}o{/}" if m.hp > 0 else "{red}x{/}" for m in b.foe_list)
-            self.put_mk(6, W - 18, " team %s " % team, maxw=16)
-        self.box(7, 0, 7, W, "Your side", self.A("gray"))
-        for i, c in enumerate(b.allies):
-            self.draw_combatant(c, 8, 2 + i * (half + 2), half, foe=False, compact=True,
-                                acting=len(b.allies) > 1 and i == b._ai)
-        for y in range(1, 6):
-            self.put(y, 2 + half, "|", self.A("gray"))
-            self.put(y + 7, 2 + half, "|", self.A("gray"))
-        dots = "".join("{green}o{/}" if m.hp > 0 else "{red}x{/}" for m in b.player.party)
-        self.put_mk(13, W - 14, " party %s " % dots)
-        self.draw_battle_log(14)
+        self.battle_header(b, W)
+        kind, color = self.battle_kind(b)
+        p = b.player
+        team = "  " + self.dots(b.foe_list) if b.kind == "trainer" or (b.kind == "boss" and len(b.foe_list) > 1) else ""
+        mine = "Your team  " + self.dots(p.party)
+        if b.double:
+            half = W // 2
+            for i, c in enumerate(b.foes[:2]):
+                t = ("Foes" + team) if i == 0 else ""
+                self.card(c, 1, i * half, half if i == 0 else W - half, True, t, color)
+            for i, c in enumerate(b.allies[:2]):
+                acting = len(b.allies) > 1 and i == b._ai
+                t = (mine if i == 0 else "") + ("  {yellow}%s acting{/}" % self.gl["arrow"] if acting else "")
+                self.card(c, 7, i * half, half if i == 0 else W - half, False, t.strip(), "gray", acting=acting)
+        else:
+            cw = min(W, max(50, W * 58 // 100))
+            room = W - cw >= 17
+            self.card(b.foe, 1, W - cw, cw, True, ("Foe" + team) if team else None, color,
+                      portrait_side="left" if room else None)
+            self.card(b.ally, 7, 0, cw, False, mine, "gray", portrait_side="right" if room else None)
+        self.draw_battle_log(13)
 
     def draw_battle_log(self, logy):
+        """What has happened, newest at the bottom. This round's lines are bright; earlier ones dim. On wide
+        screens the log keeps clear of the corner where the command menu opens."""
         H, W = self.size()
-        logh = H - logy
-        self.box(logy, 0, logh, W, None, self.A("gray"))
+        logh = H - logy - 1                     # (the bottom row holds key hints)
+        lw = W - 48 if W >= 110 else W
+        d = self.gl["dot"]
+        lead = "{yellow}any key{/} continue %s " % d if self.battle_waiting else ""
+        self.put_mk(H - 1, 1, "%s{yellow}Tab{/} map %s {yellow}c{/} %s log %s {yellow}f{/} %s text" % (
+            lead, d, "full" if self.settings["compact"] else "short", d, "slower" if self.fast else "fast"),
+            maxw=W - 10)
+        self.box(logy, 0, logh, lw, "Battle log", self.A("gray"))
+        width = lw - 4
+        b = self.battle
+        mark = self.round_at.get(b.round - 1, 0) if b is not None and b.round > 1 else 0
+        mark = min(mark, len(self.blog))        # (the last round and this one stay bright)
+        old = render_log(self.blog[max(0, mark - logh * 3):mark], self.settings["compact"])
+        new = render_log(self.blog[mark:], self.settings["compact"])
         lines = []
-        for m in render_log(self.blog[-(logh * 3):], self.settings["compact"]):
-            lines.extend(self.wrap(m, W - 4))
+        for m in old:
+            lines.extend("{gray}%s{/}" % strip_markup(l) for l in self.wrap(m, width))
+        for m in new:
+            lines.extend(self.wrap(m, width))
         lines = lines[-(logh - 2):]
         for i, l in enumerate(lines):
-            self.put_mk(logy + 1 + i, 2, l, maxw=W - 4)
+            self.put_mk(logy + 1 + i, 2, l, maxw=width)
+        if lw < W:
+            self.draw_battle_side(logy, lw, W - lw, logh)
+
+    def draw_battle_side(self, y, x, w, h):
+        """The corner beside the log (wide screens): your team's health, under where menus open."""
+        b = self.battle
+        p = b.player
+        self.box(y, x, h, w, "Team", self.A("gray"))
+        row = y + 1
+        for m in p.party:
+            if row >= y + h - 1:
+                break
+            on = b.on_field(m)
+            mark = "{yellow}%s{/}" % self.gl["arrow"] if on else " "
+            hp = "{red}fainted{/}" if m.hp <= 0 else "%s %d/%d" % (self.bar(m.hp, m.max_hp, 10), m.hp, m.max_hp)
+            self.put_mk(row, x + 2, "%s %-12s %s" % (mark, m.name[:12], hp), maxw=w - 4)
+            row += 1
 
     def draw_combatant(self, c, y, x, w, foe, compact=False, acting=False):
         m = c.mon
@@ -134,9 +313,8 @@ class BattleMixin:
         known = p.dex(m.sid)["bound"]
         if compact:
             star = ""                     # the label already carries the Gleaming star
-            mark = "{yellow}>{/} " if acting else ""
-            self.put_mk(y, x, "%s%s  Lv %d {%s}[%s]{/}%s" % (mark, m.label(), m.level, RARITY_COLOR[m.rarity],
-                                                           RARITY_TAG[m.rarity], star), maxw=w)
+            self.put_mk(y, x, "%s  Lv %d {%s}[%s]{/}%s" % (m.label(), m.level, RARITY_COLOR[m.rarity],
+                                                         RARITY_TAG[m.rarity], star), maxw=w)
             if not c.alive:
                 why = "bound!" if c.gone and m in self.battle_bound() else ("gone" if c.gone else "fainted")
                 self.put_mk(y + 1, x, "{gray}(%s){/}" % why, maxw=w)
@@ -144,30 +322,32 @@ class BattleMixin:
         else:
             self.put_mk(y, x, "%s  Lv %d  {%s}%s{/} %s%s" % (m.label(), m.level, RARITY_COLOR[m.rarity], m.rarity,
                                                              m.ctype, star), maxw=w)
-        hp ="HP %s %d/%d" % (self.bar(m.hp, m.max_hp, 12 if compact else 20), m.hp, m.max_hp)
+        bw = max(8, min(24, w - 22))
+        hp = "HP %s %d/%d" % (self.bar(m.hp, m.max_hp, bw), max(0, m.hp), m.max_hp)
         if c.temp_hp:
             hp += " {cyan}+%d{/}" % c.temp_hp
-        self.put_mk(y + 1, x, hp + "   AC %d%s" % (c.ac(), " {red}(-%d){/}" % c.ac_pen if c.ac_pen else ""), maxw=w)
+        self.put_mk(y + 1, x, hp + "  {gray}AC{/} %d%s" % (c.ac(), " {red}(-%d){/}" % c.ac_pen if c.ac_pen else ""),
+                    maxw=w)
         conds = []
         for s, d in c.st.items():
             col = cond_color(s)
             t = d.get("t", 0)
             conds.append("{%s}%s{/}%s" % (col, cond_label(s), "" if t >= 99 else "(%d)" % t))
-        self.put_mk(y + 2, x, ("Status: " + " ".join(conds)) if conds else "{gray}Status: -{/}", maxw=w)
+        self.put_mk(y + 2, x, " ".join(conds) if conds else "{gray}no conditions{/}", maxw=w)
         info = []
         if foe:
             if known:
-                info.append("Ability: %s" % ability_name(m.ability))
                 if m.vulns:
-                    info.append("{yellow}Weak: %s{/}" % ", ".join(sorted(m.vulns)))
+                    info.append("{yellow}Weak to %s{/}" % ", ".join(sorted(m.vulns)))
+                info.append("{gray}%s{/}" % ability_name(m.ability))
             else:
-                info.append("{gray}(bind one to learn its weaknesses){/}")
+                info.append("{gray}bind one to learn its weaknesses{/}")
             if c.legres:
                 info.append("{magenta}Legendary Res. %d{/}" % c.legres)
         else:
-            info.append("Ability: %s" % ability_name(m.ability))
+            info.append("{gray}%s{/}" % ability_name(m.ability))
             if m.level < MAX_LEVEL:
-                info.append("XP %d/%d" % (m.xp, xp_to_next(m.level)))
+                info.append("{gray}XP %d/%d{/}" % (m.xp, xp_to_next(m.level)))
         self.put_mk(y + 3, x, "   ".join(info), maxw=w)
 
     def battle_bound(self):
@@ -245,7 +425,13 @@ class BattleMixin:
             if b.double and len(b.allies) > 1:
                 title = "%s (%s) - command?" % (b.ally.mon.name, "left" if b._ai == 0 else "right")
             i = self.choose(title, opts, anchor="br", cancel=False, desc=adesc,
-                            start=len(opts) - 1 if (again and not spent) else 0)
+                            start=len(opts) - 1 if (again and not spent) else 0, keys=("tab", "c", "f"))
+            if i == "tab":
+                self.peek_map(b)
+                continue
+            if i in ("c", "f"):
+                self.toggle({"c": "compact", "f": "fast"}[i])
+                continue
             if spent and (i in (1, 2, 3, 4) or i >= 6):
                 self.flash(b, "You've already acted as summoner this round.")
                 continue

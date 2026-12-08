@@ -32,7 +32,7 @@ class FieldMixin:
             loc = "{yellow}Lanternfall{/}"
         else:
             name, color = SP.biome_for(g.floor_no)
-            loc = "{%s}Floor %d{/} - %s" % (color, g.floor_no, name)
+            loc = "{%s}Floor %d{/} %s %s" % (color, g.floor_no, self.gl["dot"], name)
         gold = "{yellow}%dg{/}" % p.gold + (" {yellow}(+%d carried){/}" % p.run_gold if p.run_gold else "")
         s = " %s   %s   Rank %d %s   [?] help" % (loc, gold, p.rank(), p.rank_title())
         self.put(0, 0, " " * W, curses.A_REVERSE)
@@ -54,6 +54,7 @@ class FieldMixin:
         px, py = g.pos
         cx, cy = self.cam(px, py, mw, mh, DG.W, DG.H)
         self.map_zone(ox, oy, mw, mh, cx, cy)
+        self.map_origin = (ox, oy, cx, cy)
         _, bcol = SP.biome_for(g.floor_no)
         from ..layouts import HAZARDS, biome_index
         hcol = HAZARDS[biome_index(g.floor_no)][1]
@@ -140,6 +141,7 @@ class FieldMixin:
                     a = self.A("green") | curses.A_BOLD
                 elif ch in "+-|":
                     a = self.A("yellow")
+                    ch = self.wall_glyph(t.grid, x, y, ch)
                 elif ch == "#":
                     a = self.A("gray")
                 elif ch == "D":
@@ -163,11 +165,13 @@ class FieldMixin:
         g = self.game
         p = g.player
         for yy in range(y, y + h):
-            self.put(yy, x, "|", self.A("gray"))
+            self.put(yy, x, self.gl["v"], self.A("gray"))
         x += 2
         w -= 3
+        self.draw_key_hints(x, y + h - 2, w)
+        h -= 3                          # (the key reminder at the bottom)
         row = y
-        self.put(row, x, "PARTY", self.A("yellow"))
+        self.side_rule(row, x, w, "Party " + self.dots(p.party))
         row += 1
         lead = p.first_healthy()
         for m in p.party:
@@ -202,19 +206,13 @@ class FieldMixin:
             return
         f = g.floor
         from ..layouts import LAYOUTS, CONDITIONS
-        if row < y + h - 4:
-            self.put_mk(row, x, "{gray}%s{/}" % LAYOUTS[f.layout][0], maxw=w)
-            row += 1
-            for c in f.mods:
-                self.put_mk(row, x, "{magenta}%s{/}" % CONDITIONS[c][0], maxw=w)
-                row += 1
-            row += 1
+        floor_lines = ["{gray}%s{/}" % LAYOUTS[f.layout][0]] + ["{magenta}%s{/}" % CONDITIONS[c][0] for c in f.mods]
         vis = []
         for e in f.entities:
             if e.kind in ("monster", "boss") and (e.x, e.y) in f.visible and not e.data.get("lurker"):
                 vis.append(e)
         if vis and row < y + h - 1:
-            self.put(row, x, "IN SIGHT", self.A("yellow"))
+            self.side_rule(row, x, w, "In sight")
             row += 1
             for e in vis[:max(0, y + h - row - 4)]:
                 m = e.mon
@@ -240,19 +238,59 @@ class FieldMixin:
             eff.append("{green}%s{/}" % ", ".join(FIELD_SKILLS[s][0] for s in fields))
         if f.boss_alive:
             eff.append("{red}Guardian awake{/}")
-        for l in self.wrap(" ".join(eff), w):
-            if row >= y + h:
-                break
-            self.put_mk(row, x, l, maxw=w)
+        if row < y + h - 2:
+            self.side_rule(row, x, w, "This floor")
             row += 1
+            for l in floor_lines + self.wrap(" ".join(eff), w):
+                if row >= y + h:
+                    break
+                self.put_mk(row, x, l, maxw=w)
+                row += 1
         if g.pos == f.stairs and row < y + h:
             self.put_mk(row, x, "{yellow}Stairs down: press >{/}", maxw=w)
 
+    def wall_glyph(self, grid, x, y, ch):
+        """A building's outline in town, drawn with the screen's line characters."""
+        gl = self.gl
+        if ch == "-":
+            return gl["h"]
+        if ch == "|":
+            return gl["v"]
+
+        def at(xx, yy):
+            return grid[yy][xx] if 0 <= yy < len(grid) and 0 <= xx < len(grid[yy]) else " "
+        right = at(x + 1, y) in "-+D"
+        down = at(x, y + 1) in "|+"
+        if down:
+            return gl["tl"] if right else gl["tr"]
+        return gl["bl"] if right else gl["br"]
+
+    def side_rule(self, y, x, w, title=None):
+        """A section line across the sidebar, joined to its left edge."""
+        self.rule(y, x - 2, w + 3, title)
+        self.put(y, x - 2, self.gl["lt"], self.A("gray"))
+
+    def draw_key_hints(self, x, y, w):
+        """A reminder of the main keys, at the foot of the sidebar."""
+        g = self.game
+        d = self.gl["dot"]
+        if g.mode == "town":
+            hints = ["{yellow}i{/} items %s {yellow}p{/} party" % d, "{yellow}?{/} help %s {yellow}Q{/} save & quit" % d]
+        else:
+            hints = ["{yellow}o{/} explore %s {yellow}>{/} stairs" % d,
+                     "{yellow}i{/} items %s {yellow}p{/} party %s {yellow}?{/} help" % (d, d)]
+        self.side_rule(y - 1, x, w)
+        for i, l in enumerate(hints):
+            self.put_mk(y + i, x, l, maxw=w)
+
     def draw_log(self, x, y, w, h):
-        self.put(y, x, "-" * w, self.A("gray"))
+        self.rule(y, x, w)
         lines = []
-        for m in list(self.msgs)[-h * 2:]:
-            lines.extend(self.wrap(m, w - 2))
+        msgs = list(self.msgs)[-h * 2:]
+        fresh = max(0, self.msg_count - self.msg_mark)
+        for i, m in enumerate(msgs):
+            old = i < len(msgs) - fresh
+            lines.extend("{gray}%s{/}" % strip_markup(l) if old else l for l in self.wrap(m, w - 2))
         lines = lines[-(h - 1):]
         for i, l in enumerate(lines):
             self.put_mk(y + 1 + i, x + 1, l, maxw=w - 2)
@@ -270,6 +308,7 @@ class FieldMixin:
                 self.show_tip(tip, name=TP.hurt_name(g))
                 continue
             k = self.key()
+            self.msg_mark = self.msg_count          # (what this key brings is drawn bright)
             if k in MOVES:
                 dx, dy = MOVES[k]
                 g.try_move(dx, dy)
@@ -471,7 +510,7 @@ class FieldMixin:
                 self.put(1 + sy, sx, ch if ch.strip() else "X", self.A("yellow") | curses.A_REVERSE)
             y0 = H - logh
             self.put(y0, 0, " " * W)
-            self.put(y0, 0, "-" * W, self.A("gray"))
+            self.rule(y0, 0, W)
             for i in range(1, logh):
                 self.put(y0 + i, 0, " " * W)
             self.put_mk(y0 + 1, 1, "{yellow}LOOK{/}  arrows move   Tab next thing   Enter details   Esc done", maxw=W - 2)

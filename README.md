@@ -50,11 +50,23 @@ continue later.
 | `.` / `z` / `5` | Wait a turn |
 | `i` `p` `b` `j` `c` `m` | Inventory, party, bestiary, contracts, binder sheet, message log |
 | `f` | Toggle fast battle text |
-| `O` | Options: fast battle text, compact battle log (hides the dice arithmetic), mouse. Saved in `settings.json` |
+| `O` | Options: fast battle text, compact battle log (hides the dice arithmetic), mouse, simple lines. Saved in `settings.json` |
 | `?` | Help |
 | `Q` | Save and quit |
 
 In menus: arrows and Enter, number keys, Esc to go back.
+
+**Battle screen.** A fight starts with a moment on the map: the foe is marked and a box names it.
+The battle screen shows the foe's card (top right), yours (left), the battle log, and on wide
+windows your whole team beside the log, where the command menu opens. The log keeps the last round
+bright and dims older ones. `Tab` (or clicking `[Tab] map` on the top line) shows the dungeon map
+mid-fight; `c` switches between the short and full log and `f` toggles fast text, at pauses and in
+the command menu. A card at the end sums up the battle: what was defeated or bound, gold, XP per
+monster, level-ups, anything that fainted, and the team's health. Then you're back on the map, where
+the messages from your last move are bright and older ones dimmed.
+
+Boxes and health bars use box-drawing characters (`┌─┐`, `█░`). Where a terminal can't show them
+(it isn't UTF-8), or with **Simple lines** on in Options, they fall back to `+-|` and `#.`.
 
 **Mouse.** Click a menu option to choose it. Click the map to walk there by the known way (it stops if a
 new monster comes into view); click a monster, person or chest next to you, or a little way off, to walk
