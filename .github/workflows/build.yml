@@ -34,7 +34,11 @@ jobs:
       - name: What the terminal supports (colours, line characters, mouse)
         if: runner.os == 'Windows'
         continue-on-error: true
-        run: python tools/term_probe.py
+        shell: pwsh
+        run: |
+          # curses won't start with its output captured, so it runs in a console of its own
+          Start-Process -Wait -FilePath python -ArgumentList "tools/term_probe.py", "--out", "probe.txt"
+          Get-Content -Encoding utf8 probe.txt
 
   build:
     strategy:

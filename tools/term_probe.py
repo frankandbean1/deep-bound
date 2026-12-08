@@ -1,6 +1,6 @@
 """What does this terminal's curses support? Run in a real terminal (CI runs it on Windows):
 
-    python tools/term_probe.py
+    python tools/term_probe.py            # (or: ... --out report.txt)
 
 Reports the number of colours, whether the dungeon theme's colour pairs can be set up, whether the
 box-drawing, block and dot characters survive a write and read-back, and whether the mouse can be
@@ -63,16 +63,24 @@ def probe(scr):
 
 
 def main():
-    import curses
-    from deepbound.main import use_utf8
-    use_utf8()
+    """With --out FILE, the report goes to that file (for running in a console of its own: curses can't
+    start when the output is redirected, as it is in CI)."""
+    out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None
     try:
+        import curses
+        from deepbound.main import use_utf8
+        use_utf8()
         lines = curses.wrapper(probe)
+        code = 0
     except Exception as e:
-        print("curses could not start here: %s: %s" % (type(e).__name__, e))
-        return 1
-    print("\n".join(lines))
-    return 0
+        lines, code = ["curses could not start here: %s: %s" % (type(e).__name__, e)], 1
+    text = "\n".join(lines)
+    if out:
+        with open(out, "w", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+    else:
+        print(text)
+    return code
 
 
 if __name__ == "__main__":
