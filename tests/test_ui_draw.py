@@ -172,7 +172,7 @@ def test_the_remaining_screens_draw_as_lists_with_details(game):
     put_mk = ui.put_mk
     ui.put_mk = lambda y, x, text, *a, **k: (drawn.append(strip_markup(text)), put_mk(y, x, text, *a, **k))[1]
     for screen, expect in ((ui.bestiary_screen, "Bestiary"), (ui.summoner_screen, "Collection"),
-                           (ui.menagerie, "In storage"), (ui.options_screen, "Battle log: "),
+                           (ui.menagerie, "Menagerie"), (ui.options_screen, "Battle log: "),
                            (ui.quest_screen, "Reward")):
         drawn.clear()
         screen()
@@ -193,3 +193,21 @@ def test_battle_speed_has_three_settings_and_the_old_fast_switch_carries_over(tm
     ui.settings = dict(SETTINGS.DEFAULTS)
     seen = [ui.cycle_speed() for _ in range(3)]
     assert seen == ["fast", "slow", "normal"] and ui.fast is False
+
+
+def test_the_menagerie_tabs_move_monsters_and_items(game):
+    from deepbound.monster import generate as gen
+    p = game.player
+    p.party = [gen("emberkit", 5), gen("mossling", 5)]
+    stored = gen("pebblet", 5)
+    p.vault = [stored]
+    p.inv = {"healing_draught": 3}
+    p.stash = {}
+    #   Storage tab, pick it, "Bring into the party"; Items tab, store the draughts; leave
+    keys = iter(["right", "\n", "1", "right", "\n", "\x1b"])
+    ui = headless(keys.__next__)
+    ui.game = game
+    game.ui = game.controller = ui
+    ui.menagerie()
+    assert stored in p.party and not p.vault
+    assert p.stash == {"healing_draught": 3} and not p.count("healing_draught")

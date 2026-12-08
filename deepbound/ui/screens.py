@@ -19,10 +19,11 @@ USE_NAME = {"field": "Used on the map", "battle": "Used in battle", "both": "Use
 
 class ScreensMixin:
     # ================================================================ list + details screens
-    def list_screen(self, title, rows, detail, start=0, hint="", keys=()):
+    def list_screen(self, title, rows, detail, start=0, hint="", keys=(), tabs=None, tab=0):
         """A full screen: a list on the left (rows, with markup) and details of the selected one on the
         right, drawn by detail(i, y, x, w, h). Returns the index picked (Enter or a click), None (Esc), or
-        one of `keys` as it is."""
+        one of `keys` as it is. With tabs (names), a row of tabs heads the list (tab is the current one);
+        Left/Right or a click on another tab returns "#tabN"."""
         sel, top = max(0, min(start, len(rows) - 1)), 0
         d = self.gl["dot"]
         hint = hint or "{yellow}Enter{/} choose %s {yellow}Esc{/} back" % d
@@ -32,7 +33,17 @@ class ScreensMixin:
             lw = min(46, max(30, W * 2 // 5))
             self.box(0, 0, H - 1, lw, title, self.A("yellow"))
             self.box(0, lw, H - 1, W - lw, None, self.A("gray"))
-            rows_h = H - 3
+            y0 = 1
+            if tabs:
+                tx = 2
+                for n, name in enumerate(tabs):
+                    label = " %s " % name
+                    self.zone(1, tx, 1, len(label), "#tab%d" % n)
+                    self.put(1, tx, label, (self.A("yellow") | curses.A_REVERSE) if n == tab else self.A("gray"))
+                    tx += len(label) + 1
+                self.rule(2, 0, lw, joined=True)
+                y0 = 3
+            rows_h = H - 2 - y0
             if sel < top:
                 top = sel
             if sel >= top + rows_h:
@@ -41,7 +52,7 @@ class ScreensMixin:
                 i = top + r
                 if i >= len(rows):
                     break
-                y = 1 + r
+                y = y0 + r
                 self.zone(y, 1, 1, lw - 2, "#pick%d" % i)
                 if i == sel:                    # (bold with a marker: inverted colours turn bars to noise)
                     self.put(y, 2, self.gl["arrow"], self.A("yellow") | curses.A_BOLD)
@@ -49,16 +60,22 @@ class ScreensMixin:
                 else:
                     self.put_mk(y, 4, rows[i], maxw=lw - 6)
             if top > 0:
-                self.put(0, lw - 4, "^", self.A("yellow"))
+                self.put(y0 - 1, lw - 4, "^", self.A("yellow"))
             if top + rows_h < len(rows):
                 self.put(H - 2, lw - 4, "v", self.A("yellow"))
             if rows:
                 detail(sel, 1, lw + 2, W - lw - 4, H - 3)
+            elif tabs:
+                self.put_mk(y0, 4, "{gray}(nothing here){/}", maxw=lw - 6)
             self.put_mk(H - 1, 1, hint, maxw=W - 2)
             self.scr.refresh()
             k = self.key()
             if k in keys:
                 return k
+            if tabs and k.startswith("#tab"):
+                return k
+            if tabs and k in ("left", "right", "tab"):
+                return "#tab%d" % ((tab + (-1 if k == "left" else 1)) % len(tabs))
             if k.startswith("#pick"):
                 return int(k[5:])
             if k in ("up", "w", "k", "#wheelup") and rows:
@@ -316,136 +333,158 @@ class ScreensMixin:
                 return
             self.gear_for(mons[k])
 
-    def loadout_menu(self):
-        p = self.game.player
-        while True:
-            labels = []
-            for slot in ("1", "2", "3"):
-                mons, missing = p.loadout_members(slot)
-                if not mons and not missing:
-                    labels.append("Slot %s: {gray}(empty){/}" % slot)
-                else:
-                    labels.append("Slot %s: %s%s" % (slot, ", ".join(m.name for m in mons),
-                                                     " {red}(%d gone){/}" % missing if missing else ""))
-            k = self.choose("Party loadouts - save a team, swap it in later", labels)
-            if k is None:
-                return
-            slot = str(k + 1)
-            mons, _ = p.loadout_members(slot)
-            acts = (["Load this team"] if mons else []) + ["Save current party here", "Back"]
-            a = self.choose("Slot %s" % slot, acts)
-            if a is None or acts[a] == "Back":
-                continue
-            if acts[a] == "Load this team":
-                missing = p.apply_loadout(slot)
-                self.dialog("Ollo", "Swapped! Your party is now %s.%s" % (
-                    ", ".join(m.name for m in p.party),
-                    "\n{gray}(%d of the saved team are no longer with you.){/}" % missing if missing else ""))
-            else:
-                p.save_loadout(slot)
-                self.dialog("Ollo", "Got it - I'll remember that team as slot %s." % slot)
+    MENAGERIE_TABS = ["Party", "Storage", "Items", "Loadouts"]
 
     def menagerie(self):
+        """Ollo's Menagerie: Party, Storage, Items and Loadouts tabs."""
         g = self.game
         p = g.player
-        what = ["Bring a stored monster into your party.", "Send a party member into storage, where it's safe "
-                "and can never be lost.", "Trade a party member for a stored monster in one go.",
-                "Look at the monsters in storage.", "Let a monster go, for good. Its gear comes back to you.",
-                "Put items in storage: they're kept even if your team is wiped out.",
-                "Take stored items back into your pack.", "Save or load a team, so you can swap your whole "
-                "party at once.", "Give, swap or take off your monsters' gear.", "Back to the square."]
-        sel = 0
+        tab, sel = 0, [0, 0, 0, 0]
+        d = self.gl["dot"]
         while True:
-            opts = ["Withdraw a monster  {gray}%d stored{/}" % len(p.vault), "Deposit a monster",
-                    "Swap with storage", "Look at stored monsters", "Release a monster",
-                    "Stash items", "Retrieve items  {gray}%d kinds{/}" % len(p.stash), "Party loadouts",
-                    "Monster gear", "{gray}Leave{/}"]
+            if tab in (0, 1):
+                mons = p.party if tab == 0 else p.vault
+                rows = [self.mon_row(m, m is p.first_healthy() and tab == 0) +
+                        (" {cyan}%s{/}" % self.gl["arrow"] if m.gear else "") for m in mons]
 
-            def detail(i):
-                lines = [what[i], "", "{yellow}Party %d/%d{/}  %s" % (len(p.party), PARTY_MAX, self.dots(p.party))]
-                lines += ["  " + self.mon_row(m) for m in p.party]
-                lines += ["", "{yellow}In storage{/}  %d" % len(p.vault)]
-                lines += ["  " + self.mon_row(m) for m in p.vault[:12]]
-                if len(p.vault) > 12:
-                    lines.append("  {gray}... and %d more{/}" % (len(p.vault) - 12))
-                return lines
-            i = self.list_screen("Ollo's Menagerie", opts, lambda i, y, x, w, h: self.detail_text(detail(i), y, x, w, h),
-                                 start=sel)
-            if i is None or i == 9:
+                def detail(i, y, x, w, h, mons=mons):
+                    m = mons[i]
+                    self.detail_text(self.mon_detail_lines(m), y, x, w, h, art=portrait(m.sp["art"], m.gleaming),
+                                     color=m.color)
+                where = "Party %d/%d" % (len(p.party), PARTY_MAX) if tab == 0 else "%d stored" % len(p.vault)
+                hint = "{yellow}Enter{/} %s %s {yellow}Left/Right{/} tabs %s {yellow}Esc{/} leave" % (
+                    "send to storage, gear, release..." if tab == 0 else "bring into party, gear, release...", d, d)
+            elif tab == 2:
+                pack = sorted(p.inv.items(), key=lambda kv: IT.name(kv[0]))
+                stash = sorted(p.stash.items(), key=lambda kv: IT.name(kv[0]))
+                items = [("pack", i, c) for i, c in pack] + [("stash", i, c) for i, c in stash]
+                rows = ["%-19s {gray}x{/}%-3d %s" % (IT.name(i)[:19], c, "{gray}pack{/}" if w == "pack" else
+                                                     "{cyan}stored{/}") for w, i, c in items]
+
+                def detail(i, y, x, w, h, items=items):
+                    where_, iid, c = items[i]
+                    self.detail_text(["{yellow}%s{/}  {gray}x%d{/}" % (IT.name(iid), c),
+                                      "{gray}%s{/}" % ("In your pack" if where_ == "pack" else
+                                                       "In storage: safe even if your team is wiped out"),
+                                      "", IT.get(iid)["desc"], "",
+                                      "{gray}Enter %s.{/}" % ("stores all of them" if where_ == "pack"
+                                                             else "takes them back into your pack")],
+                                     y, x, w, h)
+                where = "Items"
+                hint = "{yellow}Enter{/} moves between pack and storage %s {yellow}Left/Right{/} tabs %s " \
+                       "{yellow}Esc{/} leave" % (d, d)
+            else:
+                rows = []
+                for slot in ("1", "2", "3"):
+                    lm, missing = p.loadout_members(slot)
+                    rows.append("Team %s  %s" % (slot, ("{gray}%d monsters{/}" % len(lm)) if lm or missing
+                                                 else "{gray}empty{/}"))
+
+                def detail(i, y, x, w, h):
+                    lm, missing = p.loadout_members(str(i + 1))
+                    lines = ["{yellow}Team %d{/}" % (i + 1), ""]
+                    lines += ["  " + self.mon_row(m) for m in lm] or ["{gray}Nothing saved here yet.{/}"]
+                    if missing:
+                        lines.append("{red}%d of this team are no longer with you.{/}" % missing)
+                    lines += ["", "{gray}Enter to load this team, or save your current party here. A saved team "
+                              "swaps in all at once; the rest of the party goes to storage.{/}"]
+                    self.detail_text(lines, y, x, w, h)
+                where = "Loadouts"
+                hint = "{yellow}Enter{/} load or save %s {yellow}Left/Right{/} tabs %s {yellow}Esc{/} leave" % (d, d)
+            k = self.list_screen("Ollo's Menagerie  %s  %s" % (d, where), rows, detail, start=sel[tab], hint=hint,
+                                 tabs=self.MENAGERIE_TABS, tab=tab)
+            if k is None:
                 return
-            sel = i
-            if i == 8:
-                self.gear_menu()
+            if isinstance(k, str):
+                tab = int(k[4:])
                 continue
-            if i == 7:
-                self.loadout_menu()
-                continue
-            if i == 0:
-                if len(p.party) >= PARTY_MAX:
-                    self.dialog("Ollo", "Your party's full! Deposit someone first, or use Swap.")
-                    continue
-                k = self.choose_monster("Withdraw which monster?", p.vault)
-                if k is not None:
-                    p.party.append(p.vault.pop(k))
-            elif i == 1:
-                if len(p.party) <= 1:
-                    self.dialog("Ollo", "You can't go down there with nobody!")
-                    continue
-                k = self.choose_monster("Deposit which monster?", p.party)
-                if k is not None:
-                    p.vault.append(p.party.pop(k))
-            elif i == 2:
-                if not p.vault:
-                    self.dialog("Ollo", "The vault's empty.")
-                    continue
-                k = self.choose_monster("Send which party member to the vault?", p.party)
-                if k is None:
-                    continue
-                v = self.choose_monster("Bring out which monster?", p.vault)
-                if v is None:
-                    continue
-                p.party[k], p.vault[v] = p.vault[v], p.party[k]
-            elif i == 3:
-                if not p.vault:
-                    self.dialog("Ollo", "The vault's empty.")
-                    continue
-                k = self.choose_monster("Vault", p.vault)
-                if k is not None:
-                    self.show_monster(p.vault[k])
-            elif i == 4:
-                pool = p.vault + p.party
-                k = self.choose_monster("Release which monster? (permanent!)", pool)
-                if k is None:
-                    continue
-                m = pool[k]
-                if m in p.party and len(p.party) <= 1:
-                    self.dialog("Ollo", "That's your last party member!")
-                    continue
-                if self.confirm("Release %s forever?" % m.name):
-                    if m.gear:
-                        g.unequip(m)
-                    (p.vault if m in p.vault else p.party).remove(m)
-                    self.dialog("Ollo", "%s scampers off into the hills. Be well, little one." % m.name)
-            elif i == 5:
-                inv = sorted(p.inv.items())
-                if not inv:
-                    self.dialog("Ollo", "You aren't carrying anything.")
-                    continue
-                k = self.choose("Stash which item? (all of them)", ["%s x%d" % (IT.name(a), c) for a, c in inv])
-                if k is not None:
-                    iid, c = inv[k]
+            sel[tab] = k
+            if tab == 0:
+                self.menagerie_party(p.party[k])
+            elif tab == 1:
+                self.menagerie_stored(p.vault[k])
+            elif tab == 2:
+                where_, iid, c = items[k]
+                if where_ == "pack":
                     p.take_item(iid, c)
                     p.stash[iid] = p.stash.get(iid, 0) + c
-            elif i == 6:
-                st = sorted(p.stash.items())
-                if not st:
-                    self.dialog("Ollo", "Nothing in storage.")
-                    continue
-                k = self.choose("Retrieve which item? (all of them)", ["%s x%d" % (IT.name(a), c) for a, c in st])
-                if k is not None:
-                    iid, c = st[k]
+                else:
                     del p.stash[iid]
                     p.add_item(iid, c)
+            else:
+                self.menagerie_loadout(str(k + 1))
+
+    def menagerie_party(self, m):
+        p = self.game.player
+        acts = ["Send to storage", "Swap with a stored monster", "Gear", "Look", "Release", "Back"]
+        a = self.choose(m.name, acts)
+        if a is None or acts[a] == "Back":
+            return
+        if acts[a] == "Look":
+            self.show_monster(m)
+        elif acts[a] == "Gear":
+            self.gear_for(m)
+        elif acts[a] == "Release":
+            self.release(m)
+        elif len(p.party) <= 1 and acts[a] == "Send to storage":
+            self.dialog("Ollo", "You can't go down there with nobody!")
+        elif acts[a] == "Send to storage":
+            p.vault.append(p.party.pop(p.party.index(m)))
+        elif not p.vault:
+            self.dialog("Ollo", "Storage is empty: there's nobody to swap with.")
+        else:
+            v = self.choose_monster("Bring out which monster for %s?" % m.name, p.vault)
+            if v is not None:
+                i = p.party.index(m)
+                p.party[i], p.vault[v] = p.vault[v], p.party[i]
+
+    def menagerie_stored(self, m):
+        p = self.game.player
+        acts = ["Bring into the party", "Gear", "Look", "Release", "Back"]
+        a = self.choose(m.name, acts)
+        if a is None or acts[a] == "Back":
+            return
+        if acts[a] == "Look":
+            self.show_monster(m)
+        elif acts[a] == "Gear":
+            self.gear_for(m)
+        elif acts[a] == "Release":
+            self.release(m)
+        elif len(p.party) < PARTY_MAX:
+            p.party.append(p.vault.pop(p.vault.index(m)))
+        else:
+            k = self.choose_monster("Your party's full. Send whom to storage for %s?" % m.name, p.party)
+            if k is not None:
+                v = p.vault.index(m)
+                p.party[k], p.vault[v] = p.vault[v], p.party[k]
+
+    def release(self, m):
+        g = self.game
+        p = g.player
+        if m in p.party and len(p.party) <= 1:
+            self.dialog("Ollo", "That's your last party member!")
+            return
+        if self.confirm("Release %s forever?" % m.name):
+            if m.gear:
+                g.unequip(m)
+            (p.vault if m in p.vault else p.party).remove(m)
+            self.dialog("Ollo", "%s scampers off into the hills. Be well, little one." % m.name)
+
+    def menagerie_loadout(self, slot):
+        p = self.game.player
+        lm, _ = p.loadout_members(slot)
+        acts = (["Load this team"] if lm else []) + ["Save the current party here", "Back"]
+        a = self.choose("Team %s" % slot, acts)
+        if a is None or acts[a] == "Back":
+            return
+        if acts[a] == "Load this team":
+            missing = p.apply_loadout(slot)
+            self.dialog("Ollo", "Swapped! Your party is now %s.%s" % (
+                ", ".join(m.name for m in p.party),
+                "\n{gray}(%d of the saved team are no longer with you.){/}" % missing if missing else ""))
+        else:
+            p.save_loadout(slot)
+            self.dialog("Ollo", "Got it: I'll remember that team as team %s." % slot)
 
     def show_monster(self, m, foe=False):
         page = 0
