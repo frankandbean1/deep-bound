@@ -230,6 +230,13 @@ Roar, Dazzling Trick, Insight Strike or Unyielding Stand. Some ascensions also w
 the three starters, Mournwisp and Thornhart ascend only at Trusting, and the two young dragons
 only at Loyal.
 
+**After the win.** The floors past 25 go on, and now they hold **deep guardians**: on every fifth floor
+(30, 35, 40...), one of the Undervault's ten guardians waits by the stairs, tougher the deeper it is. Who
+guards which floor rotates: each time you come home after beating a deep guardian, the lineup moves on.
+Beating one pays a bigger hoard (gold growing with depth, gear and an Astral Vessel), attunes its waystone
+so you can start below it next time, and earns the Deep champion milestone. Once you've won, Captain
+Ysolde's contract board posts bounties on the deep guardians too.
+
 **Milestones.** Twenty-five goals between the guardians, each with a gold reward and a short
 announcement when earned (`deepbound/milestones.py`):
 - binding: the first wild bind, a Rare, a Very Rare, a Legendary, a Gleaming;

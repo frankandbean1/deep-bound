@@ -330,7 +330,10 @@ class Game:
                 if m.hp > 0:
                     m.hp = min(m.max_hp, m.hp + max(1, m.max_hp * camp // 100))
             self.ui.log("{green}You tend the party's wounds as you go. (+%d%% HP){/}" % camp)
-        if depth in SP.BOSSES:
+        if DG.is_deep_guardian_floor(depth):
+            self.ui.log("{magenta}Far below the last guardian, something old waits by the stairs: %s.{/}" %
+                        SP.get(DG.deep_guardian_sid(depth, p.flags.get("deep_cycle", 0)))["name"])
+        elif depth in SP.BOSSES:
             self.ui.log("{red}A heavy presence fills this floor. Something guards the way down.{/}")
         QS.on_floor(self, depth)
         MS.check(self)
@@ -416,6 +419,8 @@ class Game:
         QS.refresh_offers(self, partial=True)
         if how == "safe":
             MS.check(self, "home", gold=g + extra, floors=trip_floors)
+        if p.flags.pop("deep_rotate", False):
+            p.flags["deep_cycle"] = p.flags.get("deep_cycle", 0) + 1
         self.autosave()
 
     def wipe(self):
@@ -966,15 +971,25 @@ class Game:
         prize = RNG.choice(IT.LOOT_GEAR)
         p.add_item(prize)
         attuned = ""
-        if depth < MAX_FLOOR and depth not in p.waystones:      # (no need to walk over and touch it)
+        if depth != MAX_FLOOR and depth not in p.waystones:     # (no need to walk over and touch it)
             p.waystones.append(depth)
             p.waystones.sort()
             attuned = ("\n\nThe waystone by the stairs wakes. {cyan}Attuned to floor %d:{/} from now on you can "
                        "start runs from floor %d." % (depth, depth + 1))
+        deep = ""
+        if DG.is_deep_guardian_floor(depth):         # a deep guardian: a bigger hoard, and the lineup moves on
+            gold = 250 * ((depth - MAX_FLOOR) // DG.DEEP_EVERY + 1)
+            p.run_gold += gold
+            p.add_item("astral_vessel")
+            p.flags["deep_rotate"] = True
+            deep = ("\n\n{magenta}A deep guardian's hoard:{/} {yellow}%d gold{/} and an {cyan}Astral Vessel{/}. "
+                    "When you next come home, the deep guardians change places." % gold)
         self.ui.dialog("Guardian Defeated", "{yellow}The guardian of floor %d has fallen!{/}\n"
-                       "The seal on the stairs breaks.\n\nAmong its hoard you find a {cyan}%s{/}: %s%s" % (
-                           depth, IT.name(prize), IT.get(prize)["desc"], attuned))
-        if depth >= MAX_FLOOR:
+                       "The seal on the stairs breaks.\n\nAmong its hoard you find a {cyan}%s{/}: %s%s%s" % (
+                           depth, IT.name(prize), IT.get(prize)["desc"], deep, attuned))
+        if deep:
+            MS.check(self, "deep_challenge")
+        if depth == MAX_FLOOR:
             first = not p.flags.get("victory")
             p.flags["victory"] = True
             p.victories += 1

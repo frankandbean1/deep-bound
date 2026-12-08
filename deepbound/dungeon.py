@@ -238,11 +238,36 @@ def guardian_level(depth):
 
 # Guardian HP multiplier by floor: the main dial for the boss difficulty curve (see tools/bosssim.py).
 GUARDIAN_HP = {5: 1.1, 10: 2.0, 15: 2.2, 20: 3.4, 25: 2.5}
+DEEP_EVERY = 5              # past the last guardian, a deep guardian waits on every fifth floor (30, 35...)
+
+
+def is_deep_guardian_floor(depth):
+    return depth > MAX_FLOOR and depth % DEEP_EVERY == 0
+
+
+def has_guardian(depth):
+    return depth in SP.BOSSES or is_deep_guardian_floor(depth)
+
+
+def deep_guardian_sid(depth, cycle=0):
+    """Who guards a deep floor: one of the Undervault's guardians, in a rotation that moves on each time you
+    come home after beating a deep guardian (cycle)."""
+    pool = sorted({sid for v in SP.BOSSES.values() for sid in v})
+    return pool[(depth // DEEP_EVERY + cycle) % len(pool)]
+
+
+def guardian_hp(depth):
+    """A guardian's HP multiplier: set per floor down to 25, then a little more every deep floor."""
+    if depth in GUARDIAN_HP:
+        return GUARDIAN_HP[depth]
+    if depth > MAX_FLOOR:
+        return GUARDIAN_HP[MAX_FLOOR] + 0.25 * ((depth - MAX_FLOOR) // DEEP_EVERY)
+    return 2.4
 
 
 def make_guardian(sid, depth, gleam_odds=160):
     m = generate(sid, guardian_level(depth), gleam_odds=max(2, gleam_odds // 2), elite=True)
-    m.boss_hp = GUARDIAN_HP.get(depth, 2.4)
+    m.boss_hp = guardian_hp(depth)
     # guardians fight with their whole repertoire, not a random four
     full = []
     for t in m.learnable_upto():
@@ -388,7 +413,7 @@ def bfs_dist(f, start):
 
 def generate_floor(depth, game):
     f = Floor(depth)
-    boss = depth in SP.BOSSES
+    boss = has_guardian(depth)
     f.layout = LO.choose_layout(depth, boss)
     LO.LAYOUTS[f.layout][1](f)
     if not boss and depth >= 2 and f.layout != "warrens" and chance(0.35):
@@ -429,6 +454,9 @@ def populate(f, depth, game, start_room, stairs_room):
         f.entities.append(Entity("exit", x, y, "<", "white", blocks=False))
     # boss guards the stairs
     boss_sid = RNG.choice(SP.BOSSES[depth]) if depth in SP.BOSSES else None
+    if is_deep_guardian_floor(depth):
+        cycle = game.player.flags.get("deep_cycle", 0) if game is not None and game.player is not None else 0
+        boss_sid = deep_guardian_sid(depth, cycle)
     if boss_sid:
         sx, sy = f.stairs
         spot = None
@@ -441,7 +469,7 @@ def populate(f, depth, game, start_room, stairs_room):
         e = Entity("boss", spot[0], spot[1], boss.glyph, "red", dict(mon=boss))
         f.entities.append(e)
         f.boss_alive = True
-        if depth < MAX_FLOOR:
+        if depth != MAX_FLOOR:
             wp = f.free_spot(stairs_room, keep_open=True)
             if wp:
                 f.entities.append(Entity("waystone", wp[0], wp[1], "0", "cyan", blocks=True))

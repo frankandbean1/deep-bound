@@ -136,7 +136,7 @@ class Town:
             date = MD.today()
             opts, acts = ["Floor 1 - The Mossy Cellars"], [("floor", 1)]
             for w in sorted(p.waystones):
-                if w + 1 <= MAX_FLOOR + 10:
+                if w + 1 <= MAX_FLOOR + 100:
                     name, _ = SP.biome_for(w + 1)
                     opts.append("Floor %d - %s (waystone)" % (w + 1, name))
                     acts.append(("floor", w + 1))

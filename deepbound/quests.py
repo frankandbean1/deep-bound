@@ -1,6 +1,7 @@
 """Guild contracts posted by Captain Ysolde."""
 from .core import RNG, chance, MAX_FLOOR
 from . import species as SP
+from . import dungeon as DG
 from . import items as IT
 
 WHO = ["Delver Aldous", "young Pim", "Sister Neve", "the cartographer Ottaline", "Brannoc the Bold",
@@ -60,8 +61,14 @@ def make_quest(game):
                  reward_gold=80 + 25 * fl, reward_items=[RNG.choice(["revival_feather", "focus_elixir", "lure_incense"])])
     elif k == "boss":
         nxt = [f for f in sorted(SP.BOSSES) if f <= max(5, p.deepest + 5)]
+        if p.flags.get("victory"):                  # after the win, the deep guardians post bounties too
+            nxt = [f for f in nxt if f == MAX_FLOOR] + [f for f in range(MAX_FLOOR + DG.DEEP_EVERY, p.deepest + 6,
+                                                                       DG.DEEP_EVERY)]
         fl = RNG.choice(nxt)
-        names = " or ".join(SP.get(b)["name"] for b in SP.BOSSES[fl])
+        if DG.is_deep_guardian_floor(fl):
+            names = SP.get(DG.deep_guardian_sid(fl, p.flags.get("deep_cycle", 0)))["name"]
+        else:
+            names = " or ".join(SP.get(b)["name"] for b in SP.BOSSES[fl])
         q.update(floor=fl, title="Bounty: Guardian of floor %d" % fl,
                  desc="Defeat (or bind!) the guardian of floor %d. Scouts report %s." % (fl, names),
                  reward_gold=250 * (fl // 5) + 100, reward_items=["astral_vessel" if fl >= 15 else "runed_vessel"])
