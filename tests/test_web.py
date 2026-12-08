@@ -23,10 +23,11 @@ class WebGame:
     def __init__(self):
         env = dict(os.environ, DEEPBOUND_SAVE_DIR=tempfile.mkdtemp(prefix="deepbound-web-"),
                    PYTHONUNBUFFERED="1")
-        self.proc = subprocess.Popen([sys.executable, "play.py", "--web", "--no-browser"], cwd=ROOT, env=env,
+        self.proc = subprocess.Popen([sys.executable, "-X", "faulthandler", "play.py", "--web", "--no-browser"],
+                                     cwd=ROOT, env=env,
                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         self.out = ""
-        end = time.time() + 20
+        end = time.time() + 30
         while time.time() < end:
             line = self.proc.stdout.readline()
             self.out += line
@@ -35,7 +36,14 @@ class WebGame:
                 self.base, self.token = m.groups()
                 self.v = 0
                 return
-        raise AssertionError("the web server didn't start:\n" + self.out)
+            if not line and self.proc.poll() is not None:
+                break
+        try:
+            self.proc.wait(5)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+        raise AssertionError("the web server didn't start (exit code %s):\n%s" % (
+            self.proc.returncode, self.out + self.proc.stdout.read()))
 
     def get(self, path):
         with OPENER.open(self.base + path, timeout=30) as r:

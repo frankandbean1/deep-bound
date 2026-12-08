@@ -152,12 +152,11 @@ def run(argv=(), open_browser=True, port=0):
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(session))
     server.daemon_threads = True
     url = "http://127.0.0.1:%d/?t=%s" % (server.server_address[1], session.token)
+    print("Deepbound is running in your web browser. If no tab opened, copy this link into it:\n\n"
+          "  %s\n\nKeep this window open while you play. Closing it stops the game." % url, flush=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     game = threading.Thread(target=play, args=(session,), daemon=True)
     game.start()
-    print("Deepbound is running in your web browser.")
-    print("If no tab opened, copy this link into your browser:\n\n  %s\n" % url)
-    print("Keep this window open while you play. Closing it stops the game.")
     if open_browser and "--no-browser" not in argv:
         webbrowser.open(url)
     try:
