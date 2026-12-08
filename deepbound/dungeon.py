@@ -205,6 +205,8 @@ class Floor:
 
 
 # ==================================================================== spawning
+GENTLE_FLOORS = 2   # on floors up to this, wild monsters skip the random extra level, and rarity adds 1 at most
+
 # wild monsters this many levels above the base curve from these floors on (less again from floor 18,
 # where the curve has caught up with the teams that get there)
 WILD_LIFT = ((8, 1), (11, 2), (18, 1))
@@ -220,8 +222,11 @@ def wild_level(depth, rarity):
     if depth > MAX_FLOOR:
         return 20
     base = 1 + round((depth - 1) * 0.8) + wild_lift(depth)
+    rare = {"Rare": 1, "Very Rare": 2, "Legendary": 3}.get(rarity, 0)
+    if depth <= GENTLE_FLOORS:          # (a new binder's first floors: no surprises above the floor's level)
+        return max(1, base + min(1, rare))
     base += RNG.randint(-1, 1)
-    base += {"Rare": 1, "Very Rare": 2, "Legendary": 3}.get(rarity, 0)
+    base += rare
     return max(1, min(20, base))
 
 

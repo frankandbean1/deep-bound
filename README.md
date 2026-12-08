@@ -217,6 +217,11 @@ Roar, Dazzling Trick, Insight Strike or Unyielding Stand. Some ascensions also w
 the three starters, Mournwisp and Thornhart ascend only at Trusting, and the two young dragons
 only at Loyal.
 
+**A gentle start, and a warning.** On floors 1 and 2, wild monsters never roll the random extra
+level, and rarity adds one level at most, so a new binder's starter isn't ambushed by something
+far above it. Whenever the team is badly hurt (under 35% of its health, or one hurt monster left
+standing), the sidebar says so, and walking into a fight or down the stairs asks first.
+
 **Death.** If your whole party faints, you lose the party, your items and the gold you were
 carrying. The Menagerie vault, your stash and banked gold stay safe, and the Guild can
 recover lost monsters for a fee. Waystones on floors 5, 10, 15 and 20 let later runs start

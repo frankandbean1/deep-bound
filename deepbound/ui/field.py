@@ -188,6 +188,13 @@ class FieldMixin:
             else:
                 self.put_mk(row, x + 1, self.bar(m.hp, m.max_hp, bw) + " %d/%d" % (m.hp, m.max_hp), maxw=w)
             row += 1
+        danger = g.team_danger() if g.mode == "dungeon" else None
+        if danger and row < y + h - 3:
+            self.put_mk(row, x, "{red}%s Team badly hurt{/}" % self.gl["arrow"], maxw=w)
+            row += 1
+            for l in self.wrap("{gray}Heal with draughts (i), or head home before the next fight.{/}", w)[:2]:
+                self.put_mk(row, x, l, maxw=w)
+                row += 1
         row += 1
         if g.mode == "town":
             n = g.town.adjacent_npc()

@@ -36,6 +36,8 @@ class BotUI:
         return self.choose(title, rows, desc=lambda i: "\n".join(detail(i)))
 
     def confirm(self, text):
+        if text.startswith("Your team is badly hurt"):
+            return True                         # (the bot makes its own call on when to go home)
         if text.startswith(("Climb back up", "Return to Lanternfall through the waystone")):
             return bool(getattr(self.game, "bot_home", False))   # only when it chose to head home
         return RNG.random() < 0.85

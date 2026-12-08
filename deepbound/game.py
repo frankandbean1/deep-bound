@@ -20,6 +20,7 @@ from .player import Player
 
 SAVE_DIR = os.environ.get("DEEPBOUND_SAVE_DIR", os.path.join(os.path.expanduser("~"), ".deepbound"))
 SAVE_PATH = os.path.join(SAVE_DIR, "save.json")
+DANGER_HP = 0.35            # the team counts as badly hurt under this share of its health (see team_danger)
 SLOTS = 3                   # save slots: 1 is save.json (as it always was), the others save2.json, save3.json
 
 
@@ -537,7 +538,8 @@ class Game:
             return False
         e = f.entity_at(nx, ny, blocking_only=True)
         if e:
-            self.bump(e)
+            if self.bump(e) is False:
+                return False
             self.end_turn()
             return True
         self.pos = (nx, ny)
@@ -576,8 +578,11 @@ class Game:
             self.ui.log("{red}A guardian's power seals the stairs. Defeat or bind it first.{/}")
             return
         nxt = self.floor_no + 1
-        if self.floor_no == MAX_FLOOR and not self.player.flags.get("victory_seen"):
-            pass
+        danger = self.team_danger()
+        if danger and not self.ui.confirm("Your team is badly hurt (%s). Go deeper anyway?" % danger):
+            self.ui.log("{yellow}You stay on this floor.{/} Heal up (i), or head home: the < stairs where you "
+                        "came in, or a Recall Scroll.")
+            return
         self.ui.log("You descend deeper...")
         self.go_to_floor(nxt)
 
@@ -667,9 +672,28 @@ class Game:
             e.x, e.y = best
 
     # ================================================================ interactions
+    def team_danger(self):
+        """A few words on how bad things are if the team is badly hurt (under a third of its health, or
+        only one monster standing and that one hurt), else None."""
+        p = self.player
+        if not p.party:
+            return None
+        frac = sum(max(0, m.hp) for m in p.party) / max(1, sum(m.max_hp for m in p.party))
+        alive = [m for m in p.party if m.hp > 0]
+        last = len(p.party) > 1 and len(alive) == 1 and alive[0].hp < alive[0].max_hp * 0.5
+        if frac < DANGER_HP or last:
+            return "%d%% health, %d of %d standing" % (round(100 * frac), len(alive), len(p.party))
+        return None
+
     def bump(self, e):
+        """Walk into something. Returns False if you thought better of it (nothing happens, no turn passes)."""
         k = e.kind
         if k in ("monster", "boss"):
+            danger = self.team_danger()
+            if danger and not self.ui.confirm("Your team is badly hurt (%s). Fight %s anyway?" % (
+                    danger, "the guardian" if k == "boss" else "the %s" % e.mon.name)):
+                self.ui.log("{yellow}You back away.{/} Heal up (i), or head home before the next fight.")
+                return False
             self.encounter(e)
         elif k == "chest":
             self.open_chest(e)

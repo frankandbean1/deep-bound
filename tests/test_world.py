@@ -81,3 +81,32 @@ def test_quests_still_come_after_going_far_past_the_last_guardian(game):
         RNG.seed(seed)
         q = QS.make_quest(game)
         assert q.get("floor", 1) <= 25
+
+
+def test_a_badly_hurt_team_is_warned_before_a_fight_and_the_stairs(game):
+    from deepbound import dungeon as DG
+    p = game.player
+    game.start_run(1)
+    f = game.floor
+    assert game.team_danger() is None
+    for m in p.party:
+        m.hp = max(1, m.max_hp // 5)
+    assert "health" in game.team_danger()
+    asked = []
+    game.ui.confirm = lambda text: asked.append(text) or False          # the player backs away
+    mon = DG.generate("ratling", 1)
+    e = DG.monster_entity(mon, game.pos[0] + 1, game.pos[1])
+    f.entities.append(e)
+    fights = getattr(game, "fights", 0)
+    assert game.bump(e) is False and getattr(game, "fights", 0) == fights
+    assert "Fight the Ratling anyway?" in asked[-1]
+    game.pos = f.stairs
+    game.descend()
+    assert game.floor_no == 1 and "Go deeper anyway?" in asked[-1]
+
+
+def test_the_first_floors_have_no_surprise_levels():
+    from deepbound import dungeon as DG
+    for _ in range(300):
+        assert DG.wild_level(1, "Common") == 1 and DG.wild_level(1, "Legendary") == 2
+        assert DG.wild_level(2, "Uncommon") == 2 and DG.wild_level(2, "Very Rare") == 3
