@@ -324,4 +324,4 @@ The seeded battles put every ability on each side of a wild fight, a guardian fi
 fight, an ambush, a wild pair and a double rival battle. If `test_golden` fails after a rules change you meant to make, run
 `tools/golden.py diff`, check the changes are the ones you expected, then run `tools/golden.py update`.
 
-Every push to GitHub runs the tests on Windows, Mac and Linux and builds the Windows and Mac apps (`.github/workflows/build.yml`). Pushing a version tag (`git tag v1.1 && git push --tags`) publishes them on the Releases page.
+Every push to GitHub runs the tests on Windows, Mac and Linux and builds the Windows and Mac apps (`.github/workflows/build.yml`). Publishing a release on GitHub (Releases, then Draft a new release, with a new tag such as v1.1) attaches the freshly built apps to it a few minutes later; pushing a `v*` tag does the same.

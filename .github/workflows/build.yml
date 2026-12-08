@@ -1,5 +1,6 @@
 # Tests the game on Windows, Mac and Linux, and builds the Windows and Mac apps.
-# Pushing a tag like v1.0 also publishes the apps on the repository's Releases page.
+# Publishing a release on GitHub (Releases > Draft a new release), or pushing a tag like v1.0,
+# attaches the apps to that release.
 name: Test and build
 
 on:
@@ -8,6 +9,8 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+  release:
+    types: [published]
 
 jobs:
   test:
@@ -56,7 +59,7 @@ jobs:
           path: dist/Deepbound-*.zip
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
     needs: [test, build]
     runs-on: ubuntu-latest
     permissions:
@@ -66,10 +69,14 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Publish the release
+      - name: Attach the apps to the release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/*.zip --repo "${GITHUB_REPOSITORY}" \
-            --title "Deepbound ${GITHUB_REF_NAME}" \
-            --notes "Download the zip for your computer, unzip it, and open START HERE.txt. Nothing else to install."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/*.zip --repo "$GITHUB_REPOSITORY" --title "Deepbound $TAG" \
+              --notes "Download the zip for your computer, unzip it, and open START HERE.txt. Nothing else to install."
+          fi
