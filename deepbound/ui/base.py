@@ -7,6 +7,7 @@ from collections import deque
 from .. import replay as RP, settings as SETTINGS, techniques as TQ
 from ..battle import is_area, partner_only, targets_ally
 from ..conditions import cond_color, cond_label
+from ..theme import THEME
 from ..core import DTYPE_COLOR, MARK_RE, RARITY_COLOR, dice_text, fmt_mod, strip_markup
 
 
@@ -54,7 +55,8 @@ KEYNAMES = {
     curses.KEY_A1: "home", curses.KEY_A3: "ppage", curses.KEY_C1: "end", curses.KEY_C3: "npage",
 }
 
-COLOR_IDS = {"white": 1, "red": 2, "green": 3, "yellow": 4, "blue": 5, "magenta": 6, "cyan": 7, "gray": 8}
+COLOR_IDS = {"white": 1, "red": 2, "green": 3, "yellow": 4, "blue": 5, "magenta": 6, "cyan": 7, "gray": 8, "dim": 9,
+             "stone": 10}
 
 LOGO = [
     r" ___  ___ ___ ___ ___  ___  _   _ _  _ ___  ",
@@ -113,8 +115,11 @@ class BaseUI:
 
     def options_screen(self):
         names = {"fast": "Fast battle text", "compact": "Compact battle log", "mouse": "Mouse",
-                 "plain_lines": "Simple lines"}
+                 "plain_lines": "Simple lines", "classic_colors": "Classic colours"}
         descs = {"fast": "Battle text appears all at once instead of pausing after each turn.",
+                 "classic_colors": "Use your terminal's own bright colours instead of the game's dim dungeon "
+                                   "colours (parchment, old gold, oxblood, moss...). The dungeon colours need a "
+                                   "terminal with 256 colours; the browser always has them.",
                  "plain_lines": "Draw boxes and health bars with plain characters (+-| and #) instead of "
                                 "solid lines. Turn this on if your window shows boxes or question marks "
                                 "where lines should be.",
@@ -158,6 +163,8 @@ class BaseUI:
                 self.set_mouse(self.settings["mouse"])
             if keys[i] == "plain_lines":
                 self.set_lines()
+            if keys[i] == "classic_colors":
+                self.init_colors()
 
     # ================================================================ mouse
     def set_mouse(self, on):
@@ -205,26 +212,27 @@ class BaseUI:
                 bg = curses.COLOR_BLACK
             base = {"white": curses.COLOR_WHITE, "red": curses.COLOR_RED, "green": curses.COLOR_GREEN,
                     "yellow": curses.COLOR_YELLOW, "blue": curses.COLOR_BLUE, "magenta": curses.COLOR_MAGENTA,
-                    "cyan": curses.COLOR_CYAN}
+                    "cyan": curses.COLOR_CYAN, "gray": 8 if curses.COLORS >= 16 else curses.COLOR_WHITE}
+            base["dim"] = base["gray"]
+            base["stone"] = curses.COLOR_WHITE
+            self.themed = curses.COLORS >= 256 and not self.settings["classic_colors"]
             for name, cid in COLOR_IDS.items():
-                if name == "gray":
-                    fg = 8 if curses.COLORS >= 16 else curses.COLOR_WHITE
-                else:
-                    fg = base[name]
+                fg = THEME[name][0] if self.themed else base[name]
                 try:
                     curses.init_pair(cid, fg, bg)
                 except curses.error:
                     curses.init_pair(cid, curses.COLOR_WHITE, curses.COLOR_BLACK)
             for name, cid in COLOR_IDS.items():
                 a = curses.color_pair(cid)
-                if name in ("red", "green", "yellow", "blue", "magenta", "cyan"):
-                    a |= curses.A_BOLD
-                if name == "gray" and curses.COLORS < 16:
-                    a |= curses.A_DIM
+                if not self.themed:         # (the dungeon theme is meant to stay dim: no bright bold)
+                    if name in ("red", "green", "yellow", "blue", "magenta", "cyan"):
+                        a |= curses.A_BOLD
+                    if name in ("gray", "dim") and curses.COLORS < 16:
+                        a |= curses.A_DIM
                 self.attrs[name] = a
-            self.attrs["dim"] = curses.color_pair(COLOR_IDS["gray"]) | (curses.A_DIM if curses.COLORS < 16 else 0)
         else:
-            for name in list(COLOR_IDS) + ["dim"]:
+            self.themed = False
+            for name in COLOR_IDS:
                 self.attrs[name] = curses.A_DIM if name in ("gray", "dim") else 0
         self.attrs["bold"] = curses.A_BOLD
         self.attrs["plain"] = 0

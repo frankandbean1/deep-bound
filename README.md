@@ -50,7 +50,7 @@ continue later.
 | `.` / `z` / `5` | Wait a turn |
 | `i` `p` `b` `j` `c` `m` | Inventory, party, bestiary, contracts, binder sheet, message log |
 | `f` | Toggle fast battle text |
-| `O` | Options: fast battle text, compact battle log (hides the dice arithmetic), mouse, simple lines. Saved in `settings.json` |
+| `O` | Options: fast battle text, compact battle log (hides the dice arithmetic), mouse, simple lines, classic colours. Saved in `settings.json` |
 | `?` | Help |
 | `Q` | Save and quit |
 
@@ -64,6 +64,12 @@ mid-fight; `c` switches between the short and full log and `f` toggles fast text
 the command menu. A card at the end sums up the battle: what was defeated or bound, gold, XP per
 monster, level-ups, anything that fainted, and the team's health. Then you're back on the map, where
 the messages from your last move are bright and older ones dimmed.
+
+**Colours.** The game uses a dim, candle-lit dungeon palette (`deepbound/theme.py`): parchment
+text, old gold for headings, oxblood, moss, verdigris, worn steel and arcane plum, grey stone for
+walls and lines, and soot behind it all in the browser. It needs a terminal with 256 colours (most
+have them; the browser always does). Elsewhere, or with **Classic colours** on in Options, the
+terminal's own bright colours are used.
 
 Boxes and health bars use box-drawing characters (`┌─┐`, `█░`). Where a terminal can't show them
 (it isn't UTF-8), or with **Simple lines** on in Options, they fall back to `+-|` and `#.`.

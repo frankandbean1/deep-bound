@@ -145,3 +145,16 @@ def test_the_server_starts_without_looking_up_the_computers_name(monkeypatch):
     monkeypatch.setattr(socket, "getfqdn", no)
     s = webplay.Server(("127.0.0.1", 0), webplay.make_handler(None))
     s.server_close()
+
+
+def test_the_web_server_never_loads_the_real_curses():
+    """It must run where curses isn't installed (Windows without windows-curses)."""
+    code = ("import sys; sys.modules['curses'] = None; sys.modules['_curses'] = None\n"
+            "from deepbound import webplay; webplay.install()\n"
+            "from deepbound.ui import CursesUI\n"
+            "from deepbound import webcurses\n"
+            "ui = CursesUI(webcurses.Screen())\n"
+            "print('ok', ui.themed)")
+    out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60,
+                         env=dict(os.environ, DEEPBOUND_SAVE_DIR=tempfile.mkdtemp()))
+    assert out.stdout.strip() == "ok True", out.stderr

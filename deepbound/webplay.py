@@ -21,6 +21,9 @@ from urllib.parse import parse_qs, urlparse
 
 from . import webcurses
 from .webpage import PAGE
+from .theme import palette, BACKGROUND, HIGHLIGHT, THEME
+
+PALETTE = {str(n): shade for n, shade in palette().items()}
 
 ABANDONED = 120         # seconds with no page asking for the screen before the program ends
 
@@ -54,8 +57,8 @@ class Session:
         with self.cond:
             self.cond.wait_for(lambda: self.version > after, timeout)
             pairs = {str(k): v for k, v in webcurses.pairs().items()}
-            return dict(v=self.version, rows=self.frame, pairs=pairs, done=self.done, error=self.error,
-                        size=[self.screen.rows, self.screen.cols])
+            return dict(v=self.version, rows=self.frame, pairs=pairs, palette=PALETTE, done=self.done,
+                        error=self.error, size=[self.screen.rows, self.screen.cols])
 
 
 KEYS = {"ArrowUp": webcurses.KEY_UP, "ArrowDown": webcurses.KEY_DOWN, "ArrowLeft": webcurses.KEY_LEFT,
@@ -100,7 +103,12 @@ def make_handler(session):
             if not self.allowed(q):
                 return self.reply(403, "This page only opens from the link Deepbound gave you.", "text/plain")
             if u.path == "/":
-                return self.reply(200, PAGE, "text/html")
+                page = PAGE.replace("--bg: #101218; --fg: #d6d6d6;",
+                                    "--bg: %s; --fg: %s;" % (BACKGROUND, THEME["white"][1]))
+                page = page.replace("--c0: #101218;", "--c0: %s;" % BACKGROUND)
+                page = page.replace("--c7: #d6d6d6;", "--c7: %s;" % THEME["white"][1])
+                page = page.replace("--b7: #ffffff;", "--b7: %s;" % HIGHLIGHT)
+                return self.reply(200, page, "text/html")
             if u.path == "/screen":
                 after = int(q.get("v", ["0"])[0] or 0)
                 return self.reply(200, json.dumps(session.wait_frame(after)))

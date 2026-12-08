@@ -35,8 +35,8 @@ class FieldMixin:
             loc = "{%s}Floor %d{/} %s %s" % (color, g.floor_no, self.gl["dot"], name)
         gold = "{yellow}%dg{/}" % p.gold + (" {yellow}(+%d carried){/}" % p.run_gold if p.run_gold else "")
         s = " %s   %s   Rank %d %s   [?] help" % (loc, gold, p.rank(), p.rank_title())
-        self.put(0, 0, " " * W, curses.A_REVERSE)
-        self.put_mk(0, 0, s, extra=curses.A_REVERSE)
+        self.put(0, 0, " " * W, self.A("stone") | curses.A_REVERSE)
+        self.put_mk(0, 0, s, base="stone", extra=curses.A_REVERSE)
         self.zone(0, len(strip_markup(s)) - 8, 1, 8, "?")
 
     def cam(self, px, py, mw, mh, W_, H_):
@@ -75,7 +75,7 @@ class FieldMixin:
                     continue
                 if vis:
                     if ch == "#":
-                        a = self.A("white")
+                        a = self.A("stone")
                     elif ch == ".":
                         a = self.A("gray")
                     elif ch == ">":

@@ -36,10 +36,11 @@ PAGE = r"""<!DOCTYPE html>
 const token = new URLSearchParams(location.search).get("t") || "";
 const scr = document.getElementById("screen");
 const A_BOLD = 1 << 16, A_REVERSE = 1 << 17, A_DIM = 1 << 18, A_UNDERLINE = 1 << 19;
-let version = 0, pairs = {}, cellW = 9, cellH = 18, size = [0, 0], font = 16;
+let version = 0, pairs = {}, palette = {}, cellW = 9, cellH = 18, size = [0, 0], font = 16;
 let queue = [], sending = false;
 
 function color(n, bright) {
+  if (palette[n]) return palette[n];
   if (n === 8) return "var(--gray)";
   if (n < 0 || n > 7) return null;
   return "var(--" + (bright ? "b" : "c") + n + ")";
@@ -86,7 +87,7 @@ async function poll() {
       const d = await r.json();
       note("");
       if (d.v !== version) {
-        version = d.v; pairs = d.pairs;
+        version = d.v; pairs = d.pairs; palette = d.palette || {};
         if (d.rows) draw(d.rows);
       }
       if (d.done) {
