@@ -38,10 +38,19 @@ ON A MAC
    through the installer. Then double-click "Play Deepbound (Mac)" again.
 
 
+PLAY IN YOUR WEB BROWSER INSTEAD
+--------------------------------
+Double-click "Play Deepbound in a browser (Windows)" or "Play Deepbound in a browser (Mac)".
+The game opens in a browser tab (it runs on your computer, not on the internet).
+Keep the small window that also opens: closing it stops the game.
+On Windows this one doesn't even need the add-on download.
+
+
 PLAYING
 -------
-The game runs in a text window and is played entirely with the keyboard (no mouse).
-Make the window big if the picture looks cramped.
+The game runs in a text window (or the browser tab). Use the keyboard, or the mouse:
+click a menu option to choose it, click the map to walk there, click a monster or person
+to walk up to them. Right-click goes back. Make the window big if the picture looks cramped.
 
   Arrow keys or W A S D ... move (walk into people and things to use them)
   Enter ................... choose     Esc ... go back

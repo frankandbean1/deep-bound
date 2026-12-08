@@ -18,7 +18,17 @@ python3 play.py          # or: python3 -m deepbound
 
 On **Windows**, install curses support first: `pip install windows-curses`.
 
-Your save is stored at `~/.deepbound/save.json`; set `DEEPBOUND_SAVE_DIR` to put it somewhere else.
+**In a web browser.** `python3 play.py --web` (or double-click `Play Deepbound in a browser (Windows).bat` /
+`(Mac).command`; the built app has a *Play in a browser* launcher too) runs the same game and shows it in
+a browser tab instead of a terminal. A small server on 127.0.0.1 (only this computer can reach it, and
+only through the secret link it opens) sends the page the screen and passes keys and clicks back
+(`deepbound/webplay.py`, drawing through `deepbound/webcurses.py`, a stand-in for curses). It needs
+nothing installed, not even windows-curses. Keep its window open while playing; it stops a couple of
+minutes after the last tab closes.
+
+**Saves.** There are three save slots: `~/.deepbound/save.json` (slot 1, where a save from before slots
+already is), `save2.json` and `save3.json`. *New game* asks which slot, *Continue* which game (with one, it
+just loads it), and *Delete a saved game* clears one. Set `DEEPBOUND_SAVE_DIR` to keep them somewhere else.
 The game autosaves on every new floor and when you return to town. `Q` saves and quits, and so does Hob at the Last Lantern.
 
 **Replays.** Every run is recorded, and the last 20 are kept in `~/.deepbound/replays/`. A

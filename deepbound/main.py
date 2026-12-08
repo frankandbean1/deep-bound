@@ -1,4 +1,4 @@
-"""Entry point: python -m deepbound  (or python play.py)."""
+"""Entry point: python -m deepbound  (or python play.py). Add --web to play in a web browser."""
 import os
 import sys
 
@@ -59,6 +59,7 @@ def self_test():
         sys.exit(1)
     import importlib
     importlib.import_module("curses")                  # (a built app must include it)
+    importlib.import_module("deepbound.webplay")       # (and the play-in-a-browser server)
     from .game import Game
     from .bot import BotUI
     from . import bot
@@ -77,6 +78,10 @@ def main():
     use_utf8()
     if not check_data():
         sys.exit(1)
+    if "--web" in sys.argv:
+        from . import webplay
+        webplay.run(sys.argv)
+        return
     try:
         import curses
     except ImportError:

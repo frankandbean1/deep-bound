@@ -1,0 +1,127 @@
+"""Playing in a browser: the game runs behind a small local web server (python play.py --web)."""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+import pytest
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))      # (never through a proxy)
+
+
+def screen_text(frame):
+    return "\n".join("".join(text for text, _ in row) for row in frame["rows"])
+
+
+class WebGame:
+    def __init__(self):
+        env = dict(os.environ, DEEPBOUND_SAVE_DIR=tempfile.mkdtemp(prefix="deepbound-web-"),
+                   PYTHONUNBUFFERED="1")
+        self.proc = subprocess.Popen([sys.executable, "play.py", "--web", "--no-browser"], cwd=ROOT, env=env,
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        self.out = ""
+        end = time.time() + 20
+        while time.time() < end:
+            line = self.proc.stdout.readline()
+            self.out += line
+            m = re.search(r"(http://127\.0\.0\.1:\d+)/\?t=(\S+)", line)
+            if m:
+                self.base, self.token = m.groups()
+                self.v = 0
+                return
+        raise AssertionError("the web server didn't start:\n" + self.out)
+
+    def get(self, path):
+        with OPENER.open(self.base + path, timeout=30) as r:
+            return r.read().decode()
+
+    def frame(self, wait_for=None, timeout=10):
+        end = time.time() + timeout
+        while True:
+            d = json.loads(self.get("/screen?t=%s&v=%d" % (self.token, self.v)))
+            self.v = d["v"]
+            if wait_for is None or d["done"] or (d["rows"] and wait_for in screen_text(d)):
+                return d
+            if time.time() > end:
+                raise AssertionError("never showed %r:\n%s" % (wait_for, screen_text(d)))
+
+    def send(self, *events):
+        req = urllib.request.Request("%s/input?t=%s" % (self.base, self.token), method="POST",
+                                     data=json.dumps({"events": list(events)}).encode())
+        OPENER.open(req, timeout=10).read()
+
+    def close(self):
+        self.proc.kill()
+        self.proc.wait()
+
+
+@pytest.fixture
+def web():
+    w = WebGame()
+    yield w
+    w.close()
+
+
+def zone_of(frame, word):
+    for y, row in enumerate(frame["rows"]):
+        line = "".join(t for t, _ in row)
+        if word in line:
+            return line.index(word), y
+    raise AssertionError(word)
+
+
+def test_the_browser_game_shows_the_title_and_answers_keys_and_clicks(web):
+    assert "<title>Deepbound</title>" in web.get("/?t=" + web.token)
+    web.send({"size": [30, 100]})
+    f = web.frame("Main menu")
+    assert f["size"] == [30, 100]
+    assert any(attr for row in f["rows"] for _, attr in row)        # (drawn in colour)
+    web.send({"mouse": list(zone_of(f, "How to play")) + ["left"]})
+    web.frame("[more...]")                                          # the help, a few pages long
+    for _ in range(8):
+        web.send({"mouse": [0, 0, "left"]})                         # (a click turns the page too)
+    f = web.frame("Main menu")
+    web.send({"key": "ArrowDown"}, {"key": "ArrowDown"}, {"key": "Enter"})          # Quit
+    f = web.frame()
+    while not f["done"]:
+        f = web.frame()
+    assert f["error"] is None
+    web.proc.wait(10)
+    assert "Thanks for playing" in web.proc.stdout.read()
+
+
+def test_the_browser_game_needs_its_secret_link(web):
+    for path in ("/", "/screen?v=0", "/?t=wrong"):
+        with pytest.raises(urllib.error.HTTPError) as e:
+            web.get(path)
+        assert e.value.code == 403
+    req = urllib.request.Request(web.base + "/input?t=nope", method="POST", data=b'{"events": [{"key": "q"}]}')
+    with pytest.raises(urllib.error.HTTPError):
+        OPENER.open(req, timeout=10)
+
+
+def test_page_events_become_curses_input():
+    from deepbound import webcurses as WC
+    from deepbound.webplay import translate
+    assert translate({"key": "ArrowUp"}) == WC.KEY_UP
+    assert translate({"key": "Enter"}) == "\n" and translate({"key": "x"}) == "x"
+    assert translate({"key": "Shift"}) is None
+    assert translate({"mouse": [3, 4, "left"]}) == ("mouse", 3, 4, WC.BUTTON1_PRESSED)
+    assert translate({"size": [10, 10]}) == ("size", 24, 80)          # never smaller than the game needs
+    s = WC.Screen(24, 80)
+    s.addstr(1, 2, "hi", WC.A_BOLD)
+    assert s.snapshot()[1][:2] == [["  ", 0], ["hi", WC.A_BOLD]]
+    with pytest.raises(WC.error):
+        s.addstr(0, 79, "too long")
+    s.feed(("mouse", 5, 6, WC.BUTTON1_PRESSED))
+    s.feed(("size", 30, 90))
+    assert s.get_wch() == WC.KEY_MOUSE and WC.getmouse()[1:3] == (5, 6)
+    assert s.get_wch() == WC.KEY_RESIZE and s.getmaxyx() == (30, 90)
+    s.nodelay(True)
+    assert s.getch() == -1
