@@ -1,5 +1,5 @@
 """Turn-based battle engine: d20 attacks vs AC, saving throws, damage types, conditions, binding."""
-from .core import (RNG, d20, roll, roll_dice, avg_dice, mod, chance, PHYSICAL, DTYPE_COLOR, RARITY_GOLD,
+from .core import (RNG, d20, roll, roll_dice, avg_dice, chance, PHYSICAL, DTYPE_COLOR, RARITY_GOLD,
                    fmt_mod, MAX_LEVEL)
 from .conditions import (CONDITIONS, INCAP, INCAP_ORDER, WAKE_ON_DAMAGE, FAILS_STR_DEX, ADV_AGAINST, MELEE_CRIT_AGAINST,
                          DISADV_ON_ATTACK, START_OF_TURN_EXPIRE, BIND_COND_BONUS, cond_label, cond_color)
@@ -602,12 +602,11 @@ class Battle:
         # outcomes of a single d20 (natural 2-19 compared to the DC)
         mid_pass = sum(1 for r in range(2, 20) if r + will >= dc) / 20.0
         mid_fail = sum(1 for r in range(2, 20) if r + will < dc) / 20.0
-        p_one, p_twenty = 0.05, 0.05
+        p_one = 0.05     # a natural 20 escapes, so it adds nothing to the bind chance
         if jinx:   # a natural 20 is rerolled once
             p_one += 0.05 * 0.05
             mid_pass += 0.05 * mid_pass
             mid_fail += 0.05 * mid_fail
-            p_twenty = 0.05 * 0.05
         memo = {}
 
         def p_bind(fails, succ, lr):

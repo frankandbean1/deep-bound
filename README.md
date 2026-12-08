@@ -169,7 +169,13 @@ deepbound/
   summoner.py    loads summoner paths, backgrounds and talents
   game.py        game state, save/load, run flow
   saves.py       save-file versions and the upgrades that keep old saves loading
-  ui.py          curses interface
+  ui/            curses interface, one mixin per area of the screen:
+    base.py        drawing primitives, menus, dialogs, text input, colours
+    field.py       the map view: town and dungeon, sidebar, main loop, look mode
+    battle_ui.py   battle screens (single and double), action and target menus
+    screens.py     inventory, party, gear, Menagerie, monster sheets, bestiary, contracts
+    title.py       title screen, character creation, the top-level run loop
+    text.py        the intro and help text
   bot.py, botplay.py   headless auto-player used for testing (python3 -m deepbound --bot)
 tests/           pytest suite
 tools/bosssim.py guardian balance simulator

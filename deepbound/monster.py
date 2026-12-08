@@ -5,7 +5,7 @@ from .core import (RNG, ABILS, mod, prof_for, tier_for, xp_to_next, MAX_LEVEL, R
                    weighted_choice, chance)
 from . import species as SP
 from . import techniques as TQ
-from .traits import TRAITS, ABILITIES
+from .traits import TRAITS
 from . import abilities as AB
 from . import items as IT
 

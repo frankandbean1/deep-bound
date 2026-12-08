@@ -1,10 +1,9 @@
 """A headless auto-player used for testing: plays the whole game without a screen."""
 from collections import deque
 
-from .core import RNG, strip_markup, ABILS
+from .core import RNG, strip_markup
 from . import items as IT
 from . import quests as QS
-from .battle import Combatant
 
 
 class BotUI:
@@ -140,7 +139,6 @@ def bfs_path(floor, start, goal_fn, game):
 
 
 def bot_town(game):
-    from .town import Town
     p = game.player
     t = game.town
     t.npc_maren(None)
@@ -228,8 +226,6 @@ def bot_step(game):
         if e.kind in ("monster", "boss", "chest", "npc", "item", "gold", "fountain", "shrine", "cage", "waystone"):
             if e.data.get("used") or e.data.get("bot_tries", 0) > 3:
                 continue
-            if (e.x, e.y) in game.pos_neighbors() if hasattr(game, "pos_neighbors") else False:
-                pass
             if max(abs(e.x - game.pos[0]), abs(e.y - game.pos[1])) <= 1:
                 e.data["bot_tries"] = e.data.get("bot_tries", 0) + 1
             if f.explored[e.y][e.x] or RNG.random() < 0.02:
@@ -238,7 +234,6 @@ def bot_step(game):
     if game.pos == f.stairs and not f.boss_alive and (RNG.random() < 0.4 or not targets):
         game.descend()
         return
-    goal = None
     if targets and RNG.random() < 0.8:
         path = bfs_path(f, game.pos, lambda pos: pos in targets, game)
     else:

@@ -1,0 +1,448 @@
+"""The map view: town and dungeon drawing, the sidebar, the main loop, auto-move and look mode."""
+import curses
+
+from .. import dungeon as DG, items as IT, species as SP, town as TOWN
+from ..core import RARITY_COLOR
+from ..traits import FIELD_SKILLS
+from .base import MOVES, RARITY_TAG
+
+
+class FieldMixin:
+    # ================================================================ main view
+    def draw_main(self):
+        g = self.game
+        H, W = self.size()
+        side = 32 if W >= 96 else 27
+        logh = 7 if H >= 30 else 6
+        mw, mh = W - side, H - logh - 1
+        self.draw_status(W)
+        if g.mode == "town":
+            self.draw_town(0, 1, mw, mh)
+        else:
+            self.draw_floor(0, 1, mw, mh)
+        self.draw_sidebar(mw, 1, side, mh)
+        self.draw_log(0, H - logh, W, logh)
+
+    def draw_status(self, W):
+        g = self.game
+        p = g.player
+        if g.mode == "town":
+            loc = "{yellow}Lanternfall{/}"
+        else:
+            name, color = SP.biome_for(g.floor_no)
+            loc = "{%s}Floor %d{/} - %s" % (color, g.floor_no, name)
+        gold = "{yellow}%dg{/}" % p.gold + (" {yellow}(+%d carried){/}" % p.run_gold if p.run_gold else "")
+        s = " %s   %s   Rank %d %s   [?] help" % (loc, gold, p.rank(), p.rank_title())
+        self.put(0, 0, " " * W, curses.A_REVERSE)
+        self.put_mk(0, 0, s, extra=curses.A_REVERSE)
+
+    def cam(self, px, py, mw, mh, W_, H_):
+        cx = max(0, min(W_ - mw, px - mw // 2)) if W_ > mw else -((mw - W_) // 2)
+        cy = max(0, min(H_ - mh, py - mh // 2)) if H_ > mh else -((mh - H_) // 2)
+        return cx, cy
+
+    def draw_floor(self, ox, oy, mw, mh):
+        g = self.game
+        f = g.floor
+        px, py = g.pos
+        cx, cy = self.cam(px, py, mw, mh, DG.W, DG.H)
+        _, bcol = SP.biome_for(g.floor_no)
+        from ..layouts import HAZARDS, biome_index
+        hcol = HAZARDS[biome_index(g.floor_no)][1]
+        nose = g.field_active("keen_nose")
+        tsense = g.field_active("treasure_sense")
+        gsense = g.field_active("gleam_sense")
+        for sy in range(mh):
+            y = cy + sy
+            if not (0 <= y < DG.H):
+                continue
+            for sx in range(mw):
+                x = cx + sx
+                if not (0 <= x < DG.W):
+                    continue
+                ch = f.tiles[y][x]
+                vis = (x, y) in f.visible
+                if not f.explored[y][x]:
+                    continue
+                if vis:
+                    if ch == "#":
+                        a = self.A("white")
+                    elif ch == ".":
+                        a = self.A("gray")
+                    elif ch == ">":
+                        a = self.A("yellow") | curses.A_BOLD
+                    elif ch == "~":
+                        a = self.A(hcol)
+                    else:
+                        a = self.A(bcol)
+                else:
+                    a = self.A("dim")
+                self.put(oy + sy, ox + sx, ch, a)
+        for e in f.entities:
+            vis = (e.x, e.y) in f.visible
+            sx, sy = e.x - cx, e.y - cy
+            if not (0 <= sx < mw and 0 <= sy < mh):
+                continue
+            if e.kind == "trap" and e.hidden:
+                continue
+            show = vis
+            dim = False
+            if not vis and nose and e.kind in ("monster", "boss"):
+                show, dim = True, True
+            if not vis and tsense and e.kind in ("chest", "item", "gold"):
+                show, dim = True, True
+            if not vis and gsense and e.kind == "monster" and e.mon.gleaming:
+                show, dim = True, False
+            if not vis and e.kind == "monster" and e.data.get("beacon"):
+                show, dim = True, False
+            if not vis and f.explored[e.y][e.x] and e.kind in ("fountain", "shrine", "waystone", "exit"):
+                show, dim = True, True
+            if not show:
+                continue
+            a = self.A(e.color)
+            if e.kind == "boss":
+                a |= curses.A_BOLD | curses.A_REVERSE
+            elif e.kind == "monster" and e.mon.gleaming and not dim:
+                a |= curses.A_BOLD | curses.A_UNDERLINE
+            if dim:
+                a = self.A("dim")
+            self.put(oy + sy, ox + sx, e.glyph, a)
+        self.put(oy + py - cy, ox + px - cx, "@", self.A("white") | curses.A_BOLD)
+
+    def draw_town(self, ox, oy, mw, mh):
+        g = self.game
+        t = g.town
+        px, py = g.pos
+        cx, cy = self.cam(px, py, mw, mh, TOWN.TW, TOWN.TH)
+        for sy in range(mh):
+            y = cy + sy
+            if not (0 <= y < TOWN.TH):
+                continue
+            for sx in range(mw):
+                x = cx + sx
+                if not (0 <= x < TOWN.TW):
+                    continue
+                ch = t.grid[y][x]
+                if ch == '"':
+                    a = self.A("green")
+                elif ch == "T":
+                    a = self.A("green") | curses.A_BOLD
+                elif ch in "+-|":
+                    a = self.A("yellow")
+                elif ch == "#":
+                    a = self.A("gray")
+                elif ch == "D":
+                    a = self.A("red")
+                elif ch == ">":
+                    a = self.A("cyan") | curses.A_BOLD
+                elif ch in "o=":
+                    a = self.A("gray")
+                elif ch == ".":
+                    a = self.A("dim")
+                elif ch.isalpha():
+                    a = self.A("white") | curses.A_BOLD
+                else:
+                    a = 0
+                self.put(oy + sy, ox + sx, ch, a)
+        for n in t.npcs:
+            self.put(oy + n.y - cy, ox + n.x - cx, "@", self.A(n.color) | curses.A_BOLD)
+        self.put(oy + py - cy, ox + px - cx, "@", self.A("white") | curses.A_BOLD | curses.A_REVERSE)
+
+    def draw_sidebar(self, x, y, w, h):
+        g = self.game
+        p = g.player
+        for yy in range(y, y + h):
+            self.put(yy, x, "|", self.A("gray"))
+        x += 2
+        w -= 3
+        row = y
+        self.put(row, x, "PARTY", self.A("yellow"))
+        row += 1
+        lead = p.first_healthy()
+        for m in p.party:
+            if row >= y + h - 1:
+                break
+            star = "{yellow}*{/}" if m.gleaming else ""
+            mark = "{yellow}>{/}" if m is lead else " "
+            self.put_mk(row, x, "%s{%s}%s{/}%s %s" % (mark, m.color, m.name[:w - 9], star, "Lv%d" % m.level),
+                        maxw=w)
+            row += 1
+            bw = max(5, w - 11)
+            if m.hp <= 0:
+                self.put_mk(row, x + 1, "{red}fainted{/}", maxw=w)
+            else:
+                self.put_mk(row, x + 1, self.bar(m.hp, m.max_hp, bw) + " %d/%d" % (m.hp, m.max_hp), maxw=w)
+            row += 1
+        row += 1
+        if g.mode == "town":
+            n = g.town.adjacent_npc()
+            if n and row < y + h - 3:
+                self.put_mk(row, x, "{%s}%s{/}" % (n.color, n.name), maxw=w)
+                row += 1
+                for l in self.wrap(n.title, w)[:2]:
+                    self.put_mk(row, x, "{gray}%s{/}" % l, maxw=w)
+                    row += 1
+                self.put_mk(row, x, "{gray}(walk into them to talk){/}", maxw=w)
+                row += 1
+            elif row < y + h - 2:
+                for l in self.wrap("{gray}Walk into townsfolk (@) to talk. The well ({cyan}>{/}{gray}) leads down into the Undervault.{/}", w)[:4]:
+                    self.put_mk(row, x, l, maxw=w)
+                    row += 1
+            return
+        f = g.floor
+        from ..layouts import LAYOUTS, CONDITIONS
+        if row < y + h - 4:
+            self.put_mk(row, x, "{gray}%s{/}" % LAYOUTS[f.layout][0], maxw=w)
+            row += 1
+            for c in f.mods:
+                self.put_mk(row, x, "{magenta}%s{/}" % CONDITIONS[c][0], maxw=w)
+                row += 1
+            row += 1
+        vis = []
+        for e in f.entities:
+            if e.kind in ("monster", "boss") and (e.x, e.y) in f.visible and not e.data.get("lurker"):
+                vis.append(e)
+        if vis and row < y + h - 1:
+            self.put(row, x, "IN SIGHT", self.A("yellow"))
+            row += 1
+            for e in vis[:max(0, y + h - row - 4)]:
+                m = e.mon
+                known = p.dex(m.sid)["seen"]
+                nm = m.sp["name"] if known else "???"
+                bound = "{green}+{/}" if p.dex(m.sid)["bound"] else " "
+                star = "{yellow}*{/}" if m.gleaming else ""
+                tag = "G" if e.kind == "boss" else RARITY_TAG[m.rarity]
+                pack = "{cyan}+1{/}" if e.data.get("pack") is not None else ""
+                self.put_mk(row, x, "{%s}%s{/} %s%s%s Lv%d {%s}[%s]{/}%s" % (
+                    e.color, e.glyph, bound, nm[:w - 18], star, m.level, RARITY_COLOR[m.rarity], tag, pack), maxw=w)
+                row += 1
+            row += 1
+        eff = []
+        if g.run.get("lure"):
+            eff.append("{magenta}Lure %d{/}" % g.run["lure"])
+        if g.run.get("ward"):
+            eff.append("{cyan}Ward %d{/}" % g.run["ward"])
+        if f.torch:
+            eff.append("{yellow}Torch{/}")
+        fields = sorted({m.field for m in p.party if m.hp > 0 and m.field})
+        if fields:
+            eff.append("{green}%s{/}" % ", ".join(FIELD_SKILLS[s][0] for s in fields))
+        if f.boss_alive:
+            eff.append("{red}Guardian awake{/}")
+        for l in self.wrap(" ".join(eff), w):
+            if row >= y + h:
+                break
+            self.put_mk(row, x, l, maxw=w)
+            row += 1
+        if g.pos == f.stairs and row < y + h:
+            self.put_mk(row, x, "{yellow}Stairs down: press >{/}", maxw=w)
+
+    def draw_log(self, x, y, w, h):
+        self.put(y, x, "-" * w, self.A("gray"))
+        lines = []
+        for m in list(self.msgs)[-h * 2:]:
+            lines.extend(self.wrap(m, w - 2))
+        lines = lines[-(h - 1):]
+        for i, l in enumerate(lines):
+            self.put_mk(y + 1 + i, x + 1, l, maxw=w - 2)
+
+    # ================================================================ main loop
+    def main_loop(self):
+        g = self.game
+        while True:
+            if g.over:
+                return
+            self.redraw_bg()
+            self.scr.refresh()
+            k = self.key()
+            if k in MOVES:
+                dx, dy = MOVES[k]
+                g.try_move(dx, dy)
+            elif k in (">", "enter") and g.mode == "dungeon":
+                if tuple(g.pos) == tuple(g.floor.stairs):
+                    g.descend()
+                elif k == ">":
+                    self.auto_move("stairs")
+            elif k == "o" and g.mode == "dungeon":
+                self.auto_move("explore")
+            elif k == "l" and g.mode == "dungeon":
+                self.look_mode()
+            elif k in (".", "5", "z") and g.mode == "dungeon":
+                g.end_turn()
+            elif k == "i":
+                self.inventory_screen()
+            elif k == "p":
+                self.party_screen()
+            elif k == "b":
+                self.bestiary_screen()
+            elif k == "j":
+                self.quest_screen()
+            elif k == "c":
+                self.summoner_screen()
+            elif k == "m":
+                self.log_screen()
+            elif k == "?":
+                self.help_screen()
+            elif k == "f":
+                self.fast = not self.fast
+                self.log("Fast battle text: %s" % ("ON" if self.fast else "OFF"))
+            elif k == "Q":
+                if self.confirm("Save and quit?"):
+                    g.save()
+                    return
+
+    def auto_move(self, mode):
+        """Auto-explore or travel to the stairs, one step at a time, until something worth
+        stopping for happens or a key is pressed."""
+        from .. import travel as TR
+        g = self.game
+        if TR.threats(g):
+            names = ", ".join(e.mon.label() for e in TR.threats(g)[:3])
+            self.log("{yellow}Not with monsters in sight!{/} (%s)" % names)
+            return
+        reason = None
+        self.scr.nodelay(True)
+        try:
+            for _ in range(600):
+                feats = TR.visible_features(g) if g.mode == "dungeon" else set()
+                reason = g.auto_step(mode)
+                if reason is not None:
+                    break
+                self.redraw_bg()
+                self.scr.refresh()
+                curses.napms(12)
+                if self.scr.getch() != -1:
+                    reason = "interrupted"
+                    break
+        finally:
+            self.scr.nodelay(False)
+        if g.mode != "dungeon" or reason in ("left", "fight", None):
+            return
+        if reason == "done":
+            self.log("Nothing left to explore here. Press {yellow}>{/} to head for the stairs.")
+        elif reason == "unknown":
+            self.log("You haven't found the stairs yet. Press {yellow}o{/} to explore.")
+        elif reason == "arrived":
+            self.log("You reach the stairs. Press {yellow}>{/} again to descend.")
+        elif reason == "threat":
+            self.log("{yellow}You spot %s.{/}" % ", ".join(e.mon.label() for e in TR.threats(g)[:3]))
+        elif reason == "feature":
+            f = g.floor
+            new = [e for e in f.entities if id(e) in TR.visible_features(g) - feats]
+            names = {"chest": "a chest", "fountain": "a fountain", "shrine": "a shrine", "waystone": "a waystone",
+                     "cage": "a caged monster", "npc": "someone", "boss": "the floor's guardian"}
+            self.log("You spot %s." % ", ".join(sorted({names.get(e.kind, e.kind) for e in new})) if new
+                     else "You spot something.")
+        elif reason == "hurt":
+            self.log("{red}Something hurt you - stopping.{/}")
+
+    def describe_tile(self, x, y):
+        """One-line description of what's at a map tile, for look mode."""
+        g = self.game
+        f = g.floor
+        p = g.player
+        if not f.explored[y][x]:
+            return "{gray}Unexplored.{/}"
+        vis = (x, y) in f.visible
+        out = []
+        for e in f.entities_at(x, y):
+            if e.kind == "trap" and e.hidden:
+                continue
+            if e.kind in ("monster", "boss"):
+                if not vis and not e.data.get("beacon") and not (e.mon.gleaming and g.field_active("gleam_sense")) \
+                        and not g.field_active("keen_nose"):
+                    continue
+                m = e.mon
+                if e.data.get("lurker") and vis:
+                    out.append("{yellow}A treasure chest.{/} {gray}(Is it breathing?){/}")
+                    continue
+                dex = p.dex(m.sid)
+                nm = m.sp["name"] if dex["seen"] else "an unknown monster"
+                bits = ["Lv %d" % m.level, "{%s}%s{/}" % (RARITY_COLOR[m.rarity], m.rarity), m.ctype]
+                if m.gleaming:
+                    bits.append("{yellow}Gleaming!{/}")
+                note = " {gray}(guardian of this floor){/}" if e.kind == "boss" else (
+                    " {green}(you have bound one){/}" if dex["bound"] else " {cyan}(new species!){/}")
+                out.append("{%s}%s{/} - %s%s" % (e.color, nm, ", ".join(bits), note))
+                mate = e.data.get("pack")
+                if mate is not None:
+                    mn = mate.sp["name"] if p.dex(mate.sid)["seen"] else "an unknown monster"
+                    out.append("{cyan}...with a companion:{/} %s, Lv %d%s. {gray}They'll fight you together "
+                               "(a double battle).{/}" % (mn, mate.level, " {yellow}Gleaming!{/}" if mate.gleaming else ""))
+            elif e.kind == "chest":
+                out.append("A chest%s." % (" {red}(locked){/}" if e.data.get("locked") else ""))
+            elif e.kind == "item":
+                out.append("{cyan}%s{/} lying on the floor." % IT.name(e.data["item"]))
+            elif e.kind == "gold":
+                out.append("{yellow}A pile of gold{/} (%d)." % e.data.get("amount", 0))
+            elif e.kind == "trap":
+                out.append("{red}A trap.{/}")
+            elif e.kind == "npc":
+                kind = e.data.get("npc")
+                out.append({"peddler": "A wandering peddler.", "hermit": "An old hermit.",
+                            "wounded": "A wounded delver.", "sphinx": "A sphinx, watching you.",
+                            "lost": "%s, lost down here." % str(e.data.get("who", "Someone")).capitalize(),
+                            "rival": "%s, a rival binder." % e.data.get("name", "Someone")}.get(kind, "Someone."))
+            else:
+                out.append({"fountain": "A fountain.", "shrine": "A shrine.", "waystone": "A waystone.",
+                            "cage": "A caged monster.", "exit": "The way back up to Lanternfall."}.get(e.kind, e.kind))
+        if (x, y) == tuple(g.pos):
+            out.insert(0, "You.")
+        if (x, y) == tuple(f.stairs):
+            out.append("{yellow}Stairs down.{/}")
+        if not out and f.tiles[y][x] == DG.HAZARD:
+            from ..layouts import HAZARDS, biome_index
+            out.append("%s - you can see across, but not cross." % HAZARDS[biome_index(g.floor_no)][0].capitalize())
+        if not out:
+            out.append("Wall." if not f.walkable(x, y) else "Floor.")
+        return "  ".join(out)
+
+    def look_mode(self):
+        """Move a cursor over the map to identify things. Tab jumps between monsters and features."""
+        g = self.game
+        f = g.floor
+        cx, cy = g.pos
+        H, W = self.size()
+        interesting = [e for e in f.entities if e.kind in ("monster", "boss", "chest", "item", "fountain", "shrine",
+                                                           "waystone", "cage", "npc", "exit")
+                       and ((e.x, e.y) in f.visible or e.data.get("beacon"))
+                       and not (e.kind == "monster" and e.data.get("lurker") and (e.x, e.y) not in f.visible)]
+        interesting.sort(key=lambda e: max(abs(e.x - g.pos[0]), abs(e.y - g.pos[1])))
+        idx = -1
+        while True:
+            self.redraw_bg()
+            side = 32 if W >= 96 else 27
+            logh = 7 if H >= 30 else 6
+            mw, mh = W - side, H - logh - 1
+            camx, camy = self.cam(g.pos[0], g.pos[1], mw, mh, DG.W, DG.H)
+            sx, sy = cx - camx, cy - camy
+            if 0 <= sx < mw and 0 <= sy < mh:
+                try:
+                    ch = chr(self.scr.inch(1 + sy, sx) & 0xFF)
+                except curses.error:
+                    ch = " "
+                self.put(1 + sy, sx, ch if ch.strip() else "X", self.A("yellow") | curses.A_REVERSE)
+            y0 = H - logh
+            self.put(y0, 0, " " * W)
+            self.put(y0, 0, "-" * W, self.A("gray"))
+            for i in range(1, logh):
+                self.put(y0 + i, 0, " " * W)
+            self.put_mk(y0 + 1, 1, "{yellow}LOOK{/}  arrows move   Tab next thing   Enter details   Esc done", maxw=W - 2)
+            for i, l in enumerate(self.wrap(self.describe_tile(cx, cy), W - 2)[:logh - 2]):
+                self.put_mk(y0 + 2 + i, 1, l, maxw=W - 2)
+            self.scr.refresh()
+            k = self.key()
+            if k in ("esc", "l", "q"):
+                return
+            if k in MOVES:
+                dx, dy = MOVES[k]
+                cx = max(0, min(DG.W - 1, cx + dx))
+                cy = max(0, min(DG.H - 1, cy + dy))
+            elif k in ("tab", " ") and interesting:
+                idx = (idx + 1) % len(interesting)
+                cx, cy = interesting[idx].x, interesting[idx].y
+            elif k == "enter":
+                for e in f.entities_at(cx, cy):
+                    if e.kind in ("monster", "boss") and g.player.dex(e.mon.sid)["seen"] and not e.data.get("lurker"):
+                        self.show_species(e.mon.sid)
+                        break

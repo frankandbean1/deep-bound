@@ -1,5 +1,5 @@
 """Guild contracts posted by Captain Ysolde."""
-from .core import RNG, chance, CTYPES, MAX_FLOOR
+from .core import RNG, chance, MAX_FLOOR
 from . import species as SP
 from . import items as IT
 

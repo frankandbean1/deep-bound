@@ -1,5 +1,5 @@
 """Things that happen in the dungeon: NPCs, shrines, fountains, cages, waystones."""
-from .core import RNG, d20, roll, chance, MAX_FLOOR
+from .core import RNG, d20, chance
 from . import items as IT
 from . import dungeon as DG
 from . import quests as QS

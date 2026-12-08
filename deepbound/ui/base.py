@@ -1,0 +1,406 @@
+"""Low-level drawing, generic menus and dialogs, and text helpers shared by every screen."""
+import curses
+import re
+
+from collections import deque
+
+from .. import techniques as TQ
+from ..battle import is_area
+from ..conditions import cond_color, cond_label
+from ..core import DTYPE_COLOR, MARK_RE, RARITY_COLOR, dice_text, fmt_mod, strip_markup
+
+
+MOVES = {
+    "up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0),
+    "w": (0, -1), "s": (0, 1), "a": (-1, 0), "d": (1, 0),
+    "W": (0, -1), "S": (0, 1), "A": (-1, 0), "D": (1, 0),
+    "8": (0, -1), "2": (0, 1), "4": (-1, 0), "6": (1, 0),
+    "7": (-1, -1), "9": (1, -1), "1": (-1, 1), "3": (1, 1),
+    "home": (-1, -1), "ppage": (1, -1), "end": (-1, 1), "npage": (1, 1),
+}
+
+# rarity as a letter, so it never depends on colour alone
+RARITY_TAG = {"Common": "C", "Uncommon": "U", "Rare": "R", "Very Rare": "V", "Legendary": "L"}
+
+KEYNAMES = {
+    curses.KEY_UP: "up", curses.KEY_DOWN: "down", curses.KEY_LEFT: "left", curses.KEY_RIGHT: "right",
+    curses.KEY_ENTER: "enter", 10: "enter", 13: "enter", 27: "esc", curses.KEY_BACKSPACE: "backspace",
+    127: "backspace", 8: "backspace", curses.KEY_HOME: "home", curses.KEY_END: "end",
+    curses.KEY_PPAGE: "ppage", curses.KEY_NPAGE: "npage", 9: "tab", curses.KEY_RESIZE: "resize",
+    curses.KEY_A1: "home", curses.KEY_A3: "ppage", curses.KEY_C1: "end", curses.KEY_C3: "npage",
+}
+
+COLOR_IDS = {"white": 1, "red": 2, "green": 3, "yellow": 4, "blue": 5, "magenta": 6, "cyan": 7, "gray": 8}
+
+LOGO = [
+    r" ___  ___ ___ ___ ___  ___  _   _ _  _ ___  ",
+    r"|   \| __| __| _ \ _ )/ _ \| | | | \| |   \ ",
+    r"| |) | _|| _||  _/ _ \ (_) | |_| | .` | |) |",
+    r"|___/|___|___|_| |___/\___/ \___/|_|\_|___/ ",
+]
+
+
+class BaseUI:
+    def __init__(self, scr):
+        self.scr = scr
+        self.game = None
+        self.msgs = deque(maxlen=300)
+        self.battle = None
+        self.blog = []
+        self.unpaused = 0
+        self.fast = False
+        self.bg_fn = None
+        try:
+            curses.curs_set(0)
+        except curses.error:
+            pass
+        scr.keypad(True)
+        self.init_colors()
+
+    # ================================================================ low level
+    def init_colors(self):
+        self.has_color = curses.has_colors()
+        self.attrs = {}
+        if self.has_color:
+            curses.start_color()
+            try:
+                curses.use_default_colors()
+                bg = -1
+            except curses.error:
+                bg = curses.COLOR_BLACK
+            base = {"white": curses.COLOR_WHITE, "red": curses.COLOR_RED, "green": curses.COLOR_GREEN,
+                    "yellow": curses.COLOR_YELLOW, "blue": curses.COLOR_BLUE, "magenta": curses.COLOR_MAGENTA,
+                    "cyan": curses.COLOR_CYAN}
+            for name, cid in COLOR_IDS.items():
+                if name == "gray":
+                    fg = 8 if curses.COLORS >= 16 else curses.COLOR_WHITE
+                else:
+                    fg = base[name]
+                try:
+                    curses.init_pair(cid, fg, bg)
+                except curses.error:
+                    curses.init_pair(cid, curses.COLOR_WHITE, curses.COLOR_BLACK)
+            for name, cid in COLOR_IDS.items():
+                a = curses.color_pair(cid)
+                if name in ("red", "green", "yellow", "blue", "magenta", "cyan"):
+                    a |= curses.A_BOLD
+                if name == "gray" and curses.COLORS < 16:
+                    a |= curses.A_DIM
+                self.attrs[name] = a
+            self.attrs["dim"] = curses.color_pair(COLOR_IDS["gray"]) | (curses.A_DIM if curses.COLORS < 16 else 0)
+        else:
+            for name in list(COLOR_IDS) + ["dim"]:
+                self.attrs[name] = curses.A_DIM if name in ("gray", "dim") else 0
+        self.attrs["bold"] = curses.A_BOLD
+        self.attrs["plain"] = 0
+
+    def A(self, name):
+        return self.attrs.get(name, 0)
+
+    def size(self):
+        return self.scr.getmaxyx()
+
+    def put(self, y, x, text, attr=0, maxw=None):
+        H, W = self.size()
+        if y < 0 or y >= H or x >= W:
+            return
+        if x < 0:
+            text = text[-x:]
+            x = 0
+        lim = W - x - (1 if y == H - 1 else 0)
+        if maxw is not None:
+            lim = min(lim, maxw)
+        if lim <= 0:
+            return
+        try:
+            self.scr.addstr(y, x, text[:lim], attr)
+        except curses.error:
+            pass
+
+    def put_mk(self, y, x, text, maxw=None, base="white", extra=0):
+        """Write text with {color}...{/} markup. Returns printed width."""
+        H, W = self.size()
+        lim = (W - x) if maxw is None else min(maxw, W - x)
+        pos = 0
+        color = base
+        for part in re.split(r"(\{/?[a-z]*\})", text):
+            if not part:
+                continue
+            m = MARK_RE.fullmatch(part)
+            if m:
+                color = base if m.group(1) == "/" else m.group(1)
+                continue
+            if pos >= lim:
+                break
+            seg = part[:lim - pos]
+            self.put(y, x + pos, seg, self.A(color) | extra)
+            pos += len(seg)
+        return pos
+
+    def wrap(self, text, width):
+        width = max(4, width)
+        out = []
+        for para in text.split("\n"):
+            lines, cur, curlen, active = [], "", 0, None
+            for tok in re.split(r"(\{/?[a-z]*\})", para):
+                if not tok:
+                    continue
+                if MARK_RE.fullmatch(tok):
+                    cur += tok
+                    active = None if tok == "{/}" else tok
+                    continue
+                for w in re.split(r"( )", tok):
+                    if not w:
+                        continue
+                    while len(w) > width:
+                        room = width - curlen
+                        if room <= 0:
+                            lines.append(cur + ("{/}" if active else ""))
+                            cur, curlen = active or "", 0
+                            continue
+                        cur += w[:room]
+                        curlen += room
+                        w = w[room:]
+                    if curlen + len(w) > width and curlen > 0:
+                        lines.append(cur.rstrip() + ("{/}" if active else ""))
+                        cur, curlen = active or "", 0
+                        if w == " ":
+                            continue
+                    cur += w
+                    curlen += len(w)
+            lines.append(cur)
+            out.extend(lines)
+        return out
+
+    def box(self, y, x, h, w, title=None, attr=None, clear=True):
+        attr = self.A("gray") if attr is None else attr
+        if clear:
+            for yy in range(y, y + h):
+                self.put(yy, x, " " * w)
+        self.put(y, x, "+" + "-" * (w - 2) + "+", attr)
+        for yy in range(y + 1, y + h - 1):
+            self.put(yy, x, "|", attr)
+            self.put(yy, x + w - 1, "|", attr)
+        self.put(y + h - 1, x, "+" + "-" * (w - 2) + "+", attr)
+        if title:
+            self.put(y, x + 2, " ", attr)
+            n = self.put_mk(y, x + 3, title, maxw=w - 6, base="yellow")
+            self.put(y, x + 3 + n, " ", attr)
+
+    def key(self):
+        while True:
+            try:
+                ch = self.scr.get_wch()
+            except curses.error:
+                continue
+            except KeyboardInterrupt:
+                return "esc"
+            if isinstance(ch, str):
+                o = ord(ch) if len(ch) == 1 else 0
+                if o in KEYNAMES:
+                    return KEYNAMES[o]
+                return ch
+            if ch == curses.KEY_RESIZE:
+                curses.update_lines_cols()
+                self.redraw_bg()
+                self.scr.refresh()
+                continue
+            return KEYNAMES.get(ch, str(ch))
+
+    def bar(self, cur, mx, width):
+        mx = max(1, mx)
+        n = int(round(width * max(0, cur) / mx))
+        frac = cur / mx
+        color = "green" if frac > 0.5 else ("yellow" if frac > 0.25 else "red")
+        return "{%s}%s{/}{gray}%s{/}" % (color, "#" * n, "." * (width - n))
+
+    # ================================================================ generic modals
+    def redraw_bg(self):
+        self.scr.erase()
+        if self.bg_fn is not None:
+            self.bg_fn()
+        elif self.battle is not None:
+            self.draw_battle(self.battle)
+        elif self.game is not None and self.game.player is not None:
+            self.draw_main()
+
+    def log(self, text):
+        self.msgs.append(text)
+
+    def dialog(self, speaker, text):
+        H, W = self.size()
+        w = min(W - 4, 72)
+        lines = self.wrap(text, w - 4)
+        page = max(3, H - 8)
+        i = 0
+        while True:
+            chunk = lines[i:i + page]
+            self.redraw_bg()
+            h = len(chunk) + 4
+            y = max(0, (H - h) // 2)
+            x = (W - w) // 2
+            self.box(y, x, h, w, speaker or None, self.A("yellow"))
+            for j, l in enumerate(chunk):
+                self.put_mk(y + 2 + j - 1 + 1, x + 2, l, maxw=w - 4)
+            more = i + page < len(lines)
+            self.put(y + h - 1, x + w - 18, " [more...] " if more else " [any key] ", self.A("gray"))
+            self.scr.refresh()
+            self.key()
+            if not more:
+                return
+            i += page
+
+    def choose(self, title, options, desc=None, cancel=True, anchor="center", start=0):
+        if not options:
+            return None
+        H, W = self.size()
+        sel = max(0, min(start, len(options) - 1))
+        top = 0
+        while True:
+            H, W = self.size()
+            self.redraw_bg()
+            ow = max(len(strip_markup(o)) for o in options) + 7
+            w = min(W - 2, max(len(strip_markup(title)) + 6, ow, 46 if desc else 24))
+            dlines = []
+            if desc:
+                try:
+                    text = desc(sel) or ""
+                    dlines = self.wrap(text, w - 4) if text.strip() else []
+                except Exception:
+                    dlines = []
+                # short menus can give their description more room
+                dlines = dlines[:max(1, H // 3, H - 7 - len(options))]
+            maxrows = max(3, H - 6 - (len(dlines) + 1 if dlines else 0))
+            rows = min(len(options), maxrows)
+            h = rows + 2 + (len(dlines) + 1 if dlines else 0)
+            if anchor == "br":
+                y, x = H - h, W - w
+            else:
+                y, x = max(0, (H - h) // 2), max(0, (W - w) // 2)
+            if sel < top:
+                top = sel
+            if sel >= top + rows:
+                top = sel - rows + 1
+            self.box(y, x, h, w, title, self.A("cyan"))
+            for r in range(rows):
+                i = top + r
+                if i >= len(options):
+                    break
+                label = options[i]
+                num = ("%d " % (i + 1)) if i < 9 else "  "
+                if i == sel:
+                    self.put(y + 1 + r, x + 1, " " * (w - 2), curses.A_REVERSE)
+                    self.put(y + 1 + r, x + 2, ">" + num, curses.A_REVERSE | curses.A_BOLD)
+                    self.put_mk(y + 1 + r, x + 5, label, maxw=w - 7, extra=curses.A_REVERSE)
+                else:
+                    self.put(y + 1 + r, x + 2, " " + num, self.A("gray"))
+                    self.put_mk(y + 1 + r, x + 5, label, maxw=w - 7)
+            if top > 0:
+                self.put(y, x + w - 4, "^", self.A("yellow"))
+            if top + rows < len(options):
+                self.put(y + h - 1 - (len(dlines) + 1 if dlines else 0), x + w - 4, "v", self.A("yellow"))
+            if dlines:
+                yy = y + rows + 1
+                self.put(yy, x + 1, "-" * (w - 2), self.A("gray"))
+                for j, l in enumerate(dlines):
+                    self.put_mk(yy + 1 + j, x + 2, l, maxw=w - 4)
+            self.scr.refresh()
+            k = self.key()
+            if k in ("up", "w", "k"):
+                sel = (sel - 1) % len(options)
+            elif k in ("down", "s", "j"):
+                sel = (sel + 1) % len(options)
+            elif k == "ppage":
+                sel = max(0, sel - rows)
+            elif k == "npage":
+                sel = min(len(options) - 1, sel + rows)
+            elif k in ("enter", " ", "e"):
+                return sel
+            elif k in ("esc", "q", "backspace") and cancel:
+                return None
+            elif len(k) == 1 and k.isdigit() and k != "0":
+                n = int(k) - 1
+                if n < len(options):
+                    return n
+
+    def confirm(self, text):
+        return self.choose(strip_markup(text) if len(strip_markup(text)) < 60 else "Confirm",
+                           ["Yes", "No"], desc=(lambda i: text) if len(strip_markup(text)) >= 60 else None) == 0
+
+    def ask_text(self, prompt, default=""):
+        H, W = self.size()
+        buf = default
+        w = min(W - 4, max(len(prompt) + 6, 40))
+        while True:
+            self.redraw_bg()
+            y, x = H // 2 - 2, (W - w) // 2
+            self.box(y, x, 4, w, prompt, self.A("cyan"))
+            self.put(y + 1, x + 2, "> " + buf + "_", self.A("bold"))
+            self.put(y + 2, x + 2, "Enter to accept, Esc to skip", self.A("gray"))
+            self.scr.refresh()
+            k = self.key()
+            if k == "enter":
+                return buf.strip()
+            if k == "esc":
+                return ""
+            if k == "backspace":
+                buf = buf[:-1]
+            elif len(k) == 1 and k.isprintable() and len(buf) < 16:
+                buf += k
+
+    # ================================================================ monster text helpers
+    def mon_line(self, m, idx=None, lead=False):
+        hp = "{red}FAINTED{/}" if m.hp <= 0 else "%3d/%-3d" % (m.hp, m.max_hp)
+        star = "{yellow}*{/}" if m.gleaming else " "
+        return "%s%s%-16s Lv%-2d %s  %s %s" % (
+            "{yellow}>{/}" if lead else " ", star, m.name[:16], m.level, hp,
+            "{%s}%s{/}" % (RARITY_COLOR[m.rarity], m.rarity[:4]), m.ctype)
+
+    def tech_line(self, m, tid, with_uses=True):
+        t = TQ.get(tid)
+        tier = m.tier
+        parts = []
+        if t.kind == "attack":
+            hit = m.prof + m.mod(t.stat) + m.hit_bonus
+            dmg = dice_text(t.dice, tier, m.mod(t.stat) + m.trait_sum("dmg"))
+            if "chromatic" in t.flags:
+                dt = "best type"
+            else:
+                dt = "{%s}%s{/}" % (DTYPE_COLOR.get(t.dtype, "white"), t.dtype)
+            parts.append("%s to hit, %s%s %s" % (fmt_mod(hit), "%dx " % t.hits if t.hits > 1 else "", dmg, dt))
+            if t.extra:
+                parts.append("+%s {%s}%s{/}" % (dice_text(t.extra[0], tier), DTYPE_COLOR.get(t.extra[1], "white"),
+                                                t.extra[1]))
+        elif t.kind == "auto":
+            parts.append("%dx %s {magenta}force{/}, never misses" % (t.hits, dice_text(t.dice, tier)))
+        elif t.kind == "save":
+            dc = 8 + m.prof + m.mod(t.stat)
+            s = "DC %d %s save" % (dc, t.save)
+            if t.dice:
+                dd = "1d8/1d12" if "death_knell" in t.flags else dice_text(t.dice, tier)
+                s += ", %s {%s}%s{/}%s" % (dd, DTYPE_COLOR.get(t.dtype, "white"), t.dtype, " (half)" if t.half else "")
+            parts.append(s)
+        elif t.kind == "heal":
+            parts.append("heals %s" % dice_text(t.dice, tier, m.mod(t.stat)))
+        elif t.kind == "temphp":
+            parts.append("+%s temp HP" % dice_text(t.dice, tier, m.mod(t.stat)))
+        elif t.kind in ("buff", "curse"):
+            parts.append("%s %s" % ("self:" if t.kind == "buff" else "foe:", cond_label(t.cond)))
+        if t.cond and t.kind in ("attack", "save"):
+            ch = "" if t.chance >= 1 else " %d%%" % int(t.chance * 100)
+            parts.append("{%s}%s{/}%s" % (cond_color(t.cond), cond_label(t.cond).lower(), ch))
+        if t.prio > 0:
+            parts.append("fast")
+        if with_uses:
+            if t.recharge:
+                parts.append("{yellow}Recharge %d-6%s{/}" % (t.recharge, "" if m.uses.get(tid, 0) > 0 else " (spent)"))
+            elif t.uses:
+                parts.append("%d/%d uses" % (m.uses.get(tid, 0), m.max_uses(tid)))
+            else:
+                parts.append("{gray}at-will{/}")
+        return ", ".join(parts)
+
+    def tech_desc(self, m, tid):
+        t = TQ.get(tid)
+        area = " {gray}(Area: in a double battle it hits both foes for 75%.){/}" if is_area(t) else ""
+        return "{cyan}%s{/} - %s\n%s%s" % (t.name, self.tech_line(m, tid), t.desc, area)

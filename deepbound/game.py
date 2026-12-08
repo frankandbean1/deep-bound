@@ -2,7 +2,7 @@
 import json
 import os
 
-from .core import RNG, d20, roll, chance, MAX_FLOOR, GLEAM_ODDS, RARITY_COLOR, xp_to_next
+from .core import RNG, d20, roll, chance, MAX_FLOOR, GLEAM_ODDS, xp_to_next
 from . import species as SP
 from . import items as IT
 from . import techniques as TQ
@@ -11,7 +11,7 @@ from . import quests as QS
 from . import saves
 from . import travel as TR
 from .battle import Battle
-from .monster import generate, Monster
+from .monster import generate
 from .player import Player
 
 SAVE_DIR = os.environ.get("DEEPBOUND_SAVE_DIR", os.path.join(os.path.expanduser("~"), ".deepbound"))
