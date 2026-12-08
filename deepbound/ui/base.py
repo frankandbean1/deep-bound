@@ -59,6 +59,8 @@ class BaseUI:
         except curses.error:
             pass
         scr.keypad(True)
+        self.zones = []             # clickable parts of the screen as drawn now (see zone())
+        self.set_mouse(self.settings["mouse"])
         self.init_colors()
 
     # ================================================================ settings
@@ -74,8 +76,11 @@ class BaseUI:
         return self.settings[key]
 
     def options_screen(self):
-        names = {"fast": "Fast battle text", "compact": "Compact battle log"}
+        names = {"fast": "Fast battle text", "compact": "Compact battle log", "mouse": "Mouse"}
         descs = {"fast": "Battle text appears all at once instead of pausing after each turn.",
+                 "mouse": "Click a menu option to choose it, or a spot on the map to walk there (a monster or "
+                          "person next to you: walk into them). Right-click goes back, and the wheel scrolls "
+                          "menus.\n\nTurn it off to select text in the window with the mouse.",
                  "compact": "Hide the dice arithmetic in battle: [d20 15 +7 = 22 vs AC 16] Hit! "
                             "becomes the damage line alone, saves read 'saves.' or 'fails its save.', "
                             "and binding seals drop their numbers. The full text is kept, so you can "
@@ -109,6 +114,41 @@ class BaseUI:
                 p.flags["difficulty"] = self.choose_difficulty(difficulty_id(p))
                 continue
             self.toggle(keys[i])
+            if keys[i] == "mouse":
+                self.set_mouse(self.settings["mouse"])
+
+    # ================================================================ mouse
+    def set_mouse(self, on):
+        try:
+            curses.mousemask(curses.ALL_MOUSE_EVENTS if on else 0)
+            curses.mouseinterval(0)             # report presses at once instead of waiting for a click
+        except (curses.error, AttributeError):
+            pass
+
+    def zone(self, y, x, h, w, key):
+        """Make part of the screen clickable until the next key is read: a click there reads as `key` (a
+        string), or as key(screen_x, screen_y) if it's a function. Zones added later sit on top."""
+        self.zones.append((y, x, h, w, key))
+
+    def mouse_key(self):
+        """What a mouse event means as a key: a zone's key, "#click" for a left click anywhere else, "esc"
+        for a right click, "#wheelup" / "#wheeldown" for the wheel, or None to ignore it."""
+        try:
+            _, mx, my, _, bs = curses.getmouse()
+        except curses.error:
+            return None
+        if bs & getattr(curses, "BUTTON4_PRESSED", 0):
+            return "#wheelup"
+        if bs & getattr(curses, "BUTTON5_PRESSED", 0):
+            return "#wheeldown"
+        if bs & (curses.BUTTON3_PRESSED | curses.BUTTON3_CLICKED):
+            return "esc"
+        if not bs & (curses.BUTTON1_PRESSED | curses.BUTTON1_CLICKED):
+            return None
+        for y, x, h, w, key in reversed(self.zones):
+            if y <= my < y + h and x <= mx < x + w:
+                return key(mx, my) if callable(key) else key
+        return "#click"
 
     # ================================================================ low level
     def init_colors(self):
@@ -244,8 +284,16 @@ class BaseUI:
         if self.replay_keys is not None:
             return self.replay_key()
         k = self.read_key()
+        self.zones = []
         RP.record(self.game, k)
         return k
+
+    def any_key(self):
+        """Wait for a key or a click (the mouse wheel doesn't count)."""
+        while True:
+            k = self.key()
+            if not k.startswith("#wheel") and k != "resize":
+                return k
 
     def replay_key(self):
         """The next recorded key, after a pause the viewer controls: space pauses, + and - change the
@@ -287,10 +335,14 @@ class BaseUI:
                 self.replay_keys.pop(0)
                 return True
             return False
-        if self.scr.getch() != -1:
+        while True:
+            c = self.scr.getch()
+            if c == -1:
+                return False
+            if c == curses.KEY_MOUSE and self.mouse_key() in (None, "#wheelup", "#wheeldown"):
+                continue            # (the release that ends the click that started the walk)
             RP.record(self.game, tok)
             return True
-        return False
 
     def read_key(self):
         while True:
@@ -307,9 +359,12 @@ class BaseUI:
                 return ch
             if ch == curses.KEY_RESIZE:
                 curses.update_lines_cols()
-                self.redraw_bg()
-                self.scr.refresh()
-                continue
+                return "resize"             # (whatever is waiting redraws itself at the new size)
+            if ch == curses.KEY_MOUSE:
+                k = self.mouse_key()
+                if k is None:
+                    continue
+                return k
             return KEYNAMES.get(ch, str(ch))
 
     def bar(self, cur, mx, width):
@@ -355,7 +410,7 @@ class BaseUI:
             more = i + page < len(lines)
             self.put(y + h - 1, x + w - 18, " [more...] " if more else " [any key] ", self.A("gray"))
             self.scr.refresh()
-            self.key()
+            self.any_key()
             if not more:
                 return
             i += page
@@ -397,6 +452,7 @@ class BaseUI:
                 if i >= len(options):
                     break
                 label = options[i]
+                self.zone(y + 1 + r, x + 1, 1, w - 2, "#pick%d" % i)
                 num = ("%d " % (i + 1)) if i < 9 else "  "
                 if i == sel:
                     self.put(y + 1 + r, x + 1, " " * (w - 2), curses.A_REVERSE)
@@ -416,9 +472,11 @@ class BaseUI:
                     self.put_mk(yy + 1 + j, x + 2, l, maxw=w - 4)
             self.scr.refresh()
             k = self.key()
-            if k in ("up", "w", "k"):
+            if k.startswith("#pick"):
+                return int(k[5:])
+            if k in ("up", "w", "k", "#wheelup"):
                 sel = (sel - 1) % len(options)
-            elif k in ("down", "s", "j"):
+            elif k in ("down", "s", "j", "#wheeldown"):
                 sel = (sel + 1) % len(options)
             elif k == "ppage":
                 sel = max(0, sel - rows)

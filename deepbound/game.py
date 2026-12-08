@@ -448,17 +448,54 @@ class Game:
         self.autosave()
 
     # ================================================================ movement
-    def auto_step(self, mode):
-        """Take one step of auto-explore ('explore') or travel-to-stairs ('stairs').
-        Returns None to keep going, or why it stopped: 'done', 'unknown', 'arrived', 'left',
-        'fight', 'hurt', 'threat' or 'feature'."""
-        if self.mode != "dungeon":
+    def path_to(self, goal):
+        """The way to a tile (clicked on the map), over ground you've seen and around what blocks; the
+        last step may walk into the tile itself (a monster, a person, a chest). None if there's no way."""
+        goal = tuple(goal)
+        if self.mode == "dungeon":
+            return TR.bfs(self, lambda t: t == goal)
+        t = self.town
+        start = tuple(self.pos)
+        prev = {start: None}
+        q = [start]
+        for cur in q:
+            for dx, dy in TR.DIRS:
+                n = (cur[0] + dx, cur[1] + dy)
+                if n in prev:
+                    continue
+                prev[n] = cur
+                if n == goal:
+                    path = [n]
+                    while prev[path[-1]] != start:
+                        path.append(prev[path[-1]])
+                    return list(reversed(path))
+                if t.walkable(*n) and not t.npc_at(*n) and n != t.well:
+                    q.append(n)
+        return [] if goal == start else None
+
+    def auto_step(self, mode, goal=None):
+        """Take one step of auto-explore ('explore'), travel-to-stairs ('stairs') or walking to a tile
+        ('to', in town too). Returns None to keep going, or why it stopped: 'done', 'unknown', 'arrived',
+        'left', 'fight', 'hurt', 'threat' or 'feature'."""
+        if mode == "to":
+            path = self.path_to(goal)
+            if path is None:
+                return "unknown"
+        elif self.mode != "dungeon":
             return "left"
-        path = TR.explore_path(self) if mode == "explore" else TR.stairs_path(self)
-        if path is None:
-            return "done" if mode == "explore" else "unknown"
+        else:
+            path = TR.explore_path(self) if mode == "explore" else TR.stairs_path(self)
+            if path is None:
+                return "done" if mode == "explore" else "unknown"
         if not path:
             return "arrived"
+        if self.mode == "town":
+            nx, ny = path[0]
+            self.town.try_move(nx - self.pos[0], ny - self.pos[1])
+            if self.mode != "town" or self.over:
+                return "left"
+            return "arrived" if len(path) == 1 else None
+        seen = {id(e) for e in TR.threats(self)}
         p = self.player
         hp = sum(m.hp for m in p.party)
         fights, depth = getattr(self, "fights", 0), self.floor_no
@@ -471,6 +508,10 @@ class Game:
             return "fight"
         if sum(m.hp for m in p.party) < hp:
             return "hurt"
+        if mode == "to":            # (walking to a monster you can see: stop only for new ones)
+            if any(id(e) not in seen for e in TR.threats(self)):
+                return "threat"
+            return "arrived" if len(path) == 1 else None
         if TR.threats(self):
             return "threat"
         if mode == "explore" and TR.visible_features(self) - feats:

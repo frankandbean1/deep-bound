@@ -26,7 +26,7 @@ class BattleMixin:
         self.draw_battle(b)
         self.put(self.size()[0] - 1, 2, " [any key] ", self.A("gray"))
         self.scr.refresh()
-        self.key()
+        self.any_key()
         if b.result == "bound" and TP.due(b.player, "bound"):
             self.show_tip("bound")
         self.battle = None
@@ -56,7 +56,7 @@ class BattleMixin:
             self.put(H - 1, W - 8 - len(hint), hint, self.A("gray"))
             self.put(H - 1, W - 8, " [v] ", self.A("yellow"))
             self.scr.refresh()
-            k = self.key()
+            k = self.any_key()
             if k == "c":
                 self.toggle("compact")
             elif k == "f":

@@ -14,8 +14,8 @@ TIPS = {
     # ---- on the map
     "town": ("Lanternfall",
              "This town is your home base.\n\n"
-             "Walk with the {yellow}arrow keys{/} (or {yellow}W A S D{/}). To talk to someone, or to use "
-             "anything, just walk into it.\n\n"
+             "Walk with the {yellow}arrow keys{/} (or {yellow}W A S D{/}), or click where you want to go. "
+             "To talk to someone, or to use anything, just walk into it (or click it).\n\n"
              "Bram at {yellow}Provisions{/} sells healing draughts, and Wick the {yellow}Vesselwright{/} sells "
              "vessels for binding monsters. You already carry a few of each.\n\n"
              "When you're ready, walk onto the {yellow}well (>){/} in the middle of the square to go down."),
@@ -57,7 +57,7 @@ TIPS = {
     # ---- in battle
     "battle": ("Your first battle",
                "Choose {yellow}Fight{/}, then a technique, with the arrow keys and {yellow}Enter{/} (or the "
-               "number keys). The box at the bottom of the menu says what each one does.\n\n"
+               "number keys, or a click). The box at the bottom of the menu says what each one does.\n\n"
                "You and the wild monster take turns. Watch the {green}HP{/} bars: when a monster's HP reaches "
                "0, it faints.\n\n"
                "Battles show plain results. Press {yellow}c{/} at a pause to see every dice roll instead."),

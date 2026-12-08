@@ -370,7 +370,7 @@ class ScreensMixin:
                 page = (page + 1) % len(pages)
             elif k in ("left", "a"):
                 page = (page - 1) % len(pages)
-            elif k in ("esc", "q", "enter", " "):
+            elif k in ("esc", "q", "enter", " ", "#click"):
                 return
 
     def bestiary_screen(self):
@@ -450,7 +450,7 @@ class ScreensMixin:
         for i, l in enumerate(wrapped[:H - 3]):
             self.put_mk(2 + i, 2, l)
         self.scr.refresh()
-        self.key()
+        self.any_key()
 
     def quest_screen(self):
         p = self.game.player
@@ -503,15 +503,15 @@ class ScreensMixin:
                 self.put_mk(1 + i, 2, l, maxw=W - 4)
             self.scr.refresh()
             k = self.key()
-            if k in ("up", "w", "8"):
+            if k in ("up", "w", "8", "#wheelup"):
                 top = max(0, top - 1)
-            elif k in ("down", "s", "2"):
+            elif k in ("down", "s", "2", "#wheeldown"):
                 top = min(max(0, len(lines) - (H - 2)), top + 1)
             elif k == "ppage":
                 top = max(0, top - (H - 3))
             elif k == "npage":
                 top = min(max(0, len(lines) - (H - 2)), top + H - 3)
-            else:
+            elif k != "resize":
                 return
 
     def help_screen(self):

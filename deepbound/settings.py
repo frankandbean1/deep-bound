@@ -5,6 +5,7 @@ import os
 DEFAULTS = {
     "fast": False,       # battle text appears without pauses
     "compact": False,    # battle log without the dice arithmetic
+    "mouse": True,       # clicks choose menu options and walk the map
 }
 
 

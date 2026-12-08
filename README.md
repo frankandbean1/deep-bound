@@ -40,11 +40,17 @@ continue later.
 | `.` / `z` / `5` | Wait a turn |
 | `i` `p` `b` `j` `c` `m` | Inventory, party, bestiary, contracts, binder sheet, message log |
 | `f` | Toggle fast battle text |
-| `O` | Options: fast battle text, compact battle log (hides the dice arithmetic). Saved in `settings.json` |
+| `O` | Options: fast battle text, compact battle log (hides the dice arithmetic), mouse. Saved in `settings.json` |
 | `?` | Help |
 | `Q` | Save and quit |
 
 In menus: arrows and Enter, number keys, Esc to go back.
+
+**Mouse.** Click a menu option to choose it. Click the map to walk there by the known way (it stops if a
+new monster comes into view); click a monster, person or chest next to you, or a little way off, to walk
+up and into it; click the stairs you stand on to go down. Right-click goes back, the wheel scrolls menus
+and the message log, and `[?] help` on the top line opens the help. Clicks are recorded in replays like
+keys. Turn the mouse off in Options to select text in the terminal.
 
 ## How it plays
 

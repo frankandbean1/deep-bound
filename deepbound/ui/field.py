@@ -4,7 +4,7 @@ import curses
 from .. import tips as TP
 from .. import replay as RP
 from .. import dungeon as DG, items as IT, species as SP, town as TOWN
-from ..core import RARITY_COLOR
+from ..core import RARITY_COLOR, strip_markup
 from ..traits import FIELD_SKILLS
 from .base import MOVES, RARITY_TAG
 
@@ -37,17 +37,23 @@ class FieldMixin:
         s = " %s   %s   Rank %d %s   [?] help" % (loc, gold, p.rank(), p.rank_title())
         self.put(0, 0, " " * W, curses.A_REVERSE)
         self.put_mk(0, 0, s, extra=curses.A_REVERSE)
+        self.zone(0, len(strip_markup(s)) - 8, 1, 8, "?")
 
     def cam(self, px, py, mw, mh, W_, H_):
         cx = max(0, min(W_ - mw, px - mw // 2)) if W_ > mw else -((mw - W_) // 2)
         cy = max(0, min(H_ - mh, py - mh // 2)) if H_ > mh else -((mh - H_) // 2)
         return cx, cy
 
+    def map_zone(self, ox, oy, mw, mh, cx, cy):
+        """Clicking the map reads as "#tile:x,y", the map tile under the pointer."""
+        self.zone(oy, ox, mh, mw, lambda sx, sy: "#tile:%d,%d" % (cx + sx - ox, cy + sy - oy))
+
     def draw_floor(self, ox, oy, mw, mh):
         g = self.game
         f = g.floor
         px, py = g.pos
         cx, cy = self.cam(px, py, mw, mh, DG.W, DG.H)
+        self.map_zone(ox, oy, mw, mh, cx, cy)
         _, bcol = SP.biome_for(g.floor_no)
         from ..layouts import HAZARDS, biome_index
         hcol = HAZARDS[biome_index(g.floor_no)][1]
@@ -116,6 +122,7 @@ class FieldMixin:
         t = g.town
         px, py = g.pos
         cx, cy = self.cam(px, py, mw, mh, TOWN.TW, TOWN.TH)
+        self.map_zone(ox, oy, mw, mh, cx, cy)
         for sy in range(mh):
             y = cy + sy
             if not (0 <= y < TOWN.TH):
@@ -266,6 +273,8 @@ class FieldMixin:
             if k in MOVES:
                 dx, dy = MOVES[k]
                 g.try_move(dx, dy)
+            elif k.startswith("#tile:"):
+                self.click_tile(*map(int, k[6:].split(",")))
             elif k in (">", "enter") and g.mode == "dungeon":
                 if tuple(g.pos) == tuple(g.floor.stairs):
                     g.descend()
@@ -302,12 +311,32 @@ class FieldMixin:
                     g.save()
                     return
 
-    def auto_move(self, mode):
-        """Auto-explore or travel to the stairs, one step at a time, until something worth
-        stopping for happens or a key is pressed."""
+    def click_tile(self, x, y):
+        """A click on the map: walk into the tile if it's next to you (attack, talk, open), go down if it's
+        the stairs you stand on, or walk there if it's further."""
+        g = self.game
+        px, py = g.pos
+        if g.mode == "dungeon":
+            f = g.floor
+            if not f.in_bounds(x, y) or not f.explored[y][x]:
+                return
+            if (x, y) == (px, py):
+                if (x, y) == tuple(f.stairs):
+                    g.descend()
+                return
+        elif not (0 <= x < TOWN.TW and 0 <= y < TOWN.TH) or (x, y) == (px, py):
+            return
+        if max(abs(x - px), abs(y - py)) == 1:
+            g.try_move(x - px, y - py)
+        else:
+            self.auto_move("to", (x, y))
+
+    def auto_move(self, mode, goal=None):
+        """Auto-explore, travel to the stairs, or walk to a clicked tile ('to', goal), one step at a time,
+        until something worth stopping for happens or a key is pressed."""
         from .. import travel as TR
         g = self.game
-        if TR.threats(g):
+        if mode != "to" and TR.threats(g):
             names = ", ".join(e.mon.label() for e in TR.threats(g)[:3])
             self.log("{yellow}Not with monsters in sight!{/} (%s)" % names)
             return
@@ -316,7 +345,7 @@ class FieldMixin:
         try:
             for step in range(600):
                 feats = TR.visible_features(g) if g.mode == "dungeon" else set()
-                reason = g.auto_step(mode)
+                reason = g.auto_step(mode, goal)
                 if reason is not None:
                     break
                 self.redraw_bg()
@@ -327,7 +356,10 @@ class FieldMixin:
                     break
         finally:
             self.scr.nodelay(False)
-        if g.mode != "dungeon" or reason in ("left", "fight", None):
+        if g.mode != "dungeon" or reason in ("left", "fight", None) or (mode == "to" and reason == "arrived"):
+            return
+        if mode == "to" and reason == "unknown":
+            self.log("You don't know a way there.")
             return
         if reason == "done":
             self.log("Nothing left to explore here. Press {yellow}>{/} to head for the stairs.")
@@ -449,7 +481,9 @@ class FieldMixin:
             k = self.key()
             if k in ("esc", "l", "q"):
                 return
-            if k in MOVES:
+            if k.startswith("#tile:"):
+                cx, cy = (max(0, min(n - 1, int(v))) for n, v in zip((DG.W, DG.H), k[6:].split(",")))
+            elif k in MOVES:
                 dx, dy = MOVES[k]
                 cx = max(0, min(DG.W - 1, cx + dx))
                 cy = max(0, min(DG.H - 1, cy + dy))
