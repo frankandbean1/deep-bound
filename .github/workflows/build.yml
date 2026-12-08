@@ -31,6 +31,10 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then python -m pip install windows-curses; fi
       - name: Run the tests
         run: python -m pytest -q
+      - name: What the terminal supports (colours, line characters, mouse)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        run: python tools/term_probe.py
 
   build:
     strategy:
