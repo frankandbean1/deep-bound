@@ -71,6 +71,11 @@ price, what you have and what it does for an item). A monster's own sheet has cl
 titled sections. Every one of them takes keys, number keys or clicks, and says its keys on the
 bottom line.
 
+**The map.** Walls are drawn as stone blocks (`▓`) and floor as soft dots (`·`). What you can see is
+lit by your light: stone close to you is brightest, and it fades toward the edge of your light radius.
+Places you've seen but can't see now sink into shadow. (With Simple lines on, walls and floor are `#`
+and `.` again.)
+
 **Colours.** The game uses a dim, candle-lit dungeon palette (`deepbound/theme.py`): parchment
 text, old gold for headings, oxblood, moss, verdigris, worn steel and arcane plum, grey stone for
 walls and lines, and soot behind it all in the browser. It needs a terminal with 256 colours (most

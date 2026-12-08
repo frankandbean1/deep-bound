@@ -140,3 +140,22 @@ def test_screens_draw_cards_for_monsters_items_and_shops(game):
     drawn.clear()
     ui.show_monster(game.player.party[0])
     assert any("Ability scores" in t for t in drawn) and any("Defences" in t for t in drawn)
+
+
+def test_the_map_draws_stone_walls_or_plain_ones(game):
+    game.start_run(1)
+    for plain, wall in ((False, "▓"), (True, "#")):
+        ui = headless()
+        ui.game = game
+        game.ui = ui
+        ui.settings["plain_lines"] = plain
+        ui.set_lines()
+        drawn = []
+        put = ui.put
+        ui.put = lambda y, x, text, *a, **k: (drawn.append(text), put(y, x, text, *a, **k))[1]
+        ui.draw_floor(0, 1, 80, 30)
+        assert wall in drawn and (plain or "#" not in drawn)
+        f = game.floor
+        wx, wy = next((x, y) for y in range(len(f.tiles)) for x in range(len(f.tiles[0]))
+                      if f.tiles[y][x] == "#" and f.explored[y][x] and (x, y) in f.visible)
+        assert ui.map_char(wx, wy) == wall and ui.map_char(*game.pos) == "@"

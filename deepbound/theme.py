@@ -17,7 +17,9 @@ THEME = {
     "cyan":    (73,  "#62a39c"),     # verdigris
     "gray":    (243, "#7b746a"),     # grey stone
     "stone":   (246, "#9a8f80"),     # lit walls
-    "dim":     (239, "#4d4740"),     # shadow (floor you've seen)
+    "lit":     (250, "#b9ad97"),     # stone close to your light
+    "dim":     (239, "#4d4740"),     # shadow (walls you remember)
+    "deep":    (236, "#36312b"),     # deep shadow (floor you remember)
 }
 
 BACKGROUND = "#14110e"               # the browser's page: soot

@@ -61,6 +61,8 @@ class FieldMixin:
         nose = g.field_active("keen_nose")
         tsense = g.field_active("treasure_sense")
         gsense = g.field_active("gleam_sense")
+        r = max(1, g.light_radius())
+        wall, floor = self.gl["wall"], self.gl["floor"]
         for sy in range(mh):
             y = cy + sy
             if not (0 <= y < DG.H):
@@ -73,20 +75,22 @@ class FieldMixin:
                 vis = (x, y) in f.visible
                 if not f.explored[y][x]:
                     continue
-                if vis:
+                if vis:                 # light fades from you to the edge of what you can see
+                    t = ((x - px) ** 2 + (y - py) ** 2) ** 0.5 / r
+                    band = 0 if t < 0.45 else (1 if t < 0.8 else 2)
                     if ch == "#":
-                        a = self.A("stone")
+                        a = self.A(("lit", "stone", "gray")[band])
                     elif ch == ".":
-                        a = self.A("gray")
+                        a = self.A(("stone", "gray", "dim")[band])
                     elif ch == ">":
                         a = self.A("yellow") | curses.A_BOLD
                     elif ch == "~":
                         a = self.A(hcol)
                     else:
                         a = self.A(bcol)
-                else:
-                    a = self.A("dim")
-                self.put(oy + sy, ox + sx, ch, a)
+                else:                   # remembered, not seen now
+                    a = self.A("deep")
+                self.put(oy + sy, ox + sx, wall if ch == "#" else (floor if ch == "." else ch), a)
         for e in f.entities:
             vis = (e.x, e.y) in f.visible
             sx, sy = e.x - cx, e.y - cy
@@ -271,6 +275,21 @@ class FieldMixin:
         if down:
             return gl["tl"] if right else gl["tr"]
         return gl["bl"] if right else gl["br"]
+
+    def map_char(self, x, y):
+        """What the map shows at (x, y): a thing you can see there, else the ground as drawn ("" if unknown)."""
+        g = self.game
+        f = g.floor
+        if (x, y) == tuple(g.pos):
+            return "@"
+        if (x, y) in f.visible:
+            for e in f.entities_at(x, y):
+                if not getattr(e, "hidden", False):
+                    return e.glyph
+        if not f.explored[y][x]:
+            return " "
+        ch = f.tiles[y][x]
+        return self.gl["wall"] if ch == "#" else (self.gl["floor"] if ch == "." else ch)
 
     def side_rule(self, y, x, w, title=None):
         """A section line across the sidebar, joined to its left edge."""
@@ -513,10 +532,7 @@ class FieldMixin:
             camx, camy = self.cam(g.pos[0], g.pos[1], mw, mh, DG.W, DG.H)
             sx, sy = cx - camx, cy - camy
             if 0 <= sx < mw and 0 <= sy < mh:
-                try:
-                    ch = chr(self.scr.inch(1 + sy, sx) & 0xFF)
-                except curses.error:
-                    ch = " "
+                ch = self.map_char(cx, cy)
                 self.put(1 + sy, sx, ch if ch.strip() else "X", self.A("yellow") | curses.A_REVERSE)
             y0 = H - logh
             self.put(y0, 0, " " * W)

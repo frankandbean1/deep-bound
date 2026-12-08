@@ -24,9 +24,9 @@ MOVES = {
 # them (chosen automatically when the terminal isn't UTF-8, or with the "Simple lines" option).
 FANCY = dict(tl="\u250c", tr="\u2510", bl="\u2514", br="\u2518", h="\u2500", v="\u2502", lt="\u251c",
              rt="\u2524", tt="\u252c", bt="\u2534", full="\u2588", empty="\u2591", alive="\u25cf",
-             down="\u25cb", dot="\u00b7", arrow="\u25b6", heavy="\u2550")
+             down="\u25cb", dot="\u00b7", arrow="\u25b6", heavy="\u2550", wall="\u2593", floor="\u00b7")
 PLAIN = dict(tl="+", tr="+", bl="+", br="+", h="-", v="|", lt="+", rt="+", tt="+", bt="+", full="#", empty=".",
-             alive="o", down="x", dot="-", arrow=">", heavy="=")
+             alive="o", down="x", dot="-", arrow=">", heavy="=", wall="#", floor=".")
 
 
 def unicode_ok(scr):
@@ -56,7 +56,7 @@ KEYNAMES = {
 }
 
 COLOR_IDS = {"white": 1, "red": 2, "green": 3, "yellow": 4, "blue": 5, "magenta": 6, "cyan": 7, "gray": 8, "dim": 9,
-             "stone": 10}
+             "stone": 10, "lit": 11, "deep": 12}
 
 LOGO = [
     r" ___  ___ ___ ___ ___  ___  _   _ _  _ ___  ",
@@ -215,7 +215,8 @@ class BaseUI:
                     "yellow": curses.COLOR_YELLOW, "blue": curses.COLOR_BLUE, "magenta": curses.COLOR_MAGENTA,
                     "cyan": curses.COLOR_CYAN, "gray": 8 if curses.COLORS >= 16 else curses.COLOR_WHITE}
             base["dim"] = base["gray"]
-            base["stone"] = curses.COLOR_WHITE
+            base["stone"] = base["lit"] = curses.COLOR_WHITE
+            base["deep"] = base["gray"]
             self.themed = curses.COLORS >= 256 and not self.settings["classic_colors"]
             for name, cid in COLOR_IDS.items():
                 fg = THEME[name][0] if self.themed else base[name]
@@ -228,13 +229,13 @@ class BaseUI:
                 if not self.themed:         # (the dungeon theme is meant to stay dim: no bright bold)
                     if name in ("red", "green", "yellow", "blue", "magenta", "cyan"):
                         a |= curses.A_BOLD
-                    if name in ("gray", "dim") and curses.COLORS < 16:
+                    if name in ("gray", "dim", "deep") and curses.COLORS < 16:
                         a |= curses.A_DIM
                 self.attrs[name] = a
         else:
             self.themed = False
             for name in COLOR_IDS:
-                self.attrs[name] = curses.A_DIM if name in ("gray", "dim") else 0
+                self.attrs[name] = curses.A_DIM if name in ("gray", "dim", "deep") else 0
         self.attrs["bold"] = curses.A_BOLD
         self.attrs["plain"] = 0
 
