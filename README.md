@@ -55,9 +55,14 @@ you a perk and a power you can use once per battle as your summoner action:
   the foe).
 
 Backgrounds (Herbalist's Apprentice, Merchant's Child, Guild Scholar, Trapper, Grave-Tender)
-add a smaller perk and some starting gear. Each time your Binder Rank rises you pick one of 12
-talents, such as +1 AC for your monsters, cheaper shops, another use of your power, or full
-XP for monsters on the bench. Thessaly can retrain your talents for a fee. Press `c` to see
+add a smaller perk and some starting gear. Each time your Binder Rank rises you pick a talent,
+such as +1 AC for your monsters, cheaper shops, another use of your power, or full XP for
+monsters on the bench. From rank 3 there are trade-offs (Glass Cannon: +2 to hit, -2 AC; Dark
+Binder: +2 binding DC, -2 light...), and each path has two talents of its own, at ranks 4 and 7,
+that sharpen its power or its style. At Binder Rank 10 your path reaches its capstone:
+Unbreakable Seal (a natural 20 no longer shatters your vessel), Last Stand (once per battle a
+monster holds on at 1 HP), Arcane Conduit (your monsters crit on 19-20) or Old Hand (you always
+escape wild battles). Thessaly can retrain your talents for a fee. Press `c` to see
 your sheet. Saves from before this change ask you to choose a path when you load them.
 
 **The dungeon.** 25 floors across five biomes: Mossy Cellars, Sunken Crypts, Emberforge,
@@ -203,8 +208,9 @@ tools/bosssim.py guardian balance simulator
   effect, add a class to `abilities.py` registered with `@gear("<id>")`; it gets the same hooks
   as abilities.
 - **A summoner talent or background:** add a table to `data/summoner.toml` using the effect
-  fields listed at the top of that file. A new path also needs a power, written in
-  `Battle.use_power` in `battle.py`.
+  fields listed at the top of that file. A talent can be limited to one path (`path`), open at a
+  rank (`rank`), be marked a trade-off, or be a path's rank-10 `capstone`. A new path also needs a
+  power, written in `Battle.use_power` in `battle.py`, and a capstone.
 - **A technique or item:** add a table to `data/techniques.toml` or `data/items.toml`. Special
   behaviour, through `flags`, goes in `battle.py`. Give a save technique `flags = ["area"]` to
   make it hit both foes in a double battle.

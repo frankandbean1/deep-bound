@@ -189,3 +189,114 @@ def test_old_save_without_path(game):
     assert p.perk("bind_dc") == 0
     g2.set_origin("sealwright", "scholar")
     assert p.power()[0] == "binding_glyph" and p.count("lure_incense") >= 1
+
+
+# ---------------------------------------------------------------- path talents, trade-offs and capstones
+def bind_species(p, n):
+    for sid in list(SP.SPECIES)[:n]:
+        p.dex(sid)["bound"] = True
+
+
+def test_talent_offers_follow_path_and_rank(game):
+    p = game.player
+    p.path = "sealwright"
+    bind_species(p, 3)                              # rank 2
+    offers = S.offered(p)
+    assert offers and all(not S.TALENTS[t].get("path") and S.TALENTS[t].get("rank", 1) <= 2 for t in offers)
+    bind_species(p, 27)                             # rank 10
+    offers = S.offered(p)
+    assert "chalk_mastery" in offers and "patient_circles" in offers and "glass_cannon" in offers
+    assert not {"pack_leader", "overchannel", "mapmaker"} & set(offers)
+    assert not any(S.TALENTS[t].get("capstone") for t in offers)
+    assert S.tags("glass_cannon") == ["trade-off"] and S.tags("chalk_mastery") == ["Sealwright only"]
+
+
+def test_capstone_comes_with_rank_ten(game):
+    p = game.player
+    p.path = "battlemage"
+    bind_species(p, 24)
+    assert p.rank() == 9 and S.capstone(p) is None and p.perk("crit_range") == 0
+    bind_species(p, 27)
+    assert S.capstone(p) == "arcane_conduit" and p.perk("crit_range") == 1
+    game.check_talents()
+    assert p.flags["capstone"] == "arcane_conduit"
+    assert "arcane_conduit" not in p.talents and len(p.talents) == p.talent_slots()
+    assert set(S.CAPSTONES) == set(S.PATHS)
+
+
+def test_power_boost(battle_for, game):
+    p = game.player
+    p.path, p.talents = "sealwright", ["chalk_mastery"]
+    b = battle_for([plain()], plain("ratling", 3))
+    b.use_power()
+    assert b.glyph == 3
+    p.path, p.talents = "beastwarden", ["pack_leader"]
+    a, c = plain(), plain("ratling")
+    from deepbound.battle import Battle
+    b0 = battle_for([a, c], plain("gloop"))         # (a new floor heals a Beastwarden's party a little)
+    a.hp, c.hp = 1, 1
+    b = Battle(b0.game, [plain("gloop"), plain("gloop")], double=True)
+    b.use_power()
+    assert a.hp == 1 + a.max_hp * 35 // 100 and c.hp == 1 + c.max_hp * 35 // 100
+
+
+def test_trade_off_costs_apply(game):
+    p = game.player
+    p.talents = ["glass_cannon", "dark_binder"]
+    assert p.perk("mon_hit") == 2 and p.perk("mon_ac") == -2 and p.perk("bind_dc") == 2
+    game.start_run(1)
+    assert game.light_radius() >= 2
+
+
+def test_capstone_effects(battle_for, game):
+    p = game.player
+    bind_species(p, 27)
+    # Old Hand: fleeing always works
+    p.path = "delver"
+    b = battle_for([plain()], plain("ratling"))
+    b.attempt_flee()
+    assert b.result == "fled"
+    # Last Stand: the first monster that would faint holds on, once per battle
+    p.path = "beastwarden"
+    mine, other = plain(), plain("ratling")
+    b = battle_for([mine, other], plain("gloop"))
+    b.deal_damage(b.foe, b.ally, mine.hp + 50, "force")
+    assert mine.hp == 1
+    b.deal_damage(b.foe, b.ally, 50, "force")
+    assert mine.hp == 0
+    # Unbreakable Seal: a natural 20 no longer shatters the vessel, so binding odds improve
+    p.path = "sealwright"
+    foe = plain("ratling", 3)
+    b = battle_for([plain()], foe)
+    with_cap = b.bind_odds("clay_vessel")
+    p.path = "delver"
+    without = b.bind_odds("clay_vessel")
+    assert with_cap > without
+    # Patient Circles: binding DC against a badly wounded monster
+    p.path, p.talents = "sealwright", ["patient_circles"]
+    dc_full = b.bind_dc("clay_vessel")[0]
+    foe.hp = max(1, foe.max_hp // 5)
+    parts = dict(b.bind_dc("clay_vessel")[1])
+    p.talents = []
+    assert parts["your path and talents"] == b.player.perk("bind_dc") + 3
+    assert b.bind_dc("clay_vessel")[0] > dc_full
+
+
+def test_unbreakable_seal_odds_match_the_dice(battle_for, game):
+    p = game.player
+    bind_species(p, 27)
+    p.path = "sealwright"
+    foe = plain("ratling", 3)
+    foe.hp = foe.max_hp
+    b = battle_for([plain()], foe)
+    odds = b.bind_odds("clay_vessel")
+    RNG.seed(77)
+    wins, n = 0, 1500
+    for _ in range(n):
+        foe.hp = foe.max_hp
+        bb = battle_for([plain()], foe)
+        bb.ui.battle_msg = lambda *a: None
+        bb.attempt_bind("clay_vessel")
+        wins += bool(bb.bound)
+        p.add_item("clay_vessel")
+    assert abs(wins / n - odds) < 0.05

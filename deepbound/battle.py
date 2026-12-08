@@ -141,6 +141,7 @@ class Battle:
         self.struck = set()         # (id(attacker), id(target)) for every hit this round, for Pack Tactics
         self.guards = {}            # id(combatant) -> the partner standing guard over it
         self.scattered = False      # a guardian's minions flee once it falls
+        self.last_stand_used = False
         fl = game.floor if game.mode == "dungeon" else None
         self.blood_moon = bool(fl is not None and fl.has("blood_moon"))
         if self.blood_moon:
@@ -545,23 +546,25 @@ class Battle:
         pid, name, _ = pw
         p = self.player
         f, a = self.foe, self.ally
-        dc = 10 + p.rank()
+        boost = p.perk("power_boost")       # path talents that sharpen the power
+        dc = 10 + p.rank() + 2 * boost
         self.msg("{yellow}%s uses %s!{/}" % (p.name, name))
         if pid == "binding_glyph":
             if self.kind != "trainer":
-                self.glyph = 2
+                self.glyph = 2 + boost
             if not self.saving_throw(f, "WIS", dc, cond="restrained"):
                 self.apply_cond(f, "restrained", 2, dc, "WIS")
             if self.kind != "trainer":
-                self.msg("  {cyan}The glyph glows beneath %s. (+2 binding DC this battle){/}" % f.name)
+                self.msg("  {cyan}The glyph glows beneath %s. (+%d binding DC this battle){/}" % (f.name, self.glyph))
         elif pid == "rallying_call":
-            if a.alive:
-                for k in ("frightened", "charmed", "asleep", "dazed"):
-                    if a.st.pop(k, None) is not None:
-                        self.msg("  %s is no longer %s." % (a.name, k))
-                self.heal(a, max(1, a.mon.max_hp // 4), "takes heart and regains")
+            for c in ([x for x in self.allies if x.alive] if boost else [a]):
+                if c.alive:
+                    for k in ("frightened", "charmed", "asleep", "dazed"):
+                        if c.st.pop(k, None) is not None:
+                            self.msg("  %s is no longer %s." % (c.name, k))
+                    self.heal(c, max(1, c.mon.max_hp * (25 + 10 * boost) // 100), "takes heart and regains")
         elif pid == "arcane_bolt":
-            n = max(1, p.rank() // 2) + 1
+            n = max(1, p.rank() // 2) + 1 + boost
             self.deal_damage(None, f, roll(n, 8), "force")
             self.check_faints()
         elif pid == "flash_powder":
@@ -574,6 +577,10 @@ class Battle:
             return
         if AB.of(self.ally.mon).flees_freely:
             self.msg("%s darts away, and you follow!" % self.ally.name)
+            self.result = "fled"
+            return
+        if self.player.has_perk("sure_flee"):
+            self.msg("You know every back passage down here. You slip away!")
             self.result = "fled"
             return
         self.flee_tries += 1
@@ -651,6 +658,8 @@ class Battle:
             parts.append(("conditions", cb))
         dc += cb
         pk = self.player.perk("bind_dc") + self.player.bind_dc_vs(f.mon.ctype)
+        if f.mon.hp * 4 < f.mon.max_hp:
+            pk += self.player.perk("bind_dc_low")
         if pk:
             parts.append(("your path and talents", pk))
             dc += pk
@@ -679,10 +688,12 @@ class Battle:
             return 0.0
         dc, _ = self.bind_dc(vessel_id)
         will = self.foe.mon.will
-        jinx = self.ally.alive and AB.of(self.ally.mon).jinx
-        # outcomes of a single d20 (natural 2-19 compared to the DC)
-        mid_pass = sum(1 for r in range(2, 20) if r + will >= dc) / 20.0
-        mid_fail = sum(1 for r in range(2, 20) if r + will < dc) / 20.0
+        hold = self.player.has_perk("seal_no_shatter")      # a natural 20 is an ordinary roll
+        jinx = self.ally.alive and AB.of(self.ally.mon).jinx and not hold
+        top = 21 if hold else 20
+        # outcomes of a single d20 (natural 2-19, or 2-20 with Unbreakable Seal, compared to the DC)
+        mid_pass = sum(1 for r in range(2, top) if r + will >= dc) / 20.0
+        mid_fail = sum(1 for r in range(2, top) if r + will < dc) / 20.0
         p_one = 0.05     # a natural 20 escapes, so it adds nothing to the bind chance
         if jinx:   # a natural 20 is rerolled once
             p_one += 0.05 * 0.05
@@ -729,9 +740,12 @@ class Battle:
         fails = succ = 0
         will = f.mon.will
         jinx = self.ally.alive and AB.of(self.ally.mon).jinx
+        hold = self.player.has_perk("seal_no_shatter")
         while fails < 2 and succ < 2:
             r = d20()[0]
-            if r == 20 and jinx:
+            if r == 20 and hold:
+                self.msg("  Seal: %s rolls a natural 20... {cyan}but your seal holds!{/}" % f.name)
+            elif r == 20 and jinx:
                 self.msg("  Seal: %s rolls a natural 20... {magenta}%s's jinx spoils it!{/}" % (f.name, self.ally.name))
                 r = d20()[0]
             tot = r + will
@@ -739,7 +753,7 @@ class Battle:
                 self.msg("  Seal: %s rolls a {green}natural 1{/}! The seal slams shut!" % f.name)
                 fails = 2
                 break
-            if r == 20:
+            if r == 20 and not hold:
                 self.msg("  Seal: %s rolls a {red}natural 20{/} and shatters the vessel!" % f.name)
                 succ = 2
                 break
@@ -1037,6 +1051,8 @@ class Battle:
             bonus -= AB.of(tm).defend_penalty(self, target, tech)
             total = r + bonus
             crit_min = AB.of(m).crit_min(self, user, target, m.crit_min)
+            if user.side == "ally":
+                crit_min -= self.player.perk("crit_range")
             crit = r >= crit_min
             ac = target.ac()
             hit = r != 1 and (crit or total >= ac)
@@ -1421,6 +1437,10 @@ class Battle:
         if m.hp <= 0:
             m.hp = 0
             hook.survive(self, tgt, amount, dtype)
+        if m.hp <= 0 and tgt.side == "ally" and not self.last_stand_used and self.player.has_perk("last_stand"):
+            self.last_stand_used = True
+            m.hp = 1
+            self.msg("  {green}%s holds on through sheer loyalty! (Last Stand: 1 HP){/}" % tgt.name)
         if m.hp > 0:
             hook.wounded(self, tgt)
         opp = self.other(tgt)

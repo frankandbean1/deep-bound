@@ -70,12 +70,21 @@ class Game:
                     p.add_item(iid, n)
                 p.gold += d.get("gold", 0)
 
+    def talent_offer(self):
+        from .summoner import offered
+        return offered(self.player)
+
     def check_talents(self):
         """Offer a talent for each Binder Rank gained since the last pick."""
-        from .summoner import TALENTS
+        from .summoner import TALENTS, capstone
         p = self.player
+        cap = capstone(p)
+        if cap and not p.flags.get("capstone"):
+            p.flags["capstone"] = cap
+            self.ui.dialog("Capstone", "{yellow}Binder Rank %d!{/} Your path reaches its peak.\n\n"
+                                       "{cyan}%s{/}: %s" % (p.rank(), TALENTS[cap]["name"], TALENTS[cap]["desc"]))
         while p.pending_talents() > 0:
-            opts = [t for t in TALENTS if t not in p.talents]
+            opts = self.talent_offer()
             if not opts:
                 return
             t = self.controller.choose_talent(opts)
@@ -137,7 +146,7 @@ class Game:
             r += 2
         if self.floor and self.floor.torch:
             r += 2
-        r += self.player.perk("light")
+        r = max(2, r + self.player.perk("light"))
         if self.floor and self.floor.has("lightless"):
             r = max(2, r - 2)
         return r
@@ -220,13 +229,14 @@ class Game:
         if self.field_active("cartographer"):
             self.floor.reveal_all()
             self.ui.log("{blue}Your bat shrieks into the dark and maps the floor.{/}")
-        if self.field_active("pathfinder"):
+        if self.field_active("pathfinder") or p.has_perk("reveal_stairs"):
             sx, sy = self.floor.stairs
             for dy in (-1, 0, 1):
                 for dx in (-1, 0, 1):
                     if 0 <= sy + dy < len(self.floor.explored) and 0 <= sx + dx < len(self.floor.explored[0]):
                         self.floor.explored[sy + dy][sx + dx] = True
-            self.ui.log("{blue}Your pathfinder sniffs the air and knows the way down.{/}")
+            self.ui.log("{blue}Your pathfinder sniffs the air and knows the way down.{/}" if self.field_active(
+                "pathfinder") else "{blue}You read the floor's lie and mark the way down on your map.{/}")
         if self.field_active("herbalist") and chance(0.5):
             herb = RNG.choice(["healing_draught", "healing_draught", "greater_draught", "antitoxin", "smelling_salts"])
             p.add_item(herb)

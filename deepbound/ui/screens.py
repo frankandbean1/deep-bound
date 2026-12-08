@@ -454,7 +454,7 @@ class ScreensMixin:
     def summoner_screen(self):
         p = self.game.player
         s = p.stats
-        from ..summoner import PATHS, BACKGROUNDS, TALENTS
+        from ..summoner import PATHS, BACKGROUNDS, TALENTS, CAPSTONES, capstone
         origin = []
         if p.path:
             pd, bd = PATHS[p.path], BACKGROUNDS.get(p.background)
@@ -464,6 +464,10 @@ class ScreensMixin:
                       "Power: {yellow}%s{/} - %s" % (pd["power_name"], pd["power_desc"]),
                       "Talents: " + (", ".join(TALENTS[t]["name"] for t in p.talents) or "none yet") +
                       ("  {yellow}(%d to choose){/}" % p.pending_talents() if p.pending_talents() else ""),
+                      ("Capstone: {yellow}%s{/} - %s" % (TALENTS[capstone(p)]["name"], TALENTS[capstone(p)]["desc"])
+                       if capstone(p) else "{gray}At Binder Rank 10: %s - %s{/}" % (
+                           TALENTS[CAPSTONES[p.path]]["name"], TALENTS[CAPSTONES[p.path]]["desc"])
+                       if p.path in CAPSTONES else ""),
                       ""]
         self.dialog("Binder %s" % p.name, "\n".join([x for x in origin if x != ""] + ([""] if origin else []) + [
             "Binder Rank {yellow}%d{/} - %s  (binding DC base %d)" % (p.rank(), p.rank_title(), 8 + p.rank()),

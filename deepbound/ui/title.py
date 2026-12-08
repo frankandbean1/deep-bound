@@ -52,12 +52,25 @@ class TitleMixin:
                 return paths[i], bgs[j]
 
     def choose_talent(self, opts):
-        from ..summoner import TALENTS
+        from ..summoner import TALENTS, CAPSTONES, tags
         p = self.game.player
+
+        def label(t):
+            tg = tags(t)
+            return TALENTS[t]["name"] + ("  {%s}(%s){/}" % ("yellow" if "trade-off" in tg else "cyan", ", ".join(tg))
+                                         if tg else "")
+
+        def desc(i):
+            s = TALENTS[opts[i]]["desc"]
+            if "trade-off" in tags(opts[i]):
+                s += "\n\n{yellow}A trade-off: a bigger bonus, with a cost.{/}"
+            s += "\n\n{gray}One talent per Binder Rank. Some open at higher ranks; Thessaly retrains them.{/}"
+            cap = CAPSTONES.get(p.path)
+            if cap and p.rank() < 10:
+                s += "\n{gray}At Rank 10: %s.{/}" % TALENTS[cap]["name"]
+            return s
         i = self.choose("Binder Rank %d - choose a talent (%d to pick)" % (p.rank(), p.pending_talents()),
-                        [TALENTS[t]["name"] for t in opts], cancel=False,
-                        desc=lambda i: TALENTS[opts[i]]["desc"] + "\n\n{gray}You gain a talent each time your "
-                                       "Binder Rank rises. Thessaly can help you retrain them.{/}")
+                        [label(t) for t in opts], cancel=False, desc=desc)
         return opts[i]
 
     def new_game_flow(self):

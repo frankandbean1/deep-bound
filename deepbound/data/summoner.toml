@@ -12,8 +12,20 @@
 #   light        light radius                    perception   bonus to spotting traps
 #   power_uses   extra uses of your path power each battle
 #   bench_xp     true: monsters that sat out a battle get full XP instead of half
+#   power_boost  sharpens your path power: Binding Glyph +2 save DC and +1 binding DC; Rallying Call
+#                heals 10% more and reaches both your monsters; Arcane Bolt +1d8; Flash Powder +2 DC
+#   bind_dc_low  binding DC against a monster below a quarter of its HP
+#   reveal_stairs  true: the stairs are on your map when you reach a floor
+#   sure_flee    true: you always escape wild battles
+#   crit_range   your monsters crit on 1 lower per point (19-20)
+#   last_stand   true: once per battle, the first of your monsters that would faint holds on at 1 HP
+#   seal_no_shatter  true: a natural 20 no longer shatters your vessel; it is an ordinary roll
 #
 # kit = items you start with ({ item = count }); gold = extra starting gold.
+#
+# Talents may also have: path = "<path>" (only that path is offered it), rank = N (offered from
+# Binder Rank N), tradeoff = true (a bonus with a cost; shown as such), capstone = true (with a
+# path: granted, not chosen, when that path reaches Binder Rank 10; one per path).
 
 # ---------------------------------------------------------------- paths
 [paths.sealwright]
@@ -156,3 +168,135 @@ bond_pct = 50
 name = "Camp Craft"
 desc = "Your party recovers 10% HP on each new floor."
 floor_heal_pct = 10
+
+# ---------------------------------------------------------------- trade-offs (a bigger bonus, at a price)
+[talents.glass_cannon]
+name = "Glass Cannon"
+desc = "Your monsters get +2 to hit, but -2 AC."
+rank = 3
+tradeoff = true
+mon_hit = 2
+mon_ac = -2
+
+[talents.iron_wall]
+name = "Iron Wall"
+desc = "Your monsters get +2 AC, but -3 initiative and 15% less XP."
+rank = 3
+tradeoff = true
+mon_ac = 2
+mon_init = -3
+xp_pct = -15
+
+[talents.gamblers_purse]
+name = "Gambler's Purse"
+desc = "40% more gold from every source, but shop prices are 15% higher."
+rank = 3
+tradeoff = true
+gold_pct = 40
+price_pct = 15
+
+[talents.wild_heart]
+name = "Wild Heart"
+desc = "Bonds grow twice as fast, but healing items heal 25% less."
+rank = 3
+tradeoff = true
+bond_pct = 100
+heal_pct = -25
+
+[talents.dark_binder]
+name = "Dark Binder"
+desc = "You bind by feel: +2 binding DC, but -2 light radius."
+rank = 3
+tradeoff = true
+bind_dc = 2
+light = -2
+
+# ---------------------------------------------------------------- path talents (offered to one path only)
+[talents.chalk_mastery]
+name = "Chalk Mastery"
+desc = "Binding Glyph: +2 to its save DC, and +3 binding DC instead of +2."
+path = "sealwright"
+rank = 4
+power_boost = 1
+
+[talents.patient_circles]
+name = "Patient Circles"
+desc = "+3 binding DC against a monster below a quarter of its HP."
+path = "sealwright"
+rank = 7
+bind_dc_low = 3
+
+[talents.pack_leader]
+name = "Pack Leader"
+desc = "Rallying Call heals 35% instead of 25%, and in a double battle it reaches both your monsters."
+path = "beastwarden"
+rank = 4
+power_boost = 1
+
+[talents.kinship]
+name = "Kinship"
+desc = "Bonds grow 50% faster, and your monsters get +1 to saving throws."
+path = "beastwarden"
+rank = 7
+bond_pct = 50
+mon_saves = 1
+
+[talents.overchannel]
+name = "Overchannel"
+desc = "Arcane Bolt deals 1d8 more."
+path = "battlemage"
+rank = 4
+power_boost = 1
+
+[talents.battle_rhythm]
+name = "Battle Rhythm"
+desc = "Your monsters get +1 to hit and +2 initiative."
+path = "battlemage"
+rank = 7
+mon_hit = 1
+mon_init = 2
+
+[talents.smoke_and_mirrors]
+name = "Smoke and Mirrors"
+desc = "Flash Powder: +2 to its save DC. And +2 to spot traps."
+path = "delver"
+rank = 4
+power_boost = 1
+perception = 2
+
+[talents.mapmaker]
+name = "Mapmaker"
+desc = "The stairs down are on your map the moment you reach a floor."
+path = "delver"
+rank = 7
+reveal_stairs = true
+
+# ---------------------------------------------------------------- capstones (granted at Binder Rank 10)
+[talents.unbreakable_seal]
+name = "Unbreakable Seal"
+desc = "A natural 20 no longer shatters your vessels: it counts as an ordinary roll."
+path = "sealwright"
+capstone = true
+seal_no_shatter = true
+
+[talents.last_stand]
+name = "Last Stand"
+desc = "Once per battle, the first of your monsters that would faint holds on with 1 HP."
+path = "beastwarden"
+capstone = true
+last_stand = true
+
+[talents.arcane_conduit]
+name = "Arcane Conduit"
+desc = "Your monsters score critical hits on a 19 or 20."
+path = "battlemage"
+capstone = true
+crit_range = 1
+
+[talents.old_hand]
+name = "Old Hand"
+desc = "You always escape wild battles, and find 15% more gold."
+path = "delver"
+capstone = true
+sure_flee = true
+gold_pct = 15
