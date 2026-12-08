@@ -12,6 +12,11 @@ from .monster import roll_traits
 TW, TH = 64, 21
 
 
+# what each building offers, shown under its sign
+OFFERS = {"maren": "healing", "bram": "supplies", "wick": "vessels", "ysolde": "contracts", "hob": "inn, rumors",
+          "thessaly": "ascension", "garrick": "gear", "ollo": "your monsters"}
+
+
 class NPC:
     def __init__(self, nid, name, title, x, y, color):
         self.id, self.name, self.title = nid, name, title
@@ -44,6 +49,7 @@ class Town:
                     g[y][x] = '"'
         self.npcs = []
         self.signs = set()          # the letters of the shop signs (not trees or doors)
+        self.buildings = []         # (x, y, w, h, the person inside)
         for label, bx, by, bw, bh, nid, name, title, color in BUILDINGS:
             for y in range(by, by + bh):
                 for x in range(bx, bx + bw):
@@ -57,7 +63,9 @@ class Town:
                 self.signs.add((lx + i, mid))
             door = bx + bw // 2
             g[by + bh - 1][door] = "D"
-            self.npcs.append(NPC(nid, name, title, door, by + bh, color))
+            npc = NPC(nid, name, title, door, by + bh, color)
+            self.npcs.append(npc)
+            self.buildings.append((bx, by, bw, bh, npc))
         for x in range(1, TW - 1):
             g[9][x] = g[9][x] if g[9][x] not in ('"',) else "."
         # trees along the edge
@@ -80,6 +88,13 @@ class Town:
         if not (0 <= x < TW and 0 <= y < TH):
             return False
         return self.grid[y][x] in '."T>' and self.grid[y][x] != "T"
+
+    def building_at(self, x, y):
+        """The person who keeps the building at (x, y) (its walls, sign or door), or None."""
+        for bx, by, bw, bh, npc in self.buildings:
+            if bx <= x < bx + bw and by <= y < by + bh:
+                return npc
+        return None
 
     def npc_at(self, x, y):
         for n in self.npcs:

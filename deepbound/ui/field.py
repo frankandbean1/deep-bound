@@ -161,6 +161,10 @@ class FieldMixin:
                 else:
                     a = 0
                 self.put(oy + sy, ox + sx, ch, a)
+        for bx, by, bw, bh, npc in t.buildings:          # what each building offers, under its sign
+            what = TOWN.OFFERS.get(npc.id, "")
+            if what and len(what) <= bw - 2:
+                self.put(oy + by + bh // 2 + 1 - cy, ox + bx + (bw - len(what)) // 2 - cx, what, self.A("gray"))
         for n in t.npcs:
             self.put(oy + n.y - cy, ox + n.x - cx, "@", self.A(n.color) | curses.A_BOLD)
         self.put(oy + py - cy, ox + px - cx, "@", self.A("white") | curses.A_BOLD | curses.A_REVERSE)
@@ -394,6 +398,9 @@ class FieldMixin:
                 return
         elif not (0 <= x < TOWN.TW and 0 <= y < TOWN.TH) or (x, y) == (px, py):
             return
+        elif g.town.building_at(x, y):                  # a click on a building: walk to its keeper
+            n = g.town.building_at(x, y)
+            x, y = n.x, n.y
         if max(abs(x - px), abs(y - py)) == 1:
             g.try_move(x - px, y - py)
         else:

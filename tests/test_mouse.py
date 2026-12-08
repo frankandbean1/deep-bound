@@ -128,3 +128,18 @@ def test_clicking_someone_in_town_walks_over_and_talks(monkeypatch):
         ui.main_loop()
     assert talked == ["maren"]
     assert max(abs(g.pos[0] - maren.x), abs(g.pos[1] - maren.y)) == 1
+
+
+def test_clicking_a_building_walks_to_its_keeper(monkeypatch):
+    clicks = Clicks(monkeypatch, [])
+    ui = headless(clicks)
+    clicks.ui = ui
+    g = new_game(ui, 4)
+    bx, by, bw, bh, npc = next(b for b in g.town.buildings if b[4].id == "garrick")
+    talked = []
+    g.town.talk = lambda n: talked.append(n.id)
+    sign = (bx + bw // 2, by + bh // 2)                       # the middle of the HARNESS sign
+    clicks.steps = [lambda ui: map_spot(ui, sign) + (curses.BUTTON1_PRESSED,)]
+    with pytest.raises(OutOfKeys):
+        ui.main_loop()
+    assert talked == ["garrick"]
