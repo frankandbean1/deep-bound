@@ -49,7 +49,7 @@ continue later.
 | `.` / `z` / `5` | Wait a turn |
 | `i` `p` `b` `j` `c` `m` | Inventory, party, bestiary, contracts, binder sheet, message log |
 | `f` | Toggle fast battle text |
-| `O` | Options: fast battle text, battle log short (no dice arithmetic) or full, mouse, simple lines, classic colours. Saved in `settings.json` |
+| `O` | Options: fast battle text, battle log short (no dice arithmetic) or full, mouse, simple lines, classic colours, colour-blind colours. Saved in `settings.json` |
 | `?` | Help |
 | `Q` | Save and quit |
 
@@ -81,6 +81,11 @@ text, old gold for headings, oxblood, moss, verdigris, worn steel and arcane plu
 walls and lines, and soot behind it all in the browser. It needs a terminal with 256 colours (most
 have them; the browser always does). Elsewhere, or with **Classic colours** on in Options, the
 terminal's own bright colours are used.
+
+**Colour-blind colours** (Options) swap in an Okabe-Ito set that stays apart for every kind of colour
+blindness: health bars go bluish green, gold, vermilion, and rarities and damage types use the same set
+(rarity also always shows a letter). In the browser, the **A− / A+** buttons in the bottom-right corner
+make the text smaller (more of the map) or bigger; the page remembers the size.
 
 Boxes and health bars use box-drawing characters (`┌─┐`, `█░`). Where a terminal can't show them
 (it isn't UTF-8), or with **Simple lines** on in Options, they fall back to `+-|` and `#.`.

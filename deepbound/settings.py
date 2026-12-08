@@ -8,6 +8,7 @@ DEFAULTS = {
     "mouse": True,       # clicks choose menu options and walk the map
     "plain_lines": False,  # draw boxes with +-| even where the terminal could show solid lines
     "classic_colors": False,  # the terminal's own bright colours instead of the dim dungeon theme
+    "colorblind": False,      # colour-blind-friendly colours (theme.COLORBLIND)
 }
 
 

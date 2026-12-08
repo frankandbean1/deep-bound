@@ -7,7 +7,7 @@ from collections import deque
 from .. import replay as RP, settings as SETTINGS, techniques as TQ
 from ..battle import is_area, partner_only, targets_ally
 from ..conditions import cond_color, cond_label
-from ..theme import THEME
+from ..theme import colors as theme_colors
 from ..core import DTYPE_COLOR, MARK_RE, dice_text, fmt_mod, strip_markup
 
 
@@ -115,11 +115,16 @@ class BaseUI:
 
     def options_screen(self):
         names = {"fast": "Fast battle text", "compact": "Battle log", "mouse": "Mouse",
-                 "plain_lines": "Simple lines", "classic_colors": "Classic colours"}
+                 "plain_lines": "Simple lines", "classic_colors": "Classic colours",
+                 "colorblind": "Colour-blind colours"}
         descs = {"fast": "Battle text appears all at once instead of pausing after each turn.",
                  "classic_colors": "Use your terminal's own bright colours instead of the game's dim dungeon "
                                    "colours (parchment, old gold, oxblood, moss...). The dungeon colours need a "
                                    "terminal with 256 colours; the browser always has them.",
+                 "colorblind": "Colours chosen to stay apart for every kind of colour blindness: health bars go "
+                               "{green}green{/}, {yellow}gold{/}, {red}red{/}; rarities and damage types use the same "
+                               "set. (Rarity also always shows a letter: C U R V L.) Needs the dungeon colours, "
+                               "so it doesn't apply with Classic colours on.",
                  "plain_lines": "Draw boxes and health bars with plain characters (+-| and #) instead of "
                                 "solid lines. Turn this on if your window shows boxes or question marks "
                                 "where lines should be.",
@@ -168,7 +173,7 @@ class BaseUI:
                 self.set_mouse(self.settings["mouse"])
             if keys[i] == "plain_lines":
                 self.set_lines()
-            if keys[i] == "classic_colors":
+            if keys[i] in ("classic_colors", "colorblind"):
                 self.init_colors()
 
     # ================================================================ mouse
@@ -222,8 +227,9 @@ class BaseUI:
             base["stone"] = base["lit"] = curses.COLOR_WHITE
             base["deep"] = base["gray"]
             self.themed = curses.COLORS >= 256 and not self.settings["classic_colors"]
+            theme = theme_colors(self.settings["colorblind"])
             for name, cid in COLOR_IDS.items():
-                fg = THEME[name][0] if self.themed else base[name]
+                fg = theme[name][0] if self.themed else base[name]
                 try:
                     curses.init_pair(cid, fg, bg)
                 except curses.error:

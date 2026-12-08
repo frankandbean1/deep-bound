@@ -25,12 +25,20 @@ PAGE = r"""<!DOCTYPE html>
   #note { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
           color: var(--fg); font: 18px system-ui, sans-serif; text-align: center; background: rgba(16,18,24,.92); }
   #note p { max-width: 34em; line-height: 1.5; }
+  #zoom { position: fixed; right: 6px; bottom: 6px; display: flex; gap: 4px; opacity: .35; transition: opacity .2s; }
+  #zoom:hover { opacity: 1; }
+  #zoom button { font: bold 13px system-ui, sans-serif; color: var(--fg); background: rgba(40,34,28,.9);
+                 border: 1px solid #5a5148; border-radius: 4px; padding: 3px 7px; cursor: pointer; }
 </style>
 </head>
 <body>
 <div id="screen" aria-label="Deepbound game screen"></div>
 <span id="probe">MMMMMMMMMM</span>
 <div id="note"><p id="notetext"></p></div>
+<div id="zoom" aria-label="Text size">
+  <button id="zminus" title="Smaller text (shows more of the map)">A&minus;</button>
+  <button id="zplus" title="Bigger text">A+</button>
+</div>
 <script>
 "use strict";
 const token = new URLSearchParams(location.search).get("t") || "";
@@ -118,10 +126,23 @@ async function flush() {
   sending = false;
 }
 
+// text size: A- / A+ scale the largest font the page may use (remembered in this browser)
+let scale = parseFloat(localStorage.getItem("deepbound-scale")) || 1;
+
+function zoom(step) {
+  scale = Math.max(0.6, Math.min(2.6, Math.round((scale + step) * 10) / 10));
+  localStorage.setItem("deepbound-scale", String(scale));
+  fit();
+}
+for (const [id, step] of [["zminus", -0.1], ["zplus", 0.1]]) {
+  const b = document.getElementById(id);
+  b.addEventListener("click", () => { zoom(step); b.blur(); });
+}
+
 function fit() {
-  // the biggest font that shows at least 80 x 24, then as many cells as fit
+  // the biggest font (up to the chosen size) that still shows at least 80 x 24, then as many cells as fit
   const probe = document.getElementById("probe");
-  font = 18;
+  font = Math.max(8, Math.round(18 * scale));
   for (; font > 8; font--) {
     probe.style.fontSize = font + "px";
     const r = probe.getBoundingClientRect();

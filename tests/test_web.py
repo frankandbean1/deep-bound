@@ -158,3 +158,18 @@ def test_the_web_server_never_loads_the_real_curses():
     out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60,
                          env=dict(os.environ, DEEPBOUND_SAVE_DIR=tempfile.mkdtemp()))
     assert out.stdout.strip() == "ok True", out.stderr
+
+
+def test_colour_blind_colours_swap_in_and_the_page_knows_them():
+    from deepbound import theme
+    plain, cb = theme.colors(False), theme.colors(True)
+    assert plain["red"] != cb["red"] and plain["green"] != cb["green"] and plain["white"] == cb["white"]
+    pal = theme.palette()
+    assert all(n in pal for n, _ in cb.values()) and all(n in pal for n, _ in plain.values())
+    # (the two sets use different colour numbers, so one palette serves both)
+    assert not ({n for n, _ in theme.COLORBLIND.values()} & {n for n, _ in theme.THEME.values()})
+
+
+def test_the_page_has_text_size_buttons():
+    from deepbound.webpage import PAGE
+    assert 'id="zminus"' in PAGE and 'id="zplus"' in PAGE and "deepbound-scale" in PAGE
