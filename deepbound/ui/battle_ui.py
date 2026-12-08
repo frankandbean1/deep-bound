@@ -138,7 +138,10 @@ class BattleMixin:
                 why = "bound!" if c.gone and m in self.battle_bound() else ("gone" if c.gone else "fainted")
                 self.put_mk(y + 1, x, "{gray}(%s){/}" % why, maxw=w)
                 return
-        hp = "HP %s %d/%d" % (self.bar(m.hp, m.max_hp, 12 if compact else 20), m.hp, m.max_hp)
+        else:
+            self.put_mk(y, x, "%s  Lv %d  {%s}%s{/} %s%s" % (m.label(), m.level, RARITY_COLOR[m.rarity], m.rarity,
+                                                             m.ctype, star), maxw=w)
+        hp ="HP %s %d/%d" % (self.bar(m.hp, m.max_hp, 12 if compact else 20), m.hp, m.max_hp)
         if c.temp_hp:
             hp += " {cyan}+%d{/}" % c.temp_hp
         self.put_mk(y + 1, x, hp + "   AC %d%s" % (c.ac(), " {red}(-%d){/}" % c.ac_pen if c.ac_pen else ""), maxw=w)
