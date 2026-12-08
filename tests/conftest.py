@@ -4,6 +4,7 @@ import sys
 import tempfile
 
 os.environ["DEEPBOUND_SAVE_DIR"] = tempfile.mkdtemp(prefix="deepbound-test-")
+os.environ["DEEPBOUND_BACKUP_DIR"] = tempfile.mkdtemp(prefix="deepbound-test-backups-")
 os.environ["DEEPBOUND_MODS_DIR"] = tempfile.mkdtemp(prefix="deepbound-test-mods-")   # the base game only
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 

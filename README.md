@@ -27,7 +27,10 @@ minutes after the last tab closes.
 
 **Saves.** There are three save slots: `~/.deepbound/save.json` (slot 1, where a save from before slots
 already is), `save2.json` and `save3.json`. *New game* asks which slot, *Continue* which game (with one, it
-just loads it), and *Delete a saved game* clears one. Set `DEEPBOUND_SAVE_DIR` to keep them somewhere else.
+just loads it), and *Delete a saved game* clears one. *Back up or import saves* copies a slot into a
+**Deepbound backups** folder in your user folder (named after the binder and the date), or brings a backup
+from there or from Downloads into a slot, after checking it's a save this game can read
+(`deepbound/backup.py`). Copy a backup file to another computer and import it there to carry a binder across. Set `DEEPBOUND_SAVE_DIR` to keep them somewhere else.
 The game autosaves on every new floor and when you return to town. `Q` saves and quits, and so does Hob at the Last Lantern.
 
 **Replays.** Every run is recorded, and the last 20 are kept in `~/.deepbound/replays/`. A

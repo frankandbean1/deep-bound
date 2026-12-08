@@ -36,6 +36,7 @@ class TitleMixin:
                 opts.insert(-1, "Watch a replay")
             if Game.has_save():
                 opts.insert(-1, "Delete a saved game")
+            opts.insert(-1, "Back up or import saves")
             self.battle = None
             i = self.choose("Main menu", opts, cancel=False)
             choice = opts[i]
@@ -58,6 +59,9 @@ class TitleMixin:
                 if slot:
                     return "continue", slot
                 continue
+            if choice == "Back up or import saves":
+                self.backup_menu()
+                continue
             if choice == "Delete a saved game":
                 slot = self.choose_slot("Delete which game?", filled=True, ask_if_one=True)
                 if slot and self.confirm("Delete the game in slot %d for good? It can't be brought back." % slot):
@@ -67,6 +71,55 @@ class TitleMixin:
             if slot and (not Game.has_save(slot) or self.confirm(
                     "Start over in slot %d? This overwrites the game saved there." % slot)):
                 return "new", slot
+
+    def backup_menu(self):
+        """Back up a slot to the backups folder, or import a backup into a slot."""
+        from .. import backup as BK
+        from ..game import Game
+        while True:
+            opts = (["Back up a saved game"] if Game.has_save() else []) + ["Import a saved game", "Back"]
+
+            def desc(i):
+                if opts[i].startswith("Back up"):
+                    return ("Copies a saved game into the {yellow}Deepbound backups{/} folder in your user folder:\n"
+                            "%s\n\nTo move a binder to another computer, copy that file across (a USB stick, "
+                            "email, a cloud drive) and import it there." % BK.backup_dir())
+                if opts[i].startswith("Import"):
+                    return ("Brings a backup into one of your save slots. The game looks for backups in the "
+                            "{yellow}Deepbound backups{/} folder and in your {yellow}Downloads{/} folder.")
+                return ""
+            i = self.choose("Back up or import saves", opts, desc=desc)
+            if i is None or opts[i] == "Back":
+                return
+            if opts[i].startswith("Back up"):
+                slot = self.choose_slot("Back up which game?", filled=True, ask_if_one=True)
+                if slot:
+                    try:
+                        path = BK.export(slot)
+                        self.dialog("Backed up", "Saved a copy to:\n\n{yellow}%s{/}" % path)
+                    except OSError as e:
+                        self.dialog("Back up", "{red}Couldn't write the backup:{/} %s" % e)
+                continue
+            found = BK.candidates()
+            if not found:
+                self.dialog("Import", "No backups found. Put the backup file in the {yellow}Deepbound backups{/} "
+                                      "folder in your user folder (or in Downloads), then try again:\n\n%s"
+                            % BK.backup_dir())
+                continue
+            j = self.choose("Import which backup?", [label for _, label in found],
+                            desc=lambda j: "{gray}%s{/}" % found[j][0])
+            if j is None:
+                continue
+            slot = self.choose_slot("Put it in which slot?")
+            if not slot or (Game.has_save(slot) and not self.confirm(
+                    "Replace the game in slot %d with this backup?" % slot)):
+                continue
+            try:
+                d = BK.import_file(found[j][0], slot)
+                self.dialog("Imported", "%s is in slot %d. Choose {yellow}Continue{/} to play." % (
+                    d["player"].get("name", "The binder"), slot))
+            except Exception as e:
+                self.dialog("Import", "{red}That backup can't be used:{/} %s" % e)
 
     def choose_slot(self, title, filled=False, ask_if_one=False):
         """Pick a save slot. filled: only slots with a game in them (with just one, it's picked without

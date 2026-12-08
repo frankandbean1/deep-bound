@@ -95,10 +95,12 @@ def test_the_browser_game_shows_the_title_and_answers_keys_and_clicks(web):
     for _ in range(8):
         web.send({"mouse": [0, 0, "left"]})                         # (a click turns the page too)
     f = web.frame("Main menu")
-    web.send({"key": "ArrowDown"}, {"key": "ArrowDown"}, {"key": "Enter"})          # Quit
+    web.send({"mouse": list(zone_of(f, "Quit")) + ["left"]})       # (by name: the menu's order can change)
+    end = time.time() + 30
     f = web.frame()
     while not f["done"]:
-        f = web.frame()
+        assert time.time() < end, "the game didn't quit:\n" + screen_text(f)
+        f = web.frame(timeout=5)
     assert f["error"] is None
     web.proc.wait(10)
     assert "Thanks for playing" in web.proc.stdout.read()

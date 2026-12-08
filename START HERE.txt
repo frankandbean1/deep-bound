@@ -56,5 +56,7 @@ click a monster or person to walk up to them. Right-click goes back. A bigger wi
 
 The game saves when you quit with Q, and picks up where you left off next time.
 There are three save slots, so you can keep more than one character going.
+To back up a character, or move it to another computer, use "Back up or import saves" on the
+title screen: backups go in a "Deepbound backups" folder in your user folder.
 Your save lives in a hidden ".deepbound" folder in your user folder, not in this one,
 so you can move or replace this folder without losing it.
