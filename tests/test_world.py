@@ -71,3 +71,13 @@ def test_loadouts_swap_and_persist(game):
     g2 = Game(game.ui)
     g2.load()
     assert g2.player.loadouts == {"1": [m.uid for m in p.party]}
+
+
+def test_quests_still_come_after_going_far_past_the_last_guardian(game):
+    from deepbound import quests as QS
+    from deepbound.core import RNG
+    game.player.deepest = 82
+    for seed in range(200):
+        RNG.seed(seed)
+        q = QS.make_quest(game)
+        assert q.get("floor", 1) <= 25

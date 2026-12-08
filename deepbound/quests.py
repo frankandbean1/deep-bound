@@ -52,7 +52,8 @@ def make_quest(game):
                  desc="The Guild wants fresh maps. Reach floor %d of the Undervault." % target,
                  reward_gold=50 * target, reward_items=["greater_draught"])
     elif k == "rescue":
-        fl = RNG.randint(max(1, p.deepest - 4), min(MAX_FLOOR, max(3, p.deepest + 2)))
+        deep = min(p.deepest, MAX_FLOOR)       # (past the last guardian the floors go on forever)
+        fl = RNG.randint(max(1, deep - 4), min(MAX_FLOOR, max(3, deep + 2)))
         who = RNG.choice(WHO)
         q.update(floor=fl, who=who, found=False, title="Rescue %s (floor %d)" % (who, fl),
                  desc="%s went missing on floor %d. Find them and bring them home alive." % (who[0].upper() + who[1:], fl),
