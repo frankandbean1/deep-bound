@@ -256,7 +256,7 @@ def wants_home(game):
         game.bot_trip, game.bot_trip_floors = p.runs, RNG.randint(2, 6)
         nxt = next((f for f in sorted(SP.BOSSES) if f > game.run["start_floor"] and f not in p.bosses), None)
         if nxt is not None and ready_for_guardian(game, nxt):     # (go all the way, rather than turn back short)
-            game.bot_trip_floors = max(game.bot_trip_floors, nxt - game.run["start_floor"] + 1)
+            game.bot_trip_floors = max(game.bot_trip_floors, nxt - game.run["start_floor"] + 2)   # (+ the fight)
     hp = sum(m.hp for m in p.party) / max(1, sum(m.max_hp for m in p.party))
     pots = sum(p.count(i) for i in DRAUGHTS)
     down = len(p.party) > 1 and p.alive_count() <= max(1, len(p.party) // 3)
@@ -270,9 +270,11 @@ def bot_step(game):
     if getattr(game, "bot_floor", None) is not f:
         game.bot_floor, game.bot_floor_steps = f, 0
     game.bot_floor_steps += 1
-    # heal between fights
+    # heal between fights (and top up before walking into a guardian)
+    near_boss = f.boss_alive and any(e.kind == "boss" and max(abs(e.x - game.pos[0]), abs(e.y - game.pos[1])) <= 3
+                                     for e in f.entities)
     for m in p.party:
-        if 0 < m.hp < m.max_hp * 0.4:
+        if 0 < m.hp < m.max_hp * (0.75 if near_boss else 0.4):
             for iid in DRAUGHTS:
                 if p.count(iid):
                     game.use_field_item(iid, m)
