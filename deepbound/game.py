@@ -19,6 +19,27 @@ from .player import Player
 
 SAVE_DIR = os.environ.get("DEEPBOUND_SAVE_DIR", os.path.join(os.path.expanduser("~"), ".deepbound"))
 SAVE_PATH = os.path.join(SAVE_DIR, "save.json")
+SLOTS = 3                   # save slots: 1 is save.json (as it always was), the others save2.json, save3.json
+
+
+def slot_path(n):
+    return SAVE_PATH if n == 1 else os.path.join(SAVE_DIR, "save%d.json" % n)
+
+
+def slot_summary(n):
+    """One line about the game saved in slot n, or None if the slot is empty."""
+    path = slot_path(n)
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path) as fh:
+            d = json.load(fh)
+        p = Player.from_dict(saves.migrate(d)["player"])
+    except Exception:
+        return "{red}(can't be read){/}"
+    where = "in the Undervault, floor %d" % d.get("floor_no", 0) if d.get("mode") == "dungeon" else "in Lanternfall"
+    return "%s, Binder Rank %d, deepest floor %d, %s%s" % (
+        p.name, p.rank(), p.deepest, where, "  {yellow}(won){/}" if p.flags.get("victory") else "")
 
 
 class Game:
@@ -34,6 +55,7 @@ class Game:
         self.town = None
         self.over = False
         self.replaying = False      # watching a replay: never saves
+        self.slot = 1
 
     # ================================================================ setup / persistence
     @staticmethod
@@ -110,19 +132,27 @@ class Game:
             return
         os.makedirs(SAVE_DIR, exist_ok=True)
         d = self.save_dict()
-        tmp = "%s.%d.tmp" % (SAVE_PATH, os.getpid())
+        path = slot_path(self.slot)
+        tmp = "%s.%d.tmp" % (path, os.getpid())
         with open(tmp, "w") as fh:
             json.dump(d, fh)
-        os.replace(tmp, SAVE_PATH)
+        os.replace(tmp, path)
 
     @staticmethod
-    def has_save():
-        return os.path.exists(SAVE_PATH)
+    def has_save(slot=None):
+        """Is there a saved game (in this slot, or in any)?"""
+        return any(os.path.exists(slot_path(n)) for n in ([slot] if slot else range(1, SLOTS + 1)))
 
-    def load(self):
-        with open(SAVE_PATH) as fh:
+    @staticmethod
+    def delete_save(slot):
+        os.remove(slot_path(slot))
+
+    def load(self, slot=None):
+        self.slot = slot or self.slot
+        path = slot_path(self.slot)
+        with open(path) as fh:
             d = json.load(fh)
-        self.load_dict(saves.migrate(d, SAVE_PATH))
+        self.load_dict(saves.migrate(d, path))
 
     def load_dict(self, d):
         from .town import Town

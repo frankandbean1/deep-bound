@@ -103,7 +103,8 @@ def main():
         curses.wrapper(_run)
     except KeyboardInterrupt:
         pass
-    print("Thanks for playing Deepbound. Your progress is saved at ~/.deepbound/save.json")
+    from .game import SAVE_DIR
+    print("Thanks for playing Deepbound. Your progress is saved in %s" % SAVE_DIR)
 
 
 if __name__ == "__main__":

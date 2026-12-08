@@ -52,5 +52,6 @@ Make the window big if the picture looks cramped.
   Q (capital) ............. save and quit
 
 The game saves when you quit with Q, and picks up where you left off next time.
+There are three save slots, so you can keep more than one character going.
 Your save lives in a hidden ".deepbound" folder in your user folder, not in this one,
 so you can move or replace this folder without losing it.

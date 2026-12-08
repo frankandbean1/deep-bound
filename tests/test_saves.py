@@ -57,3 +57,29 @@ def test_a_save_from_a_newer_game_is_refused(game):
     write(d)
     with pytest.raises(saves.SaveError, match="newer version"):
         Game(game.ui).load()
+
+
+def test_save_slots_keep_separate_games(game):
+    for n in range(1, G.SLOTS + 1):
+        if Game.has_save(n):
+            Game.delete_save(n)
+    game.save()                                     # slot 1 is save.json, as before slots
+    assert os.path.exists(G.SAVE_PATH) and G.slot_path(1) == G.SAVE_PATH
+    other = Game(game.ui)
+    other.new_game("Second", "mossling")
+    other.slot = 2
+    other.save()
+    assert os.path.basename(G.slot_path(2)) == "save2.json"
+    assert Game.has_save(1) and Game.has_save(2) and not Game.has_save(3)
+    assert G.slot_summary(1).startswith("Tester,") and G.slot_summary(2).startswith("Second,")
+    assert "Lanternfall" in G.slot_summary(2) and G.slot_summary(3) is None
+    g = Game(game.ui)
+    g.load(2)
+    assert g.player.name == "Second" and g.slot == 2
+    g.player.gold = 777
+    g.save()                                        # saves back to its own slot
+    g1 = Game(game.ui)
+    g1.load(1)
+    assert g1.player.name == "Tester" and g1.player.gold != 777
+    Game.delete_save(2)
+    assert not Game.has_save(2) and Game.has_save()

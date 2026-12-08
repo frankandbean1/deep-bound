@@ -1,4 +1,6 @@
 """Title screen, character creation and the top-level run loop."""
+import os
+
 from .. import replay as RP, species as SP
 from .base import LOGO
 from .text import INTRO_TEXT, HELP_TEXT
@@ -23,6 +25,7 @@ class TitleMixin:
             self.put(H - 2, max(0, (W - len(s)) // 2), s, self.A("magenta"))
 
     def title_screen(self):
+        """Returns ("new", slot), ("continue", slot) or None to quit."""
         from ..game import Game
         self.bg_fn = self.draw_logo
         while True:
@@ -31,6 +34,8 @@ class TitleMixin:
             replays = RP.listing()
             if replays:
                 opts.insert(-1, "Watch a replay")
+            if Game.has_save():
+                opts.insert(-1, "Delete a saved game")
             self.battle = None
             i = self.choose("Main menu", opts, cancel=False)
             choice = opts[i]
@@ -49,10 +54,36 @@ class TitleMixin:
                     self.bg_fn = self.draw_logo
                 continue
             if choice == "Continue":
-                return "continue"
-            if Game.has_save() and not self.confirm("Start over? This overwrites your saved game."):
+                slot = self.choose_slot("Continue which game?", filled=True)
+                if slot:
+                    return "continue", slot
                 continue
-            return "new"
+            if choice == "Delete a saved game":
+                slot = self.choose_slot("Delete which game?", filled=True, ask_if_one=True)
+                if slot and self.confirm("Delete the game in slot %d for good? It can't be brought back." % slot):
+                    Game.delete_save(slot)
+                continue
+            slot = self.choose_slot("Start the new game in which slot?")
+            if slot and (not Game.has_save(slot) or self.confirm(
+                    "Start over in slot %d? This overwrites the game saved there." % slot)):
+                return "new", slot
+
+    def choose_slot(self, title, filled=False, ask_if_one=False):
+        """Pick a save slot. filled: only slots with a game in them (with just one, it's picked without
+        asking unless ask_if_one). Otherwise every slot, starting on the first empty one."""
+        from .. import game as G
+        slots = [n for n in range(1, G.SLOTS + 1) if not filled or G.Game.has_save(n)]
+        if not slots:
+            return None
+        if filled and len(slots) == 1 and not ask_if_one:
+            return slots[0]
+        info = {n: G.slot_summary(n) for n in slots}
+        if filled:      # start on the game played most recently
+            start = slots.index(max(slots, key=lambda n: os.path.getmtime(G.slot_path(n))))
+        else:
+            start = next((i for i, n in enumerate(slots) if info[n] is None), 0)
+        j = self.choose(title, ["Slot %d: %s" % (n, info[n] or "{gray}empty{/}") for n in slots], start=start)
+        return None if j is None else slots[j]
 
     def watch_replay(self, path):
         """Play a recorded run back in a throwaway game that never saves."""
@@ -199,10 +230,12 @@ class TitleMixin:
             choice = self.title_screen()
             if choice is None:
                 return
+            choice, slot = choice
             self.game = Game(self)
+            self.game.slot = slot
             if choice == "continue":
                 try:
-                    self.game.load()
+                    self.game.load(slot)
                     self.bg_fn = None
                     self.log("{yellow}Welcome back, %s.{/}" % self.game.player.name)
                     p = self.game.player
