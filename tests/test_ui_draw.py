@@ -159,3 +159,21 @@ def test_the_map_draws_stone_walls_or_plain_ones(game):
         wx, wy = next((x, y) for y in range(len(f.tiles)) for x in range(len(f.tiles[0]))
                       if f.tiles[y][x] == "#" and f.explored[y][x] and (x, y) in f.visible)
         assert ui.map_char(wx, wy) == wall and ui.map_char(*game.pos) == "@"
+
+
+def test_the_remaining_screens_draw_as_lists_with_details(game):
+    from deepbound import quests as QS
+    ui = headless(iter(["\x1b"] * 20).__next__)
+    ui.game = game
+    game.ui = game.controller = ui
+    p = game.player
+    p.quests = [QS.make_quest(game)]
+    drawn = []
+    put_mk = ui.put_mk
+    ui.put_mk = lambda y, x, text, *a, **k: (drawn.append(strip_markup(text)), put_mk(y, x, text, *a, **k))[1]
+    for screen, expect in ((ui.bestiary_screen, "Bestiary"), (ui.summoner_screen, "Collection"),
+                           (ui.menagerie, "In storage"), (ui.options_screen, "Battle log: "),
+                           (ui.quest_screen, "Reward")):
+        drawn.clear()
+        screen()
+        assert any(expect in t for t in drawn), (screen.__name__, expect)

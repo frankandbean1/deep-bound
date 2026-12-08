@@ -135,22 +135,26 @@ class BaseUI:
         p = game.player if game is not None and getattr(game, "player", None) else None
         i = 0
         while True:
-            opts = ["%s: %s" % (names[k], ("short" if self.settings[k] else "full (every dice roll)")
+            opts = ["%s: %s" % (names[k], ("short" if self.settings[k] else "full")
                                     if k == "compact" else ("ON" if self.settings[k] else "off")) for k in keys]
             if p is not None:
                 from ..modes import DIFFICULTY, difficulty_id
-                opts.append("Difficulty (this save): %s" % DIFFICULTY[difficulty_id(p)]["name"])
-                opts.append("Tips for new players: %s" % ("ON" if p.flags.get("tips") else "off"))
+                opts.append("Difficulty: %s" % DIFFICULTY[difficulty_id(p)]["name"])
+                opts.append("Tips: %s" % ("ON" if p.flags.get("tips") else "off"))
 
             def desc(j):
                 if j < len(keys):
                     return descs[keys[j]]
                 if j == len(keys) + 1:
-                    return ("Short tips the first time things happen: your first battle, a monster weak enough "
+                    return ("Tips for new players. Short tips the first time things happen: your first battle, a monster weak enough "
                             "to bind, the stairs, coming home. Each shows once. Turning them back on shows the "
                             "ones you haven't seen.")
-                return DIFFICULTY[difficulty_id(p)]["desc"] + "\n\n{gray}Enter to change it.{/}"
-            i = self.choose("Options", opts, desc=desc, start=i)
+                return DIFFICULTY[difficulty_id(p)]["desc"] + "\n\n{gray}For this save only. Enter to change it.{/}"
+
+            def detail(j, y, x, w, h):
+                self.detail_text(["{yellow}%s{/}" % strip_markup(opts[j]), ""] + desc(j).split("\n"), y, x, w, h)
+            i = self.list_screen("Options", opts, detail, start=i,
+                                 hint="{yellow}Enter{/} change   {yellow}Esc{/} done")
             if i is None:
                 return
             if i == len(keys) + 1:

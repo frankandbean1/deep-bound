@@ -7,6 +7,7 @@ from ..conditions import cond_label
 from ..core import ABILS, DTYPE_COLOR, MAX_FLOOR, MAX_LEVEL, PARTY_MAX, RARITY_COLOR, fmt_mod, xp_to_next
 from ..monster import BOND_LEVELS, GRADE_COLOR
 from ..traits import FIELD_SKILLS, PERSONALITIES, TRAITS, ability_desc, ability_name
+from .base import RARITY_TAG
 from .text import HELP_TEXT
 
 
@@ -347,13 +348,32 @@ class ScreensMixin:
     def menagerie(self):
         g = self.game
         p = g.player
+        what = ["Bring a stored monster into your party.", "Send a party member into storage, where it's safe "
+                "and can never be lost.", "Trade a party member for a stored monster in one go.",
+                "Look at the monsters in storage.", "Let a monster go, for good. Its gear comes back to you.",
+                "Put items in storage: they're kept even if your team is wiped out.",
+                "Take stored items back into your pack.", "Save or load a team, so you can swap your whole "
+                "party at once.", "Give, swap or take off your monsters' gear.", "Back to the square."]
+        sel = 0
         while True:
-            opts = ["Withdraw from vault (%d stored)" % len(p.vault), "Deposit into vault",
-                    "Swap a party member with the vault", "Inspect vault monsters", "Release a monster",
-                    "Stash items (safe from wipes)", "Retrieve stashed items", "Party loadouts", "Monster gear", "Leave"]
-            i = self.choose("Ollo's Menagerie  (party %d/%d)" % (len(p.party), PARTY_MAX), opts)
+            opts = ["Withdraw a monster  {gray}%d stored{/}" % len(p.vault), "Deposit a monster",
+                    "Swap with storage", "Look at stored monsters", "Release a monster",
+                    "Stash items", "Retrieve items  {gray}%d kinds{/}" % len(p.stash), "Party loadouts",
+                    "Monster gear", "{gray}Leave{/}"]
+
+            def detail(i):
+                lines = [what[i], "", "{yellow}Party %d/%d{/}  %s" % (len(p.party), PARTY_MAX, self.dots(p.party))]
+                lines += ["  " + self.mon_row(m) for m in p.party]
+                lines += ["", "{yellow}In storage{/}  %d" % len(p.vault)]
+                lines += ["  " + self.mon_row(m) for m in p.vault[:12]]
+                if len(p.vault) > 12:
+                    lines.append("  {gray}... and %d more{/}" % (len(p.vault) - 12))
+                return lines
+            i = self.list_screen("Ollo's Menagerie", opts, lambda i, y, x, w, h: self.detail_text(detail(i), y, x, w, h),
+                                 start=sel)
             if i is None or i == 9:
                 return
+            sel = i
             if i == 8:
                 self.gear_menu()
                 continue
@@ -555,78 +575,86 @@ class ScreensMixin:
         p = self.game.player
         ids = SP.ORDER
         sel = 0
+        rows = []
+        for n, sid in enumerate(ids):
+            sp = SP.get(sid)
+            d = p.dex(sid)
+            if d["seen"]:
+                mark = "{green}%s{/}" % self.gl["alive"] if d["bound"] else "{gray}%s{/}" % self.gl["down"]
+                g = "{yellow}*{/}" if d.get("gbound") else ("{yellow}.{/}" if d.get("gseen") else " ")
+                rows.append("%03d %s%s {%s}%-18s{/} {%s}%s{/}" % (
+                    n + 1, mark, g, sp["color"], sp["name"][:18], RARITY_COLOR[sp["rarity"]], RARITY_TAG[sp["rarity"]]))
+            else:
+                rows.append("{gray}%03d    ???{/}" % (n + 1))
+
+        def detail(i, y, x, w, h):
+            sid = ids[i]
+            if not p.dex(sid)["seen"]:
+                self.detail_text(["{gray}You haven't met this monster yet.{/}"], y, x, w, h)
+                return
+            sp = SP.get(sid)
+            self.detail_text(self.species_lines(sid), y, x, w, h, art=portrait(sp["art"]), color=sp["color"])
+        title = "Bestiary  %d seen  %d bound" % (p.seen_species(), p.bound_species())
         while True:
-            opts = []
-            for n, sid in enumerate(ids):
-                s = SP.get(sid)
-                d = p.dex(sid)
-                if d["seen"]:
-                    mark = "{green}#{/}" if d["bound"] else "{gray}o{/}"
-                    g = "{yellow}*{/}" if d.get("gbound") else ("{yellow}.{/}" if d.get("gseen") else " ")
-                    opts.append("%03d %s%s {%s}%-26s{/} {%s}%s{/}" % (
-                        n + 1, mark, g, s["color"], s["name"], RARITY_COLOR[s["rarity"]], s["rarity"]))
-                else:
-                    opts.append("{gray}%03d    ???{/}" % (n + 1))
-            title = "Bestiary - seen %d, bound %d of %d" % (p.seen_species(), p.bound_species(), len(ids))
-            i = self.choose(title, opts, start=sel, desc=lambda i: self.dex_desc(ids[i]))
+            i = self.list_screen(title, rows, detail, start=sel,
+                                 hint="%d kinds in all   {yellow}%s{/} bound  {gray}%s{/} seen  {yellow}*{/} Gleaming "
+                                      "bound   {yellow}Esc{/} close" % (len(ids), self.gl["alive"], self.gl["down"]))
             if i is None:
                 return
             sel = i
-            sid = ids[i]
-            if p.dex(sid)["bound"]:
-                self.show_species(sid)
 
-    def dex_desc(self, sid):
+    def species_lines(self, sid):
+        """A species' entry: what you've seen of it, and its full details once you've bound one."""
         p = self.game.player
         s = SP.get(sid)
         d = p.dex(sid)
-        if not d["seen"]:
-            return "{gray}You haven't encountered this monster yet.{/}"
-        lines = ["{%s}%s{/} - %s %s" % (s["color"], s["name"], s["rarity"], s["ctype"]), s["desc"]]
+        lines = ["{%s}%s{/}" % (s["color"], s["name"]),
+                 "{%s}%s{/} %s" % (RARITY_COLOR[s["rarity"]], s["rarity"], s["ctype"])]
         if s["floors"]:
-            lines.append("Floors %d-%s" % (s["floors"][0], "deepest" if s["floors"][1] > MAX_FLOOR else s["floors"][1]))
-        if d["bound"]:
-            lines.append("{green}Bound.{/} Enter for full entry.")
-        else:
-            lines.append("{gray}Bind one to unlock its full entry.{/}")
-        return "\n".join(lines)
-
-    def show_species(self, sid):
-        s = SP.get(sid)
-        H, W = self.size()
-        lines = ["{%s}%s{/} %s - %s" % (RARITY_COLOR[s["rarity"]], s["rarity"], s["ctype"], s["desc"]), ""]
-        lines.append("Base scores: " + "  ".join("%s %d" % (a, v) for a, v in zip(ABILS, s["scores"])))
-        lines.append("Hit die d%d   Base AC %d   Saves: %s" % (s["hd"], s["ac"], ", ".join(s["saves"]) or "-"))
-        lines.append("Resists: %s   Vulnerable: %s   Immune: %s" % (
-            ", ".join(s["res"]) or "-", ", ".join(s["vul"]) or "-", ", ".join(s["imm"]) or "-"))
-        lines.append("Abilities: %s / %s   Hidden: {magenta}%s{/}" % (
+            lines.append("{gray}Found on floors %d-%s{/}" % (s["floors"][0], "deepest" if s["floors"][1] > MAX_FLOOR
+                                                            else s["floors"][1]))
+        lines.append("{gray}Defeated %d%s{/}" % (d.get("defeated", 0), "   bound" if d["bound"] else ""))
+        lines += ["", s["desc"]]
+        if not d["bound"]:
+            lines += ["", "{gray}Bind one to learn the rest: its scores, defences, abilities and techniques.{/}"]
+            return lines
+        lines.append(self.section("Scores and defences"))
+        lines.append("  ".join("%s {white}%d{/}" % (a, v) for a, v in zip(ABILS, s["scores"])))
+        lines.append("Hit die d%d   Base AC %d   Saves %s" % (s["hd"], s["ac"], ", ".join(s["saves"]) or "-"))
+        lines.append("Resists %s   Weak to %s   Immune to %s" % (
+            ", ".join(s["res"]) or "{gray}none{/}", ", ".join(s["vul"]) or "{gray}none{/}",
+            ", ".join(s["imm"]) or "{gray}none{/}"))
+        lines.append(self.section("Abilities"))
+        lines.append("%s or %s   hidden {magenta}%s{/}" % (
             ability_name(s["abilities"][0]), ability_name(s["abilities"][1]), ability_name(s["hidden"])))
         if s["field"]:
-            lines.append("Field skill: {green}%s{/} - %s" % FIELD_SKILLS[s["field"]])
-        lines.append("")
-        lines.append("Learnset: " + ", ".join("%s (%d)" % (TQ.get(t).name, lv) for lv, t in s["learnset"]))
+            lines.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[s["field"]])
+        if s["legres"]:
+            lines.append("{magenta}Legendary Resistance %d{/}" % s["legres"])
+        lines.append(self.section("Techniques"))
+        lines.append(", ".join("%s {gray}(%d){/}" % (TQ.get(t).name, lv) for lv, t in s["learnset"]))
         if s["wild"]:
-            lines.append("Rare wild techniques: " + ", ".join(TQ.get(t).name for t in s["wild"]))
+            lines.append("{gray}Rare in the wild:{/} " + ", ".join(TQ.get(t).name for t in s["wild"]))
+        if s["evo"] or s["prevo"]:
+            lines.append(self.section("Ascension"))
         if s["evo"]:
             e = s["evo"]
             lines.append("Ascends into %s %s." % (
-                SP.get(e["to"])["name"] if self.game.player.dex(e["to"])["seen"] else "???",
+                SP.get(e["to"])["name"] if p.dex(e["to"])["seen"] else "???",
                 ("at level %d" % e["level"] + (" with a %s bond" % BOND_LEVELS[e["bond"]][1] if e.get("bond") else ""))
                 if e.get("level") else "with a %s" % IT.name(e["item"])))
         if s["prevo"]:
             lines.append("Ascended from %s." % SP.get(s["prevo"])["name"])
-        if s["legres"]:
-            lines.append("{magenta}Legendary Resistance %d{/}" % s["legres"])
+        return lines
+
+    def show_species(self, sid):
+        """A species' entry on a page of its own (from look mode)."""
+        s = SP.get(sid)
+        H, W = self.size()
         self.scr.erase()
-        self.box(0, 0, H, W, s["name"], self.A("cyan"))
-        art = portrait(s["art"])
-        for i, l in enumerate(art):
-            self.put(2 + i, W - 17, l, self.A(s["color"]))
-        wrapped = []
-        for l in lines:
-            wrapped.extend(self.wrap(l, W - 22 if len(wrapped) < 6 else W - 4))
-        for i, l in enumerate(wrapped[:H - 3]):
-            self.put_mk(2 + i, 2, l)
+        self.box(0, 0, H - 1, W, s["name"], self.A("cyan"))
+        self.detail_text(self.species_lines(sid), 1, 2, W - 4, H - 3, art=portrait(s["art"]), color=s["color"])
+        self.put_mk(H - 1, 1, "{yellow}any key{/} close", maxw=W - 2)
         self.scr.refresh()
         self.any_key()
 
@@ -688,37 +716,59 @@ class ScreensMixin:
             self.dialog("Contracts", "No active contracts. Visit Captain Ysolde at the Delvers' Guild.")
             return
         from ..town import _quest_desc, _qstatus
-        self.choose("Active contracts", ["%s %s" % (q["title"], _qstatus(q)) for q in p.quests],
-                    desc=lambda i: _quest_desc(p.quests[i]))
+        self.pick("Contracts  %s  %d active" % (self.gl["dot"], len(p.quests)),
+                  ["%s %s" % (q["title"], _qstatus(q)) for q in p.quests],
+                  lambda i: ["{yellow}%s{/}  %s" % (p.quests[i]["title"], _qstatus(p.quests[i])), ""] +
+                  _quest_desc(p.quests[i]).split("\n") +
+                  ["", "{gray}Finished contracts are paid at the Delvers' Guild, in town.{/}"],
+                  hint="{yellow}Esc{/} close")
 
     def summoner_screen(self):
         p = self.game.player
         s = p.stats
         from ..summoner import PATHS, BACKGROUNDS, TALENTS, CAPSTONES, capstone
-        origin = []
+        lines = ["Binder Rank {yellow}%d{/} %s   {gray}binding DC base %d{/}" % (p.rank(), p.rank_title(), 8 + p.rank()),
+                 "Gold {yellow}%d{/} banked%s" % (p.gold, ", {yellow}%d{/} carried" % p.run_gold if p.run_gold else "")]
         if p.path:
             pd, bd = PATHS[p.path], BACKGROUNDS.get(p.background)
-            origin = ["{cyan}%s{/}%s" % (pd["name"], (" - " + bd["name"]) if bd else ""),
-                      "{gray}%s{/}" % pd["perks"],
-                      "{gray}%s{/}" % bd["perks"] if bd else "",
-                      "Power: {yellow}%s{/} - %s" % (pd["power_name"], pd["power_desc"]),
-                      "Talents: " + (", ".join(TALENTS[t]["name"] for t in p.talents) or "none yet") +
-                      ("  {yellow}(%d to choose){/}" % p.pending_talents() if p.pending_talents() else ""),
-                      ("Capstone: {yellow}%s{/} - %s" % (TALENTS[capstone(p)]["name"], TALENTS[capstone(p)]["desc"])
-                       if capstone(p) else "{gray}At Binder Rank 10: %s - %s{/}" % (
-                           TALENTS[CAPSTONES[p.path]]["name"], TALENTS[CAPSTONES[p.path]]["desc"])
-                       if p.path in CAPSTONES else ""),
-                      ""]
-        self.dialog("Binder %s" % p.name, "\n".join([x for x in origin if x != ""] + ([""] if origin else []) + [
-            "Binder Rank {yellow}%d{/} - %s  (binding DC base %d)" % (p.rank(), p.rank_title(), 8 + p.rank()),
-            "Gold: %d banked, %d carried" % (p.gold, p.run_gold),
-            "Deepest floor: %d    Waystones: %s" % (p.deepest, ", ".join(map(str, p.waystones)) or "none"),
-            "Bestiary: %d seen / %d bound of %d" % (p.seen_species(), p.bound_species(), len(SP.SPECIES)),
-            "Bound: %d (Gleaming %d)   Defeated: %d   Rivals beaten: %d" % (
-                s.get("bound", 0), s.get("gleam_bound", 0), s.get("defeated", 0), s.get("rivals", 0)),
-            "Vault: %d monsters   Lost: %d" % (len(p.vault), len(p.lost)),
-            "Key items: %s" % (", ".join(IT.name(k) for k in p.keyitems) or "none"),
-        ]))
+            lines.append(self.section("Path and background"))
+            lines.append("{cyan}%s{/}%s" % (pd["name"], ("  %s  %s" % (self.gl["dot"], bd["name"])) if bd else ""))
+            lines.append("{gray}%s{/}" % pd["perks"])
+            if bd:
+                lines.append("{gray}%s{/}" % bd["perks"])
+            lines.append("Power {yellow}%s{/}: %s" % (pd["power_name"], pd["power_desc"]))
+            lines.append(self.section("Talents"))
+            for t in p.talents:
+                lines.append("{cyan}%s{/}: %s" % (TALENTS[t]["name"], TALENTS[t]["desc"]))
+            if not p.talents:
+                lines.append("{gray}None yet: each new Binder Rank brings one.{/}")
+            if p.pending_talents():
+                lines.append("{yellow}%d to choose.{/}" % p.pending_talents())
+            cap = capstone(p)
+            if cap:
+                lines.append("Capstone {yellow}%s{/}: %s" % (TALENTS[cap]["name"], TALENTS[cap]["desc"]))
+            elif p.path in CAPSTONES:
+                c = TALENTS[CAPSTONES[p.path]]
+                lines.append("{gray}At Binder Rank 10: %s, %s{/}" % (c["name"], c["desc"]))
+        lines.append(self.section("Progress"))
+        lines.append("Deepest floor {white}%d{/}   waystones %s" % (p.deepest, ", ".join(map(str, p.waystones)) or "none"))
+        lines.append("Guardians beaten {white}%d{/}   rivals beaten {white}%d{/}" % (len(p.bosses), s.get("rivals", 0)))
+        lines.append(self.section("Collection"))
+        lines.append("Bestiary {white}%d{/} seen, {white}%d{/} bound of %d" % (
+            p.seen_species(), p.bound_species(), len(SP.SPECIES)))
+        lines.append("Bound {white}%d{/} (Gleaming %d)   defeated {white}%d{/}" % (
+            s.get("bound", 0), s.get("gleam_bound", 0), s.get("defeated", 0)))
+        lines.append("Menagerie {white}%d{/}   lost in the depths {white}%d{/}" % (len(p.vault), len(p.lost)))
+        lines.append("Key items: %s" % (", ".join(IT.name(k) for k in p.keyitems) or "{gray}none{/}"))
+        H, W = self.size()
+        self.scr.erase()
+        self.box(0, 0, H - 1, W, "Binder %s" % p.name, self.A("cyan"))
+        self.detail_text(lines, 1, 2, W - 4, H - 3)
+        self.put_mk(H - 1, 1, "{yellow}any key{/} close %s {yellow}h{/} history of your trips" % self.gl["dot"],
+                    maxw=W - 2)
+        self.scr.refresh()
+        if self.any_key() == "h":
+            self.history_screen()
 
     def log_screen(self):
         H, W = self.size()
