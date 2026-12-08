@@ -4,6 +4,7 @@ import re
 import pytest
 
 from deepbound.battle import Battle
+from deepbound.core import strip_markup
 from deepbound.monster import generate
 from test_replay import headless
 
@@ -103,3 +104,39 @@ def test_the_map_log_dims_what_came_before_your_last_move(game):
     ui.draw_log(0, 20, 100, 6)
     assert "{gray}an old message{/}" in drawn
     assert "a {yellow}new{/} message" in drawn
+
+
+def test_list_screens_pick_by_key_click_or_escape(game):
+    from deepbound.monster import generate as gen
+    mons = [gen("emberkit", 5), gen("mossling", 5), gen("pebblet", 5)]
+    ui = headless(iter(["\x1b"]).__next__)
+    ui.game = game
+    assert ui.choose_monster("Pick", mons) is None                  # Esc backs out
+    ui = headless(iter(["\x1b", "\x1b", "2"]).__next__)
+    ui.game = game
+    assert ui.choose_monster("Pick", mons, cancel=False) == 1        # ...unless it can't be cancelled
+    ui = headless(iter(["s", "s", "\n"]).__next__)
+    ui.game = game
+    assert ui.choose_monster("Pick", mons) == 2                       # arrows (s = down) and Enter
+
+
+def test_screens_draw_cards_for_monsters_items_and_shops(game):
+    from deepbound import town
+    ui = headless(iter(["\x1b"] * 10).__next__)
+    ui.game = game
+    game.ui = game.controller = ui
+    drawn = []
+    put_mk = ui.put_mk
+    ui.put_mk = lambda y, x, text, *a, **k: (drawn.append(text), put_mk(y, x, text, *a, **k))[1]
+    game.player.add_item("healing_draught", 3)
+    ui.party_screen()
+    assert any("Techniques" in t for t in drawn) and any("Bond" in t for t in drawn)
+    drawn.clear()
+    ui.inventory_screen()
+    assert any("Healing Draught" in t for t in drawn)
+    drawn.clear()
+    town.shop(game, "Bram's Provisions", [("healing_draught", 25)], sell=True)
+    assert any("25g each" in strip_markup(t) for t in drawn) and any("You have" in t for t in drawn)
+    drawn.clear()
+    ui.show_monster(game.player.party[0])
+    assert any("Ability scores" in t for t in drawn) and any("Defences" in t for t in drawn)

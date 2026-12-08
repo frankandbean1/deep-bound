@@ -31,6 +31,10 @@ class BotUI:
                 desc(i)
         return RNG.randrange(len(options)) if options else None
 
+    def pick(self, title, rows, detail, hint=""):
+        """A list with details (shops): headless UIs ask it as a plain menu."""
+        return self.choose(title, rows, desc=lambda i: "\n".join(detail(i)))
+
     def confirm(self, text):
         if text.startswith(("Climb back up", "Return to Lanternfall through the waystone")):
             return bool(getattr(self.game, "bot_home", False))   # only when it chose to head home

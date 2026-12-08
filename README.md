@@ -64,6 +64,13 @@ the command menu. A card at the end sums up the battle: what was defeated or bou
 monster, level-ups, anything that fainted, and the team's health. Then you're back on the map, where
 the messages from your last move are bright and older ones dimmed.
 
+**Screens.** Party, Items, shops and every "choose a monster" moment (the Menagerie, using an item,
+switching in battle) are full screens: the list on the left, and on the right a card for the
+selected entry (portrait, HP and XP bars, techniques, ability, traits, gear and bond for a monster;
+price, what you have and what it does for an item). A monster's own sheet has clickable tabs and
+titled sections. Every one of them takes keys, number keys or clicks, and says its keys on the
+bottom line.
+
 **Colours.** The game uses a dim, candle-lit dungeon palette (`deepbound/theme.py`): parchment
 text, old gold for headings, oxblood, moss, verdigris, worn steel and arcane plum, grey stone for
 walls and lines, and soot behind it all in the browser. It needs a terminal with 256 colours (most

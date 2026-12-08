@@ -1,4 +1,6 @@
 """Full screens: inventory, party, gear, loadouts, Menagerie, monster sheets, bestiary, contracts and the summoner sheet."""
+import curses
+
 from .. import items as IT, species as SP, techniques as TQ
 from ..art import portrait
 from ..conditions import cond_label
@@ -8,22 +10,181 @@ from ..traits import FIELD_SKILLS, PERSONALITIES, TRAITS, ability_desc, ability_
 from .text import HELP_TEXT
 
 
+KIND_NAME = {"heal": "Healing", "revive": "Revival", "restore": "Restoration", "vessel": "Binding vessel",
+             "gear": "Gear (a monster holds it)", "catalyst": "Ascension catalyst", "growth": "Growth", "tome": "Tome",
+             "key": "Key item"}
+USE_NAME = {"field": "Used on the map", "battle": "Used in battle", "both": "Used on the map or in battle"}
+
+
 class ScreensMixin:
+    # ================================================================ list + details screens
+    def list_screen(self, title, rows, detail, start=0, hint="", keys=()):
+        """A full screen: a list on the left (rows, with markup) and details of the selected one on the
+        right, drawn by detail(i, y, x, w, h). Returns the index picked (Enter or a click), None (Esc), or
+        one of `keys` as it is."""
+        sel, top = max(0, min(start, len(rows) - 1)), 0
+        d = self.gl["dot"]
+        hint = hint or "{yellow}Enter{/} choose %s {yellow}Esc{/} back" % d
+        while True:
+            self.scr.erase()
+            H, W = self.size()
+            lw = min(46, max(30, W * 2 // 5))
+            self.box(0, 0, H - 1, lw, title, self.A("yellow"))
+            self.box(0, lw, H - 1, W - lw, None, self.A("gray"))
+            rows_h = H - 3
+            if sel < top:
+                top = sel
+            if sel >= top + rows_h:
+                top = sel - rows_h + 1
+            for r in range(rows_h):
+                i = top + r
+                if i >= len(rows):
+                    break
+                y = 1 + r
+                self.zone(y, 1, 1, lw - 2, "#pick%d" % i)
+                if i == sel:                    # (bold with a marker: inverted colours turn bars to noise)
+                    self.put(y, 2, self.gl["arrow"], self.A("yellow") | curses.A_BOLD)
+                    self.put_mk(y, 4, rows[i], maxw=lw - 6, extra=curses.A_BOLD)
+                else:
+                    self.put_mk(y, 4, rows[i], maxw=lw - 6)
+            if top > 0:
+                self.put(0, lw - 4, "^", self.A("yellow"))
+            if top + rows_h < len(rows):
+                self.put(H - 2, lw - 4, "v", self.A("yellow"))
+            if rows:
+                detail(sel, 1, lw + 2, W - lw - 4, H - 3)
+            self.put_mk(H - 1, 1, hint, maxw=W - 2)
+            self.scr.refresh()
+            k = self.key()
+            if k in keys:
+                return k
+            if k.startswith("#pick"):
+                return int(k[5:])
+            if k in ("up", "w", "k", "#wheelup") and rows:
+                sel = (sel - 1) % len(rows)
+            elif k in ("down", "s", "j", "#wheeldown") and rows:
+                sel = (sel + 1) % len(rows)
+            elif k == "ppage":
+                sel = max(0, sel - rows_h)
+            elif k == "npage":
+                sel = min(len(rows) - 1, sel + rows_h)
+            elif k in ("enter", " ", "e") and rows:
+                return sel
+            elif k in ("esc", "q", "backspace"):
+                return None
+            elif len(k) == 1 and k.isdigit() and k != "0" and int(k) <= len(rows):
+                return int(k) - 1
+
+    def pick(self, title, rows, detail, hint=""):
+        """A full-screen list with details on the right: detail(i) gives the lines (markup) for entry i.
+        Returns the index picked, or None."""
+        return self.list_screen(title, rows, lambda i, y, x, w, h: self.detail_text(detail(i), y, x, w, h),
+                                hint=hint)
+
+    def detail_text(self, lines, y, x, w, h, art=None, color="white"):
+        """Draw wrapped markup lines in a details panel, with a portrait at its top right if given."""
+        aw = 15 if art and w >= 50 else 0
+        if aw:
+            for i, l in enumerate(art):
+                self.put(y + i, x + w - 14, l, self.A(color))
+        out = []
+        for l in lines:
+            out.extend(self.wrap(l, (w - aw - 1) if len(out) < len(art or []) + 1 and aw else w) if l else [""])
+        for i, l in enumerate(out[:h]):
+            if l.startswith("\x00"):           # a section heading
+                self.rule(y + i, x - 2, w + 4, l[1:], joined=True)
+                self.put(y + i, x + w + 1, self.gl["rt"], self.A("gray"))
+            else:
+                self.put_mk(y + i, x, l, maxw=w if i > len(art or []) or not aw else w - aw - 1)
+
+    def section(self, title):
+        """A heading line for detail_text."""
+        return "\x00" + title
+
+    def mon_detail_lines(self, m):
+        """Everything worth knowing about one of your monsters at a glance."""
+        p = self.game.player
+        nick = " {gray}(%s){/}" % m.sp["name"] if m.nick else ""
+        out = ["%s%s  Lv %d" % (m.label(), nick, m.level),
+               "{%s}%s{/} %s   Grade {%s}%s{/}" % (RARITY_COLOR[m.rarity], m.rarity, m.ctype,
+                                                  GRADE_COLOR[m.grade()], m.grade()),
+               ""]
+        out.append("HP  %s %s" % (self.bar(m.hp, m.max_hp, 14), "{red}fainted{/}" if m.hp <= 0 else
+                                   "%d/%d" % (m.hp, m.max_hp)))
+        if m.level < MAX_LEVEL:
+            need = xp_to_next(m.level)
+            n = int(round(14 * m.xp / max(1, need)))
+            out.append("XP  {cyan}%s{/}{gray}%s{/} %d/%d" % (self.gl["full"] * n, self.gl["empty"] * (14 - n),
+                                                            m.xp, need))
+        else:
+            out.append("XP  {gray}max level{/}")
+        out.append("AC {white}%d{/}   Initiative %s" % (m.ac, fmt_mod(m.init_bonus)))
+        out.append(self.section("Techniques"))
+        for t in m.techs:
+            out.append("{cyan}%s{/} {gray}%s{/} %s" % (TQ.get(t).name, self.gl["dot"], self.tech_line(m, t)))
+        out.append(self.section("Ability and traits"))
+        out.append("{cyan}%s{/}: %s" % (ability_name(m.ability), ability_desc(m.ability)))
+        for t in m.traits:
+            tt = TRAITS[t]
+            c = "green" if tt["good"] == 1 else ("yellow" if tt["good"] == 0 else "red")
+            out.append("{%s}%s{/}: %s" % (c, tt["name"], tt["desc"]))
+        if m.field:
+            out.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[m.field])
+        out.append(self.section("Gear and bond"))
+        out.append("Holding {cyan}%s{/}" % IT.name(m.gear) if m.gear else "{gray}Holding no gear{/}")
+        out.append("Bond: {magenta}%s{/}  %s" % (m.bond_name, self.bond_bar(m)))
+        if p is not None and m.evo_waits_on_bond():
+            out.append("{magenta}Ready to ascend once its bond grows.{/}")
+        return out
+
+    def bond_bar(self, m):
+        lv = m.bond_level
+        if lv + 1 >= len(BOND_LEVELS):
+            return "{magenta}max{/}"
+        need = BOND_LEVELS[lv + 1][0]
+        n = min(10, int(10 * m.bond // need))
+        return "{magenta}%s{/}{gray}%s{/} %d/%d to %s" % (self.gl["full"] * n, self.gl["empty"] * (10 - n), m.bond,
+                                                       need, BOND_LEVELS[lv + 1][1])
+
+    def mon_row(self, m, lead=False):
+        """One monster as a list row: name, level, and a small health bar."""
+        mark = "{yellow}%s{/}" % self.gl["alive"] if lead else " "
+        hp = "{red}fainted{/}" if m.hp <= 0 else self.bar(m.hp, m.max_hp, 8)
+        return "%s {%s}%-13s{/} Lv%-2d %s" % (mark, m.color, m.name[:13], m.level, hp)
+
     # ================================================================ screens
     def inventory_screen(self):
         g = self.game
         p = g.player
+        sel = 0
         while True:
             inv = sorted(p.inv.items(), key=lambda kv: (IT.get(kv[0])["kind"], IT.name(kv[0])))
-            opts = ["%-20s x%d" % (IT.name(i), c) for i, c in inv]
+            opts = ["%-22s {gray}x{/}%d" % (IT.name(i), c) for i, c in inv]
             keys = ["{gray}%s (key item){/}" % IT.name(k) for k in p.keyitems]
             if not opts and not keys:
                 self.dialog("Inventory", "Your pack is empty.")
                 return
-            i = self.choose("Inventory  (Enter: use)", opts + keys,
-                            desc=lambda i: IT.get(inv[i][0])["desc"] if i < len(inv) else IT.get(p.keyitems[i - len(inv)])["desc"])
+
+            def detail(i, y, x, w, h):
+                iid = inv[i][0] if i < len(inv) else p.keyitems[i - len(inv)]
+                it = IT.get(iid)
+                lines = ["{yellow}%s{/}" % it["name"],
+                         "{gray}%s%s{/}" % (KIND_NAME.get(it["kind"], it["kind"].title()),
+                                            " %s %s" % (self.gl["dot"], USE_NAME[it["use"]]) if it.get("use") in USE_NAME
+                                            else ""), ""]
+                if i < len(inv):
+                    lines.append("You have {white}%d{/}." % inv[i][1])
+                lines += ["", it["desc"]]
+                if i < len(inv) and it.get("use") in ("field", "both"):
+                    lines += ["", "{gray}Enter uses it.{/}"]
+                self.detail_text(lines, y, x, w, h)
+            i = self.list_screen("Items", opts + keys, detail, start=sel,
+                                 hint="{yellow}Enter{/} use %s {yellow}Esc{/} back" % self.gl["dot"])
             if i is None:
                 return
+            sel = i
+            if i >= len(inv):
+                continue
             if i >= len(inv):
                 continue
             iid = inv[i][0]
@@ -51,11 +212,20 @@ class ScreensMixin:
                 return
 
     def choose_monster(self, title, mons, cancel=True):
+        """Pick one of mons on a full screen, with the selected monster's card beside the list."""
         if not mons:
             return None
         lead = self.game.player.first_healthy() if self.game else None
-        return self.choose(title, [self.mon_line(m, lead=(m is lead)) for m in mons], cancel=cancel,
-                           desc=lambda i: self.mon_brief(mons[i]))
+
+        def detail(i, y, x, w, h):
+            m = mons[i]
+            self.detail_text(self.mon_detail_lines(m), y, x, w, h, art=portrait(m.sp["art"], m.gleaming),
+                             color=m.color)
+        hint = "{yellow}Enter{/} choose" + ("   {yellow}Esc{/} back" if cancel else "")
+        while True:
+            k = self.list_screen(title, [self.mon_row(m, m is lead) for m in mons], detail, hint=hint)
+            if k is not None or cancel:
+                return k
 
     def mon_brief(self, m):
         techs = ", ".join(TQ.get(t).name for t in m.techs)
@@ -71,10 +241,21 @@ class ScreensMixin:
     def party_screen(self):
         g = self.game
         p = g.player
+        sel = 0
         while True:
-            k = self.choose_monster("Party (Enter: options)", p.party)
+            lead = p.first_healthy()
+
+            def detail(i, y, x, w, h):
+                m = p.party[i]
+                self.detail_text(self.mon_detail_lines(m), y, x, w, h, art=portrait(m.sp["art"], m.gleaming),
+                                 color=m.color)
+            k = self.list_screen("Party  %s" % self.dots(p.party), [self.mon_row(m, m is lead) for m in p.party],
+                                 detail, start=sel,
+                                 hint="{yellow}Enter{/} options (inspect, lead, gear...) %s {yellow}Esc{/} back" %
+                                      self.gl["dot"])
             if k is None:
                 return
+            sel = k
             m = p.party[k]
             opts = ["Inspect", "Make lead", "Move down", "Use item on", "Rename", "Gear", "Back"]
             j = self.choose(m.name, opts)
@@ -249,105 +430,103 @@ class ScreensMixin:
     def show_monster(self, m, foe=False):
         page = 0
         pages = ["Stats", "Techniques", "Lore"]
+        d = self.gl["dot"]
         while True:
             self.scr.erase()
             H, W = self.size()
             p = self.game.player
             known = not foe or p.dex(m.sid)["bound"]
             title = "%s%s  Lv %d" % (m.label(), "" if not m.nick else " {gray}(%s){/}" % m.sp["name"], m.level)
-            self.box(0, 0, H, W, title, self.A("cyan"))
-            tabs = "  ".join(("{yellow}[%s]{/}" if i == page else "{gray} %s {/}") % n for i, n in enumerate(pages))
-            self.put_mk(1, 2, tabs + "   {gray}(left/right to switch, Esc to close){/}", maxw=W - 4)
-            art = portrait(m.sp["art"], m.gleaming)
-            ax = W - 17
-            for i, l in enumerate(art):
-                self.put(3 + i, ax, l, self.A(m.color))
+            self.box(0, 0, H - 1, W, title, self.A("cyan"))
+            tx = 2
+            for i, n in enumerate(pages):
+                label = " %s " % n
+                self.zone(1, tx, 1, len(label), "#tab%d" % i)
+                self.put(1, tx, label, (self.A("yellow") | curses.A_REVERSE) if i == page else self.A("gray"))
+                tx += len(label) + 1
             lines = []
             if page == 0:
-                lines += ["{%s}%s{/} %s   %s" % (RARITY_COLOR[m.rarity], m.rarity, m.ctype,
-                                                "{yellow}* GLEAMING *{/}" if m.gleaming else "")]
+                lines += ["{%s}%s{/} %s%s" % (RARITY_COLOR[m.rarity], m.rarity, m.ctype,
+                                             "   {yellow}* Gleaming *{/}" if m.gleaming else "")]
                 if not foe:
-                    lines.append("Grade {%s}%s{/}   XP %s" % (
-                        GRADE_COLOR[m.grade()], m.grade(),
-                        "MAX" if m.level >= MAX_LEVEL else "%d/%d" % (m.xp, xp_to_next(m.level))))
-                lines.append("HP %s %d/%d" % (self.bar(m.hp, m.max_hp, 16), m.hp, m.max_hp))
-                lines.append("AC %d   Initiative %s   Proficiency +%d   Passive Perception %d" % (
-                    m.ac, fmt_mod(m.init_bonus), m.prof, m.passive_perception))
+                    lines.append("Grade {%s}%s{/}" % (GRADE_COLOR[m.grade()], m.grade()))
                 lines.append("")
-                row = []
-                for a in ABILS:
-                    row.append("%s %2d (%s)" % (a, m.score(a), fmt_mod(m.mod(a))))
+                lines.append("HP  %s %d/%d" % (self.bar(m.hp, m.max_hp, 16), max(0, m.hp), m.max_hp))
+                if not foe:
+                    if m.level >= MAX_LEVEL:
+                        lines.append("XP  {gray}max level{/}")
+                    else:
+                        need = xp_to_next(m.level)
+                        n = int(round(16 * m.xp / max(1, need)))
+                        lines.append("XP  {cyan}%s{/}{gray}%s{/} %d/%d" % (self.gl["full"] * n,
+                                                                          self.gl["empty"] * (16 - n), m.xp, need))
+                lines.append("AC {white}%d{/}   Initiative %s   Proficiency +%d   Passive Perception %d" % (
+                    m.ac, fmt_mod(m.init_bonus), m.prof, m.passive_perception))
+                lines.append(self.section("Ability scores"))
+                row = ["%s {white}%2d{/} {gray}(%s){/}" % (a, m.score(a), fmt_mod(m.mod(a))) for a in ABILS]
                 lines.append("   ".join(row[:3]))
                 lines.append("   ".join(row[3:]))
-                lines.append("Saves: " + "  ".join("%s%s %s" % ("{yellow}" if a in m.sp["saves"] else "", a,
-                                                                 fmt_mod(m.save_bonus(a)) + ("{/}" if a in m.sp["saves"] else ""))
+                lines.append("Saves  " + "  ".join("%s%s %s" % ("{yellow}" if a in m.sp["saves"] else "{gray}", a,
+                                                                 fmt_mod(m.save_bonus(a)) + "{/}")
                                                     for a in ABILS))
-                lines.append("")
+                lines.append(self.section("Defences"))
                 if known:
                     def dl(xs):
-                        return ", ".join("{%s}%s{/}" % (DTYPE_COLOR.get(x, "white"), x) for x in sorted(xs)) or "-"
-                    lines.append("Resists: " + dl(m.resists))
-                    lines.append("Vulnerable: " + dl(m.vulns))
-                    lines.append("Immune: " + dl(m.immunes))
+                        return ", ".join("{%s}%s{/}" % (DTYPE_COLOR.get(x, "white"), x) for x in sorted(xs)) or \
+                            "{gray}none{/}"
+                    lines.append("Resists %s   Weak to %s   Immune to %s" % (dl(m.resists), dl(m.vulns),
+                                                                          dl(m.immunes)))
                     ci = sorted(m.cond_immunes)
-                    lines.append("Condition immunities: " + (", ".join(cond_label(c) for c in ci) or "-"))
+                    if ci:
+                        lines.append("Can't be " + ", ".join(cond_label(c) for c in ci))
                 else:
-                    lines.append("{gray}Resistances unknown - bind one to learn more.{/}")
-                lines.append("")
+                    lines.append("{gray}Unknown: bind one to learn its resistances and weaknesses.{/}")
+                lines.append(self.section("Ability and traits"))
                 hid = " {magenta}(hidden){/}" if m.ability == m.sp["hidden"] else ""
-                lines.append("Ability: {cyan}%s{/}%s - %s" % (ability_name(m.ability), hid, ability_desc(m.ability)))
-                if m.traits:
-                    for t in m.traits:
-                        tt = TRAITS[t]
-                        c = "green" if tt["good"] == 1 else ("yellow" if tt["good"] == 0 else "red")
-                        lines.append("Trait: {%s}%s{/} - %s" % (c, tt["name"], tt["desc"]))
-                else:
-                    lines.append("Traits: none")
+                lines.append("{cyan}%s{/}%s: %s" % (ability_name(m.ability), hid, ability_desc(m.ability)))
+                for t in m.traits:
+                    tt = TRAITS[t]
+                    c = "green" if tt["good"] == 1 else ("yellow" if tt["good"] == 0 else "red")
+                    lines.append("{%s}%s{/}: %s" % (c, tt["name"], tt["desc"]))
                 if m.field:
-                    lines.append("Field skill: {green}%s{/} - %s" % FIELD_SKILLS[m.field])
+                    lines.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[m.field])
                 if m.gear:
-                    lines.append("Gear: {cyan}%s{/} - %s" % (IT.name(m.gear), IT.get(m.gear)["desc"].removeprefix("Gear: ")))
-                if not foe:
-                    lv = m.bond_level
-                    if lv + 1 < len(BOND_LEVELS):
-                        need = BOND_LEVELS[lv + 1][0]
-                        n = min(10, int(10 * m.bond // need))
-                        prog = "{magenta}%s{/}{gray}%s{/} %d/%d to %s" % ("#" * n, "." * (10 - n), m.bond, need,
-                                                                       BOND_LEVELS[lv + 1][1])
-                    else:
-                        prog = "{magenta}max{/}"
-                    lines.append("Bond: {magenta}%s{/}  %s" % (m.bond_name, prog))
-                    for i in range(1, lv + 1):
-                        lines.append("  {gray}%s: %s{/}" % (BOND_LEVELS[i][1], BOND_LEVELS[i][2]))
-                    pers = PERSONALITIES[m.personality]
-                    bt = TQ.get(pers["tech"])
-                    lines.append("Personality: {cyan}%s{/} - %s" % (pers["name"], pers["desc"]))
-                    lines.append("  {gray}Bond technique at Loyal: %s%s{/}" % (
-                        bt.name, " (unlocked)" if m.bond_tech else ""))
+                    lines.append("Holding {cyan}%s{/}: %s" % (IT.name(m.gear),
+                                                             IT.get(m.gear)["desc"].removeprefix("Gear: ")))
                 if m.legres:
-                    lines.append("{magenta}Legendary Resistance (%d/battle){/}" % m.legres)
+                    lines.append("{magenta}Legendary Resistance (%d per battle){/}" % m.legres)
                 if m.heart:
                     lines.append("{red}Heart-bound{/}: gains 50% more XP.")
-                evo = m.sp["evo"]
-                if evo and not foe:
-                    to = SP.get(evo["to"])["name"] if p.dex(evo["to"])["seen"] else "???"
-                    how = ("at level %d" % evo["level"]) if evo.get("level") else ("with a %s" % IT.name(evo["item"]))
-                    if evo.get("bond"):
-                        how += " once its bond is %s" % BOND_LEVELS[evo["bond"]][1]
-                    lines.append("Ascends into {yellow}%s{/} %s." % (to, how))
-                    if m.evo_waits_on_bond():
-                        lines.append("  {magenta}It is ready in body, but not yet in heart.{/}")
+                if not foe:
+                    lv = m.bond_level
+                    pers = PERSONALITIES[m.personality]
+                    bt = TQ.get(pers["tech"])
+                    lines.append(self.section("Bond"))
+                    lines.append("{magenta}%s{/}  %s" % (m.bond_name, self.bond_bar(m)))
+                    for i in range(1, lv + 1):
+                        lines.append("  {gray}%s: %s{/}" % (BOND_LEVELS[i][1], BOND_LEVELS[i][2]))
+                    lines.append("Personality {cyan}%s{/}: %s" % (pers["name"], pers["desc"]))
+                    lines.append("{gray}Bond technique at Loyal: %s%s{/}" % (bt.name, " (unlocked)" if m.bond_tech else ""))
+                    evo = m.sp["evo"]
+                    if evo:
+                        to = SP.get(evo["to"])["name"] if p.dex(evo["to"])["seen"] else "???"
+                        how = ("at level %d" % evo["level"]) if evo.get("level") else ("with a %s" % IT.name(evo["item"]))
+                        if evo.get("bond"):
+                            how += " once its bond is %s" % BOND_LEVELS[evo["bond"]][1]
+                        lines.append("Ascends into {yellow}%s{/} %s." % (to, how))
+                        if m.evo_waits_on_bond():
+                            lines.append("  {magenta}It is ready in body, but not yet in heart.{/}")
             elif page == 1:
                 for t in m.battle_techs() if not foe else m.techs:
                     tq = TQ.get(t)
-                    lines.append("{cyan}%s{/}" % tq.name)
-                    lines.append("  " + self.tech_line(m, t))
-                    lines.append("  {gray}%s{/}" % tq.desc)
-                    lines.append("")
+                    lines.append(self.section(tq.name))
+                    lines.append(self.tech_line(m, t))
+                    lines.append("{gray}%s{/}" % tq.desc)
                 if not foe:
                     up = [(lv, t) for lv, t in m.sp["learnset"] if lv > m.level]
                     if up:
-                        lines.append("Will learn: " + ", ".join("%s (Lv%d)" % (TQ.get(t).name, lv) for lv, t in up))
+                        lines.append(self.section("Still to learn"))
+                        lines.append(", ".join("%s {gray}(Lv %d){/}" % (TQ.get(t).name, lv) for lv, t in up))
             else:
                 lines.append(m.sp["desc"])
                 lines.append("")
@@ -359,14 +538,13 @@ class ScreensMixin:
                     lines.append("Found on floors %d-%s" % (lo, "deepest" if hi > MAX_FLOOR else hi))
                 if not foe:
                     lines.append("Bound on floor %d. Monsters felled: %d." % (m.caught_floor, m.kills))
-            wrapped = []
-            for l in lines:
-                wrapped.extend(self.wrap(l, W - 22 if len(wrapped) < 6 else W - 4))
-            for i, l in enumerate(wrapped[:H - 4]):
-                self.put_mk(3 + i, 2, l, maxw=(W - 22 if i < 6 else W - 4))
+            self.detail_text(lines, 3, 2, W - 4, H - 5, art=portrait(m.sp["art"], m.gleaming), color=m.color)
+            self.put_mk(H - 1, 1, "{yellow}Left/Right{/} pages %s {yellow}Esc{/} close" % d, maxw=W - 2)
             self.scr.refresh()
             k = self.key()
-            if k in ("right", "tab", "d"):
+            if k.startswith("#tab"):
+                page = int(k[4:])
+            elif k in ("right", "tab", "d"):
                 page = (page + 1) % len(pages)
             elif k in ("left", "a"):
                 page = (page - 1) % len(pages)

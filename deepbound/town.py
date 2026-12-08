@@ -580,12 +580,23 @@ def shop(game, title, stock, sell=False):
     pct = p.perk("price_pct")
     stock = [(i, max(1, int(round(pr * (1 + pct / 100.0))))) for i, pr in stock]
     while True:
-        opts = ["%-20s {yellow}%5dg{/}  (have %d)" % (IT.name(i), pr, p.count(i)) for i, pr in stock]
+        opts = ["%-18s {yellow}%4dg{/}  {gray}x{/}%d" % (IT.name(i)[:18], pr, p.count(i)) for i, pr in stock]
         if sell:
-            opts.append("Sell items")
-        opts.append("Leave")
-        i = ui.choose("%s  -  Gold: %d%s" % (title, p.gold, (" (+%d carried)" % p.run_gold) if p.run_gold else ""),
-                      opts, desc=lambda i: IT.get(stock[i][0])["desc"] if i < len(stock) else "")
+            opts.append("{cyan}Sell items{/}")
+        opts.append("{gray}Leave{/}")
+
+        def detail(i):
+            purse = "You have {yellow}%d gold{/}%s." % (p.gold, " (+%d carried)" % p.run_gold if p.run_gold else "")
+            if i >= len(stock):
+                return [purse, "", "Sell what you don't need for half its price." if sell and i == len(stock)
+                        else "Back to the square."]
+            iid, price = stock[i]
+            it = IT.get(iid)
+            afford = "" if p.gold + p.run_gold >= price else "  {red}(you can't afford it){/}"
+            return [purse, "", "{yellow}%s{/}" % it["name"], "{yellow}%dg{/} each%s   {gray}you have %d{/}" % (
+                price, afford, p.count(iid)), "", it["desc"], "", "{gray}Enter to buy.{/}"]
+        i = ui.pick("%s  {yellow}%dg{/}" % (title, p.gold), opts, detail,
+                    hint="{yellow}Enter{/} buy   {yellow}Esc{/} leave")
         if i is None or i == len(opts) - 1:
             return
         if sell and i == len(stock):

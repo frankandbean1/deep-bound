@@ -8,7 +8,7 @@ from .. import replay as RP, settings as SETTINGS, techniques as TQ
 from ..battle import is_area, partner_only, targets_ally
 from ..conditions import cond_color, cond_label
 from ..theme import THEME
-from ..core import DTYPE_COLOR, MARK_RE, RARITY_COLOR, dice_text, fmt_mod, strip_markup
+from ..core import DTYPE_COLOR, MARK_RE, dice_text, fmt_mod, strip_markup
 
 
 MOVES = {
@@ -591,13 +591,6 @@ class BaseUI:
                 buf += k
 
     # ================================================================ monster text helpers
-    def mon_line(self, m, idx=None, lead=False):
-        hp = "{red}FAINTED{/}" if m.hp <= 0 else "%3d/%-3d" % (m.hp, m.max_hp)
-        star = "{yellow}*{/}" if m.gleaming else " "
-        return "%s%s%-16s Lv%-2d %s  %s %s" % (
-            "{yellow}>{/}" if lead else " ", star, m.name[:16], m.level, hp,
-            "{%s}%s{/}" % (RARITY_COLOR[m.rarity], m.rarity[:4]), m.ctype)
-
     def tech_line(self, m, tid, with_uses=True):
         t = TQ.get(tid)
         tier = m.tier
