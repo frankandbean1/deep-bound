@@ -3,6 +3,7 @@ from collections import deque
 
 from .core import RNG, strip_markup
 from . import items as IT
+from . import species as SP
 from . import quests as QS
 from . import modes as MD
 
@@ -236,12 +237,26 @@ def _explored(game, f):
     return game.bot_seen
 
 
+def ready_for_guardian(game, floor):
+    """Is the team strong and stocked enough to push all the way to the guardian of `floor` this trip?"""
+    p = game.player
+    from .dungeon import guardian_level
+    healthy = [m for m in p.party if m.hp > 0]
+    if len(healthy) < 4:
+        return False
+    avg = sum(m.level for m in healthy) / len(healthy)
+    return avg >= guardian_level(floor) - 2 and sum(p.count(i) for i in DRAUGHTS) >= 4
+
+
 def wants_home(game):
     """Head home: the team is mostly down, it's hurt with no draughts left, or this trip has gone as deep as
     planned (a few floors; chosen when the trip starts)."""
     p = game.player
     if getattr(game, "bot_trip", None) != p.runs:
         game.bot_trip, game.bot_trip_floors = p.runs, RNG.randint(2, 6)
+        nxt = next((f for f in sorted(SP.BOSSES) if f > game.run["start_floor"] and f not in p.bosses), None)
+        if nxt is not None and ready_for_guardian(game, nxt):     # (go all the way, rather than turn back short)
+            game.bot_trip_floors = max(game.bot_trip_floors, nxt - game.run["start_floor"] + 1)
     hp = sum(m.hp for m in p.party) / max(1, sum(m.max_hp for m in p.party))
     pots = sum(p.count(i) for i in DRAUGHTS)
     down = len(p.party) > 1 and p.alive_count() <= max(1, len(p.party) // 3)
