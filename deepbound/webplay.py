@@ -37,12 +37,15 @@ class Session:
         self.done = False
         self.error = None
         self.seen = time.time()         # when a page last asked for the screen
+        self.cues = []                  # sounds and effects not yet sent to a page
         self.screen = webcurses.Screen(on_refresh=self.publish)
 
-    def publish(self, rows):
+    def publish(self, rows, cues=()):
         with self.cond:
             self.version += 1
             self.frame = rows
+            self.cues.extend(cues)
+            del self.cues[:-24]                 # (a page that fell behind skips old sounds)
             self.cond.notify_all()
 
     def finish(self, error=None):
@@ -57,8 +60,9 @@ class Session:
         with self.cond:
             self.cond.wait_for(lambda: self.version > after, timeout)
             pairs = {str(k): v for k, v in webcurses.pairs().items()}
+            cues, self.cues = self.cues, []
             return dict(v=self.version, rows=self.frame, pairs=pairs, palette=PALETTE, done=self.done,
-                        error=self.error, size=[self.screen.rows, self.screen.cols])
+                        error=self.error, size=[self.screen.rows, self.screen.cols], cues=cues)
 
 
 KEYS = {"ArrowUp": webcurses.KEY_UP, "ArrowDown": webcurses.KEY_DOWN, "ArrowLeft": webcurses.KEY_LEFT,

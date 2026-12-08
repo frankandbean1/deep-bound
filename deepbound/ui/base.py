@@ -89,6 +89,7 @@ class BaseUI:
         self.map_origin = None      # (screen x, screen y, map x, map y) of the map's top-left, as last drawn
         self.blog_round = 0
         self.round_at = {}
+        self.shown_hp = {}
         self.battle_waiting = False         # a battle pause is waiting for any key
         self.msg_count = 0                  # messages logged so far, and how many there were when the
         self.msg_mark = 0                   # last key was pressed on the map (newer ones are drawn bright)
@@ -98,6 +99,13 @@ class BaseUI:
         self.in_browser = type(scr).__module__.endswith("webcurses")     # (playing through webplay.py)
         self.set_lines()
         self.init_colors()
+
+    def cue(self, name):
+        """Ask for a sound or effect ("dice", "hit", "crit", "miss", "faint", "bind", "levelup", "victory",
+        "defeat", "encounter", "milestone"). The browser plays them; a terminal has none."""
+        f = getattr(self.scr, "cue", None)
+        if f is not None:
+            f(name)
 
     def set_lines(self):
         self.gl = PLAIN if self.settings["plain_lines"] or not self.unicode else FANCY

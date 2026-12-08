@@ -187,3 +187,23 @@ def test_options_hide_what_cant_matter_in_the_browser():
     out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=60,
                          env=dict(os.environ, DEEPBOUND_SAVE_DIR=tempfile.mkdtemp()))
     assert out.stdout.strip() == "['colorblind', 'compact', 'speed']", out.stderr
+
+
+def test_battle_messages_become_sound_cues_and_reach_the_page():
+    from deepbound.ui.battle_ui import message_cue
+    assert message_cue("  {yellow}CRITICAL HIT!{/} Ratling takes 12 piercing damage.") == "crit"
+    assert message_cue("  Ratling takes {red}7 fire{/} damage.") == "hit"
+    assert message_cue("  Miss!") == "miss"
+    assert message_cue("Ratling faints!") == "faint"
+    assert message_cue("Emberkit uses Fire Bolt!") == "dice"
+    assert message_cue("Go, Emberkit!") is None
+    from deepbound import webcurses as WC
+    from deepbound.webplay import Session
+    s = Session()
+    s.screen.cue("hit")
+    s.screen.cue("crit")
+    s.screen.refresh()
+    frame = s.wait_frame(0, timeout=1)
+    assert frame["cues"] == ["hit", "crit"]
+    assert s.wait_frame(frame["v"], timeout=0.1)["cues"] == []        # (each cue is sent once)
+    assert isinstance(WC.Screen().cues, list)

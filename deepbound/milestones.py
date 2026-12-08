@@ -126,6 +126,8 @@ def check(game, event=None, **ctx):
         award("deep_challenge")
     for mid in new:
         name, desc, gold, _ = MILESTONES[mid]
+        if hasattr(game.ui, "cue"):
+            game.ui.cue("milestone")
         got[mid] = p.runs
         p.gold += gold
         game.ui.dialog("Milestone!", "{yellow}%s{/}\n%s\n\nReward: {yellow}%d gold{/}, waiting in your purse."

@@ -112,6 +112,7 @@ class Screen:
         self.cond = threading.Condition()
         self.delay = -1                 # getch: -1 waits for a key, 0 doesn't wait, n waits n ms
         self.on_refresh = on_refresh
+        self.cues = []                  # sounds and effects asked for since the last refresh ("hit", "crit"...)
         self.new_size = None
         self.waiting = False            # the game is waiting for a key
 
@@ -143,7 +144,13 @@ class Screen:
 
     def refresh(self):
         if self.on_refresh:
-            self.on_refresh(self.snapshot())
+            cues, self.cues = self.cues, []
+            self.on_refresh(self.snapshot(), cues)
+
+    def cue(self, name):
+        """A sound or effect for the page to play with the next refresh (not part of curses)."""
+        if len(self.cues) < 16:
+            self.cues.append(name)
 
     def snapshot(self):
         """The screen as rows of [text, attribute] runs."""

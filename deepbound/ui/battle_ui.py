@@ -13,6 +13,23 @@ from ..traits import ability_name
 from .base import RARITY_TAG
 
 
+def message_cue(text):
+    """The sound a battle message makes, if any."""
+    if "CRITICAL HIT" in text:
+        return "crit"
+    if "faints" in text or "fainted" in text:
+        return "faint"
+    if "Miss" in text and "[d20" not in text.split("Miss")[1]:
+        return "miss"
+    if " damage" in text and "takes" in text:
+        return "hit"
+    if "[d20" in text or " uses " in text:
+        return "dice"
+    if "breaks free" in text or "bursts free" in text:
+        return "break"
+    return None
+
+
 def b_double(b):
     return b is not None and b.double
 
@@ -25,12 +42,14 @@ class BattleMixin:
         self.unpaused = 0
         self.blog_round = 0
         self.round_at = {}          # round -> where its lines start in the log (older rounds are drawn dim)
+        self.shown_hp = {}          # HP as the bars show it (slides toward the real HP: see slide_hp)
         self.battle_hp0 = {m.uid: m.hp for m in b.player.party}
         self.encounter_banner(b)
 
     # ---- the moment a battle starts: the map, the foe marked, and who it is
     def encounter_banner(self, b):
         g = self.game
+        self.cue("encounter")
         if g is None or g.player is None or g.mode != "dungeon" or self.replay_keys is not None and self.fast:
             return
         H, W = self.size()
@@ -82,6 +101,9 @@ class BattleMixin:
                        "foe_fled": ("The battle is over", "yellow"),
                        "lose": ("Defeat...", "red")}.get(b.result, ("The battle is over", "yellow"))
         lines = self.battle_results(b)
+        self.cue({"win": "victory", "bound": "bind", "lose": "defeat"}.get(b.result, "end"))
+        if any("grew to level" in l for l in b.log):
+            self.cue("levelup")
         self.draw_battle(b)
         H, W = self.size()
         w = min(W - 4, max(46, max([len(strip_markup(l)) for l in lines] + [0]) + 6))
@@ -149,12 +171,40 @@ class BattleMixin:
             self.blog.append("{gray}%s Round %d %s{/}" % (self.gl["h"] * 2, b.round, self.gl["h"] * 2))
         self.blog.append(text)
         self.unpaused += 1
+        cue = message_cue(text)
+        if cue:
+            self.cue(cue)
         if self.fast:
+            self.shown_hp = {}
             return
+        if cue == "crit" and not self.in_browser:
+            try:
+                curses.flash()                  # (the browser flashes the screen itself)
+            except curses.error:
+                pass
         self.draw_battle(b)
         self.scr.refresh()
+        self.slide_hp(b)
         if self.speed == "slow":
             self.nap(260)                       # (one message at a time)
+
+    def shown(self, m):
+        return self.shown_hp.get(id(m), m.hp)
+
+    def slide_hp(self, b, steps=6):
+        """Let changed health bars slide to their new value over a few quick frames, instead of jumping."""
+        mons = list(b.foe_list) + list(b.player.party)
+        start = {id(m): self.shown_hp[id(m)] for m in mons if id(m) in self.shown_hp and self.shown_hp[id(m)] != m.hp}
+        for k in range(1, steps + 1 if start else 1):
+            for m in mons:
+                if id(m) in start:
+                    a = start[id(m)]
+                    self.shown_hp[id(m)] = int(round(a + (m.hp - a) * k / steps))
+            self.draw_battle(b)
+            self.scr.refresh()
+            self.nap(28)
+        for m in mons:
+            self.shown_hp[id(m)] = m.hp
 
     def battle_pause(self, b):
         if not self.unpaused:
@@ -305,7 +355,8 @@ class BattleMixin:
                 break
             on = b.on_field(m)
             mark = "{yellow}%s{/}" % self.gl["arrow"] if on else " "
-            hp = "{red}fainted{/}" if m.hp <= 0 else "%s %d/%d" % (self.bar(m.hp, m.max_hp, 10), m.hp, m.max_hp)
+            shown = self.shown(m)
+            hp = "{red}fainted{/}" if shown <= 0 else "%s %d/%d" % (self.bar(shown, m.max_hp, 10), shown, m.max_hp)
             self.put_mk(row, x + 2, "%s %-12s %s" % (mark, m.name[:12], hp), maxw=w - 4)
             row += 1
 
@@ -326,7 +377,8 @@ class BattleMixin:
             self.put_mk(y, x, "%s  Lv %d  {%s}%s{/} %s%s" % (m.label(), m.level, RARITY_COLOR[m.rarity], m.rarity,
                                                              m.ctype, star), maxw=w)
         bw = max(8, min(24, w - 22))
-        hp = "HP %s %d/%d" % (self.bar(m.hp, m.max_hp, bw), max(0, m.hp), m.max_hp)
+        shown = self.shown(m)
+        hp = "HP %s %d/%d" % (self.bar(shown, m.max_hp, bw), max(0, shown), m.max_hp)
         if c.temp_hp:
             hp += " {cyan}+%d{/}" % c.temp_hp
         self.put_mk(y + 1, x, hp + "  {gray}AC{/} %d%s" % (c.ac(), " {red}(-%d){/}" % c.ac_pen if c.ac_pen else ""),

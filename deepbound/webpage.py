@@ -27,6 +27,9 @@ PAGE = r"""<!DOCTYPE html>
   #note p { max-width: 34em; line-height: 1.5; }
   #zoom { position: fixed; right: 6px; bottom: 6px; display: flex; gap: 4px; opacity: .35; transition: opacity .2s; }
   #zoom:hover { opacity: 1; }
+  #flash { position: fixed; inset: 0; background: #f4e8cc; opacity: 0; pointer-events: none; }
+  #flash.on { animation: flash .22s ease-out; }
+  @keyframes flash { from { opacity: .32; } to { opacity: 0; } }
   #zoom button { font: bold 13px system-ui, sans-serif; color: var(--fg); background: rgba(40,34,28,.9);
                  border: 1px solid #5a5148; border-radius: 4px; padding: 3px 7px; cursor: pointer; }
 </style>
@@ -38,7 +41,9 @@ PAGE = r"""<!DOCTYPE html>
 <div id="zoom" aria-label="Text size">
   <button id="zminus" title="Smaller text (shows more of the map)">A&minus;</button>
   <button id="zplus" title="Bigger text">A+</button>
+  <button id="zsound" title="Sound on or off">&#9834;</button>
 </div>
+<div id="flash"></div>
 <script>
 "use strict";
 const token = new URLSearchParams(location.search).get("t") || "";
@@ -97,6 +102,7 @@ async function poll() {
       if (d.v !== version) {
         version = d.v; pairs = d.pairs; palette = d.palette || {};
         if (d.rows) draw(d.rows);
+        if (d.cues && d.cues.length) play(d.cues);
       }
       if (d.done) {
         note(d.error ? "Deepbound stopped because of an error: " + d.error
@@ -137,6 +143,69 @@ function zoom(step) {
 for (const [id, step] of [["zminus", -0.1], ["zplus", 0.1]]) {
   const b = document.getElementById(id);
   b.addEventListener("click", () => { zoom(step); b.blur(); });
+}
+
+// ---- sound: small synthesised effects (no sound files); the mute choice is remembered
+let muted = localStorage.getItem("deepbound-mute") === "1";
+let actx = null, master = null;
+const soundBtn = document.getElementById("zsound");
+function showMute() { soundBtn.style.textDecoration = muted ? "line-through" : "none";
+                      soundBtn.title = muted ? "Sound is off (click to turn it on)" : "Sound is on (click to mute)"; }
+showMute();
+soundBtn.addEventListener("click", () => { muted = !muted; localStorage.setItem("deepbound-mute", muted ? "1" : "0");
+                                           showMute(); soundBtn.blur(); if (!muted) { audio(); play(["bind"]); } });
+
+function audio() {
+  if (!actx) {
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+    master = actx.createGain(); master.gain.value = 0.55; master.connect(actx.destination);
+  }
+  if (actx.state === "suspended") actx.resume();
+  return actx;
+}
+addEventListener("keydown", () => audio(), {once: true});         // (browsers allow sound after a gesture)
+addEventListener("mousedown", () => audio(), {once: true});
+
+function tone(t, freq, dur, type, vol, to) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.03);
+}
+function noise(t, dur, vol, freq, kind) {
+  const n = Math.floor(actx.sampleRate * dur), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  src.buffer = buf; f.type = kind || "bandpass"; f.frequency.value = freq || 1500;
+  g.gain.setValueAtTime(vol || 0.1, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(master); src.start(t);
+}
+const SOUNDS = {
+  dice: (t) => { for (const k of [0, 0.055, 0.1]) noise(t + k, 0.025, 0.18, 2600); },
+  hit: (t) => { tone(t, 150, 0.14, "triangle", 0.3, 55); noise(t, 0.06, 0.12, 700, "lowpass"); },
+  crit: (t) => { SOUNDS.hit(t); tone(t + 0.02, 990, 0.16, "square", 0.06, 420); },
+  miss: (t) => noise(t, 0.2, 0.07, 1100),
+  faint: (t) => tone(t, 440, 0.55, "sine", 0.12, 98),
+  break: (t) => tone(t, 320, 0.18, "square", 0.05, 150),
+  bind: (t) => [1047, 1319, 1568, 2093].forEach((f, i) => tone(t + i * 0.09, f, 0.32, "sine", 0.08)),
+  levelup: (t) => [523, 659, 784, 1047].forEach((f, i) => tone(t + i * 0.08, f, 0.2, "triangle", 0.1)),
+  victory: (t) => { [523, 659, 784].forEach((f, i) => tone(t + i * 0.12, f, 0.16, "triangle", 0.11));
+                    tone(t + 0.36, 1047, 0.5, "triangle", 0.12); },
+  defeat: (t) => [330, 262, 196].forEach((f, i) => tone(t + i * 0.22, f, 0.3, "sine", 0.12)),
+  encounter: (t) => { tone(t, 110, 0.35, "sawtooth", 0.05, 82); tone(t + 0.05, 165, 0.3, "sine", 0.07); },
+  milestone: (t) => { tone(t, 1319, 0.7, "sine", 0.08); tone(t + 0.06, 1760, 0.7, "sine", 0.06); },
+  end: (t) => tone(t, 392, 0.18, "sine", 0.07),
+};
+function play(cues) {
+  if (cues.includes("crit")) {                                  // (the flash shows even with sound off)
+    const f = document.getElementById("flash");
+    f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
+  }
+  if (muted || !audio()) return;
+  let t = actx.currentTime + 0.01;
+  for (const c of cues.slice(-8)) { if (SOUNDS[c]) { SOUNDS[c](t); t += 0.07; } }
 }
 
 function fit() {

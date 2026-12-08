@@ -211,3 +211,16 @@ def test_the_menagerie_tabs_move_monsters_and_items(game):
     ui.menagerie()
     assert stored in p.party and not p.vault
     assert p.stash == {"healing_draught": 3} and not p.count("healing_draught")
+
+
+def test_health_bars_slide_to_the_new_value(game):
+    ui, b = battle_ui(game, [])
+    foe = b.foe.mon
+    ui.shown_hp[id(foe)] = foe.hp
+    seen = []
+    draw = ui.draw_battle
+    ui.draw_battle = lambda bb: (seen.append(ui.shown(foe)), draw(bb))
+    foe.hp = max(0, foe.hp - 10)
+    ui.slide_hp(b)
+    assert len(seen) >= 3 and seen == sorted(seen, reverse=True) and seen[-1] == foe.hp
+    assert ui.shown(foe) == foe.hp

@@ -85,6 +85,14 @@ walls and lines, and soot behind it all in the browser. It needs a terminal with
 have them; the browser always does). Elsewhere, or with **Classic colours** on in Options, the
 terminal's own bright colours are used.
 
+**Sound and feel.** In the browser, battles make small synthesised sounds (no sound files): dice for each
+roll, a thump for a hit (sharper on a critical), a swish for a miss, a falling tone when something faints,
+a chime when a bind holds, a rising tune on a level-up, and fanfares for a win or a defeat, plus cues for an
+encounter and a milestone. The ♪ button beside A−/A+ mutes them (remembered). The screen flashes on a
+critical hit (the terminal uses its visual bell), and health bars slide down over a few frames instead of
+jumping (not on Fast). The sounds come from the battle messages the screen already shows, so the battle
+engine and its logs are unchanged.
+
 **Colour-blind colours** (Options) swap in an Okabe-Ito set that stays apart for every kind of colour
 blindness: health bars go bluish green, gold, vermilion, and rarities and damage types use the same set
 (rarity also always shows a letter). In the browser, the **A− / A+** buttons in the bottom-right corner
