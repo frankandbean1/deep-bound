@@ -230,6 +230,18 @@ Roar, Dazzling Trick, Insight Strike or Unyielding Stand. Some ascensions also w
 the three starters, Mournwisp and Thornhart ascend only at Trusting, and the two young dragons
 only at Loyal.
 
+**Milestones.** Twenty-five goals between the guardians, each with a gold reward and a short
+announcement when earned (`deepbound/milestones.py`):
+- binding: the first wild bind, a Rare, a Very Rare, a Legendary, a Gleaming;
+- the Bestiary: ten kinds, a quarter, half, all of it;
+- guardians: the first, one beaten without anyone fainting, all four before the last, the win;
+- depth: floors 10, 20, 30 and 40;
+- trips: 1,000 gold home at once, six floors in one trip, ten safe trips in a row;
+- also a full party, a wild pair beaten, five rivals beaten, a Loyal bond, and a deep challenge.
+
+The History screen (`h`) has a Milestones tab: earned ones are ticked, and the rest show your
+progress.
+
 **A gentle start, and a warning.** On floors 1 and 2, wild monsters never roll the random extra
 level, and rarity adds one level at most, so a new binder's starter isn't ambushed by something
 far above it. Whenever the team is badly hurt (under 35% of its health, or one hurt monster left

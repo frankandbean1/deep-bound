@@ -1,7 +1,7 @@
 """Full screens: inventory, party, gear, loadouts, Menagerie, monster sheets, bestiary, contracts and the summoner sheet."""
 import curses
 
-from .. import history as HI, items as IT, species as SP, techniques as TQ
+from .. import history as HI, items as IT, milestones as MS, species as SP, techniques as TQ
 from ..art import portrait
 from ..conditions import cond_label
 from ..core import ABILS, DTYPE_COLOR, MAX_FLOOR, MAX_LEVEL, PARTY_MAX, RARITY_COLOR, fmt_mod, xp_to_next
@@ -746,8 +746,45 @@ class ScreensMixin:
                 lines.append("{magenta}Challenges: %s{/}" % summary(t["challenges"]))
             return lines
         rows = ["{yellow}Overall{/}"] + [row(t) for t in trips]
-        self.pick("History  %s  %d trips" % (d, tot["trips"]), rows, detail,
-                  hint="{yellow}Up/Down{/} trips %s {yellow}Esc{/} close" % d)
+        got = MS.earned(p)
+        mids = list(MS.MILESTONES)
+
+        def mrow(mid):
+            name = MS.MILESTONES[mid][0]
+            if mid in got:
+                return "{green}%s{/} %s" % (self.gl["alive"], name)
+            pr = MS.progress(self.game, mid)
+            return "{gray}%s %s%s{/}" % (self.gl["down"], name, "  %d/%d" % (min(*pr), pr[1]) if pr and pr[1] > 1 else "")
+
+        def mdetail(i):
+            mid = mids[i]
+            name, desc, gold, _ = MS.MILESTONES[mid]
+            lines = ["{yellow}%s{/}" % name, "", desc, "", "Reward: {yellow}%d gold{/}" % gold, ""]
+            if mid in got:
+                lines.append("{green}Earned{/} on trip #%d." % got[mid] if got[mid] else "{green}Earned.{/}")
+            else:
+                pr = MS.progress(self.game, mid)
+                if pr and pr[1] > 1:
+                    n = int(round(16 * min(pr[0], pr[1]) / pr[1]))
+                    lines.append("{cyan}%s{/}{gray}%s{/} %d of %d" % (self.gl["full"] * n, self.gl["empty"] * (16 - n),
+                                                                     min(*pr), pr[1]))
+                else:
+                    lines.append("{gray}Not yet.{/}")
+            return lines
+        tab = 0
+        while True:
+            if tab == 0:
+                title, list_rows, fn = "History  %s  %d trips" % (d, tot["trips"]), rows, detail
+            else:
+                title, list_rows, fn = "Milestones  %s  %d of %d" % (d, len(got), len(mids)), \
+                    [mrow(m) for m in mids], mdetail
+            k = self.list_screen(title, list_rows, lambda i, y, x, w, h, fn=fn: self.detail_text(fn(i), y, x, w, h),
+                                 tabs=["Trips", "Milestones"], tab=tab,
+                                 hint="{yellow}Left/Right{/} trips or milestones %s {yellow}Esc{/} close" % d)
+            if k is None:
+                return
+            if isinstance(k, str):
+                tab = int(k[4:])
 
     def quest_screen(self):
         p = self.game.player

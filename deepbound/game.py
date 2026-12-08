@@ -12,6 +12,7 @@ from . import dungeon as DG
 from . import quests as QS
 from . import saves
 from . import history as HI
+from . import milestones as MS
 from .datafiles import active as active_packs
 from . import travel as TR
 from .battle import Battle
@@ -332,6 +333,7 @@ class Game:
         if depth in SP.BOSSES:
             self.ui.log("{red}A heavy presence fills this floor. Something guards the way down.{/}")
         QS.on_floor(self, depth)
+        MS.check(self)
         self.update_fov()
         if depth > 1 and depth % 5 == 1 and depth <= MAX_FLOOR:
             self.ui.dialog("", "You enter {%s}%s{/}." % (color, name))
@@ -399,6 +401,7 @@ class Game:
             g = p.run_gold
             extra = int(g * MD.gold_bonus(MD.challenges(self)))
             HI.record(self, "home", g + extra)
+            trip_floors = (self.run or {}).get("deepest", self.floor_no) - (self.run or {}).get("start_floor", 1) + 1
             p.gold += g + extra
             p.run_gold = 0
             QS.on_return(self)
@@ -411,6 +414,8 @@ class Game:
             MD.finish(self, safe=False)
         self.enter_town()
         QS.refresh_offers(self, partial=True)
+        if how == "safe":
+            MS.check(self, "home", gold=g + extra, floors=trip_floors)
         self.autosave()
 
     def wipe(self):
@@ -848,6 +853,7 @@ class Game:
         if e is not None and e.data.get("called") and b.foe.legres:
             b.foe.legres -= 1
         kills0 = {m.uid: m.kills for m in p.party}
+        standing0 = {m.uid for m in p.party if m.hp > 0}
         self.battle_spot = (e.x, e.y) if e is not None else None      # (where the fight is, for the map)
         self.ui.battle_start(b)
         res = b.run()
@@ -884,6 +890,8 @@ class Game:
             self.run["fell_to"] = HI.describe_foes(b)
             self.wipe()
             return res
+        MS.check(self, "battle", battle=b, result=res,
+                 fainted=any(m.uid in standing0 and m.hp <= 0 for m in p.party + p.vault))
         for m in p.party:
             if m.uid in b.participants:
                 n = 2 if res in ("win", "bound") and m.hp > 0 else 1
@@ -1014,6 +1022,7 @@ class Game:
             self.ui.dialog("Binder Rank Up!", "Your Binder Rank rose to {yellow}%d (%s){/}!\n"
                            "Your binding DC is now higher." % (p.rank(), p.rank_title()))
         QS.on_bind(self, m)
+        MS.check(self, "bind", mon=m)
         if was_elite and e is not None and e.kind == "boss":
             self.boss_down(m, bound=True)
 
