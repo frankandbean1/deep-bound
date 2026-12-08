@@ -275,7 +275,8 @@ class FieldMixin:
         g = self.game
         d = self.gl["dot"]
         if g.mode == "town":
-            hints = ["{yellow}i{/} items %s {yellow}p{/} party" % d, "{yellow}?{/} help %s {yellow}Q{/} save & quit" % d]
+            hints = ["{yellow}i{/} items %s {yellow}p{/} party %s {yellow}h{/} history" % (d, d),
+                     "{yellow}?{/} help %s {yellow}Q{/} save & quit" % d]
         else:
             hints = ["{yellow}o{/} explore %s {yellow}>{/} stairs" % d,
                      "{yellow}i{/} items %s {yellow}p{/} party %s {yellow}?{/} help" % (d, d)]
@@ -337,6 +338,8 @@ class FieldMixin:
                 self.summoner_screen()
             elif k == "m":
                 self.log_screen()
+            elif k == "h":
+                self.history_screen()
             elif k == "?":
                 self.help_screen()
             elif k == "f":

@@ -11,6 +11,7 @@ from . import techniques as TQ
 from . import dungeon as DG
 from . import quests as QS
 from . import saves
+from . import history as HI
 from .datafiles import active as active_packs
 from . import travel as TR
 from .battle import Battle
@@ -281,6 +282,8 @@ class Game:
         else:
             self.floor = DG.generate_floor(depth, self)
         self.pos = self.floor.start
+        if self.run is not None:
+            self.run["deepest"] = max(self.run.get("deepest", 0), depth)
         known = depth < p.deepest and not MD.is_daily(self)
         if depth > p.deepest:
             p.deepest = depth
@@ -391,6 +394,7 @@ class Game:
         if how == "safe":
             g = p.run_gold
             extra = int(g * MD.gold_bonus(MD.challenges(self)))
+            HI.record(self, "home", g + extra)
             p.gold += g + extra
             p.run_gold = 0
             QS.on_return(self)
@@ -412,6 +416,7 @@ class Game:
         keep = MD.difficulty(p)["keep_items"] and not MD.is_daily(self)
         lost_items = 0 if keep else sum(p.inv.values())
         lost_gold = p.run_gold
+        HI.record(self, "wipe", lost_gold)
         for m in p.party:
             m.hp = 0
         p.lost.extend(p.party)
@@ -849,6 +854,7 @@ class Game:
             if e is not None and e in f.entities:
                 f.entities.remove(e)
         if res == "lose":
+            self.run["fell_to"] = HI.describe_foes(b)
             self.wipe()
             return res
         for m in p.party:
@@ -961,6 +967,8 @@ class Game:
             entry["gbound"] = True
             p.stats["gleam_bound"] = p.stats.get("gleam_bound", 0) + 1
         p.stats["bound"] = p.stats.get("bound", 0) + 1
+        if self.run:
+            self.run["bound"] = self.run.get("bound", 0) + 1
         old_rank = p.rank()
         nick = self.ui.ask_text("Give %s a name? (Enter to skip)" % m.sp["name"], "")
         if nick:
@@ -985,6 +993,8 @@ class Game:
     def on_defeat(self, mon, battle):
         self.player.dex(mon.sid)["defeated"] = self.player.dex(mon.sid).get("defeated", 0) + 1
         self.player.stats["defeated"] = self.player.stats.get("defeated", 0) + 1
+        if self.run:
+            self.run["defeated"] = self.run.get("defeated", 0) + 1
         QS.on_defeat(self, mon)
 
     def after_xp(self, lines):

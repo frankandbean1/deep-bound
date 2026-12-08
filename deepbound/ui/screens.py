@@ -1,7 +1,7 @@
 """Full screens: inventory, party, gear, loadouts, Menagerie, monster sheets, bestiary, contracts and the summoner sheet."""
 import curses
 
-from .. import items as IT, species as SP, techniques as TQ
+from .. import history as HI, items as IT, species as SP, techniques as TQ
 from ..art import portrait
 from ..conditions import cond_label
 from ..core import ABILS, DTYPE_COLOR, MAX_FLOOR, MAX_LEVEL, PARTY_MAX, RARITY_COLOR, fmt_mod, xp_to_next
@@ -629,6 +629,58 @@ class ScreensMixin:
             self.put_mk(2 + i, 2, l)
         self.scr.refresh()
         self.any_key()
+
+    def history_screen(self):
+        """Past trips, newest first, under an "Overall" entry with the totals."""
+        p = self.game.player
+        trips = HI.trips(p)
+        tot = HI.totals(p)
+        d = self.gl["dot"]
+
+        def row(t):
+            span = "F%d" % t["start"] + ("-%d" % t["deepest"] if t["deepest"] > t["start"] else "")
+            who = t.get("fell_to", "").replace("a wild pair", "pair").replace("a wild ", "")
+            end = "{green}home{/} {yellow}+%dg{/}" % t["gold"] if t["how"] == "home" else \
+                "{red}wiped{/} {gray}%s{/}" % who[:18]
+            return "#%-4d %-7s %s" % (t["n"], span, end)
+
+        def detail(i):
+            if i == 0:
+                lines = ["{yellow}Every trip so far{/}", "",
+                         "Trips {white}%d{/}   home safe {green}%d{/}   wiped out {red}%d{/}" % (
+                             tot["trips"], tot["home"], tot["wipes"]),
+                         "Deepest floor ever {white}%d{/}   guardians beaten {white}%d{/}" % (
+                             p.deepest, len(p.bosses)),
+                         "Gold brought home {yellow}%d{/}" % tot["gold"],
+                         "Monsters bound {white}%d{/}   defeated {white}%d{/}" % (tot["bound"], tot["defeated"])]
+                if tot["killers"]:
+                    lines.append(self.section("What wiped you out"))
+                    for k, n in sorted(tot["killers"].items(), key=lambda kv: -kv[1])[:6]:
+                        lines.append("%s  {gray}%d time%s{/}" % (k[0].upper() + k[1:], n, "" if n == 1 else "s"))
+                    worst = sorted(tot["wipe_floors"].items(), key=lambda kv: -kv[1])[:3]
+                    lines.append("{gray}Most wipes on floor%s %s{/}" % (
+                        "s" if len(worst) > 1 else "", ", ".join("%s (%d)" % kv for kv in worst)))
+                if not trips:
+                    lines += ["", "{gray}No trips yet. Head down the well!{/}"]
+                return lines
+            t = trips[i - 1]
+            kind = "Daily Delve %s" % t["daily"] if t.get("daily") else "Trip"
+            lines = ["{yellow}%s #%d{/}" % (kind, t["n"]), "",
+                     "Started on floor {white}%d{/}, got as deep as floor {white}%d{/}." % (t["start"], t["deepest"])]
+            if t["how"] == "home":
+                lines.append("{green}Came home safe{/} from floor %d with {yellow}%d gold{/}." % (t["end"], t["gold"]))
+            else:
+                lines.append("{red}Wiped out{/} on floor %d by {white}%s{/}." % (t["end"], t.get("fell_to", "?")))
+                if t["gold"]:
+                    lines.append("{gray}Lost %d gold you were carrying.{/}" % t["gold"])
+            lines.append("Bound {white}%d{/} %s defeated {white}%d{/}" % (t["bound"], d, t["defeated"]))
+            if t.get("challenges"):
+                from ..modes import summary
+                lines.append("{magenta}Challenges: %s{/}" % summary(t["challenges"]))
+            return lines
+        rows = ["{yellow}Overall{/}"] + [row(t) for t in trips]
+        self.pick("History  %s  %d trips" % (d, tot["trips"]), rows, detail,
+                  hint="{yellow}Up/Down{/} trips %s {yellow}Esc{/} close" % d)
 
     def quest_screen(self):
         p = self.game.player
