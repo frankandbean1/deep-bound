@@ -203,7 +203,7 @@ every ability has behaviour.
 
 ```
 python3 -m pytest                  # whole suite, about 15 seconds
-python3 tools/golden.py diff       # what a change did to 528 seeded battles, as a text diff vs HEAD
+python3 tools/golden.py diff       # what a change did to 792 seeded battles, as a text diff vs HEAD
 python3 tools/golden.py update     # accept those changes (the suite checks the battles haven't changed)
 python3 tools/botsoak.py           # auto-play 8 whole games in parallel: crashes, depth, win/loss by battle type
 python3 tools/bosssim.py 200       # win rate of a typical party against each guardian
@@ -212,5 +212,5 @@ python3 -m deepbound --bot         # watch the auto-player
 ```
 
 The seeded battles put every ability on each side of a wild fight, a guardian fight, a rival
-fight and an ambush. If `test_golden` fails after a rules change you meant to make, run
+fight, an ambush, a wild pair and a double rival battle. If `test_golden` fails after a rules change you meant to make, run
 `tools/golden.py diff`, check the changes are the ones you expected, then run `tools/golden.py update`.

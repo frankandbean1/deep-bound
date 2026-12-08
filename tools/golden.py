@@ -1,7 +1,8 @@
 """Seeded battle logs: a regression check for the battle engine.
 
-Every ability is put on a monster on each side of four seeded battles (wild, guardian, rival and an
-ambush), and the full battle text is recorded. Any change to the rules shows up as a changed log.
+Every ability is put on a monster on each side of four seeded single battles (wild, guardian, rival
+and an ambush) and two double battles (a wild pair, and a rival with a reserve), and the full battle
+text is recorded. Any change to the rules shows up as a changed log.
 
     python3 tools/golden.py check           compare with tests/golden/battles.txt (also run by pytest)
     python3 tools/golden.py update          rewrite tests/golden/battles.txt after an intended change
@@ -76,6 +77,30 @@ def battles(root=ROOT):
                            ambush=(rep == 3))
                 res = b.run()
                 yield "%s %d %d" % (ab, side, rep), "-> %s\n%s" % (res, "\n".join(ui.lines))
+    # double battles: a wild pair, and a rival with a reserve; your third monster waits on the bench
+    for ai, ab in enumerate(sorted(ABILITIES)):
+        for side in (0, 1):
+            for rep in range(2):
+                RNG.seed(50000 + ai * 100 + side * 10 + rep)
+                lvl = RNG.randint(3, 20)
+                mons = [generate(RNG.choice(pool), lvl) for _ in range(6)]
+                mons[0 if side == 0 else 3].ability = ab
+                p = g.player
+                p.party = mons[:3]
+                g.start_run(max(1, min(25, lvl)))
+                g.floor.mods = []
+                p.inv = {}
+                p.run_gold = 900
+                p.add_item("clay_vessel", 3)
+                p.add_item("healing_draught", 2)
+                kind = ("wild", "trainer")[rep]
+                foes = mons[3:5] if kind == "wild" else mons[3:6]
+                ui.lines.clear()
+                RNG.seed(60000 + ai * 100 + side * 10 + rep)
+                b = Battle(g, foes, kind=kind, double=True,
+                           trainer=dict(name="Rival", reward=5) if kind == "trainer" else None)
+                res = b.run()
+                yield "double %s %d %d" % (ab, side, rep), "-> %s\n%s" % (res, "\n".join(ui.lines))
 
 
 def digest(text):
