@@ -4,7 +4,7 @@ import re
 
 from collections import deque
 
-from .. import techniques as TQ
+from .. import settings as SETTINGS, techniques as TQ
 from ..battle import is_area
 from ..conditions import cond_color, cond_label
 from ..core import DTYPE_COLOR, MARK_RE, RARITY_COLOR, dice_text, fmt_mod, strip_markup
@@ -48,7 +48,7 @@ class BaseUI:
         self.battle = None
         self.blog = []
         self.unpaused = 0
-        self.fast = False
+        self.settings = SETTINGS.load()
         self.bg_fn = None
         try:
             curses.curs_set(0)
@@ -56,6 +56,33 @@ class BaseUI:
             pass
         scr.keypad(True)
         self.init_colors()
+
+    # ================================================================ settings
+    @property
+    def fast(self):
+        return self.settings["fast"]
+
+    def toggle(self, key):
+        """Flip an on/off setting, save it, and return the new value."""
+        self.settings[key] = not self.settings[key]
+        SETTINGS.save(self.settings)
+        return self.settings[key]
+
+    def options_screen(self):
+        names = {"fast": "Fast battle text", "compact": "Compact battle log"}
+        descs = {"fast": "Battle text appears all at once instead of pausing after each turn.",
+                 "compact": "Hide the dice arithmetic in battle: [d20 15 +7 = 22 vs AC 16] Hit! "
+                            "becomes the damage line alone, saves read 'saves.' or 'fails its save.', "
+                            "and binding seals drop their numbers. The full text is kept, so you can "
+                            "switch back at any time, even mid-battle (c at a [v] prompt)."}
+        keys = list(names)
+        i = 0
+        while True:
+            opts = ["%s: %s" % (names[k], "ON" if self.settings[k] else "off") for k in keys]
+            i = self.choose("Options (saved between games)", opts, desc=lambda j: descs[keys[j]], start=i)
+            if i is None:
+                return
+            self.toggle(keys[i])
 
     # ================================================================ low level
     def init_colors(self):

@@ -1,6 +1,7 @@
 """The battle screen and battle menus."""
 from .. import items as IT, species as SP, techniques as TQ
 from ..art import portrait
+from ..battlelog import render as render_log
 from ..battle import is_area, targets_foe
 from ..conditions import CONDITIONS, cond_color, cond_label
 from ..core import ABILS, ABIL_NAMES, MAX_LEVEL, RARITY_COLOR, fmt_mod, strip_markup, xp_to_next
@@ -45,11 +46,21 @@ class BattleMixin:
         self.unpaused = 0
         if self.fast:
             return
-        self.draw_battle(b)
-        H, W = self.size()
-        self.put(H - 1, W - 8, " [v] ", self.A("yellow"))
-        self.scr.refresh()
-        self.key()
+        while True:
+            self.draw_battle(b)
+            H, W = self.size()
+            hint = " c %s log  f fast " % ("full" if self.settings["compact"] else "compact")
+            self.put(H - 1, W - 8 - len(hint), hint, self.A("gray"))
+            self.put(H - 1, W - 8, " [v] ", self.A("yellow"))
+            self.scr.refresh()
+            k = self.key()
+            if k == "c":
+                self.toggle("compact")
+            elif k == "f":
+                self.toggle("fast")
+                return
+            else:
+                return
 
     def draw_battle(self, b):
         if b.double:
@@ -106,7 +117,7 @@ class BattleMixin:
         logh = H - logy
         self.box(logy, 0, logh, W, None, self.A("gray"))
         lines = []
-        for m in self.blog[-(logh * 2):]:
+        for m in render_log(self.blog[-(logh * 3):], self.settings["compact"]):
             lines.extend(self.wrap(m, W - 4))
         lines = lines[-(logh - 2):]
         for i, l in enumerate(lines):

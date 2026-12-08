@@ -1,0 +1,33 @@
+"""Player preferences that outlive a run: kept in settings.json next to the save file."""
+import json
+import os
+
+DEFAULTS = {
+    "fast": False,       # battle text appears without pauses
+    "compact": False,    # battle log without the dice arithmetic
+}
+
+
+def path():
+    from . import game
+    return os.path.join(game.SAVE_DIR, "settings.json")
+
+
+def load():
+    out = dict(DEFAULTS)
+    try:
+        with open(path()) as fh:
+            d = json.load(fh)
+        out.update({k: type(DEFAULTS[k])(v) for k, v in d.items() if k in DEFAULTS})
+    except (OSError, ValueError, TypeError):
+        pass
+    return out
+
+
+def save(s):
+    try:
+        os.makedirs(os.path.dirname(path()), exist_ok=True)
+        with open(path(), "w") as fh:
+            json.dump({k: s[k] for k in DEFAULTS if k in s}, fh, indent=1)
+    except OSError:
+        pass

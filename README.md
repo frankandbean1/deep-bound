@@ -28,6 +28,7 @@ The game autosaves on every new floor and when you return to town. `Q` saves and
 | `.` / `z` / `5` | Wait a turn |
 | `i` `p` `b` `j` `c` `m` | Inventory, party, bestiary, contracts, binder sheet, message log |
 | `f` | Toggle fast battle text |
+| `O` | Options: fast battle text, compact battle log (hides the dice arithmetic). Saved in `settings.json` |
 | `?` | Help |
 | `Q` | Save and quit |
 
@@ -160,6 +161,7 @@ deepbound/
   items.py       items, legendary sigils, shop stock
   monster.py     individual monsters, generation, levelling
   battle.py      battle engine and AI
+  battlelog.py   the compact battle log (the same text without the dice arithmetic)
   dungeon.py     floor generation, FOV, spawning
   layouts.py     floor layouts, hazard terrain, floor conditions
   travel.py      pathfinding for auto-explore and travel-to-stairs
@@ -169,6 +171,7 @@ deepbound/
   summoner.py    loads summoner paths, backgrounds and talents
   game.py        game state, save/load, run flow
   saves.py       save-file versions and the upgrades that keep old saves loading
+  settings.py    options kept between games (settings.json beside the save)
   ui/            curses interface, one mixin per area of the screen:
     base.py        drawing primitives, menus, dialogs, text input, colours
     field.py       the map view: town and dungeon, sidebar, main loop, look mode

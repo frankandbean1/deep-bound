@@ -284,8 +284,9 @@ class FieldMixin:
             elif k == "?":
                 self.help_screen()
             elif k == "f":
-                self.fast = not self.fast
-                self.log("Fast battle text: %s" % ("ON" if self.fast else "OFF"))
+                self.log("Fast battle text: %s" % ("ON" if self.toggle("fast") else "OFF"))
+            elif k == "O":
+                self.options_screen()
             elif k == "Q":
                 if self.confirm("Save and quit?"):
                     g.save()
