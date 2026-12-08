@@ -74,7 +74,8 @@ CONDITIONS = {
                        desc="Resists one damage type."),
 }
 
-INCAP = {k for k, v in CONDITIONS.items() if v.get("incap")}
+INCAP_ORDER = tuple(k for k, v in CONDITIONS.items() if v.get("incap"))   # fixed order, for messages
+INCAP = set(INCAP_ORDER)
 WAKE_ON_DAMAGE = {k for k, v in CONDITIONS.items() if v.get("wake")}
 FAILS_STR_DEX = {"paralyzed", "stunned", "petrified", "asleep"}
 ADV_AGAINST = {"paralyzed", "stunned", "asleep", "dazed", "petrified", "restrained",

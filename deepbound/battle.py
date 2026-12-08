@@ -1,7 +1,7 @@
 """Turn-based battle engine: d20 attacks vs AC, saving throws, damage types, conditions, binding."""
 from .core import (RNG, d20, roll, roll_dice, avg_dice, mod, chance, PHYSICAL, DTYPE_COLOR, RARITY_GOLD,
                    fmt_mod, MAX_LEVEL)
-from .conditions import (CONDITIONS, INCAP, WAKE_ON_DAMAGE, FAILS_STR_DEX, ADV_AGAINST, MELEE_CRIT_AGAINST,
+from .conditions import (CONDITIONS, INCAP, INCAP_ORDER, WAKE_ON_DAMAGE, FAILS_STR_DEX, ADV_AGAINST, MELEE_CRIT_AGAINST,
                          DISADV_ON_ATTACK, START_OF_TURN_EXPIRE, BIND_COND_BONUS, cond_label, cond_color)
 from . import techniques as TQ
 from . import items as IT
@@ -730,7 +730,7 @@ class Battle:
         if tid is None:
             pass
         elif any(actor.has(c) for c in INCAP):
-            c = [c for c in INCAP if actor.has(c)][0]
+            c = [c for c in INCAP_ORDER if actor.has(c)][0]
             self.msg("%s is {%s}%s{/} and can't act!" % (actor.name, cond_color(c), cond_label(c).lower()))
         elif actor.has("confused") and chance(0.5):
             self.msg("%s is confused and stumbles about!" % actor.name)
