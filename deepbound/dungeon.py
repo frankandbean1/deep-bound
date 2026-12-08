@@ -154,8 +154,6 @@ class Floor:
         f.rooms = [Room(*r) for r in d["rooms"]]
         f.start, f.stairs = tuple(d["start"]), tuple(d["stairs"])
         f.torch, f.boss_alive, f.turns = d["torch"], d["boss_alive"], d.get("turns", 0)
-        if "layout" not in d:          # saved before hazards existed: "~" was walkable decoration
-            f.tiles = [["'" if c == HAZARD else c for c in row] for row in f.tiles]
         f.layout, f.mods = d.get("layout", "halls"), list(d.get("mods", []))
         return f
 

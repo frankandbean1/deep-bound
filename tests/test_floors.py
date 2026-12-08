@@ -113,5 +113,6 @@ def test_floor_survives_save_and_old_saves_load(game, monkeypatch):
     d = f.to_dict()
     del d["layout"], d["mods"]                      # a save from before floor variety
     d["tiles"][f.start[1]] = d["tiles"][f.start[1]][:f.start[0]] + "~" + d["tiles"][f.start[1]][f.start[0] + 1:]
-    old = DG.Floor.from_dict(d)
+    from deepbound import saves
+    old = DG.Floor.from_dict(saves.migrate(dict(version=1, floor=d))["floor"])
     assert old.layout == "halls" and old.mods == [] and old.walkable(*f.start)

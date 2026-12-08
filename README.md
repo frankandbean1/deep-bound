@@ -168,6 +168,7 @@ deepbound/
   quests.py      contracts
   summoner.py    loads summoner paths, backgrounds and talents
   game.py        game state, save/load, run flow
+  saves.py       save-file versions and the upgrades that keep old saves loading
   ui.py          curses interface
   bot.py, botplay.py   headless auto-player used for testing (python3 -m deepbound --bot)
 tests/           pytest suite

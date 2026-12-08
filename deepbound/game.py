@@ -8,6 +8,7 @@ from . import items as IT
 from . import techniques as TQ
 from . import dungeon as DG
 from . import quests as QS
+from . import saves
 from . import travel as TR
 from .battle import Battle
 from .monster import generate, Monster
@@ -85,7 +86,7 @@ class Game:
 
     def save(self):
         os.makedirs(SAVE_DIR, exist_ok=True)
-        d = dict(version=1, player=self.player.to_dict(), mode=self.mode, floor_no=self.floor_no,
+        d = dict(version=saves.VERSION, player=self.player.to_dict(), mode=self.mode, floor_no=self.floor_no,
                  pos=self.pos, run=self.run, floor=self.floor.to_dict() if self.floor else None)
         tmp = "%s.%d.tmp" % (SAVE_PATH, os.getpid())
         with open(tmp, "w") as fh:
@@ -100,6 +101,7 @@ class Game:
         from .town import Town
         with open(SAVE_PATH) as fh:
             d = json.load(fh)
+        d = saves.migrate(d, SAVE_PATH)
         self.player = Player.from_dict(d["player"])
         self.mode = d["mode"]
         self.floor_no = d["floor_no"]
