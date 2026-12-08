@@ -97,7 +97,7 @@ class BotUI:
             return ("item", "honey_bait", None)
         if b.double:
             tid, tgt = b.ai_pick(a)
-            return ("tech", tid, next((i for i, x in enumerate(b.foes) if x is tgt), None))
+            return ("tech", tid, b.target_ref(tgt))
         return ("tech", b.ai_choose(a, f))
 
     def choose_switch(self, b, forced):

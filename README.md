@@ -81,8 +81,14 @@ fight two at a time, and Corvin does from floor 13. In a double battle your firs
 monsters fight side by side. Each one picks a technique and a target, or gives up its turn so
 you can act as summoner. You get one summoner action per round. Area techniques (Fireball,
 breath weapons, Thunderwave, Earth Tremor and others) hit both foes for 75% damage each. You can
-bind one of a pair and keep fighting the other. Monsters in a double battle
-gang up on whichever of yours is weakest, and from floor 6 the companion is a level or more
+bind one of a pair and keep fighting the other.
+
+Beside a partner, every monster can also **Help** (goes early; the partner's next attack has
+advantage, or its next save technique +2 DC) or **Guard** (goes first; until its next turn it
+takes the single-target attacks aimed at its partner, with +2 AC; area techniques still catch
+both). Healing techniques (Cure Wounds, Unholy Mend, False Life, Lay on Hands, Purify) can be
+used on the partner, and Pack Tactics also gives advantage against a foe the partner has already
+hurt this round. Foes use all of this too. Monsters in a double battle gang up on whichever of yours is weakest, and from floor 6 the companion is a level or more
 stronger, so a pair costs about twice a single fight. A fainted monster's place is filled from your
 bench, and when the bench is empty the survivor fights on alone.
 

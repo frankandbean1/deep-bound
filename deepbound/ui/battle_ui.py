@@ -2,7 +2,7 @@
 from .. import items as IT, species as SP, techniques as TQ
 from ..art import portrait
 from ..battlelog import render as render_log
-from ..battle import is_area, targets_foe
+from ..battle import SUPPORT, is_area, partner_only, targets_ally, targets_foe
 from ..conditions import CONDITIONS, cond_color, cond_label
 from ..core import ABILS, ABIL_NAMES, MAX_LEVEL, RARITY_COLOR, fmt_mod, strip_markup, xp_to_next
 from ..traits import ability_name
@@ -188,6 +188,22 @@ class BattleMixin:
         b._fi = alive[j] if j is not None else fi0
         return alive[j] if j is not None else None
 
+    def choose_ally(self, b, title):
+        """Double battles: your acting monster or its partner, for a heal. Returns a target reference, or None."""
+        mine = [b.ally, b.partner(b.ally)]
+
+        def desc(j):
+            c = mine[j]
+            s = "%s  HP %d/%d" % (c.name, c.mon.hp, c.mon.max_hp)
+            if c.temp_hp:
+                s += " (+%d temp)" % c.temp_hp
+            if c.st:
+                s += "\n" + " ".join("{%s}%s{/}" % (cond_color(k), cond_label(k)) for k in c.st)
+            return s
+        j = self.choose(title, ["%s (itself)" % mine[0].name, mine[1].name], desc=desc, anchor="br",
+                        start=1 if mine[1].mon.hp * mine[0].mon.max_hp < mine[0].mon.hp * mine[1].mon.max_hp else 0)
+        return None if j is None else b.target_ref(mine[j])
+
     def choose_action(self, b):
         p = b.player
         spent = b.double and b.summoner_used     # one summoner action per round in a double battle
@@ -241,6 +257,14 @@ class BattleMixin:
                 a = self.fight_menu(b)
                 if a and b.double:
                     t = TQ.get(a[1])
+                    pa = b.partner(b.ally)
+                    if partner_only(t):
+                        return ("tech", a[1], b.target_ref(pa))
+                    if targets_ally(t) and pa is not None:
+                        who = self.choose_ally(b, "%s - on whom?" % t.name)
+                        if who is None:
+                            continue
+                        return ("tech", a[1], who)
                     if not targets_foe(t) or is_area(t):
                         return a
                     fi = self.choose_foe(b, "%s - at which foe?" % t.name, a[1])
@@ -343,7 +367,7 @@ class BattleMixin:
 
     def fight_menu(self, b):
         m = b.ally.mon
-        techs = list(m.techs) + ["struggle"]
+        techs = list(m.techs) + (list(SUPPORT) if b.double and b.partner(b.ally) else []) + ["struggle"]
         goaded = b.ally.has("goaded")
         labels = []
         for t in techs:

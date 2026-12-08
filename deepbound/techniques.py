@@ -61,6 +61,8 @@ FLAGS = {
     "dream_eat": "much stronger against a sleeping or dazed target",
     "explode": "the user faints afterwards",
     "eye_ray": "one random ray",
+    "guard": "double battles: takes the attacks aimed at the partner until the user's next turn",
+    "help": "double battles: the partner's next attack has advantage, or its next save technique +2 DC",
     "hibernate": "sleeps and heals",
     "lay_hands": "big heal and cures conditions",
     "mimic": "copies the foe's last technique",

@@ -65,6 +65,8 @@ class Combatant:
             a += 5
         if self.has("warded"):
             a += 2
+        if self.has("guarding"):
+            a += 2
         if self.has("hasted"):
             a += 2
         if self.has("slowed"):
@@ -84,10 +86,23 @@ SELF_SPECIAL = {"hibernate", "purify", "second_wind", "lay_hands", "timeshift", 
 AREA_SPREAD = 0.75          # an area technique that catches two foes deals 75% to each
 
 
+PARTNER_ONLY = {"help", "guard"}       # flags of the double-battle actions aimed at your partner
+SUPPORT = ("help", "guard")            # every monster can use these while its partner stands
+
+
 def targets_foe(t):
     if t.kind in ("heal", "temphp", "buff"):
         return False
-    return not (t.kind == "special" and SELF_SPECIAL & set(t.flags))
+    return not (t.kind == "special" and (SELF_SPECIAL | PARTNER_ONLY) & set(t.flags))
+
+
+def targets_ally(t):
+    """Techniques you can aim at your partner in a double battle (heals, Help, Guard...)."""
+    return t.kind in ("heal", "temphp") or bool(({"lay_hands", "purify"} | PARTNER_ONLY) & set(t.flags))
+
+
+def partner_only(t):
+    return bool(PARTNER_ONLY & set(t.flags))
 
 
 def is_area(t):
@@ -123,6 +138,8 @@ class Battle:
         self.summoner_used = False  # double battles: one summoner action per round
         self._ai = self._fi = 0     # which of your monsters is acting, and which foe the summoner targets
         self.taken = {}             # double battles: how many attacks are aimed at each combatant this round
+        self.struck = set()         # (id(attacker), id(target)) for every hit this round, for Pack Tactics
+        self.guards = {}            # id(combatant) -> the partner standing guard over it
         fl = game.floor if game.mode == "dungeon" else None
         self.blood_moon = bool(fl is not None and fl.has("blood_moon"))
         if self.blood_moon:
@@ -169,6 +186,43 @@ class Battle:
             if c.mon is m:
                 return c
         return None
+
+    def side_of(self, c):
+        return self.allies if c.side == "ally" else self.foes
+
+    def partners(self, c):
+        """The monsters standing beside c (in a double battle, at most one)."""
+        return [x for x in self.side_of(c) if x is not c and x.alive]
+
+    def partner(self, c):
+        ps = self.partners(c)
+        return ps[0] if ps else None
+
+    def is_partner(self, c, x):
+        return x is not None and x is not c and x.alive and any(x is y for y in self.side_of(c))
+
+    def target_ref(self, c):
+        """A plain reference to a combatant, for an action: a foe index, or ("ally", index)."""
+        for i, x in enumerate(self.foes):
+            if x is c:
+                return i
+        for i, x in enumerate(self.allies):
+            if x is c:
+                return ("ally", i)
+        return None
+
+    def from_ref(self, ref):
+        if ref is None:
+            return None
+        if isinstance(ref, (tuple, list)):
+            return self.allies[ref[1]] if ref[1] < len(self.allies) else None
+        return self.foes[ref]
+
+    def tech_options(self, c):
+        """Techniques c can pick this turn: its own with uses left, Help and Guard beside a partner, Struggle."""
+        m = c.mon
+        return [t for t in m.techs if m.has_uses(t)] + (list(SUPPORT) if self.double and self.partners(c) else []) + \
+            ["struggle"]
 
     def on_field(self, m):
         return any(c.mon is m and c.alive for c in self.allies)
@@ -314,6 +368,7 @@ class Battle:
                      "{gray}(All damage +15% per round from now on.){/}")
         self.summoner_used = False
         self.taken = {}
+        self.struck = set()
         choices, summons = {}, []
         for i in range(len(self.allies)):
             a = self.allies[i]
@@ -325,7 +380,7 @@ class Battle:
             if act[0] != "tech" and self.summoner_used:
                 act = ("tech", self.ai_choose(a, self.foe))
             if act[0] == "tech":
-                choices[i] = (act[1], self.foes[act[2]] if len(act) > 2 and act[2] is not None else None)
+                choices[i] = (act[1], self.from_ref(act[2]) if len(act) > 2 else None)
             else:
                 self.summoner_used = True
                 summons.append((i, act))
@@ -356,6 +411,9 @@ class Battle:
                 continue
             if tid is None:
                 tgt = self.other(c)
+            elif tgt is not None and tgt.side == c.side:
+                if not (tgt.alive and any(tgt is x for x in self.side_of(c))):
+                    tgt = c                  # the partner it meant to help is gone: heals land on itself
             elif tgt is None or not tgt.alive or not any(tgt is e for e in es):
                 t = TQ.get(tid)
                 tgt = self.best_target(c, t) if targets_foe(t) else self.other(c)
@@ -398,17 +456,21 @@ class Battle:
     def ai_pick(self, me):
         """(technique id, target) for a monster in a double battle."""
         es = [e for e in self.enemies(me) if e.alive]
-        if len(es) <= 1:
+        pa = self.partner(me)
+        if not es or (len(es) == 1 and pa is None):
             tgt = es[0] if es else self.other(me)
             return self.ai_choose(me, tgt), tgt
-        m = me.mon
         best, best_s = None, -1e9
-        options = [t for t in m.techs if m.has_uses(t)] + ["struggle"]
+        options = self.tech_options(me)
         for tid in options:
             t = TQ.get(tid)
             if me.has("goaded") and not t.damaging:
                 continue
-            if is_area(t):
+            if partner_only(t):
+                cands = [(self.score_support(me, pa, t), pa)]
+            elif targets_ally(t) and pa is not None:
+                cands = [(self.score_tech(me, es[0], t, ally=x), x) for x in (me, pa)]
+            elif is_area(t):
                 cands = [(sum(self.score_tech(me, e, t) for e in es) * AREA_SPREAD, es[0])]
             elif targets_foe(t):
                 cands = [(self.score_tech(me, e, t) * (self.focus(e) if t.damaging else 1), e) for e in es]
@@ -781,7 +843,8 @@ class Battle:
 
     # ------------------------------------------------------------------ techniques
     def dc_for(self, m, tech):
-        return 8 + m.prof + m.mod(tech.stat)
+        c = self.combatant_of(m) if self.double else None
+        return 8 + m.prof + m.mod(tech.stat) + (2 if c is not None and c.has("helped") else 0)
 
     def use_tech(self, user, target, tech):
         m = user.mon
@@ -797,11 +860,31 @@ class Battle:
             self.consume(m, tech)
             if self.double and targets_foe(tech) and not is_area(tech) and target.side != user.side:
                 self.msg("%s uses {cyan}%s{/} on %s!" % (user.name, tech.name, target.name))
+            elif self.double and targets_ally(tech) and self.is_partner(user, target):
+                self.msg("%s uses {cyan}%s{/} on %s!" % (user.name, tech.name, target.name))
             else:
                 self.msg("%s uses {cyan}%s{/}!" % (user.name, tech.name))
         user.last_tech = tech.id
-        if target is not user and target.alive and AB.of(target.mon).reflects(self, target, user, tech):
+        if target.side != user.side and targets_foe(tech) and not is_area(tech):
+            g = self.guards.get(id(target))
+            if g is not None and g.has("guarding") and self.is_partner(target, g) and \
+                    not any(g.has(c) for c in INCAP):
+                self.msg("  %s steps in front of %s!" % (g.name, target.name))
+                target = g
+        if target is not user and target.side != user.side and target.alive and \
+                AB.of(target.mon).reflects(self, target, user, tech):
             target = user
+        helped = user.has("helped") and tech.kind in ("attack", "save")
+        self.resolve_tech(user, target, tech)
+        if helped:
+            user.st.pop("helped", None)
+
+    def recipient(self, user, target):
+        """Who a heal lands on: the user's partner if it was aimed there, otherwise the user."""
+        return target if self.is_partner(user, target) else user
+
+    def resolve_tech(self, user, target, tech):
+        m = user.mon
         k = tech.kind
         if k == "attack":
             self.do_attack(user, target, tech)
@@ -821,11 +904,12 @@ class Battle:
                 self.do_save_tech(user, target, tech)
         elif k == "heal":
             amt = roll_dice(tech.dice, m.tier) + m.mod(tech.stat)
-            self.heal(user, amt, "is healed")
+            self.heal(self.recipient(user, target), amt, "is healed")
         elif k == "temphp":
             amt = roll_dice(tech.dice, m.tier) + m.mod(tech.stat)
-            user.temp_hp = max(user.temp_hp, amt)
-            self.msg("%s gains {cyan}%d temporary HP{/}." % (user.name, amt))
+            who = self.recipient(user, target)
+            who.temp_hp = max(who.temp_hp, amt)
+            self.msg("%s gains {cyan}%d temporary HP{/}." % (who.name, amt))
         elif k == "buff":
             val = None
             if tech.cond == "elemward":
@@ -875,6 +959,8 @@ class Battle:
         if uh.attack_adv(self, user, target, tech) > 0:
             adv = True
         if user.ambush and self.round == 1:
+            adv = True
+        if user.has("helped"):
             adv = True
         return (1 if adv else 0) - (1 if dis else 0)
 
@@ -1095,18 +1181,33 @@ class Battle:
                 if not self.saving_throw(target, sv, dc, cond=cond):
                     self.apply_cond(target, cond, dur, dc, sv)
         elif "lay_hands" in fl:
-            bad = [k for k in user.st if CONDITIONS[k]["bad"]]
+            who = self.recipient(user, target)
+            bad = [k for k in who.st if CONDITIONS[k]["bad"]]
             for k in bad:
-                user.st.pop(k, None)
+                who.st.pop(k, None)
             if bad:
-                self.msg("  %s is cleansed of %s." % (user.name, ", ".join(cond_label(k).lower() for k in bad)))
-            self.heal(user, 4 * m.level, "lays on hands and heals")
+                self.msg("  %s is cleansed of %s." % (who.name, ", ".join(cond_label(k).lower() for k in bad)))
+            self.heal(who, 4 * m.level, "lays on hands and heals" if who is user else "is healed")
         elif "purify" in fl:
-            bad = [k for k in user.st if CONDITIONS[k]["bad"]]
+            who = self.recipient(user, target)
+            bad = [k for k in who.st if CONDITIONS[k]["bad"]]
             for k in bad:
-                user.st.pop(k, None)
-            self.msg("  %s is purified%s." % (user.name, (" of " + ", ".join(cond_label(k).lower() for k in bad)) if bad else ""))
-            self.heal(user, roll(m.tier, 4), "heals")
+                who.st.pop(k, None)
+            self.msg("  %s is purified%s." % (who.name, (" of " + ", ".join(cond_label(k).lower() for k in bad)) if bad else ""))
+            self.heal(who, roll(m.tier, 4), "heals")
+        elif "help" in fl or "guard" in fl:
+            pa = target if self.is_partner(user, target) else self.partner(user)
+            if pa is None:
+                self.msg("  ...but there's no one beside it to %s." % ("help" if "help" in fl else "guard"))
+            elif "help" in fl:
+                self.apply_cond(pa, "helped", 1, None, None, quiet=True)
+                self.msg("  %s opens the way for %s! {gray}(advantage on its next attack, or +2 DC on its next "
+                         "save technique){/}" % (user.name, pa.name))
+            else:
+                self.guards[id(pa)] = user
+                self.apply_cond(user, "guarding", 99, None, None, quiet=True)
+                self.msg("  %s stands guard over %s! {gray}(takes the attacks aimed at it until its next turn, "
+                         "+2 AC){/}" % (user.name, pa.name))
         elif "dispel" in fl:
             good = [k for k in target.st if not CONDITIONS[k]["bad"]]
             for k in good:
@@ -1255,6 +1356,7 @@ class Battle:
             amount = max(1, int(round(amount * self.spread)))
         if src is not None:
             tgt.last_hit_by = src
+            self.struck.add((id(src), id(tgt)))
         m = tgt.mon
         hook = AB.of(m)
         if dtype in m.immunes:
@@ -1436,8 +1538,35 @@ class Battle:
                 best, best_s = tid, s
         return best or options[0]
 
-    def score_tech(self, me, foe, t):
+    HELP_WORTH = 0.3        # Help is worth this share of the partner's best attack
+
+    def score_support(self, me, pa, t):
+        """How much Help or Guard is worth to the AI, on the same scale as score_tech."""
+        if pa is None or any(pa.has(c) for c in INCAP):
+            return -5
+        if "help" in t.flags:
+            if pa.has("helped"):
+                return -5
+            best = 0.0
+            for x in pa.mon.techs:
+                tq = TQ.get(x)
+                if tq.damaging and pa.mon.has_uses(x):
+                    for e in self.enemies(pa):
+                        if e.alive:
+                            best = max(best, self.score_tech(pa, e, tq))
+            return self.HELP_WORTH * best
+        m, pm = me.mon, pa.mon
+        if (self.guards.get(id(pa)) is me and me.has("guarding")) or pm.hp >= pm.max_hp * 0.3 \
+                or m.hp < m.max_hp * 0.6:
+            return -5
+        return 4 + pm.max_hp * 0.25
+
+    def score_tech(self, me, foe, t, ally=None):
+        """How much technique t is worth to `me` against `foe`, roughly in expected damage. `ally` is who a
+        heal would land on (yourself unless it's your partner)."""
         m, fm = me.mon, foe.mon
+        rc = ally or me             # the recipient of a heal
+        rm = rc.mon
         val = 0.0
         if t.kind in ("attack", "auto") or (t.kind == "save" and t.dice) or "eye_ray" in t.flags or "prismatic" in t.flags:
             dice = t.dice or "2d8"
@@ -1490,8 +1619,8 @@ class Battle:
             else:
                 val = m.level * 1.5 + 5 if self.round <= 3 else m.level * 0.5
         if t.kind in ("heal", "temphp") or "second_wind" in t.flags or "hibernate" in t.flags:
-            missing = m.max_hp - m.hp
-            if m.hp < m.max_hp * 0.45:
+            missing = rm.max_hp - rm.hp
+            if rm.hp < rm.max_hp * 0.45:
                 val = min(missing, avg_dice(t.dice or "1d8", m.tier) + m.level) * 1.3 + 5
                 if "hibernate" in t.flags:
                     val = missing * 0.6
@@ -1514,10 +1643,11 @@ class Battle:
         if "dream_eat" in t.flags and (foe.has("asleep") or foe.has("dazed")):
             val *= 4
         if "lay_hands" in t.flags or "purify" in t.flags:
-            bad = len(me.bad_conditions())
-            missing = m.max_hp - m.hp
+            bad = len(rc.bad_conditions())
+            missing = rm.max_hp - rm.hp
             heal = 4 * m.level if "lay_hands" in t.flags else avg_dice("1d4", m.tier)
-            val = bad * (m.level + 4) + (min(missing, heal) if m.hp < m.max_hp * 0.5 else 0) - (5 if not bad and m.hp >= m.max_hp * 0.5 else 0)
+            val = bad * (m.level + 4) + (min(missing, heal) if rm.hp < rm.max_hp * 0.5 else 0) - \
+                (5 if not bad and rm.hp >= rm.max_hp * 0.5 else 0)
         if "dispel" in t.flags:
             good = [k for k in foe.st if not CONDITIONS[k]["bad"]]
             val = len(good) * (m.level + 4) + foe.temp_hp - (5 if not good and not foe.temp_hp else 0)

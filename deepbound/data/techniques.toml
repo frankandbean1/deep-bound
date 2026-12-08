@@ -1468,6 +1468,26 @@ prio = 2
 desc = "Steps sideways in time: Hasted and Blurred for 3 turns. Acts first."
 
 # A move used when nothing else can be
+# Help and Guard: every monster can use these in a double battle while its partner stands.
+# No species learns them; the battle offers them.
+[help]
+name = "Help"
+kind = "special"
+stat = "WIS"
+prio = 1
+flags = ["help"]
+melee = false
+desc = "Double battles. Open the way for your partner: its next attack has advantage, or its next save technique has +2 DC. Goes early."
+
+[guard]
+name = "Guard"
+kind = "special"
+stat = "CON"
+prio = 2
+flags = ["guard"]
+melee = false
+desc = "Double battles. Stand over your partner until your next turn: you take the single-target attacks aimed at it, with +2 AC. Goes first."
+
 [struggle]
 name = "Struggle"
 kind = "attack"

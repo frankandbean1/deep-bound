@@ -72,6 +72,10 @@ CONDITIONS = {
                        desc="Attacks against it have advantage until its next turn."),
     "elemward":   dict(label="Elemental Ward", color="cyan", bad=False,
                        desc="Resists one damage type."),
+    "helped":     dict(label="Helped", color="green", bad=False,
+                       desc="Its partner opened the way: advantage on its next attack, or +2 DC on its next save technique."),
+    "guarding":   dict(label="Guarding", color="cyan", bad=False,
+                       desc="+2 AC, and takes the single-target attacks aimed at its partner, until its next turn."),
 }
 
 INCAP_ORDER = tuple(k for k, v in CONDITIONS.items() if v.get("incap"))   # fixed order, for messages
@@ -84,7 +88,7 @@ MELEE_CRIT_AGAINST = {"paralyzed", "asleep", "dazed"}
 DISADV_ON_ATTACK = {"poisoned", "frightened", "restrained", "prone", "blinded", "distracted"}
 
 # conditions removed at the start of the creature's own next turn
-START_OF_TURN_EXPIRE = {"shielded", "dodging", "reckless"}
+START_OF_TURN_EXPIRE = {"shielded", "dodging", "reckless", "guarding"}
 
 # Binding bonus granted by a condition on the target (best one counts)
 BIND_COND_BONUS = {

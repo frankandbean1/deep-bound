@@ -189,3 +189,89 @@ def test_giving_your_turn_to_the_summoner_still_ticks(battle_for, game):
     b.play_round()
     from deepbound.core import strip_markup
     assert "%s burns!" % strip_markup(mine.label()) in game.ui.lines
+
+
+# ---------------------------------------------------------------- support techniques
+def test_help_and_guard_only_beside_a_partner(battle_for):
+    b = double(battle_for, [plain(), plain("ratling")], [plain("gloop"), plain("ratling")])
+    assert {"help", "guard"} <= set(b.tech_options(b.allies[0]))
+    b.allies[1].mon.hp = 0
+    assert not {"help", "guard"} & set(b.tech_options(b.allies[0]))
+    single = battle_for([plain(), plain("ratling")], plain("gloop"))
+    assert not {"help", "guard"} & set(single.tech_options(single.allies[0]))
+
+
+def test_help_gives_advantage_once(battle_for):
+    b = double(battle_for, [plain(), plain("ratling")], [plain("gloop"), plain("ratling")])
+    me, pa = b.allies
+    bite = TQ.get("bite")
+    assert b.attack_adv(pa, b.foes[0], bite) == 0
+    b.use_tech(me, pa, TQ.get("help"))
+    assert pa.has("helped") and b.attack_adv(pa, b.foes[0], bite) == 1
+    dc = b.dc_for(pa.mon, TQ.get("fireball"))
+    assert dc == b.dc_for(me.mon, TQ.get("fireball")) - me.mon.mod("INT") + pa.mon.mod("INT") + 2
+    b.use_tech(pa, b.foes[0], bite)
+    assert not pa.has("helped")
+
+
+def test_guard_takes_single_target_attacks_not_area(battle_for):
+    me, pa = plain("shellback", 12), plain("ratling", 12)
+    a, c = plain("emberkit", 12), plain("gloop", 12)
+    b = double(battle_for, [me, pa], [a, c])
+    g, w = b.allies
+    ac0 = g.ac()
+    b.use_tech(g, w, TQ.get("guard"))
+    assert g.has("guarding") and g.ac() == ac0 + 2
+    hit = []
+    orig = b.do_attack
+    b.do_attack = lambda user, target, tech: hit.append(target) or orig(user, target, tech)
+    b.use_tech(b.foes[0], w, TQ.get("bite"))
+    assert hit == [g]
+    saved = []
+    orig_save = b.do_save_tech
+    b.do_save_tech = lambda user, target, tech: saved.append(target) or orig_save(user, target, tech)
+    b.use_tech(b.foes[0], w, TQ.get("fireball"))
+    assert w in saved                              # an area technique still catches the guarded monster
+    # the guard ends at the start of the guard's next turn
+    b.take_turn(g, b.foes[0], None)
+    assert not g.has("guarding")
+    hit.clear()
+    b.use_tech(b.foes[0], w, TQ.get("bite"))
+    assert hit == [w]
+
+
+def test_heals_can_target_the_partner(battle_for):
+    me, pa = plain("mossling", 10), plain("ratling", 10)
+    b = double(battle_for, [me, pa], [plain("gloop"), plain("ratling")])
+    h, w = b.allies
+    w.mon.hp = 3
+    h.mon.hp = h.mon.max_hp
+    b.use_tech(h, w, TQ.get("cure_wounds"))
+    assert w.mon.hp > 3
+    # if the partner has fallen, the heal lands on the user instead
+    w.mon.hp, h.mon.hp = 0, 5
+    b.use_tech(h, w, TQ.get("cure_wounds"))
+    assert h.mon.hp > 5 and w.mon.hp == 0
+
+
+def test_ai_heals_and_guards_a_wounded_partner(battle_for):
+    healer, hurt = plain("mossling", 10), plain("ratling", 10)
+    healer.techs = ["cure_wounds"]
+    b = double(battle_for, [plain(), plain()], [healer, hurt])
+    f, w = b.foes
+    w.mon.hp = max(1, w.mon.max_hp // 5)
+    picks = [b.ai_pick(f) for _ in range(20)]
+    assert any(t in ("cure_wounds", "guard") and tgt is w for t, tgt in picks)
+    assert all(tgt is w for t, tgt in picks if t in ("cure_wounds", "guard", "help"))
+
+
+def test_pack_tactics_partner_advantage(battle_for):
+    wolf, mate = plain("ratling"), plain("ratling")
+    wolf.ability = "pack_tactics"
+    b = double(battle_for, [wolf, mate], [plain("gloop"), plain("gloop")])
+    w, m = b.allies
+    tgt = b.foes[0]
+    bite = TQ.get("bite")
+    assert b.attack_adv(w, tgt, bite) == 0
+    b.deal_damage(m, tgt, 1, "piercing")
+    assert b.attack_adv(w, tgt, bite) == 1 and b.attack_adv(w, b.foes[1], bite) == 0

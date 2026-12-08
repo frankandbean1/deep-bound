@@ -10,7 +10,7 @@
 # ---------------------------------------------------------------- abilities
 [abilities.pack_tactics]
 name = "Pack Tactics"
-desc = "+1 to hit for each other conscious ally in the party (max +3)."
+desc = "+1 to hit for each other conscious ally in the party (max +3). In a double battle, also advantage against a foe its partner has already hurt this round."
 
 [abilities.keen_senses]
 name = "Keen Senses"

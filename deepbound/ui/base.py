@@ -5,7 +5,7 @@ import re
 from collections import deque
 
 from .. import settings as SETTINGS, techniques as TQ
-from ..battle import is_area
+from ..battle import is_area, partner_only, targets_ally
 from ..conditions import cond_color, cond_label
 from ..core import DTYPE_COLOR, MARK_RE, RARITY_COLOR, dice_text, fmt_mod, strip_markup
 
@@ -430,4 +430,6 @@ class BaseUI:
     def tech_desc(self, m, tid):
         t = TQ.get(tid)
         area = " {gray}(Area: in a double battle it hits both foes for 75%.){/}" if is_area(t) else ""
+        if targets_ally(t) and not partner_only(t):
+            area = " {gray}(In a double battle you can use it on your partner.){/}"
         return "{cyan}%s{/} - %s\n%s%s" % (t.name, self.tech_line(m, tid), t.desc, area)

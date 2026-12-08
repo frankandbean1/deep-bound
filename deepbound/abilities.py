@@ -646,6 +646,9 @@ class PackTactics(Ability):
         m = user.mon
         return min(3, sum(1 for x in b._side_party(user) if x is not m and x.hp > 0))
 
+    def attack_adv(self, b, user, target, tech):
+        return 1 if any((id(p), id(target)) in b.struck for p in b.partners(user)) else 0
+
 
 @ability("blood_frenzy")
 class BloodFrenzy(Ability):
