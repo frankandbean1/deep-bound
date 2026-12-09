@@ -896,6 +896,17 @@ class ScreensMixin:
             if bd:
                 lines.append("{gray}%s{/}" % bd["perks"])
             lines.append("Power {yellow}%s{/}: %s" % (pd["power_name"], pd["power_desc"]))
+            from .. import skills as SK
+            lines.append(self.section("Skills"))
+            for sk, (name, stat, desc) in SK.SKILLS.items():
+                prof = SK.proficient(p, sk)
+                helper = SK.helper(self.game, sk)
+                lines.append("%s{yellow}%s %s{/} %s%s" % (
+                    "{cyan}" if prof else "", SK.label(self.game, sk).rsplit(" ", 1)[0],
+                    SK.label(self.game, sk).rsplit(" ", 1)[1], "{/}" if prof else "",
+                    "  {gray}%s%s%s{/}" % ("expertise, " if prof > 1 else "trained, " if prof else "",
+                                           "%s helps with %s" % (helper.name, stat) if helper else "", "")))
+                lines.append("  {gray}%s{/}" % desc)
             lines.append(self.section("Talents"))
             for t in p.talents:
                 lines.append("{cyan}%s{/}: %s" % (TALENTS[t]["name"], TALENTS[t]["desc"]))

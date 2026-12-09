@@ -14,7 +14,7 @@ from .ai import AIMixin
 class Battle(FlowMixin, SummonerMixin, BindingMixin, TurnsMixin, TechniquesMixin, EffectsMixin, RewardsMixin, AIMixin):
     """kind: 'wild', 'boss' or 'trainer'. double=True puts two monsters on each side."""
 
-    def __init__(self, game, foes, kind="wild", trainer=None, ambush=False, double=False, band=False):
+    def __init__(self, game, foes, kind="wild", trainer=None, ambush=False, double=False, band=False, first_strike=False):
         self.game = game
         self.band = bool(band) and len(foes) >= 2   # a war band: foes[0] leads, the rest step in as others fall
         self.band_name = ""         # what the band calls itself ("Gorolf's Raiders")
@@ -34,6 +34,7 @@ class Battle(FlowMixin, SummonerMixin, BindingMixin, TurnsMixin, TechniquesMixin
         self.bound = None
         self.gold_won = 0
         self.ambush = ambush
+        self.first_strike = first_strike      # True: your side acts first, with advantage; "foe": theirs
         self.martyr = {}
         self.linking = False
         self.last_vessel = None

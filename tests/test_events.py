@@ -30,7 +30,7 @@ def test_adventurer_news_and_hiring(game):
     m = e.mon
     assert m.given and e.data["goods"] and all(FG.is_forged(i) for i in e.data["goods"])
     game.player.gold = 99999
-    answers(game, [3, 1])                                       # swap news, then hire
+    answers(game, [4, 1])                                       # swap news, then hire
     EV.npc(game, e)
     assert e.data.get("news") and m in game.player.party + game.player.vault and m.wage
     assert e not in game.floor.entities

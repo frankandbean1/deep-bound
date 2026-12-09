@@ -33,6 +33,14 @@ class FlowMixin:
             self.run_intro_double()
         else:
             self.run_intro()
+        if self.first_strike == "foe":
+            for c in self.foes:
+                c.ambush = True
+            self.msg("{red}They fall on you before you're ready: their side strikes first!{/}")
+        elif self.first_strike:
+            for c in self.allies:
+                c.ambush = True
+            self.msg("{green}You catch them unawares: your side strikes first!{/}")
         while self.result is None:
             self.round += 1
             self.play_round()

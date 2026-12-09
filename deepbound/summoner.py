@@ -4,7 +4,7 @@ from .datafiles import load, check, where, DataError
 EFFECTS = dict(bind_dc=int, bind_dc_vs=dict, mon_hit=int, mon_ac=int, mon_saves=int, mon_init=int,
                heal_pct=int, gold_pct=int, price_pct=int, xp_pct=int, bond_pct=int, floor_heal_pct=int,
                light=int, perception=int, power_uses=int, bench_xp=bool, power_boost=int, bind_dc_low=int,
-               reveal_stairs=bool, sure_flee=bool, crit_range=int, last_stand=bool, seal_no_shatter=bool)
+               reveal_stairs=bool, sure_flee=bool, crit_range=int, last_stand=bool, seal_no_shatter=bool, skills=list)
 CAPSTONE_RANK = 10
 POWERS = ("binding_glyph", "rallying_call", "arcane_bolt", "flash_powder")
 

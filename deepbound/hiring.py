@@ -39,13 +39,28 @@ def hireable(m):
     return hireable_sid(m.sid)
 
 
-def fee_for(m):
-    """The signing fee: more for higher levels and greater Potential."""
+def base_fee(m):
+    """The asking price: more for higher levels and greater Potential."""
     return int(15 * m.level * (1 + (m.potential or 2)))
 
 
+def fee_for(m):
+    """The signing fee, after any haggling (a sellsword talked down signs for three quarters)."""
+    return int(base_fee(m) * getattr(m, "haggle", 1.0))
+
+
 def wage_for(m):
-    return max(5, fee_for(m) // 6)
+    return max(5, base_fee(m) // 6)
+
+
+def haggle(game, idx):
+    """Haggle over a board sellsword's fee (Persuasion; once each). Returns (success, note)."""
+    from . import skills as SK
+    offers = board(game)
+    m = offers[idx]
+    ok, note = SK.check(game, "persuasion", 12 + m.level // 3)
+    game.player.flags["hire_board"][idx]["haggle"] = 0.75 if ok else 1.0
+    return ok, note
 
 
 def hirelings(p):

@@ -31,7 +31,10 @@ class BattlesMixin:
             self.ui.log("{red}The chest opens its mouth!{/}")
         band = [m for m in e.data.get("band", []) if m.hp > 0]
         if kind == "wild" and band and e.mon.hp > 0:
-            b = Battle(self, [e.mon] + band, kind=kind, double=True, band=True, ambush=bool(ambush))
+            first = self.parley(e, band)
+            if first == "done":
+                return
+            b = Battle(self, [e.mon] + band, kind=kind, double=True, band=True, ambush=bool(ambush), first_strike=first)
             b.band_name = e.data.get("band_name", "")
             self.fight(b, e)
             return
@@ -53,6 +56,47 @@ class BattlesMixin:
             e.data["band"] = [m for m in e.data.get("band", []) if m is not left[0]]
             return self.encounter(e)
         self.fight(Battle(self, [e.mon], kind=kind, ambush=bool(ambush)), e)
+
+    def parley(self, e, band):
+        """Meeting a war band: fight, or try the binder's skills first. Returns "done" (no fight), True (you
+        strike first), "foe" (they do) or False (a plain fight)."""
+        from .. import skills as SK
+        if e.data.get("parleyed"):
+            return False
+        e.data["parleyed"] = True               # (one try at words per band)
+        lead = e.mon
+        name = e.data.get("band_name") or "the war band"
+        size = 1 + len(band)
+        opts = ["Fight", "Talk them down (%s)" % SK.label(self, "persuasion"),
+                "Threaten them (%s)" % SK.label(self, "intimidation"),
+                "Creep up and strike first (%s)" % SK.label(self, "stealth")]
+        k = self.ui.choose("%s (%s, Lv %d, and %d more) bar the way." % (name, lead.kind_name, lead.level, size - 1),
+                           opts)
+        if not k:
+            return False
+        if k == 1:
+            ok, note = SK.check(self, "persuasion", SK.dc_for(self, 11, size))
+            if ok:
+                self.floor.entities.remove(e)
+                self.ui.log("{green}You talk %s out of a fight. They let you pass and melt into the dark.{/} %s"
+                            % (name, note))
+                return "done"
+            self.ui.log("{red}%s won't hear it.{/} %s" % (lead.name, note))
+            return False
+        if k == 2:
+            ok, note = SK.check(self, "intimidation", SK.dc_for(self, 13, size))
+            if ok:
+                gold = 15 * size * (1 + self.floor_no // 3)
+                self.floor.entities.remove(e)
+                self.player.run_gold += gold
+                self.ui.log("{green}%s break and run, dropping {yellow}%d gold{/}{green} as they go.{/} %s"
+                            % (name, gold, note))
+                return "done"
+            self.ui.log("{red}%s laughs, and its band rushes you!{/} %s" % (lead.name, note))
+            return "foe"
+        ok, note = SK.check(self, "stealth", SK.dc_for(self, 10, size))
+        self.ui.log(("{green}You creep up unseen.{/} %s" if ok else "{red}A stone turns under your foot.{/} %s") % note)
+        return True if ok else False
 
     def trainer_battle(self, e):
         if not self.player.first_healthy():

@@ -66,7 +66,7 @@ def missing_content(d):
             item(iid)
     for e in (d.get("floor") or {}).get("entities", []):
         data = e.get("data", {})
-        for k in ("mon", "pack", "captive", "leader", "dragon", "fiend"):
+        for k in ("mon", "pack", "captive", "leader", "dragon", "fiend", "impostor"):
             mon(data.get(k))
         for m in data.get("band", []):
             mon(m)

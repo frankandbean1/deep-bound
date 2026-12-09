@@ -31,7 +31,8 @@
 [paths.sealwright]
 name = "Sealwright"
 desc = "A binder of the old school: chalk, circles and patience. Your seals hold where others crack."
-perks = "+2 binding DC. Starts with 3 Silver Vessels."
+perks = "+2 binding DC. Starts with 3 Silver Vessels. Skilled in Insight."
+skills = ["insight"]
 bind_dc = 2
 kit = { silver_vessel = 3 }
 power = "binding_glyph"
@@ -41,7 +42,8 @@ power_desc = "Chalk a glyph under a wild foe: WIS save (DC 10 + your rank) or it
 [paths.beastwarden]
 name = "Beastwarden"
 desc = "You were raised among animals and talk to monsters like old friends. They fight harder for you."
-perks = "Bonds grow 50% faster, and your party recovers 10% HP on each new floor. Starts with 2 Greater Draughts."
+perks = "Bonds grow 50% faster, and your party recovers 10% HP on each new floor. Starts with 2 Greater Draughts. Skilled in Persuasion."
+skills = ["persuasion"]
 bond_pct = 50
 floor_heal_pct = 10
 kit = { greater_draught = 2 }
@@ -52,7 +54,8 @@ power_desc = "Your active monster regains a quarter of its max HP and shakes off
 [paths.battlemage]
 name = "Battlemage"
 desc = "You never saw why the monsters should have all the fun. You fight beside them, wand in hand."
-perks = "Your monsters get +1 to hit. Starts with a Focus Elixir."
+perks = "Your monsters get +1 to hit. Starts with a Focus Elixir. Skilled in Intimidation."
+skills = ["intimidation"]
 mon_hit = 1
 kit = { focus_elixir = 1 }
 power = "arcane_bolt"
@@ -62,7 +65,8 @@ power_desc = "A bolt of force that never misses: 1d8 per two Binder Ranks (at le
 [paths.delver]
 name = "Delver"
 desc = "Maps, ropes, a good lamp and a quick exit. You have walked out of places nobody else came back from."
-perks = "+2 light radius, 25% more gold, and a sharp eye for traps. Starts with a Recall Scroll and 2 Skeleton Keys."
+perks = "+2 light radius, 25% more gold, and a sharp eye for traps. Starts with a Recall Scroll and 2 Skeleton Keys. Skilled in Stealth."
+skills = ["stealth"]
 light = 2
 gold_pct = 25
 perception = 3
@@ -75,35 +79,40 @@ power_desc = "Hurl a flash of powder: CON save (DC 10 + your rank) or the foe is
 [backgrounds.herbalist]
 name = "Herbalist's Apprentice"
 desc = "You grew up grinding roots for the shrine. You know how to make a draught go further."
-perks = "Healing items heal 25% more. Starts with 3 extra Healing Draughts."
+perks = "Healing items heal 25% more. Starts with 3 extra Healing Draughts. Skilled in Insight."
+skills = ["insight"]
 heal_pct = 25
 kit = { healing_draught = 3 }
 
 [backgrounds.merchant]
 name = "Merchant's Child"
 desc = "You can smell a markup from across the square, and the traders of Lanternfall know it."
-perks = "Shop prices are 10% lower. Starts with 200 extra gold."
+perks = "Shop prices are 10% lower. Starts with 200 extra gold. Skilled in Persuasion."
+skills = ["persuasion"]
 price_pct = -10
 gold = 200
 
 [backgrounds.scholar]
 name = "Guild Scholar"
 desc = "You read every bestiary in the Guild library twice. Your monsters learn from your notes."
-perks = "Your monsters gain 10% more experience. Starts with a Lure Incense."
+perks = "Your monsters gain 10% more experience. Starts with a Lure Incense. Skilled in Insight."
+skills = ["insight"]
 xp_pct = 10
 kit = { lure_incense = 1 }
 
 [backgrounds.trapper]
 name = "Trapper"
 desc = "Before vessels, there were snares. You still know how to corner a wild thing."
-perks = "+2 binding DC against Beasts, Plants and Monstrosities. Starts with 3 Honeyed Bait and 2 Binding Nets."
+perks = "+2 binding DC against Beasts, Plants and Monstrosities. Starts with 3 Honeyed Bait and 2 Binding Nets. Skilled in Stealth."
+skills = ["stealth"]
 bind_dc_vs = { Beast = 2, Plant = 2, Monstrosity = 2 }
 kit = { honey_bait = 3, binding_net = 2 }
 
 [backgrounds.gravetender]
 name = "Grave-Tender"
 desc = "You kept the crypts of Lanternfall quiet. The restless dead know your chalk."
-perks = "+2 binding DC against Undead and Fiends. Starts with 2 Dusk Vessels."
+perks = "+2 binding DC against Undead and Fiends. Starts with 2 Dusk Vessels. Skilled in Intimidation."
+skills = ["intimidation"]
 bind_dc_vs = { Undead = 2, Fiend = 2 }
 kit = { dusk_vessel = 2 }
 

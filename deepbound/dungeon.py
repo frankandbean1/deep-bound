@@ -47,7 +47,7 @@ class Entity:
         return cls(d["kind"], d["x"], d["y"], d["glyph"], d["color"], data, d["hidden"], d["blocks"])
 
 
-MON_KEYS = ("mon", "pack", "captive", "leader", "dragon", "fiend")   # entity data that holds a monster
+MON_KEYS = ("mon", "pack", "captive", "leader", "dragon", "fiend", "impostor")   # entity data that holds a monster
 
 FIXTURES = ("npc", "chest", "fountain", "shrine", "cage", "waystone")    # blocking things that never move
 
@@ -741,8 +741,15 @@ def make_prisoners(depth, x, y):
     captive = roll_person(depth, -2)
     if not band or captive is None:
         return None
-    return Entity("npc", x, y, "@", "white", dict(npc="prisoners", leader=band[0], band=band[1],
-                                                  band_name=band[2], captive=captive))
+    d = dict(npc="prisoners", leader=band[0], band=band[1], band_name=band[2], captive=captive)
+    # now and then the "prisoner" is a shapechanger or a spy in disguise (Insight sees through it)
+    fakes = [s for s in ("doppelganger", "yuan_ti_infiltrator", "intellect_devourer")
+             if SP.get(s)["floors"] and SP.get(s)["floors"][0] <= depth + 2]
+    if fakes and chance(0.25):
+        imp = generate(RNG.choice(fakes), min(20, wild_level(depth, "Common") + 1), floor=depth)
+        FG.kit_out(imp, depth)
+        d["impostor"] = imp
+    return Entity("npc", x, y, "@", "white", d)
 
 
 def make_ritual(depth, x, y):

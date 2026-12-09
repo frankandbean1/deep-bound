@@ -239,13 +239,23 @@ def adventurer(game, e):
     p = game.player
     m = e.data["mon"]
     game.see(m)
+    from . import skills as SK
     while e in game.floor.entities:
         opts = ["Trade", "Ask %s to join you (%dg, then %dg a trip)" % (m.name, HR.fee_for(m), HR.wage_for(m)),
                 "Challenge %s to a duel" % m.name, "Swap news" if not e.data.get("news") else "{gray}Swap news{/}",
                 "Leave"]
+        if getattr(m, "haggle", None) is None:
+            opts.insert(2, "Talk %s into a better rate (%s)" % (m.name, SK.label(game, "persuasion")))
         k = ui.choose("%s, a delving %s (Lv %d)" % (m.full_name, m.kind_name, m.level), opts)
-        if k is None or k == 4:
+        if k is None or opts[k] == "Leave":
             return
+        if opts[k].startswith("Talk"):
+            ok, note = SK.check(game, "persuasion", SK.dc_for(game, 11, m.level // 4))
+            m.haggle = 0.5 if ok else 1.0
+            ui.dialog(m.name, ("\"For a fellow delver? Half, then.\" %s" if ok else
+                               "\"Nice try. My price is my price.\" %s") % note)
+            continue
+        k = ["Trade", "Ask", "Challenge", "Swap"].index(opts[k].split()[0].replace("{gray}Swap", "Swap"))
         if k == 0:
             stock = [(i, int(IT.get(i)["price"] * 1.2) or 50) for i in e.data["goods"] if p.count(i) == 0]
             shop(game, "%s's pack" % m.name, stock, sell=True)
@@ -281,16 +291,51 @@ def prisoners(game, e):
     d = e.data
     captive = d["captive"]
     lead, band = d["leader"], [m for m in d["band"] if m.hp > 0]
-    if not ui.confirm("%s's band (%s) is guarding a bound prisoner: %s, a %s. Fight them to free the prisoner?" % (
-            lead.name, d.get("band_name", "a war band"), captive.full_name, captive.kind_name)):
+    from . import skills as SK
+    k = ui.choose("%s's band (%s) is guarding a bound prisoner: %s, a %s." % (
+        lead.name, d.get("band_name", "a war band"), captive.full_name, captive.kind_name),
+        ["Fight them to free the prisoner", "Demand they hand the prisoner over (%s)" % SK.label(game, "intimidation"),
+         "Leave"] if not d.get("demanded") else ["Fight them to free the prisoner", "Leave"])
+    if k is None or k == (2 if not d.get("demanded") else 1):
         return
-    b = Battle(game, [lead] + band, kind="wild", double=True, band=True)
-    b.band_name = d.get("band_name", "")
-    res = game.fight(b, None)
+    first = False
+    if k == 1:
+        d["demanded"] = True
+        ok, note = SK.check(game, "intimidation", SK.dc_for(game, 12, 1 + len(band)))
+        if ok:
+            ui.log("{green}%s weighs you up, spits, and leaves the prisoner behind.{/} %s" % (lead.name, note))
+            res = "win"
+        else:
+            ui.log("{red}\"Take it from us, then.\"{/} %s" % note)
+            first = "foe"
+    if k == 0 or first:
+        b = Battle(game, [lead] + band, kind="wild", double=True, band=True, first_strike=first)
+        b.band_name = d.get("band_name", "")
+        res = game.fight(b, None)
     if res in ("win", "bound", "foe_fled") and e in game.floor.entities:
         game.floor.entities.remove(e)
+        if d.get("impostor"):
+            unmask(game, d["impostor"], captive)
+            return
         ui.dialog(captive.name, "\"You came for me! I'm %s. I'll follow you anywhere.\"" % captive.full_name)
         join(game, captive, grateful=True)
+
+
+def unmask(game, imp, captive):
+    """The prisoner wasn't one. Insight sees it before it strikes; otherwise it strikes first."""
+    from . import skills as SK
+    ok, note = SK.check(game, "insight", SK.dc_for(game, 12))
+    game.see(imp)
+    if ok:
+        game.ui.dialog(captive.name, "\"Thank the gods, you came for me...\"\n\nBut the eyes are wrong, and the "
+                                     "gratitude is a beat too slow. {green}You see through it:{/} %s, a %s! %s" % (
+                                         imp.full_name, imp.kind_name, note))
+        first = False
+    else:
+        game.ui.dialog(captive.name, "\"Thank the gods, you came for me...\"\n\nAs you cut the ropes, its face "
+                                     "slides like wax. {red}It's %s, a %s!{/} %s" % (imp.full_name, imp.kind_name, note))
+        first = "foe"
+    game.fight(Battle(game, [imp], kind="wild", first_strike=first), None)
 
 
 RITUAL_TURNS = 70
@@ -302,10 +347,19 @@ def ritual(game, e):
     ui = game.ui
     d = e.data
     lead, band = d["leader"], [m for m in d["band"] if m.hp > 0]
-    if not ui.confirm("%s's %s chants around a blood-red altar. Break the ritual?" % (
-            lead.name, d.get("band_name", "cult"))):
+    from . import skills as SK
+    k = ui.choose("%s's %s chants around a blood-red altar." % (lead.name, d.get("band_name", "cult")),
+                  ["Charge in and break the ritual", "Creep up and strike first (%s)" % SK.label(game, "stealth"),
+                   "Leave"])
+    if k is None or k == 2:
         return
-    b = Battle(game, [lead] + band, kind="wild", double=True, band=True)
+    first = False
+    if k == 1:
+        ok, note = SK.check(game, "stealth", SK.dc_for(game, 11, 1 + len(band)))
+        ui.log(("{green}Lost in their chant, they never hear you coming.{/} %s" if ok else
+                "{red}The chant breaks off: they've seen you.{/} %s") % note)
+        first = bool(ok)
+    b = Battle(game, [lead] + band, kind="wild", double=True, band=True, first_strike=first)
     b.band_name = d.get("band_name", "")
     res = game.fight(b, None)
     if res in ("win", "bound", "foe_fled") and e in game.floor.entities:
@@ -348,21 +402,19 @@ def lair(game, e):
     if k is None or k == 2:
         return
     if k == 0:
-        sneak = max(x.mod("DEX") for x in p.party if x.hp > 0)
-        dc = 12 + game.floor_no // 2
-        r = d20()[0]
-        if r + sneak >= dc:
+        from . import skills as SK
+        ok, note = SK.check(game, "stealth", SK.dc_for(game, 12))
+        if ok:
             p.run_gold += d["gold"] // 2
             game.floor.entities.remove(e)
-            ui.dialog("The Lair", "You slip in and out with {yellow}%d gold{/}. The dragon snores on. "
-                                  "{gray}[stealth %d+%d vs DC %d]{/}" % (d["gold"] // 2, r, sneak, dc))
+            ui.dialog("The Lair", "You slip in and out with {yellow}%d gold{/}. The dragon snores on. %s"
+                      % (d["gold"] // 2, note))
             return
-        ui.dialog("The Lair", "A coin slides and rings on the stone. One great eye opens. {gray}[stealth %d+%d vs "
-                              "DC %d]{/}" % (r, sneak, dc))
+        ui.dialog("The Lair", "A coin slides and rings on the stone. One great eye opens. %s" % note)
         ambush = True
     else:
         ambush = False
-    res = game.fight(Battle(game, [m], kind="wild", ambush=ambush), None)
+    res = game.fight(Battle(game, [m], kind="wild", first_strike="foe" if ambush else False), None)
     if res in ("win", "bound") and e in game.floor.entities:
         game.floor.entities.remove(e)
         from . import forge as FG
@@ -381,7 +433,14 @@ def trader(game, e):
         "\"You look like someone who breaks things. Buy something that breaks back.\"",
     ]))
     p = game.player
-    stock = [(i, int(IT.get(i)["price"] * 1.4) or 60) for i in e.data["goods"] if p.count(i) == 0]
-    stock += [("greater_draught", 100), ("superior_draught", 230)]
+    from . import skills as SK
+    if "haggle" not in e.data and ui.confirm("Haggle with %s first? (%s)" % (e.data["name"], SK.label(game, "persuasion"))):
+        ok, note = SK.check(game, "persuasion", SK.dc_for(game, 12))
+        e.data["haggle"] = 0.8 if ok else 1.1
+        ui.dialog(e.data["name"], ("\"Hmph. You drive a hard bargain. A fifth off, then.\" %s" if ok else
+                                   "\"Insulting. For that, prices just went up.\" %s") % note)
+    rate = e.data.get("haggle", 1.0)
+    stock = [(i, int(IT.get(i)["price"] * 1.4 * rate) or 60) for i in e.data["goods"] if p.count(i) == 0]
+    stock += [("greater_draught", int(100 * rate)), ("superior_draught", int(230 * rate))]
     shop(game, "%s's wares" % e.data["name"], stock, sell=True)
     e.data["goods"] = [i for i in e.data["goods"] if p.count(i) == 0]

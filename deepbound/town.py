@@ -250,8 +250,21 @@ class Town:
                 if i is None:
                     continue
                 m = offers[i]
-                if not ui.confirm("Hire %s for %dg, then %dg a trip?" % (m.name, HR.fee_for(m), HR.wage_for(m))):
+                from . import skills as SK
+                acts = ["Hire %s for %dg, then %dg a trip" % (m.name, HR.fee_for(m), HR.wage_for(m))]
+                if getattr(m, "haggle", None) is None:
+                    acts.append("Haggle over the fee (%s)" % SK.label(g, "persuasion"))
+                acts.append("Back")
+                j = ui.choose("%s, Lv %d %s" % (m.full_name, m.level, m.kind_name), acts)
+                if j is None or acts[j] == "Back":
                     continue
+                if acts[j].startswith("Haggle"):
+                    ok, note = HR.haggle(g, i)
+                    m = HR.board(g)[i]
+                    ui.dialog("Brask", ("\"Fine, fine. %d, and not a copper less.\" %s" if ok else
+                                        "\"The price is the price, binder.\" %s") % (HR.fee_for(m), note))
+                    if not ui.confirm("Hire %s for %dg, then %dg a trip?" % (m.name, HR.fee_for(m), HR.wage_for(m))):
+                        continue
                 got = HR.hire(g, i)
                 if isinstance(got, str):
                     ui.dialog("Brask", got)
