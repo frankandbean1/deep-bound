@@ -32,6 +32,13 @@ class EffectsMixin:
             bonus -= 2
         total = r + bonus
         ok = total >= dc
+        if not ok and self.spend_inspiration(target):
+            r, again = self.roll_d20(tm, adv)
+            rolls = rolls + again
+            if not quiet:
+                self.msg("  {yellow}%s draws on its inspiration and tries again!{/}" % name)
+            total = r + bonus
+            ok = total >= dc
         if not ok and target.legres > 0:
             big = (cond in HARD_CONDS) or (dmg and dmg >= tm.hp * 0.3)
             if big:

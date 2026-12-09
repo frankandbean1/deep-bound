@@ -89,12 +89,15 @@ class RunsMixin:
         if self.run is not None:
             self.run["deepest"] = max(self.run.get("deepest", 0), depth)
         known = depth < p.deepest and not MD.is_daily(self)
+        record = depth > p.deepest
         if depth > p.deepest:
             p.deepest = depth
         if depth > 1:
             for m in p.party:
                 if m.hp > 0:
                     self.bond_gain(m, self.BOND_PER_FLOOR * (2 if m.personality == "playful" else 1))
+                    if record and m.personality == "playful":
+                        self.inspire(m)
         name, color = SP.biome_for(depth)
         from ..layouts import LAYOUTS, CONDITIONS
         self.ui.log("{%s}Floor %d - %s{/} {gray}(%s){/}" % (color, depth, name, LAYOUTS[self.floor.layout][0]))

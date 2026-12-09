@@ -206,6 +206,8 @@ class ScreensMixin:
         worn = m.worn()
         out.append(", ".join(self.worn_label(m, i) for _, i in worn) if worn else "{gray}Wearing no gear{/}")
         out.append("Bond: {magenta}%s{/}  %s" % (m.bond_name, self.bond_bar(m)))
+        if m.inspired:
+            out.append("{yellow}Inspired:{/} it can reroll one missed attack or failed save.")
         if HR.status_line(m):
             out.append(HR.status_line(m))
         if p is not None and m.evo_waits_on_bond():

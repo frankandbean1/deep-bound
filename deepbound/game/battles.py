@@ -210,7 +210,10 @@ class BattlesMixin:
         for m in p.party:
             if m.uid in b.participants:
                 n = 2 if res in ("win", "bound") and m.hp > 0 else 1
-                self.bond_gain(m, n + self.personality_bond(m, b, res, kills0.get(m.uid, m.kills)))
+                extra = self.personality_bond(m, b, res, kills0.get(m.uid, m.kills))
+                self.bond_gain(m, n + extra)
+                if extra:
+                    self.inspire(m)
         self.growth_all()
         self.check_talents()
         return res
@@ -228,6 +231,20 @@ class BattlesMixin:
         if pers == "steadfast" and won and 0 < m.hp * 4 < m.max_hp:
             return 1
         return 0
+
+    INSPIRED_BY = dict(brave="it landed a knockout", proud="it beat a mighty foe",
+                       steadfast="it came through badly hurt", gentle="you tended its wounds",
+                       playful="it explored deeper than ever", curious="it met a new kind of creature")
+
+    def inspire(self, m):
+        """Heroic Inspiration: a monster that acts true to its personality may reroll one missed attack or
+        failed saving throw, once, whenever it likes (the game spends it at the first one). It holds one
+        at a time."""
+        if m.inspired or m.dead:
+            return
+        m.inspired = True
+        self.ui.log("{yellow}%s is inspired{/} {gray}(%s){/}: it can reroll one missed attack or failed save." % (
+            m.label(), self.INSPIRED_BY.get(m.personality, "it was itself")))
 
     def bond_gain(self, m, n):
         """Add bond points; announce a new bond level."""
@@ -396,6 +413,7 @@ class BattlesMixin:
             for x in p.party:
                 if x is not m and x.hp > 0 and x.personality == "curious":
                     self.bond_gain(x, 1)
+                    self.inspire(x)
         if p.rank() > old_rank:
             self.ui.dialog("Binder Rank Up!", "Your Binder Rank rose to {yellow}%d (%s){/}!\n"
                            "Your binding DC is now higher." % (p.rank(), p.rank_title()))

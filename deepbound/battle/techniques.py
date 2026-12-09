@@ -163,6 +163,14 @@ class TechniquesMixin:
                 rolls.append(r)
         return r, rolls
 
+    def spend_inspiration(self, c):
+        """Heroic Inspiration: one of yours that holds it spends it now on a reroll. True if it did."""
+        m = c.mon
+        if c.side != "ally" or not getattr(m, "inspired", False) or m not in self.player.party:
+            return False
+        m.inspired = False
+        return True
+
     def do_attack(self, user, target, tech):
         m = user.mon
         tm = target.mon
@@ -196,10 +204,17 @@ class TechniquesMixin:
             crit = r >= crit_min
             ac = target.ac()
             hit = r != 1 and (crit or total >= ac)
+            sure = "autohit_if_blur" in tech.flags and user.has("blurred")
+            if not hit and not sure and self.spend_inspiration(user):
+                r, again = self.roll_d20(m, adv)
+                rolls = rolls + again
+                self.msg("  {yellow}%s draws on its inspiration and tries again!{/}" % user.name)
+                total = r + bonus
+                crit = r >= crit_min
+                hit = r != 1 and (crit or total >= ac)
             if hit and not crit:
                 ac += self.react(target, tech, total, ac)
                 hit = total >= ac
-            sure = "autohit_if_blur" in tech.flags and user.has("blurred")
             hit = hit or sure
             target.st.pop("marked", None)
             user.st.pop("distracted", None)

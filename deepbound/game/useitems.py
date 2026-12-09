@@ -28,6 +28,8 @@ class ItemsMixin:
             log("%s recovers {green}%d HP{/}." % (m.label(), m.hp - before))
             if combatant is None and m.hp > before and m.personality == "gentle" and m in self.player.party:
                 self.bond_gain(m, 1)
+                if before * 2 < m.max_hp:           # (tended when it really needed it)
+                    self.inspire(m)
         elif k == "revive":
             if m.dead:
                 log("%s is dead. No feather can bring it back." % m.label())

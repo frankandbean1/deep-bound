@@ -349,6 +349,13 @@ technique, a fifth technique that uses its best ability: Valiant Strike, Kindly 
 Roar, Dazzling Trick, Insight Strike or Unyielding Stand. Some ascensions also wait for trust:
 a Ghast becomes a Ghast Gravecaller, and a Vampire Familiar a Vampire Spawn, only at Trusting.
 
+**Heroic Inspiration.** A monster that acts true to its personality is inspired: a Brave one lands a
+knockout, a Proud one beats a guardian or rival, a Steadfast one comes through a won battle badly hurt,
+a Gentle one is tended when below half HP, a Playful one reaches a floor deeper than you've ever been,
+a Curious one sees you bind a new species. It holds one Inspiration at a time and keeps it between
+fights; the first time it misses an attack or fails a saving throw, it spends it and rolls again.
+Its sheet shows when it's inspired.
+
 **After the win.** The floors past 25 go on, and now they hold **deep guardians**: on every fifth floor
 (30, 35, 40...), one of thirteen deep guardians (adult and ancient dragons, a Balor, a Pit Fiend, a Death Tyrant, a
 Dracolich, a Demilich, the Blob of Annihilation...) waits by the stairs, tougher the deeper it is. Who
