@@ -2122,6 +2122,7 @@ stage = 2
 kit = "full"
 arms = ["scimitar", "studded_leather"]
 peoples = true
+reactions = ["parry"]
 art = "soldier"
 desc = "The one the bandits fear more than you. Quick with a blade and quicker with a lie."
 
@@ -2313,6 +2314,7 @@ stage = 2
 kit = "full"
 arms = ["greatsword", "splint"]
 peoples = true
+reactions = ["parry"]
 art = "soldier"
 desc = "A soldier who has survived a dozen wars by being better than the enemy."
 
@@ -2338,6 +2340,7 @@ purse = 1.3
 kit = "full"
 arms = ["longbow", "studded_leather"]
 peoples = true
+reactions = ["deflect"]
 art = "archer"
 desc = "A tracker who never misses twice."
 
@@ -2387,6 +2390,7 @@ kit = "full"
 arms = ["arcane_wand"]
 peoples = true
 schools = ["pyromancy", "cryomancy", "storm", "necromancy", "venom", "dream", "ward", "transmutation"]
+reactions = ["deflect"]
 art = "mage"
 desc = "A full wizard, with a wand and a temper. Its fireballs end arguments."
 
@@ -2976,6 +2980,7 @@ abilities = ["regeneration", "martyr"]
 hidden = "overclock"
 imm = ["poison"]
 cimm = ["charmed", "frightened", "paralyzed", "petrified", "poisoned"]
+reactions = ["deflect"]
 art = "golem"
 desc = "A hulking construct bound to an amulet. It takes the blows meant for its master."
 
@@ -3117,6 +3122,7 @@ saves = ["DEX", "CON", "WIS"]
 kit = "full"
 arms = ["greatclub"]
 names = "giant"
+reactions = ["deflect"]
 art = "giant"
 desc = "A grey, solemn giant of the deep places who thinks the surface world is a dream."
 
@@ -3161,6 +3167,7 @@ hidden = "stalwart"
 kit = "full"
 arms = ["greatclub"]
 names = "giant"
+reactions = ["deflect"]
 art = "cyclops"
 desc = "A one-eyed giant who glimpses a little of what's about to happen."
 
@@ -3292,6 +3299,7 @@ purse = 1.3
 kit = "full"
 arms = ["longsword", "plate", "shield"]
 names = "hobgoblin"
+reactions = ["parry"]
 art = "knight"
 desc = "A hobgoblin general in full plate who has never lost a battle it chose to fight."
 
@@ -3358,6 +3366,7 @@ purse = 1.3
 kit = "full"
 arms = ["greatsword", "plate"]
 peoples = true
+reactions = ["parry"]
 titles = ["Sir", "Dame"]
 art = "knight"
 desc = "A sworn knight in plate, come down to prove something to someone."
@@ -3382,6 +3391,7 @@ purse = 1.3
 kit = "full"
 arms = ["spear", "studded_leather", "shield"]
 peoples = true
+reactions = ["parry"]
 art = "soldier"
 desc = "A pit fighter who learned to win in front of a crowd. Nobody's watching now."
 
@@ -3523,6 +3533,7 @@ hidden = "rampage"
 imm = ["poison"]
 cimm = ["poisoned"]
 stage = 2
+reactions = ["deflect"]
 art = "brute"
 desc = "A quaggoth touched by psionics, which makes it no less furious."
 
@@ -4297,6 +4308,7 @@ stage = 3
 kit = "full"
 arms = ["greatsword", "plate"]
 peoples = true
+reactions = ["parry"]
 art = "knight"
 desc = "A general who has led armies and walked away from every battlefield."
 
@@ -4324,6 +4336,7 @@ kit = "full"
 arms = ["arcane_wand"]
 peoples = true
 schools = ["pyromancy", "cryomancy", "storm", "necromancy", "venom", "dream", "ward", "transmutation", "astral"]
+reactions = ["deflect"]
 art = "mage"
 desc = "One of the greatest wizards alive. Its spells rewrite the rules of a fight."
 
@@ -4570,6 +4583,7 @@ purse = 1.3
 kit = "full"
 arms = ["longsword", "plate", "shield"]
 names = "hobgoblin"
+reactions = ["parry"]
 art = "knight"
 desc = "A hobgoblin general holding the forge halls with an army that never breaks ranks."
 
@@ -4743,6 +4757,7 @@ cimm = ["poisoned"]
 kit = "full"
 arms = ["longsword", "plate"]
 names = "fiend"
+reactions = ["parry"]
 art = "angel"
 desc = "A fallen angel turned devil, hunting oathbreakers with sword and rope."
 
@@ -5189,6 +5204,7 @@ evo = { to = "death_knight", level = 19 }
 kit = "full"
 arms = ["longsword", "plate"]
 names = "dark"
+reactions = ["parry"]
 art = "armor"
 desc = "A fallen paladin on the road to damnation, its oath turned to ash."
 
@@ -5493,6 +5509,7 @@ cimm = ["poisoned"]
 kit = "armed"
 arms = ["longsword"]
 names = "fiend"
+reactions = ["parry"]
 art = "naga"
 desc = "A six-armed serpent demon general, a whirlwind of swords."
 
@@ -5639,6 +5656,7 @@ cimm = ["charmed", "frightened", "paralyzed", "poisoned"]
 stage = 4
 legres = 4
 names = "dark"
+reactions = ["deflect"]
 art = "lich"
 desc = "A wizard who traded death for eternity, its soul locked in a phylactery."
 
@@ -5689,6 +5707,7 @@ legres = 3
 kit = "full"
 arms = ["longsword", "plate", "shield"]
 names = "dark"
+reactions = ["parry"]
 art = "armor"
 desc = "A paladin cursed to unlife, commanding the dead with hellfire and steel."
 
@@ -5811,6 +5830,7 @@ boss = true
 minions = ["wraith|banshee", "flameskull|wraith", "death_knight_aspirant|bone_naga"]
 guard_hp = 1.26
 names = "dark"
+reactions = ["deflect"]
 art = "lich"
 desc = "The Lich at the bottom of the Undervault, who built the dungeon to keep the world out."
 
@@ -5936,6 +5956,7 @@ guard_hp = 0.55
 kit = "full"
 arms = ["longsword", "plate", "shield"]
 names = "dark"
+reactions = ["parry"]
 art = "armor"
 desc = "A cursed paladin riding a nightmare at the head of its dead legion."
 
@@ -6019,6 +6040,7 @@ guard_hp = 0.65
 kit = "armed"
 arms = ["longsword"]
 names = "fiend"
+reactions = ["parry"]
 art = "naga"
 desc = "A six-armed demon general whose blades never stop."
 
@@ -6225,6 +6247,7 @@ hidden = "pack_tactics"
 evo = { to = "kuo_toa_whip", level = 7, alt = ["kuo_toa_monitor"] }
 kit = "full"
 arms = ["spear", "shield"]
+reactions = ["parry"]
 art = "fishfolk"
 desc = "A fish-man of the underground seas, quite mad, with a sticky net and a spear."
 
@@ -6437,6 +6460,7 @@ saves = ["STR", "DEX", "INT", "WIS"]
 evo = { to = "githzerai_zerth", level = 16 }
 purse = 1.3
 names = "gith"
+reactions = ["deflect"]
 art = "knight"
 desc = "A githzerai of the monasteries of Limbo, whose mind is a closed fist."
 
@@ -6608,6 +6632,7 @@ evo = { to = "githzerai_psion", level = 22 }
 stage = 2
 purse = 1.3
 names = "gith"
+reactions = ["deflect"]
 art = "knight"
 desc = "A githzerai master who has made its body a weapon of the mind."
 
@@ -6746,6 +6771,7 @@ kit = "full"
 arms = ["breastplate"]
 names = "illithid"
 schools = ["dream", "necromancy", "ward"]
+reactions = ["deflect"]
 art = "illithid"
 desc = "A mind flayer that has studied wizardry, as if it needed more ways to hurt you."
 
@@ -6768,6 +6794,7 @@ saves = ["STR", "DEX", "INT", "WIS"]
 stage = 3
 purse = 1.3
 names = "gith"
+reactions = ["deflect"]
 art = "knight"
 desc = "A githzerai sage who can unmake a foe's mind with a thought."
 

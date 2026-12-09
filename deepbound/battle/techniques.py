@@ -196,6 +196,9 @@ class TechniquesMixin:
             crit = r >= crit_min
             ac = target.ac()
             hit = r != 1 and (crit or total >= ac)
+            if hit and not crit:
+                ac += self.react(target, tech, total, ac)
+                hit = total >= ac
             sure = "autohit_if_blur" in tech.flags and user.has("blurred")
             hit = hit or sure
             target.st.pop("marked", None)

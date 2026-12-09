@@ -21,6 +21,7 @@ class Combatant:
         self.overclocked = False
         self.charged = False
         self.ambush = False
+        self.reacted = False        # its reaction (Shield, Parry) this round
         self.stench_immune = False
         self.entered_round = 0
         self.handled = False

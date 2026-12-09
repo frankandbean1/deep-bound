@@ -23,6 +23,10 @@ sys.path.insert(0, HERE)
 from roster_spec import ROSTER          # noqa: E402
 
 SPECIES_TOML = os.path.join(ROOT, "deepbound", "data", "species.toml")
+# Monster Manual reactions the game plays (battle/reactions.py): parry turns a melee blow, deflect any attack
+REACTIONS = {"Parry": "parry", "Sticky Shield": "parry", "Counterattack": "parry", "Psionic Defense": "deflect",
+             "Uncanny Dodge": "deflect", "Deflect Missile": "deflect", "Limited Foresight": "deflect",
+             "Protective Magic": "deflect", "Shield": "deflect", "Protection": "deflect"}
 CREDITS_MD = os.path.join(ROOT, "CREDITS.md")
 SRD_JSON = os.path.join(HERE, "data", "srd.json")
 CREDITS_BEGIN = "<!-- BEGIN CREATURE LIST (tools/roster.py) -->\n"
@@ -208,6 +212,11 @@ def build():
             d["names"] = r["names"]
         if r.get("schools"):
             d["schools"] = r["schools"]
+        rx = r.get("reactions") or sorted({REACTIONS[x["name"] if isinstance(x, dict) else x]
+                                            for x in (c.get("reactions") or [])
+                                            if (x["name"] if isinstance(x, dict) else x) in REACTIONS})
+        if rx:
+            d["reactions"] = rx
         if r.get("titles"):
             d["titles"] = r["titles"]
         d["art"] = r["art"]

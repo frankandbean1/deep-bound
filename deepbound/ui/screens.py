@@ -12,6 +12,8 @@ from .base import RARITY_TAG
 from .text import HELP_TEXT
 
 
+REACTION_TEXT = {"parry": ("Parry", "once a round it turns a melee blow that would just hit aside: +3 AC against it."),
+                 "deflect": ("Deflect", "once a round it turns an attack that would just hit aside: +3 AC against it.")}
 KIND_NAME = {"heal": "Healing", "revive": "Revival", "restore": "Restoration", "vessel": "Binding vessel",
              "gear": "Gear (a monster holds it)", "catalyst": "Ascension catalyst", "growth": "Growth", "tome": "Tome",
              "key": "Key item", "weapon": "Weapon (for creatures with hands)",
@@ -189,6 +191,9 @@ class ScreensMixin:
             out.append("{cyan}%s{/} (people): %s" % (PEOPLES[m.people]["name"], PEOPLES[m.people]["desc"]))
         if m.school in SCHOOLS:
             out.append("{magenta}%s{/} (magic): %s" % (SCHOOLS[m.school]["name"], SCHOOLS[m.school]["desc"]))
+        out += ["{cyan}%s{/} (reaction): %s" % REACTION_TEXT[r] for r in m.sp.get("reactions", [])]
+        if "shield" in m.techs:
+            out.append("{cyan}Shield{/} (reaction): once a round it can cast Shield as a blow lands, +5 AC against it.")
         for f in m.feats:
             out.append("{yellow}%s{/} (feat): %s" % (FEATS[f]["name"], FEATS[f]["desc"]))
         if m.field:
@@ -782,6 +787,8 @@ class ScreensMixin:
             lines.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[s["field"]])
         if s["legres"]:
             lines.append("{magenta}Legendary Resistance %d{/}" % s["legres"])
+        for r in s.get("reactions", []):
+            lines.append("{cyan}%s{/} (reaction): %s" % REACTION_TEXT[r])
         lines.append(self.section("Techniques"))
         lines.append(", ".join("%s {gray}(%d){/}" % (TQ.get(t).name, lv) for lv, t in s["learnset"]))
         if s["schools"]:

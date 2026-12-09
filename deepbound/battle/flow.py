@@ -161,6 +161,7 @@ class FlowMixin:
             self.msg("{red}The fight drags on and both sides grow desperate!{/} "
                      "{gray}(All damage +15% per round from now on.){/}")
         self.summoner_used = False
+        self.reactions_reset()
         self.taken = {}
         self.struck = set()
         choices, summons = {}, []

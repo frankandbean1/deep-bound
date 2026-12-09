@@ -12,10 +12,11 @@ from .ai import AIMixin
 from .lair import LairMixin
 from .death import DeathMixin
 from .concentration import ConcentrationMixin
+from .reactions import ReactionsMixin
 
 
 class Battle(FlowMixin, SummonerMixin, BindingMixin, TurnsMixin, TechniquesMixin, EffectsMixin, RewardsMixin, AIMixin,
-             LairMixin, DeathMixin, ConcentrationMixin):
+             LairMixin, DeathMixin, ConcentrationMixin, ReactionsMixin):
     """kind: 'wild', 'boss' or 'trainer'. double=True puts two monsters on each side."""
 
     def __init__(self, game, foes, kind="wild", trainer=None, ambush=False, double=False, band=False, first_strike=False):

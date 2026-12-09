@@ -14,13 +14,13 @@ _REQUIRED = ("name", "glyph", "color", "gcolor", "ctype", "rarity", "scores", "h
 _OPTIONAL = ("floors", "saves", "res", "vul", "imm", "cimm", "evo", "field", "art", "desc", "wild", "legres",
              "boss", "stage", "hard", "minions", "cr", "potential", "peoples",
              "names", "titles", "kit", "arms", "guard_hp",
-             "purse", "schools")
+             "purse", "schools", "reactions")
 _TYPES = dict(name=str, glyph=str, color=str, gcolor=str, ctype=str, rarity=str, floors=list, scores=list,
               hd=int, ac=int, learnset=str, abilities=list, hidden=str, saves=list, res=list, vul=list, imm=list,
               cimm=list, evo=dict, field=str, art=str, desc=str, wild=list, legres=int, boss=bool, stage=int,
               hard=int, minions=list, cr=(str, int, float), potential=int,
               peoples=(bool, list), names=str, titles=list, kit=str, arms=list, guard_hp=(int, float),
-              purse=(int, float), schools=list)
+              purse=(int, float), schools=list, reactions=list)
 
 
 # What a creature can wear: "full" (weapon, shield, armour, trinket: people, goblinoids, giants, armed
@@ -94,6 +94,9 @@ def _add(sid, d):
             raise DataError("%s: %r isn't arms its kit can carry" % (where, a))
     if d.get("names") and d["names"] not in CULTURES:
         raise DataError("%s: unknown naming culture %r (try %s)" % (where, d["names"], ", ".join(sorted(CULTURES))))
+    for x in d.get("reactions", []):
+        if x not in ("parry", "deflect"):
+            raise DataError("%s: unknown reaction %r (parry or deflect)" % (where, x))
     from .traits import SCHOOLS
     for x in d.get("schools", []):
         if x not in SCHOOLS:
@@ -112,7 +115,7 @@ def _add(sid, d):
         prevo=None, minions=list(d.get("minions", [])), cr=cr, potential=pot,
         peoples=peoples, names=d.get("names", ""), titles=list(d.get("titles", [])),
         kit=d.get("kit", "trinket"), arms=list(d.get("arms", [])), guard_hp=float(d.get("guard_hp", 1.0)),
-        purse=float(d.get("purse", 1.0)), schools=list(d.get("schools", [])),
+        purse=float(d.get("purse", 1.0)), schools=list(d.get("schools", [])), reactions=list(d.get("reactions", [])),
     )
     ORDER.append(sid)
 
