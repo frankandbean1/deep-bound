@@ -633,12 +633,12 @@ Each stage ends with a playable game, balance-checked and tested:
    - A credits page for the open rules.
    - Starting fresh.
 
-## 15. Decisions for you
+## 15. Decisions made
 
-1. **Zone IV:** replace the Feywild Rift with the Underdark Reaches (drow, driders, spiders)?
-2. **Saves:**
-   - My recommendation is a fresh start when the overhaul is finished. Old characters can't be
-     sensibly converted.
-   - Your old saves would be backed up, not deleted.
-3. **Vessel limits:** should weak vessels be unable to hold mighty creatures?
-4. **Anything to add or cut from the roster tables, or from the guardian list?**
+1. Zone IV becomes the **Underdark Reaches**.
+2. **Fresh start** when the overhaul is finished; old saves are backed up, not deleted.
+3. **Vessel limits: yes.** A vessel too weak for a creature can't hold it (or at worst has a vanishing chance).
+4. The roster and guardian list stand as written.
+
+The creature numbers this design draws on are kept in `tools/data/creatures.json` (made by
+`tools/mmextract.py`): numbers and names only, no text from the book.
