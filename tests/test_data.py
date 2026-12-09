@@ -111,7 +111,7 @@ def test_every_flag_is_used_by_the_engine():
     from deepbound import techniques as TQ
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "deepbound")
     data = os.path.join(here, "techniques.py")         # (where the flags are defined, not used)
-    code = "".join(open(p).read() for p in glob.glob(os.path.join(here, "**", "*.py"), recursive=True)
+    code = "".join(open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(here, "**", "*.py"), recursive=True)
                    if os.path.abspath(p) != os.path.abspath(data))
     assert [f for f in TQ.FLAGS if '"%s"' % f not in code] == []
 
