@@ -14,7 +14,8 @@ class TechniquesMixin:
     def dc_for(self, m, tech):
         c = self.combatant_of(m) if self.double else None
         focus = m.focus if m.tech_stat(tech) in MENTAL else 0
-        return 8 + m.prof + m.tmod(tech) + focus + (2 if c is not None and c.has("helped") else 0)
+        return 8 + m.prof + m.tmod(tech) + focus + (2 if c is not None and c.has("helped") else 0) + \
+            (1 if m.tech_xp.get(tech.id, 0) >= 60 else 0)                       # (mastered)
 
     def use_tech(self, user, target, tech):
         m = user.mon
@@ -35,6 +36,12 @@ class TechniquesMixin:
             else:
                 self.msg("%s uses {cyan}%s{/}!" % (user.name, tech.name))
         user.last_tech = tech.id
+        if user.side == "ally" and m in self.player.party:
+            from .. import crafting as CR
+            grew = CR.used(m, tech.id)
+            if grew:
+                self.msg("  {yellow}%s's %s is now %s!{/} {gray}(%s){/}" % (
+                    user.name, tech.name, grew, CR.rank_effect(tech.id, CR.tech_rank(m, tech.id))))
         tech = m.armed(tech)            # a weapon technique swings the weapon it holds
         if target.side != user.side and targets_foe(tech) and not is_area(tech):
             g = self.guards.get(id(target))
@@ -139,7 +146,8 @@ class TechniquesMixin:
 
     def attack_bonus(self, user, tech):
         m = user.mon
-        b = m.prof + m.tmod(tech) + m.hit_bonus + user.hoard + user.boost.get("hit", 0) + tech.bonus
+        b = m.prof + m.tmod(tech) + m.hit_bonus + user.hoard + user.boost.get("hit", 0) + tech.bonus + \
+            (1 if m.tech_xp.get(tech.id, 0) >= 60 else 0)                       # (mastered)
         if m.tech_stat(tech) in MENTAL:
             b += m.focus
         return b + AB.of(m).attack_bonus(self, user, tech)
@@ -275,7 +283,8 @@ class TechniquesMixin:
     def damage_parts(self, user, target, tech, dice, dtype, crit):
         m = user.mon
         tier = m.tier
-        base = roll_dice(dice, tier, crit) + m.tmod(tech) + m.trait_sum("dmg") + tech.bonus
+        base = roll_dice(dice, tier, crit) + m.tmod(tech) + m.trait_sum("dmg") + tech.bonus + \
+            (1 if not tech.uses and m.tech_xp.get(tech.id, 0) >= 20 else 0)     # (a practised at-will move)
         if tech.stat == "STR":
             base += AB.of(m).strength_damage(self, user, dice, crit)
             if user.has("raging"):

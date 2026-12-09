@@ -1,0 +1,338 @@
+# Build-crafting: essences, infusions and run boons (read by crafting.py).
+#
+# essences   one per creature type. Beaten monsters sometimes drop their type's essence; a guardian drops
+#            two. ctype is the creature type (the part before any brackets: "Fiend (Devil)" is Fiend).
+# infusions  permanent bonuses Ione the Grafter works into a monster from essences. A monster has 1 slot,
+#            2 from level 8, 3 from level 15. tier 1 (minor): 3 essences and 60 gold; tier 2 (major):
+#            6 essences and 250 gold, level 8 or higher. Effects use the same fields as traits
+#            (ac, hit, dmg, saves, init, hp_pct, mods, resist, rider...). Kept small on purpose: an
+#            infused monster should be a little better, not a different monster.
+# boons      bonuses for one trip, chosen 1 of 3 after each guardian (and at some shrines). They use the
+#            binder's perk fields (see summoner.toml) and end when you go home.
+
+# ---------------------------------------------------------------- essences
+[essences.aberration]
+ctype = "Aberration"
+name = "Aberrant Ichor"
+desc = "Faintly glowing, and it whispers. Ione grafts it into minds that need guarding."
+
+[essences.beast]
+ctype = "Beast"
+name = "Beast Sinew"
+desc = "Tough cords of muscle from a wild animal. Ione grafts it for vigour and speed."
+
+[essences.construct]
+ctype = "Construct"
+name = "Construct Cog"
+desc = "A cog still turning on its own. Ione grafts it for plating and precision."
+
+[essences.dragon]
+ctype = "Dragon"
+name = "Dragon Scale"
+desc = "Warm to the touch, harder than steel. Ione grafts it for armour and a dragon's spirit."
+
+[essences.elemental]
+ctype = "Elemental"
+name = "Elemental Ember"
+desc = "A mote of living storm. Ione grafts it to make blows crackle."
+
+[essences.fey]
+ctype = "Fey"
+name = "Fey Dust"
+desc = "Glittering, and never quite where you left it. Ione grafts it for quickness and luck."
+
+[essences.fiend]
+ctype = "Fiend"
+name = "Fiendish Ichor"
+desc = "It smokes in the jar. Ione grafts it for hellfire."
+
+[essences.giant]
+ctype = "Giant"
+name = "Giant's Marrow"
+desc = "A heavy, dense paste. Ione grafts it for strength and size."
+
+[essences.humanoid]
+ctype = "Humanoid"
+name = "Veteran's Token"
+desc = "A badge, a ring, a lock of hair: something a fighter carried. Ione grafts it for discipline."
+
+[essences.monstrosity]
+ctype = "Monstrosity"
+name = "Monstrous Gland"
+desc = "It still twitches. Ione grafts it for venom and toughness."
+
+[essences.ooze]
+ctype = "Ooze"
+name = "Ooze Jelly"
+desc = "It eats the jar if you leave it too long. Ione grafts it for acid."
+
+[essences.plant]
+ctype = "Plant"
+name = "Living Sap"
+desc = "Green and slow, and it heals what it touches. Ione grafts it for resilience."
+
+[essences.undead]
+ctype = "Undead"
+name = "Grave Dust"
+desc = "Cold, and it never settles. Ione grafts it for a deathly touch."
+
+# ---------------------------------------------------------------- infusions
+[infusions.ward_of_the_mind]
+essence = "aberration"
+tier = 1
+name = "Ward of the Mind"
+desc = "Resists psychic damage."
+resist = ["psychic"]
+
+[infusions.alien_insight]
+essence = "aberration"
+tier = 2
+name = "Alien Insight"
+desc = "+1 to every saving throw, and +1 Wisdom."
+saves = 1
+mods = {WIS = 1}
+
+[infusions.wild_vigor]
+essence = "beast"
+tier = 1
+name = "Wild Vigour"
+desc = "+8% max HP."
+hp_pct = 8
+
+[infusions.predators_instinct]
+essence = "beast"
+tier = 2
+name = "Predator's Instinct"
+desc = "+2 initiative and +1 damage on its hits."
+init = 2
+dmg = 1
+
+[infusions.iron_plating]
+essence = "construct"
+tier = 1
+name = "Iron Plating"
+desc = "+1 AC."
+ac = 1
+
+[infusions.clockwork_precision]
+essence = "construct"
+tier = 2
+name = "Clockwork Precision"
+desc = "+1 to hit."
+hit = 1
+
+[infusions.dragons_blood]
+essence = "dragon"
+tier = 1
+name = "Dragon's Blood"
+desc = "+1 Constitution and +1 Charisma."
+mods = {CON = 1, CHA = 1}
+
+[infusions.dragonhide]
+essence = "dragon"
+tier = 2
+name = "Dragonhide"
+desc = "+1 AC and resists fire."
+ac = 1
+resist = ["fire"]
+
+[infusions.storm_sheath]
+essence = "elemental"
+tier = 1
+name = "Storm Sheath"
+desc = "Resists lightning and thunder damage."
+resist = ["lightning", "thunder"]
+
+[infusions.crackling_blows]
+essence = "elemental"
+tier = 2
+name = "Crackling Blows"
+desc = "Its hits add 1d4 lightning damage."
+rider = "lightning"
+
+[infusions.fey_step]
+essence = "fey"
+tier = 1
+name = "Fey Step"
+desc = "+2 initiative and +1 Dexterity."
+init = 2
+mods = {DEX = 1}
+
+[infusions.fey_fortune]
+essence = "fey"
+tier = 2
+name = "Fey Fortune"
+desc = "Scores a critical hit on a roll of 19 or 20."
+crit = 1
+
+[infusions.hellfire_veins]
+essence = "fiend"
+tier = 1
+name = "Hellfire Veins"
+desc = "Resists fire damage."
+resist = ["fire"]
+
+[infusions.infernal_brand]
+essence = "fiend"
+tier = 2
+name = "Infernal Brand"
+desc = "Its hits add 1d4 fire damage."
+rider = "fire"
+
+[infusions.giants_strength]
+essence = "giant"
+tier = 1
+name = "Giant's Strength"
+desc = "+2 Strength."
+mods = {STR = 2}
+
+[infusions.titans_frame]
+essence = "giant"
+tier = 2
+name = "Titan's Frame"
+desc = "+12% max HP."
+hp_pct = 12
+
+[infusions.drilled]
+essence = "humanoid"
+tier = 1
+name = "Drilled"
+desc = "15% more experience from battles."
+xp = 1.15
+
+[infusions.battle_hardened]
+essence = "humanoid"
+tier = 2
+name = "Battle-Hardened"
+desc = "+1 to every saving throw and +1 initiative."
+saves = 1
+init = 1
+
+[infusions.thick_hide]
+essence = "monstrosity"
+tier = 1
+name = "Thick Hide"
+desc = "+1 Constitution and +5% max HP."
+mods = {CON = 1}
+hp_pct = 5
+
+[infusions.venom_gland]
+essence = "monstrosity"
+tier = 2
+name = "Venom Gland"
+desc = "Its hits add 1d4 poison damage."
+rider = "poison"
+
+[infusions.acid_skin]
+essence = "ooze"
+tier = 1
+name = "Acid Skin"
+desc = "Resists acid damage."
+resist = ["acid"]
+
+[infusions.corrosive_touch]
+essence = "ooze"
+tier = 2
+name = "Corrosive Touch"
+desc = "Its hits add 1d4 acid damage."
+rider = "acid"
+
+[infusions.barkskin]
+essence = "plant"
+tier = 1
+name = "Barkskin"
+desc = "Resists poison damage."
+resist = ["poison"]
+
+[infusions.deep_roots]
+essence = "plant"
+tier = 2
+name = "Deep Roots"
+desc = "+1 max HP every level."
+hp_per_level = 1
+
+[infusions.grave_chill]
+essence = "undead"
+tier = 1
+name = "Grave Chill"
+desc = "Resists necrotic and cold damage."
+resist = ["necrotic", "cold"]
+
+[infusions.deathly_touch]
+essence = "undead"
+tier = 2
+name = "Deathly Touch"
+desc = "Its hits add 1d4 necrotic damage."
+rider = "necrotic"
+
+# ---------------------------------------------------------------- boons (one trip)
+[boons.whetted]
+name = "Whetted Edge"
+desc = "Your monsters get +1 to hit."
+mon_hit = 1
+
+[boons.stoneskin]
+name = "Stoneskin"
+desc = "Your monsters get +1 AC."
+mon_ac = 1
+
+[boons.iron_will]
+name = "Iron Will"
+desc = "Your monsters get +1 to every saving throw."
+mon_saves = 1
+
+[boons.quickened]
+name = "Quickened"
+desc = "Your monsters get +3 initiative."
+mon_init = 3
+
+[boons.second_wind]
+name = "Second Wind"
+desc = "Your party heals 15% of its max HP on each new floor."
+floor_heal_pct = 15
+
+[boons.field_medic]
+name = "Field Medic"
+desc = "Healing items heal 40% more."
+heal_pct = 40
+
+[boons.fortune]
+name = "Fortune's Favour"
+desc = "30% more gold found."
+gold_pct = 30
+
+[boons.quick_study]
+name = "Quick Study"
+desc = "Your monsters gain 25% more experience."
+xp_pct = 25
+
+[boons.binders_focus]
+name = "Binder's Focus"
+desc = "+2 binding DC."
+bind_dc = 2
+
+[boons.keen_edge]
+name = "Keen Edge"
+desc = "Your monsters score critical hits on 19 or 20."
+crit_range = 1
+
+[boons.lanternbearer]
+name = "Lantern-bearer"
+desc = "+2 light radius, and you spot traps more easily."
+light = 2
+perception = 3
+
+[boons.stand_fast]
+name = "Stand Fast"
+desc = "Once per battle, the first of your monsters that would faint holds on at 1 HP."
+last_stand = true
+
+[boons.kinship]
+name = "Kinship"
+desc = "Bonds grow 75% faster."
+bond_pct = 75
+
+[boons.shared_lessons]
+name = "Shared Lessons"
+desc = "Monsters that sat out a battle still get full experience."
+bench_xp = true

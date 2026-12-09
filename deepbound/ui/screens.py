@@ -183,8 +183,11 @@ class ScreensMixin:
         out.append("AC {white}%d{/}   Initiative %s   Hit Dice %d/%d {gray}(d%d){/}" % (
             m.ac, fmt_mod(m.init_bonus), m.hit_dice_left, m.hit_dice, m.hit_die))
         out.append(self.section("Techniques"))
+        from .. import crafting as CR
         for t in m.techs:
-            out.append("{cyan}%s{/} {gray}%s{/} %s" % (TQ.get(t).name, self.gl["dot"], self.tech_line(m, t)))
+            rank = CR.tech_rank(m, t)
+            grown = " {yellow}%s{/}" % CR.RANK_NAMES[rank] if rank else ""
+            out.append("{cyan}%s{/}%s {gray}%s{/} %s" % (TQ.get(t).name, grown, self.gl["dot"], self.tech_line(m, t)))
         out.append(self.section("Ability and traits"))
         out.append("{cyan}%s{/}: %s" % (ability_name(m.ability), ability_desc(m.ability)))
         for t in m.traits:
@@ -200,6 +203,11 @@ class ScreensMixin:
             out.append("{cyan}Shield{/} (reaction): once a round it can cast Shield as a blow lands, +5 AC against it.")
         for f in m.feats:
             out.append("{yellow}%s{/} (feat): %s" % (FEATS[f]["name"], FEATS[f]["desc"]))
+        for x in m.infusions:
+            if x in CR.INFUSIONS:
+                out.append("{magenta}%s{/} (infusion): %s" % (CR.INFUSIONS[x]["name"], CR.INFUSIONS[x]["desc"]))
+        if len(m.infusions) < CR.slots(m):
+            out.append("{gray}Infusion slots: %d of %d used (Ione, in town).{/}" % (len(m.infusions), CR.slots(m)))
         if m.field:
             out.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[m.field])
         out.append(self.section("Gear and bond"))

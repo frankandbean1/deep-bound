@@ -92,6 +92,36 @@ class HelpersMixin:
             return "Not with monsters in sight."
         return None
 
+    def camp_practice(self):
+        """A short rest spent practising: one monster swaps in a technique from its own list, or takes an
+        infusion from essences you carry (crafting.py)."""
+        from .. import crafting as CR
+        p = self.player
+        ui = self.ui
+        mons = [m for m in p.party if not m.dead]
+        k = ui.choose_monster("Who practises?", mons)
+        if k is None:
+            return
+        m = mons[k]
+        techs = [t for t in dict.fromkeys(m.learnable_upto()) if t not in m.techs]
+        ready = [iid for iid, why in CR.infusion_options(m, p) if why is None]
+        j = ui.choose("%s practises..." % m.name, ["Swap in a technique from its own list (%d)" % len(techs),
+                                                   "Take an infusion from your essences (%d ready)" % len(ready)])
+        if j == 0:
+            if not techs:
+                ui.log("{gray}%s has nothing new to practise.{/}" % m.label())
+                return
+            i = ui.choose_tech("Practise which technique?", techs, m)
+            if i is not None:
+                m.pending_learn.append(techs[i])
+                self.growth(m)
+        elif j == 1:
+            if not ready:
+                ui.log("{gray}You don't carry the essences for any infusion %s can take.{/}" % m.label())
+                return
+            from ..town import infuse_menu
+            infuse_menu(self, m, gold=False)
+
     def short_rest(self):
         """Make camp (twice a floor): each hurt monster spends Hit Dice to heal. Something may find the camp
         first. Returns True if the party rested."""
@@ -101,8 +131,18 @@ class HelpersMixin:
         if why:
             self.ui.log("{gray}%s{/}" % why)
             return False
+        practise = self.ui.choose("Make camp", ["Rest: your monsters spend Hit Dice to heal",
+                                                "Practise: one monster swaps in a technique, or takes an infusion"],
+                                  desc=lambda i: ["Each hurt monster spends Hit Dice to heal.",
+                                                  "No healing this time. One monster practises: it swaps in a "
+                                                  "technique from its own list, or Ione's lessons let you graft "
+                                                  "essences you carry into it (no gold at camp)."][i] +
+                                  "\n\n{gray}Either way it counts as one of this floor's two rests, and something "
+                                  "may find your camp.{/}")
+        if practise is None:
+            return False
         self.run.setdefault("rested", []).append(self.floor_no)
-        self.ui.log("{cyan}You make camp and rest a while...{/}")
+        self.ui.log("{cyan}You make camp and %s a while...{/}" % ("practise" if practise else "rest"))
         for _ in range(self.REST_TURNS):
             EV.ritual_tick(self)
         if chance(self.REST_WANDERER + (0.15 if self.floor.has("teeming") else 0)):
@@ -115,6 +155,9 @@ class HelpersMixin:
                 return False
             if e in self.floor.entities:
                 self.floor.entities.remove(e)
+        if practise:
+            self.camp_practice()
+            return True
         for m in self.player.party:
             spent = gained = 0
             while m.hp > 0 and m.hit_dice_left and m.max_hp - m.hp >= m.hit_die // 2:

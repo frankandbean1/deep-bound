@@ -368,6 +368,9 @@ class BattlesMixin:
                            depth, IT.name(prize), IT.get(prize)["desc"], deep, attuned))
         if deep:
             MS.check(self, "deep_challenge")
+        if depth != MAX_FLOOR:
+            from .. import crafting as CR
+            CR.offer_boon(self, "The guardian is down")
         if depth == MAX_FLOOR:
             first = not p.flags.get("victory")
             p.flags["victory"] = True

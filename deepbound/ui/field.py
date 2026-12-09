@@ -259,6 +259,8 @@ class FieldMixin:
             eff.append("{green}%s{/}" % ", ".join(FIELD_SKILLS[s][0] for s in fields))
         if f.boss_alive:
             eff.append("{red}Guardian awake{/}")
+        from .. import crafting as CR
+        eff += ["{yellow}%s{/}" % CR.BOONS[b]["name"] for b in CR.boons(p)]
         if row < y + h - 2:
             self.side_rule(row, x, w, "This floor")
             row += 1

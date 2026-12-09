@@ -1,13 +1,12 @@
 """Lanternfall: the town above the Undervault."""
 import random
 
-from .core import RNG, ABILS, ABIL_NAMES, MAX_FLOOR, fmt_mod
+from .core import RNG, ABILS, ABIL_NAMES, MAX_FLOOR, fmt_mod, strip_markup
 from . import items as IT
 from . import species as SP
 from . import quests as QS
 from . import modes as MD
 from .traits import TRAITS
-from .monster import roll_traits
 
 TW, TH = 64, 21
 
@@ -83,6 +82,10 @@ class Town:
         self.npcs.append(NPC("tamsin", "Tamsin", "Monster-mad kid (judges potential)", 39, 11, "green"))
         self.npcs.append(NPC("brask", "Brask", "The Broken Shield (sellswords for hire)", 44, 10, "red"))
         self.npcs.append(NPC("mortimer", "Mortimer", "Necromancer (raises the fallen)", 60, 10, "magenta"))
+        self.npcs.append(NPC("ione", "Ione", "Grafter (infusions from essences)", 18, 10, "cyan"))
+        self.npcs.append(NPC("kel", "Master Kel", "Tutor (teaches techniques)", 52, 11, "yellow"))
+        for (x, y) in ((18, 10), (52, 11)):
+            g[y][x] = "."
         self.grid = g
         self.spawn = (33, 12)
 
@@ -288,6 +291,161 @@ class Town:
                     HR.dismiss(g, hired[i])
                     ui.dialog("Brask", "No hard feelings. Mostly.")
 
+    def npc_ione(self, n):
+        """Ione the Grafter: works essences into a monster for a small permanent bonus (crafting.py)."""
+        from . import crafting as CR
+        g = self.game
+        p = g.player
+        ui = g.ui
+        ui.dialog("Ione", RNG.choice([
+            "Bring me what's left of the things you beat: a scale, a sliver of ichor, a pinch of grave dust. "
+            "I'll work it into one of yours.",
+            "Every creature has a little room for something more. Not much. I don't do miracles, binder.",
+            "A dragon scale under the skin, a giant's marrow in the bones. They take it well, mostly.",
+        ]))
+        while True:
+            have = CR.carried(p)
+            ess = ", ".join("%s x%d" % (CR.ESSENCES[e]["name"], k) for e, k in sorted(have.items())) or "none"
+            k = ui.choose("Ione's grafts  -  Gold: %d" % p.total_gold(), ["Infuse a monster", "Take an infusion out",
+                                                                          "Leave"],
+                          desc=lambda i: ("Your essences: %s.\n\nMinor infusions take 3 essences and 60 gold; major "
+                                          "ones 6 essences and 250 gold, from level %d. A monster has 1 slot, 2 from "
+                                          "level 8, 3 from level 15. Beaten monsters drop their kind's essence now "
+                                          "and then; guardians always drop two." % (ess, CR.MAJOR_LEVEL)))
+            if k is None or k == 2:
+                return
+            mons = p.party + p.vault
+            if k == 1:
+                mons = [m for m in mons if m.infusions]
+                if not mons:
+                    ui.dialog("Ione", "None of yours carry any of my work yet.")
+                    continue
+                j = ui.choose_monster("Take an infusion out of which monster?", mons)
+                if j is None:
+                    continue
+                m = mons[j]
+                i = ui.choose("Take out which? (the essences are lost)", [CR.INFUSIONS[x]["name"] for x in m.infusions],
+                              desc=lambda i: CR.INFUSIONS[m.infusions[i]]["desc"])
+                if i is not None and ui.confirm("Take the %s out of %s? The essences are lost." % (
+                        CR.INFUSIONS[m.infusions[i]]["name"], m.name)):
+                    CR.unweave(g, m, m.infusions[i])
+                continue
+            j = ui.choose_monster("Infuse which monster?", mons)
+            if j is not None:
+                infuse_menu(g, mons[j], gold=True)
+
+    def npc_kel(self, n):
+        """Master Kel, the tutor: teaches a technique beyond a monster's own list (crafting.py)."""
+        from . import crafting as CR
+        g = self.game
+        p = g.player
+        ui = g.ui
+        ui.dialog("Master Kel", RNG.choice([
+            "A wolf can learn a feint. A skeleton can learn to dodge. Everything can learn something.",
+            "I teach what its kind already knows. Nothing more: I'm a tutor, not a wizard.",
+            "Use a move often enough and it grows with you. Practise, then master.",
+        ]))
+        while True:
+            mons = [m for m in p.party + p.vault if not m.dead]
+            j = ui.choose_monster("Teach whom? (%dg)" % p.total_gold(), mons)
+            if j is None:
+                return
+            m = mons[j]
+            opts = CR.tutor_options(m)
+            if not opts:
+                ui.dialog("Master Kel", "Nothing I can teach %s yet. Bring it back when it's grown." % m.name)
+                continue
+            i = ui.choose_tech("Teach %s which technique? (cost by its level)" % m.name, [t for t, _ in opts], m,
+                               prices=[CR.tutor_cost(lv) for _, lv in opts])
+            if i is None:
+                continue
+            t, lv = opts[i]
+            cost = CR.tutor_cost(lv)
+            if not g.spend(cost):
+                ui.dialog("Master Kel", "%d gold. Lessons aren't free." % cost)
+                continue
+            m.pending_learn.append(t)
+            g.growth(m)
+            if t in m.techs:
+                ui.dialog("Master Kel", "There. It'll need practice, but it has it.")
+            if not ui.confirm("Another lesson?"):
+                return
+
+    RITES = [("Rite of Cleansing - remove a flaw", 250), ("Rite of Reshaping - one trait for one of three", 300),
+             ("Rite of Retraining - choose its ability score increases again", 150)]
+
+    def rites(self):
+        """Thessaly's rites for a monster's nature: precise, not a gamble."""
+        from . import crafting as CR
+        g = self.game
+        p = g.player
+        ui = g.ui
+        while True:
+            r = ui.choose("Rites of nature  -  Gold: %d" % p.total_gold(),
+                          ["%s (%dg)" % x for x in self.RITES] + ["Back"],
+                          desc=lambda r: [
+                              "Take one flaw out of a monster (Clumsy, Cowardly...). The rest stay as they are.",
+                              "Choose one of its traits (or an empty place, if it has fewer than two) and replace it "
+                              "with one of three new traits you pick from. Never a flaw.",
+                              "Take back every ability score increase it has had, and choose them again.", ""][r])
+            if r is None or r == len(self.RITES):
+                return
+            name, cost = self.RITES[r]
+            mons = [m for m in p.party + p.vault if not m.dead]
+            if r == 0:
+                mons = [m for m in mons if CR.flaws(m)]
+                if not mons:
+                    ui.dialog("Thessaly", "None of yours carry a flaw worth the chalk.")
+                    continue
+            if r == 2:
+                mons = [m for m in mons if CR.asi_points(m)]
+                if not mons:
+                    ui.dialog("Thessaly", "None of yours has grown enough to retrain yet.")
+                    continue
+            k = ui.choose_monster("%s: which monster?" % name.split(" - ")[0], mons)
+            if k is None:
+                continue
+            m = mons[k]
+            if p.total_gold() < cost:
+                ui.dialog("Thessaly", "%d gold. The rite eats silver." % cost)
+                continue
+            if r == 0:
+                fl = CR.flaws(m)
+                j = ui.choose("Remove which flaw?", [TRAITS[t]["name"] for t in fl],
+                              desc=lambda j: TRAITS[fl[j]].get("desc", ""))
+                if j is None:
+                    continue
+                g.spend(cost)
+                m.traits.remove(fl[j])
+                m.hp = min(m.hp, m.max_hp)
+                ui.dialog("Thessaly", "The chalk smokes, and %s is free of %s." % (m.name, TRAITS[fl[j]]["name"]))
+            elif r == 1:
+                places = list(m.traits) + ([""] if len(m.traits) < 2 else [])
+                j = ui.choose("Replace which?", [TRAITS[t]["name"] if t else "(an empty place)" for t in places],
+                              desc=lambda j: TRAITS[places[j]].get("desc", "") if places[j] else
+                              "It has room for another trait.")
+                if j is None:
+                    continue
+                offer = CR.three_traits(m)
+                q = ui.choose("Choose its new trait", [TRAITS[t]["name"] for t in offer],
+                              desc=lambda q: TRAITS[offer[q]].get("desc", ""))
+                if q is None:
+                    continue
+                g.spend(cost)
+                if places[j]:
+                    m.traits[m.traits.index(places[j])] = offer[q]
+                else:
+                    m.traits.append(offer[q])
+                m.hp = min(m.hp, m.max_hp)
+                ui.dialog("Thessaly", "There. %s now has: %s." % (m.name, ", ".join(TRAITS[t]["name"] for t in m.traits)))
+            else:
+                if not ui.confirm("Take back %s's ability score increases and choose them again (%dg)?" % (m.name, cost)):
+                    continue
+                g.spend(cost)
+                n = CR.retrain_asi(m)
+                ui.dialog("Thessaly", "Breathe out, little one. Now: %d increase%s to choose again." % (n, "" if n == 1 else "s"))
+                g.growth(m)
+
     def npc_mortimer(self, n):
         """Mortimer, by the old graves: raises a dead humanoid as undead, for gold; sells Animate Dead."""
         from . import undeath as UD, modes as MD
@@ -480,7 +638,7 @@ class Town:
         ]))
         while True:
             i = ui.choose("Thessaly's Arcanum (you have %d gold)" % p.gold,
-                          ["Buy catalysts & tomes", "Rite of Reshaping - reroll a monster's traits (300g)",
+                          ["Buy catalysts & tomes", "Rites of nature - remove a flaw, choose a trait, retrain scores",
                            "Awaken hidden ability (800g)", "Ascension lore", "Legendary sigils",
                            "Rite of Unlearning - retrain your talents (%dg)" % (100 * max(1, len(p.talents))),
                            "Leave"])
@@ -516,20 +674,7 @@ class Town:
                 stock = [(it, IT.get(it)["price"]) for it, unlock in IT.CATALYST_STOCK if deep >= unlock]
                 shop(g, "Thessaly's Arcanum", stock, sell=False)
             elif i == 1:
-                k = ui.choose_monster("Reshape which monster's traits?", p.party)
-                if k is None:
-                    continue
-                m = p.party[k]
-                if p.gold < 300:
-                    ui.dialog("Thessaly", "Three hundred gold. The rite eats silver.")
-                    continue
-                if ui.confirm("Reroll %s's traits (%s)? The result is random." % (
-                        m.name, ", ".join(TRAITS[t]["name"] for t in m.traits) or "none")):
-                    g.spend(300)
-                    m.traits = roll_traits(m.gleaming)
-                    m.hp = min(m.hp, m.max_hp)
-                    ui.dialog("Thessaly", "The chalk smokes... %s now has: %s." % (
-                        m.name, ", ".join(TRAITS[t]["name"] for t in m.traits) or "no traits at all"))
+                self.rites()
             elif i == 2:
                 k = ui.choose_monster("Awaken whose hidden ability?", p.party)
                 if k is None:
@@ -847,3 +992,42 @@ def sell_menu(game):
         else:
             p.gold += IT.get(iid)["price"] // 2
         ui.log("Sold %s." % IT.name(iid))
+
+
+def infuse_menu(game, m, gold=True):
+    """Pick an infusion for m (in town, or at camp with gold=False). True if one was made."""
+    from . import crafting as CR
+    g = game
+    p = g.player
+    ui = g.ui
+    opts = CR.infusion_options(m, p)
+    opts.sort(key=lambda o: (o[1] is not None, CR.INFUSIONS[o[0]]["essence"], CR.INFUSIONS[o[0]]["tier"]))
+
+    def label(o):
+        inf = CR.INFUSIONS[o[0]]
+        n, cost = CR.INFUSION_COST[inf["tier"]]
+        head = "%s {gray}(%s, %d %s%s){/}" % (inf["name"], "major" if inf["tier"] == 2 else "minor", n,
+                                             CR.ESSENCES[inf["essence"]]["name"], ", %dg" % cost if gold else "")
+        return head if o[1] is None else "{gray}%s{/}" % strip_markup(head)
+
+    def desc(i):
+        iid, why = opts[i]
+        inf = CR.INFUSIONS[iid]
+        return "%s\n\n%s\n\n{gray}%s has %d of %d slots used: %s.{/}" % (
+            inf["desc"], "{green}Ready.{/}" if why is None else "{red}Can't yet: %s.{/}" % why, m.name,
+            len(m.infusions), CR.slots(m), ", ".join(CR.INFUSIONS[x]["name"] for x in m.infusions) or "none")
+    while True:
+        i = ui.choose("Infuse %s" % m.name, [label(o) for o in opts] + ["Back"],
+                      desc=lambda i: desc(i) if i < len(opts) else "")
+        if i is None or i == len(opts):
+            return False
+        iid, why = opts[i]
+        if why:
+            ui.dialog("Ione" if gold else "Camp", "Not yet: %s." % why)
+            continue
+        n, cost = CR.INFUSION_COST[CR.INFUSIONS[iid]["tier"]]
+        if gold and p.total_gold() < cost:
+            ui.dialog("Ione", "That's %d gold for my time." % cost)
+            continue
+        if CR.infuse(g, m, iid, gold=gold):
+            return True

@@ -75,4 +75,7 @@ def sources(p):
     cap = capstone(p)
     if cap:
         out.append(TALENTS[cap])
+    if p.flags.get("boons"):                    # (this trip's boons: crafting.py)
+        from .crafting import BOONS
+        out += [BOONS[b] for b in p.flags["boons"] if b in BOONS]
     return out

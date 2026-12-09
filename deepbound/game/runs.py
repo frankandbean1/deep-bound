@@ -25,6 +25,7 @@ class RunsMixin:
     # ================================================================ runs
     def start_run(self, start_floor, challenges=(), daily=None):
         p = self.player
+        p.flags.pop("boons", None)              # (boons last one trip)
         if daily:
             start_floor = 1
         elif not p.first_healthy():
@@ -218,8 +219,9 @@ class RunsMixin:
             HR.settle(self, "safe")
         else:
             MD.finish(self, safe=False)
-        from .. import downtime as DT
+        from .. import downtime as DT, crafting as CR
         DT.on_return(self)
+        CR.end_trip(p)
         self.enter_town()
         QS.refresh_offers(self, partial=True)
         if how == "safe":
@@ -280,8 +282,9 @@ class RunsMixin:
                                    "Bring it back in one piece, alright?" % m.name)
         HR.settle(self, "wipe")
         p.heal_all()
-        from .. import downtime as DT
+        from .. import downtime as DT, crafting as CR
         DT.on_return(self)
+        CR.end_trip(p)
         self.enter_town()
         QS.refresh_offers(self, partial=True)
         self.autosave()

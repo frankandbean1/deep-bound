@@ -320,6 +320,28 @@ Last Lantern, or from the menu (`Esc`) in town:
   to every foe, DEX save for half) and *Hold Monster* (WIS save or Paralyzed for 2 turns). The better
   scrolls open up as you attune deeper waystones.
 
+**Shaping your monsters.** Beyond levels and gear:
+- *Essences.* Beaten monsters sometimes leave their creature type's essence (Beast Sinew, Dragon Scale,
+  Grave Dust... one for each of the 13 types); a guardian always leaves two.
+- *Infusions.* **Ione the Grafter** (in the square) works essences into a monster for a small permanent
+  bonus: +1 AC, a resistance, more HP, +2 to a score, or hits that add 1d4 fire, poison, necrotic... Minor
+  ones take 3 essences and 60 gold; major ones 6 essences and 250 gold, from level 8. A monster has one slot,
+  two from level 8, three from level 15. Ione can also take one out (the essences are lost).
+- *The tutor.* **Master Kel** (in the square) teaches a technique beyond a monster's own list: one that
+  creatures of its type commonly know, or a spell of its school. It learns it a little later than its wild
+  kin would (at two thirds of its level), for 40 gold plus 15 a level.
+- *Techniques grow.* A technique one of your monsters uses often grows: **Practised** after 20 uses (+1 use,
+  or +1 damage for an at-will move), **Mastered** after 60 (+1 to hit and to its save DC). The sheet shows it.
+- *Rites.* Thessaly's *Rites of nature*: remove a flaw (250g), replace one trait with one of three you pick
+  from (300g), or take back a monster's ability score increases and choose them again (150g).
+- *Boons.* After each guardian, and sometimes at a shrine, choose 1 of 3 boons that last until you go home
+  (+1 to hit, +1 AC, healing each floor, more gold or experience, a better binding DC...). The sidebar lists them.
+- *Camp practice.* A short rest (`r`) can be spent practising instead of healing: one monster swaps in a
+  technique from its own list, or takes an infusion from essences you carry (no gold needed at camp).
+
+Wild monsters get none of this, and every bonus is small: a shaped monster is a little better than its wild
+cousins, not a different creature.
+
 **Hirelings.** Brask at the Broken Shield, in the town square, hires out sellswords: a signing fee,
 then a wage each trip. Hirelings have morale; leave it unpaid or lose too often and they warn you,
 then walk. At Loyal they swear to you for half pay. Humanoids you bind by force start Resentful

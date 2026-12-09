@@ -27,6 +27,8 @@ class BotUI:
         self.out("[%s] %s" % (who, t))
 
     def choose(self, title, options, desc=None, cancel=True):
+        if title == "Make camp":
+            return 0                            # (the bot rests to heal)
         if desc:
             for i in range(len(options)):
                 desc(i)
@@ -57,7 +59,7 @@ class BotUI:
     def choose_monster(self, title, mons, cancel=True, compare=None):
         return RNG.randrange(len(mons)) if mons else None
 
-    def choose_tech(self, title, opts, m):
+    def choose_tech(self, title, opts, m, prices=None):
         return 0
 
     def menagerie(self):
@@ -217,6 +219,12 @@ def bot_town(game):
         evo = m.sp["evo"]
         if evo and evo.get("item") and p.count(evo["item"]):
             game.use_field_item(evo["item"], m)
+    # infuse whoever has room, from the essences carried (as a player would)
+    from . import crafting as CR
+    for m in list(p.party):
+        ready = [iid for iid, why in CR.infusion_options(m, p) if why is None]
+        if ready and p.gold > 400:
+            CR.infuse(game, m, ready[-1])
     if RNG.random() < 0.2:
         t.npc_thessaly(None)
     if RNG.random() < 0.2:

@@ -173,6 +173,11 @@ def shrine(game, e):
                 m.restore_uses()
         ui.dialog("Shrine of the Twin Dice", "You rolled a {green}%d{/}. A warm light washes over your party.\n"
                                              "(Healed and techniques restored)" % r)
+    elif r <= 17:
+        from . import crafting as CR
+        ui.dialog("Shrine of the Twin Dice", "You rolled a {green}%d{/}. The dice offer you a blessing." % r)
+        if CR.offer_boon(game, "The Twin Dice smile") is None:
+            p.add_item(DG.roll_loot(game.floor_no + 5))
     elif r <= 19:
         i = DG.roll_loot(game.floor_no + 5)
         p.add_item(i)

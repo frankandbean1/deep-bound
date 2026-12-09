@@ -758,5 +758,6 @@ class BattleMixin:
                         if i < len(opts) else "Wait. You'll be asked again next level.")
         return i if i < len(opts) else None
 
-    def choose_tech(self, title, opts, m):
-        return self.choose(title, [TQ.get(t).name for t in opts], desc=lambda i: self.tech_desc(m, opts[i]))
+    def choose_tech(self, title, opts, m, prices=None):
+        names = [TQ.get(t).name + ("  {yellow}%dg{/}" % prices[i] if prices else "") for i, t in enumerate(opts)]
+        return self.choose(title, names, desc=lambda i: self.tech_desc(m, opts[i]))

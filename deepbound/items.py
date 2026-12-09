@@ -249,3 +249,7 @@ def slot_of(iid):
 
 def wearable(iid):
     return slot_of(iid) is not None
+
+
+import importlib as _importlib                                   # noqa: E402
+_importlib.import_module(".crafting", __package__)              # (registers the essences as items)
