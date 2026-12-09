@@ -2,8 +2,8 @@
 
   - Essences: beaten monsters sometimes drop their creature type's essence (data/crafting.toml).
   - Infusions: Ione the Grafter works essences into a monster for a small permanent bonus. A monster has
-    1 infusion slot, 2 from level 8, 3 from level 15. Minor ones cost 3 essences and 60 gold; major ones
-    6 essences and 250 gold, from level 8. They read like traits (Monster.perks includes them).
+    1 infusion slot, 2 from level 8, 3 from level 15. Minor ones cost 4 essences and 100 gold; major ones
+    8 essences and 300 gold, from level 8. They read like traits (Monster.perks includes them).
   - The tutor: Master Kel teaches a technique beyond a monster's own list: one its kind of creature
     (its type) commonly knows, or a spell of its school, at or below its level.
   - Technique growth: a technique a monster of yours uses often grows. Practised (20 uses): +1 use, or
@@ -50,7 +50,7 @@ for _id, _d in _DATA.get("boons", {}).items():
     check("crafting.toml", "boons." + _id, _d, ("name", "desc"), _PERKS, None)
     BOONS[_id] = dict(_d, id=_id)
 
-INFUSION_COST = {1: (3, 60), 2: (6, 250)}        # tier -> (essences, gold)
+INFUSION_COST = {1: (4, 100), 2: (8, 300)}       # tier -> (essences, gold)
 MAJOR_LEVEL = 8
 PRACTISED, MASTERED = 20, 60                      # uses for a technique to grow
 
@@ -64,7 +64,7 @@ def essence_of(m):
     return BY_CTYPE.get(ctype_root(m.ctype))
 
 
-DROP = {"Common": 0.2, "Uncommon": 0.25, "Rare": 0.35, "Very Rare": 0.5, "Legendary": 1.0}
+DROP = {"Common": 0.1, "Uncommon": 0.12, "Rare": 0.18, "Very Rare": 0.3, "Legendary": 1.0}
 
 
 def drops(m, guardian=False):

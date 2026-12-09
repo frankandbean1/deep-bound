@@ -12,7 +12,7 @@ def test_essences_are_items_and_drop_by_type():
     assert CR.drops(imp, guardian=True) == [("essence_fiend", 2)]
     RNG.seed(1)
     got = sum(bool(CR.drops(imp)) for _ in range(400))
-    assert 40 < got < 180                                     # (about one in four)
+    assert 15 < got < 90                                      # (about one in ten)
 
 
 def test_infusions_cost_essences_and_slots(game):
@@ -22,10 +22,10 @@ def test_infusions_cost_essences_and_slots(game):
     p.party.append(m)
     p.gold = 1000
     ac = m.ac
-    assert dict(CR.infusion_options(m, p))["iron_plating"] == "needs 3 Construct Cog"
-    p.add_item("essence_construct", 9)
+    assert dict(CR.infusion_options(m, p))["iron_plating"] == "needs 4 Construct Cog"
+    p.add_item("essence_construct", 12)
     assert CR.infuse(game, m, "iron_plating")
-    assert m.ac == ac + 1 and p.count("essence_construct") == 6 and p.gold == 940
+    assert m.ac == ac + 1 and p.count("essence_construct") == 8 and p.gold == 900
     assert dict(CR.infusion_options(m, p))["clockwork_precision"] == "no free slot"      # (one slot at level 5)
     m.level = 8
     assert dict(CR.infusion_options(m, p))["clockwork_precision"] is None

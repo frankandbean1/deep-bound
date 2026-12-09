@@ -3,8 +3,8 @@
 # essences   one per creature type. Beaten monsters sometimes drop their type's essence; a guardian drops
 #            two. ctype is the creature type (the part before any brackets: "Fiend (Devil)" is Fiend).
 # infusions  permanent bonuses Ione the Grafter works into a monster from essences. A monster has 1 slot,
-#            2 from level 8, 3 from level 15. tier 1 (minor): 3 essences and 60 gold; tier 2 (major):
-#            6 essences and 250 gold, level 8 or higher. Effects use the same fields as traits
+#            2 from level 8, 3 from level 15. tier 1 (minor): 4 essences and 100 gold; tier 2 (major):
+#            8 essences and 300 gold, level 8 or higher. Effects use the same fields as traits
 #            (ac, hit, dmg, saves, init, hp_pct, mods, resist, rider...). Kept small on purpose: an
 #            infused monster should be a little better, not a different monster.
 # boons      bonuses for one trip, chosen 1 of 3 after each guardian (and at some shrines). They use the
