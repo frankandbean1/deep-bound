@@ -658,6 +658,12 @@ Each stage ends with a playable game, balance-checked and tested:
   the pre-overhaul game: floor 3 gentle, the Crypts' heavier creatures from floors 7-8, no wild lift on
   floors 14-15; a fled foe now leaves the map (it once looped forever). 8 of 8 long games won.
 
+- **After the overhaul:** casters are born to schools of magic (24 schools across mages, priests, cultists
+  and druids; every leftover spell has a home); 34 signature creatures (beholders, mind flayers, the gith,
+  yuan-ti, kuo-toa, slaadi, the druid...) with four new war bands, a beholder on floor 20 and a death
+  tyrant among the deep guardians; binder skill checks (Persuasion, Intimidation, Stealth, Insight);
+  short rests with Hit Dice; know your enemy; guardian lair actions (18 lairs, guardians re-tuned).
+
 ## 15. Decisions made
 
 1. Zone IV becomes the **Underdark Reaches**.

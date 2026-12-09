@@ -151,11 +151,14 @@ water, lava, a fey rift or the void, which you can see across but not cross. Abo
 floors from floor 3 down have a condition: Lightless, Teeming, Hoard, Gleaming Vein, Blood
 Moon (battles turn frenzied sooner), Sanctuary, Migration (monsters from deeper down),
 Trapped or Restless. Guardian floors never do. A guardian boss waits
-on every 5th floor, one of three possible guardians each time the floor is made, with a name and
+on every 5th floor, one of three possible guardians (four on floor 20) each time the floor is made, with a name and
 a title of its own ("Grukk the Savage, Tyrant of the Warrens") and magic arms that it drops for you.
 A guardian never fights alone: it is a double battle against the guardian and one of its followers (a
 Goblin Boss's goblins and worgs, a Lich's wraiths and flameskulls...), two levels lower, with more
-stepping in as each falls. Bring the guardian down, or bind it, and the rest scatter. Along the
+stepping in as each falls. Bring the guardian down, or bind it, and the rest scatter. Every guardian fights in its **lair**, and
+once a round, before anyone moves, the lair itself acts: rocks fall in the goblins' war camp, magma
+bursts in a red dragon's cavern, skeletal hands claw up in the crypts, eyes open in the beholder's walls,
+the lich's phylactery lashes out. Along the
 way you find chests (some locked, some that bite), traps, fountains, shrines, waystones, caged monsters, a wandering peddler, a hermit, a sphinx with
 riddles, rival binders, lost delvers to rescue, war bands, adventurers who may join you, prisoners to
 free, cult rituals to stop before they finish, dragons asleep on their hoards, and a wandering trader.
@@ -201,15 +204,21 @@ A natural 1 is an instant bind and a natural 20 is an instant escape. Rare, Glea
 high-level and Feral monsters have much more will. Legendaries can refuse failed seals.
 Sleep, paralysis and nets help a lot. Each new species you bind raises your Binder Rank.
 
-**Monsters.** Every monster is a real D&D creature (Monster Manual 2025 and the open SRD 5.2): 249
-wild species in 5 rarity tiers, from Common up to Legendary, plus 15 floor guardians and 12 deep
+**Monsters.** Every monster is a real D&D creature (Monster Manual 2025 and the open SRD 5.2): 281
+wild species in 5 rarity tiers, from Common up to Legendary, plus 16 floor guardians and 13 deep
 guardians. Legendaries are extremely rare and only appear past floor 25. Each kind keeps its D&D
 ability scores, armour class, saves, resistances and immunities, and its challenge rating sets its
 **Potential** (1 to 5 stars): how fast it grows, the level where its growth slows (its peak), how hard
 it is to bind and which vessels can hold it. A Humble kind peaks early but picks more **feats**, so a
 well-built goblin still has a place beside a dragon; a Loyal monster at its peak can break through it.
 Humanoids are born to a **people** (human, dwarf, elf, drow, halfling...) with a small trait, and get
-a name in their people's style; goblins, giants, dragons and fiends are named too.
+a name in their people's style; goblins, giants, dragons, fiends, the gith and mind flayers are named too.
+**Casters are born to a school of magic:** a mage might be a Fire, Frost, Storm, Grave, Venom, Dream,
+Ward or Shaper Mage (archmages can also be Star Mages); priests serve the Life, Light, War, Grave or
+Tempest domain; cultists follow a death, venom, flame, madness or hex cult; druids keep the circles of
+the Moon, the Land, Spores or the Sea. The school adds its spells and shows in the name ("drow Fire Mage").
+Beholders, mind flayers, githyanki and githzerai, yuan-ti, kuo-toa, slaadi, displacer beasts, umber hulks
+and their kin roam the Underdark and below.
 Every individual is rolled separately:
 
 - Per-stat aptitudes, giving a grade from F to S
@@ -232,6 +241,22 @@ Green Hag into a Night Hag with a dream pearl, an Archmage into a Lich with a ph
 a necromancer's dead, a drow patrol, a devil legion...) with a leader, followers and sometimes a
 beast, under its leader's name ("Zhuavik's Raiders"). They fight two at a time, with the rest
 stepping in, and a band you break may offer a member's service.
+
+**Your skills.** The binder has four D&D skills: Persuasion, Intimidation, Stealth and Insight. Your
+path and background each train one (both training the same one gives expertise), the bonus grows with
+Binder Rank, and your best monster in the skill's ability lends its modifier: a charming succubus helps
+you talk, a stealthy displacer beast helps you creep. Checks come up where something is at stake: talk
+a war band out of a fight, threaten it into dropping its gold (fail, and it strikes first), or creep up
+and strike first yourself; haggle with Brask, a delving adventurer or a trader; demand captors hand over
+their prisoner; creep up on a ritual or into a dragon's hoard; and see through a "prisoner" who is really
+a doppelganger, a yuan-ti spy or an intellect devourer, before it strikes. The binder sheet (`c`) lists them.
+
+**Short rests.** Each monster has Hit Dice equal to its level. Once a floor, with no monsters in sight,
+press `r` to make camp: hurt monsters spend Hit Dice to heal (the die + their CON modifier). A rest takes
+time (a ritual nearby keeps chanting), something may find the camp first, and the dice come back in town.
+
+**Know your enemy.** Once you've beaten or bound a kind of creature, you know its defences: in battle the
+technique list marks each damaging technique x2 (it's weak to it), 1/2 (it resists) or 0 (immune).
 
 **Hirelings.** Brask at the Broken Shield, in the town square, hires out sellswords: a signing fee,
 then a wage each trip. Hirelings have morale; leave it unpaid or lose too often and they warn you,
@@ -271,7 +296,7 @@ Roar, Dazzling Trick, Insight Strike or Unyielding Stand. Some ascensions also w
 a Ghast becomes a Ghast Gravecaller, and a Vampire Familiar a Vampire Spawn, only at Trusting.
 
 **After the win.** The floors past 25 go on, and now they hold **deep guardians**: on every fifth floor
-(30, 35, 40...), one of twelve deep guardians (adult and ancient dragons, a Balor, a Pit Fiend, a
+(30, 35, 40...), one of thirteen deep guardians (adult and ancient dragons, a Balor, a Pit Fiend, a Death Tyrant, a
 Dracolich, a Demilich, the Blob of Annihilation...) waits by the stairs, tougher the deeper it is. Who
 guards which floor rotates: each time you come home after beating a deep guardian, the lineup moves on.
 Beating one pays a bigger hoard (gold growing with depth, gear and an Astral Vessel), attunes its waystone

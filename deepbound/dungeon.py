@@ -212,11 +212,12 @@ class Floor:
 # ==================================================================== spawning
 GENTLE_FLOORS = 3   # on floors up to this, wild monsters skip the random extra level, and rarity adds 1 at most
 
-# wild monsters this many levels above the base curve from these floors on: one from floor 8, none on
+# wild monsters this many levels above the base curve from these floors on: one below on floor 6 (the
+# door into the Crypts), one above from floor 8, none on
 # floors 14-15 (where the Forge Halls' giants and golems arrive, as the guardian approaches), and one again
 # in the Underdark. Below it on floors 21-25: teams there sit at the level cap, and the fiends' challenge
 # ratings, not their levels, make each floor harder than the last (wild levels hold at about 16-17 there).
-WILD_LIFT = ((8, 1), (14, 0), (16, 1), (21, -1), (22, -2), (23, -3))
+WILD_LIFT = ((6, -1), (7, 0), (8, 1), (14, 0), (16, 1), (21, -1), (22, -2), (23, -3))
 
 
 def wild_lift(depth):

@@ -70,7 +70,7 @@ R("winged_kobold", "Winged Kobold", "k", "cyan", "yellow", "Uncommon", (2, 5), "
   desc="A kobold born with wings, which its kin take as a sign. It spits like its draconic idols.")
 R("goblin_minion", "Goblin Minion", "g", "green", "white", "Common", (1, 4), "goblin",
   "1:weapon_attack 4:dodge 7:pilfer 11:blade_flurry", ["nimble_escape", "sticky_fingers"], "lucky",
-  names="goblin", arms=["dagger"], evo=("goblin_warrior", 5),
+  names="goblin", arms=["dagger"], field="forager", evo=("goblin_warrior", 5),
   desc="The smallest goblin in the warren, armed with whatever it stole last.")
 R("goblin_warrior", "Goblin Warrior", "g", "green", "yellow", "Common", (1, 5), "goblin",
   "1:weapon_attack 4:dodge 7:pilfer 10:extra_attack 14:blade_flurry", ["nimble_escape", "sticky_fingers"],
@@ -499,7 +499,7 @@ R("helmed_horror", "Helmed Horror", "A", "magenta", "yellow", "Uncommon", (13, 1
   kit="full", arms=["longsword", "shield"],
   desc="An empty suit of armour with a will of its own and a sword that cuts through spells.")
 R("shield_guardian", "Shield Guardian", "A", "cyan", "yellow", "Rare", (14, 15), "golem",
-  "1:slam,unyielding_stand 5:shield 9:twin_slam 13:harden", ["regeneration", "martyr"], "binding_aura",
+  "1:slam,unyielding_stand 5:shield 9:twin_slam 13:harden", ["regeneration", "martyr"], "overclock",
   desc="A hulking construct bound to an amulet. It takes the blows meant for its master.")
 R("basilisk", "Basilisk", "l", "green", "yellow", "Uncommon", (12, 15), "lizard",
   "1:bite,petrify_gaze 5:venom_fang 9:rend", ["thick_hide", "sure_footed"], "menacing",
@@ -538,7 +538,7 @@ R("bulette", "Bulette", "W", "yellow", "red", "Uncommon", (13, 15), "worm",
   desc="The landshark: it bursts up through the floor and swallows whatever's standing on it.")
 R("red_dragon_wyrmling", "Red Dragon Wyrmling", "D", "red", "yellow", "Rare", (13, 15), "dragon",
   "1:bite,fire_breath 3:rend 7:wing_buffet 11:frightful_presence", ["dragons_hoard", "heated_body"], "menacing",
-  names="dragon", evo=("young_red_dragon", 15), desc="A young red dragon, vain and vicious, already sleeping on a pile of coins.")
+  names="dragon", field="gold_sense", evo=("young_red_dragon", 15), desc="A young red dragon, vain and vicious, already sleeping on a pile of coins.")
 R("half_dragon", "Half-Dragon", "D", "magenta", "yellow", "Rare", (13, 15), "dragon",
   "1:claw,fire_breath 5:rend 9:extra_attack 13:frightful_presence", ["dragons_hoard", "stalwart"], "charge",
   kit="full", names="dragon", desc="Born of a dragon and someone braver than wise. Scaled, proud and breathing fire.")
@@ -637,7 +637,7 @@ R("banshee", "Banshee", "W", "cyan", "white", "Rare", (17, 20), "ghost",
   "1:chill_touch,cause_fear 5:keening_wail 9:vampiric_touch", ["incorporeal", "menacing"], "consume_life",
   names="elf", desc="The spirit of a vain elf, whose wail can stop a heart.")
 R("flameskull", "Flameskull", "z", "red", "yellow", "Uncommon", (17, 20), "candle",
-  "1:fire_bolt,magic_missile 5:blur 9:scorching_ray 13:fireball", ["magic_resistance", "reassemble"], "luminous",
+  "1:fire_bolt,magic_missile 5:blur 9:scorching_ray 13:fireball", ["magic_resistance", "rebirth"], "luminous",
   field="light", desc="A burning skull that guards a wizard's lair long after the wizard is gone.")
 R("juvenile_shadow_dragon", "Juvenile Shadow Dragon", "D", "blue", "magenta", "Rare", (17, 20), "dragon",
   "1:bite,necrotic_breath 4:rend 8:blur 12:frightful_presence",
@@ -645,7 +645,7 @@ R("juvenile_shadow_dragon", "Juvenile Shadow Dragon", "D", "blue", "magenta", "R
   name="Young Shadow Dragon", desc="A dragon born in the Shadowfell, made of darkness and spite.")
 R("black_dragon_wyrmling", "Black Dragon Wyrmling", "D", "blue", "magenta", "Rare", (16, 19), "dragon",
   "1:bite,acid_breath 3:wing_buffet 6:rend 10:frightful_presence", ["dragons_hoard", "sure_footed"], "menacing",
-  names="dragon", evo=("young_black_dragon", 14), desc="A young black dragon lurking in an underground lake.")
+  names="dragon", field="gold_sense", evo=("young_black_dragon", 14), desc="A young black dragon lurking in an underground lake.")
 R("fomorian", "Fomorian", "O", "magenta", "green", "Rare", (19, 20), "giant",
   "1:weapon_attack,nightmare 5:extra_attack 9:earth_tremor 13:boulder_crash", ["brute", "menacing"], "stalwart",
   names="giant", arms=["greatclub"], desc="A twisted giant of the deep, cursed with ugliness and the evil eye.")
@@ -843,7 +843,7 @@ R("death_knight_aspirant", "Death Knight Aspirant", "K", "white", "red", "Rare",
   "undead_fortitude", kit="full", arms=["longsword", "plate"], names="dark", evo=("death_knight", 19),
   desc="A fallen paladin on the road to damnation, its oath turned to ash.")
 R("iron_golem", "Iron Golem", "F", "white", "cyan", "Very Rare", (25, 25), "golem",
-  "1:slam,poison_breath 5:twin_slam 9:fire_bolt 13:boulder_crash", ["magic_resistance", "stone_skin"], "adaptive",
+  "1:slam,poison_breath 5:twin_slam 9:fire_bolt 13:boulder_crash", ["magic_resistance", "stone_skin"], "overclock",
   desc="A towering iron construct that breathes poison and heals in fire.")
 R("cultist_hierophant", "Cultist Hierophant", "P", "yellow", "magenta", "Rare", (24, 25), "priest",
   "1:weapon_attack 5:extra_attack", ["stalwart", "radiant_aura"], "martyr",
