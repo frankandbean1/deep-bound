@@ -633,6 +633,13 @@ Each stage ends with a playable game, balance-checked and tested:
    - A credits page for the open rules.
    - Starting fresh.
 
+## Progress
+
+- **Stage 1 (done):** Potential, feats, peoples and names, weapons/armour/trinkets, war bands.
+- **Stage 2 (done):** floors 1-10 are D&D creatures (105 wild, plus promotions and four guardians),
+  six starting companions, twelve war bands. Built by `tools/roster.py` from `tools/roster_spec.py`.
+- Stage 3 next: floors 11-20 (the Forge Halls and the Underdark Reaches) and the Broken Shield.
+
 ## 15. Decisions made
 
 1. Zone IV becomes the **Underdark Reaches**.
