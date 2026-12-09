@@ -667,7 +667,8 @@ class BaseUI:
         return self.choose(strip_markup(text) if len(strip_markup(text)) < 60 else "Confirm",
                            ["Yes", "No"], desc=(lambda i: text) if len(strip_markup(text)) >= 60 else None) == 0
 
-    def ask_text(self, prompt, default=""):
+    def ask_text(self, prompt, default="", cancel=False):
+        """Type a short text. Enter accepts; Esc skips (gives ""), or with cancel=True goes back (None)."""
         H, W = self.size()
         buf = default
         w = min(W - 4, max(len(prompt) + 6, 40))
@@ -676,13 +677,13 @@ class BaseUI:
             y, x = H // 2 - 2, (W - w) // 2
             self.box(y, x, 4, w, prompt, self.A("cyan"))
             self.put(y + 1, x + 2, "> " + buf + "_", self.A("bold"))
-            self.put(y + 2, x + 2, "Enter to accept, Esc to skip", self.A("gray"))
+            self.put(y + 2, x + 2, "Enter to accept, Esc to %s" % ("go back" if cancel else "skip"), self.A("gray"))
             self.scr.refresh()
             k = self.key()
             if k == "enter":
                 return buf.strip()
             if k == "esc":
-                return ""
+                return None if cancel else ""
             if k == "backspace":
                 buf = buf[:-1]
             elif len(k) == 1 and k.isprintable() and len(buf) < 16:

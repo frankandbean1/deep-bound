@@ -285,3 +285,27 @@ def test_menus_past_nine_take_two_digit_numbers():
         it = iter(keys)
         ui.scr.keys = lambda: next(it, None)
         assert ui.choose("Pick", opts) == want
+
+
+def test_new_game_setup_can_step_back():
+    ui = headless()
+    g = Game(ui)
+    ui.game = g
+    keys = iter(["\n", "A", "d", "a", "\n",          # first time; name Ada
+                 "\n", "\x1b",                         # a path, then Esc at background: back to the path
+                 "s", "\n", "\n", "\n", "\n",          # the second path, a background, difficulty, rules
+                 "\n", "\n",                           # Pell's greeting, the companion
+                 "2", "\n", "2", "\n"]                 # "Go back" to the companion, take it, Begin
+                + ["\n"] * 8)
+    ui.scr.keys = lambda: next(keys, None)
+    assert ui.new_game_flow() is True
+    from deepbound.summoner import PATHS
+    assert g.player.name == "Ada" and g.player.path == sorted(PATHS)[1]
+
+
+def test_esc_on_the_first_setup_step_goes_back_to_the_title():
+    ui = headless()
+    ui.game = Game(ui)
+    keys = iter(["\x1b"])
+    ui.scr.keys = lambda: next(keys, None)
+    assert ui.new_game_flow() is False

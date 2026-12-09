@@ -210,36 +210,56 @@ class TitleMixin:
         self.msgs.clear()
         self.msgs.extend(keep[2])
 
-    def choose_origin(self, name):
-        """Pick a path and a background. Returns (path, background)."""
-        from ..summoner import PATHS, BACKGROUNDS
-        paths, bgs = sorted(PATHS), sorted(BACKGROUNDS)
-        while True:
-            i = self.choose("Choose your path, %s" % name, [PATHS[k]["name"] for k in paths], cancel=False,
-                            desc=lambda i: "%s\n\n{green}%s{/}\n\n{yellow}Power - %s:{/} %s" % (
-                                PATHS[paths[i]]["desc"], PATHS[paths[i]]["perks"], PATHS[paths[i]]["power_name"],
-                                PATHS[paths[i]]["power_desc"]))
-            j = self.choose("Choose your background", [BACKGROUNDS[k]["name"] for k in bgs], cancel=False,
-                            desc=lambda j: "%s\n\n{green}%s{/}" % (BACKGROUNDS[bgs[j]]["desc"], BACKGROUNDS[bgs[j]]["perks"]))
-            if self.confirm("%s %s, %s?" % (BACKGROUNDS[bgs[j]]["name"], "turned " + PATHS[paths[i]]["name"],
-                                            "is that you")):
-                return paths[i], bgs[j]
+    BACK_NOTE = "\n\n{gray}Esc goes back a step.{/}"
 
-    def choose_difficulty(self, current="normal"):
+    def choose_path(self, name, start=0, cancel=False):
+        """Pick a path: its index in sorted(PATHS), or None (Esc, when cancel)."""
+        from ..summoner import PATHS
+        paths = sorted(PATHS)
+        return self.choose("Choose your path, %s" % name, [PATHS[k]["name"] for k in paths], cancel=cancel,
+                           start=start, desc=lambda i: "%s\n\n{green}%s{/}\n\n{yellow}Power - %s:{/} %s%s" % (
+                               PATHS[paths[i]]["desc"], PATHS[paths[i]]["perks"], PATHS[paths[i]]["power_name"],
+                               PATHS[paths[i]]["power_desc"], self.BACK_NOTE if cancel else ""))
+
+    def choose_background(self, start=0, cancel=False):
+        from ..summoner import BACKGROUNDS
+        bgs = sorted(BACKGROUNDS)
+        return self.choose("Choose your background", [BACKGROUNDS[k]["name"] for k in bgs], cancel=cancel,
+                           start=start, desc=lambda j: "%s\n\n{green}%s{/}%s" % (
+                               BACKGROUNDS[bgs[j]]["desc"], BACKGROUNDS[bgs[j]]["perks"],
+                               self.BACK_NOTE if cancel else ""))
+
+    def choose_origin(self, name):
+        """Pick a path and a background (an old save that has neither). Returns (path, background)."""
+        from ..summoner import PATHS, BACKGROUNDS
+        i = j = 0
+        while True:
+            i = self.choose_path(name, i)
+            j = self.choose_background(j, cancel=True)
+            if j is not None:
+                return sorted(PATHS)[i], sorted(BACKGROUNDS)[j]
+            j = 0
+
+    def choose_difficulty(self, current="normal", cancel=False):
         from ..modes import DIFFICULTY, DIFF_ORDER
         i = self.choose("How deep is the dark?", ["%s (%s)" % (DIFFICULTY[d]["name"], d) for d in DIFF_ORDER],
-                        cancel=False, start=DIFF_ORDER.index(current),
+                        cancel=cancel, start=DIFF_ORDER.index(current),
                         desc=lambda i: DIFFICULTY[DIFF_ORDER[i]]["desc"] +
-                        "\n\n{gray}You can change this later from the Options screen (O).{/}")
-        return DIFF_ORDER[i]
+                        "\n\n{gray}You can change this later from the Options screen (O).{/}" +
+                        (self.BACK_NOTE if cancel else ""))
+        return None if i is None else DIFF_ORDER[i]
 
-    def choose_rules(self):
+    RULES_ORDER = ["nuzlocke", "classic"]
+
+    def choose_rules(self, current="nuzlocke", cancel=False):
         from ..modes import RULES
-        order = ["nuzlocke", "classic"]
+        order = self.RULES_ORDER
         i = self.choose("When a monster falls...", ["%s%s" % (RULES[r]["name"], "  (recommended)" if r == "nuzlocke"
-                                                              else "") for r in order], cancel=False,
-                        desc=lambda i: RULES[order[i]]["desc"] + "\n\n{gray}This can't be changed later.{/}")
-        return order[i]
+                                                              else "") for r in order], cancel=cancel,
+                        start=order.index(current),
+                        desc=lambda i: RULES[order[i]]["desc"] + "\n\n{gray}This can't be changed later.{/}" +
+                        (self.BACK_NOTE if cancel else ""))
+        return None if i is None else order[i]
 
     def choose_talent(self, opts):
         from ..summoner import TALENTS, CAPSTONES, tags
@@ -263,51 +283,116 @@ class TitleMixin:
                         [label(t) for t in opts], cancel=False, desc=desc)
         return opts[i]
 
+    STARTER_BLURB = {
+        "pseudodragon": "A familiar: a cat-sized dragon with a sleepy sting. Shrugs off magic, and helps you bind.",
+        "homunculus": "An alchemist's creation: tiny, fragile and fiercely loyal. Puts foes to sleep and gathers "
+                      "remedies on the way.",
+        "warrior_infantry": "A hired sellsword in a chain shirt, with a spear. Wears any armour and weapon you find, "
+                            "and rises through the ranks.",
+        "animated_flying_sword": "A haunted blade that fights on its own. Quick, sharp and hard to hit; it grows "
+                                 "into a whole suit of animated armour.",
+        "wolf": "A loyal hound. Fast, hunts in packs, knocks foes down, and grows into a dire wolf.",
+        "skeleton": "A risen servant. Tireless and fearless, shrugs off poison, and carries a sword. An ember core "
+                    "sets it alight."}
+    SUGGEST = {"scholar": "pseudodragon", "herbalist": "homunculus", "merchant": "warrior_infantry",
+               "trapper": "wolf", "gravetender": "skeleton"}
+
     def new_game_flow(self):
+        """A new binder, one step at a time: Esc goes back a step (keeping what you chose), and back past
+        the first step returns to the title. Returns False if the player went back to the title."""
+        from ..game import Game
+        from ..summoner import PATHS, BACKGROUNDS
         g = self.game
-        first = self.choose("Have you played Deepbound before?",
-                            ["No, it's my first time", "Yes, I know how it works"], cancel=False,
+        st = dict(first=0, name="", path=0, bg=0, diff="normal", rules="nuzlocke", starter=None)
+        previews = {sid: Game.make_starter(sid) for sid in SP.STARTERS}
+
+        def step_first():
+            i = self.choose("Have you played Deepbound before?",
+                            ["No, it's my first time", "Yes, I know how it works"], start=st["first"],
                             desc=lambda i: ("Short tips will guide you through your first trip down: what to "
                                             "press, and when. Battles also show plain results instead of every "
                                             "dice roll. You can change both in Options (press O)."
                                             if i == 0 else "No tips. You can turn them on in Options (press O).")
-                            ) == 0
+                            + "\n\n{gray}Esc goes back to the title.{/}")
+            if i is not None:
+                st["first"] = i
+            return i is not None
+
+        def step_name():
+            n = self.ask_text("What is your name, binder?", st["name"], cancel=True)
+            if n is not None:
+                st["name"] = n or "Wren"
+            return n is not None
+
+        def step_path():
+            i = self.choose_path(st["name"], st["path"], cancel=True)
+            if i is not None:
+                st["path"] = i
+            return i is not None
+
+        def step_bg():
+            j = self.choose_background(st["bg"], cancel=True)
+            if j is not None:
+                st["bg"] = j
+            return j is not None
+
+        def step_diff():
+            d = self.choose_difficulty(st["diff"], cancel=True)
+            if d is not None:
+                st["diff"] = d
+            return d is not None
+
+        def step_rules():
+            r = self.choose_rules(st["rules"], cancel=True)
+            if r is not None:
+                st["rules"] = r
+            return r is not None
+
+        def step_starter():
+            bg = sorted(BACKGROUNDS)[st["bg"]]
+            suggest = self.SUGGEST.get(bg, "animated_flying_sword")
+            if st["starter"] is None:
+                self.dialog("Old Pell", "So you want to be a binder, eh, %s? Down the well's the Undervault: floor "
+                                        "after floor of monsters, getting meaner the deeper you go.\n\n"
+                                        "Every binder needs a first companion. I've a few here that need a home."
+                            % st["name"])
+            cur = st["starter"] or suggest
+            i = self.choose("Choose your first companion", [SP.get(s)["name"] for s in SP.STARTERS],
+                            start=SP.STARTERS.index(cur) if cur in SP.STARTERS else 0,
+                            desc=lambda i: self.STARTER_BLURB.get(SP.STARTERS[i], "") +
+                            ("  {gray}(Suits your background.){/}" if SP.STARTERS[i] == suggest else "")
+                            + "\n\n" + self.mon_brief(previews[SP.STARTERS[i]]) + self.BACK_NOTE)
+            if i is not None:
+                st["starter"] = SP.STARTERS[i]
+            return i is not None
+
+        def step_confirm():
+            from ..modes import DIFFICULTY, RULES
+            path, bg = sorted(PATHS)[st["path"]], sorted(BACKGROUNDS)[st["bg"]]
+            summary = ("{yellow}%s{/}, %s turned %s.\nDifficulty: %s.   When a monster falls: %s.\n"
+                       "First companion: {cyan}%s{/}." % (
+                           st["name"], BACKGROUNDS[bg]["name"], PATHS[path]["name"], DIFFICULTY[st["diff"]]["name"],
+                           RULES[st["rules"]]["name"], SP.get(st["starter"])["name"]))
+            i = self.choose("Is that you?", ["Begin", "Go back"], desc=lambda i: summary + self.BACK_NOTE)
+            return i == 0
+
+        steps = [step_first, step_name, step_path, step_bg, step_diff, step_rules, step_starter, step_confirm]
+        k = 0
+        while k < len(steps):
+            if steps[k]():
+                k += 1
+            elif k == 0:
+                return False
+            else:
+                k -= 1
+        first = st["first"] == 0
         if first and not self.settings["compact"]:
             self.toggle("compact")
-        name = self.ask_text("What is your name, binder?", "") or "Wren"
-        path, background = self.choose_origin(name)
-        diff = self.choose_difficulty()
-        rules = self.choose_rules()
-        from ..game import Game
-        previews = {sid: Game.make_starter(sid) for sid in SP.STARTERS}
-        blurb = {"pseudodragon": "A familiar: a cat-sized dragon with a sleepy sting. Shrugs off magic, and helps "
-                                 "you bind.",
-                 "homunculus": "An alchemist's creation: tiny, fragile and fiercely loyal. Puts foes to sleep and "
-                               "gathers remedies on the way.",
-                 "warrior_infantry": "A hired sellsword in a chain shirt, with a spear. Wears any armour and weapon "
-                                     "you find, and rises through the ranks.",
-                 "animated_flying_sword": "A haunted blade that fights on its own. Quick, sharp and hard to hit; "
-                                          "it grows into a whole suit of animated armour.",
-                 "wolf": "A loyal hound. Fast, hunts in packs, knocks foes down, and grows into a dire wolf.",
-                 "skeleton": "A risen servant. Tireless and fearless, shrugs off poison, and carries a sword. "
-                             "An ember core sets it alight."}
-        suggest = {"scholar": "pseudodragon", "herbalist": "homunculus", "merchant": "warrior_infantry",
-                   "trapper": "wolf", "gravetender": "skeleton"}.get(background, "animated_flying_sword")
-        self.dialog("Old Pell", "So you want to be a binder, eh, %s? Down the well's the Undervault: floor after "
-                                "floor of monsters, getting meaner the deeper you go.\n\n"
-                                "Every binder needs a first companion. I've a few here that need a home." % name)
-        while True:
-            i = self.choose("Choose your first companion", [SP.get(s)["name"] for s in SP.STARTERS], cancel=False,
-                            start=SP.STARTERS.index(suggest) if suggest in SP.STARTERS else 0,
-                            desc=lambda i: blurb[SP.STARTERS[i]] + ("  {gray}(Suits your background.){/}"
-                                                                     if SP.STARTERS[i] == suggest else "")
-                            + "\n\n" + self.mon_brief(previews[SP.STARTERS[i]]))
-            sid = SP.STARTERS[i]
-            if self.confirm("Take the %s?" % SP.get(sid)["name"]):
-                break
-        m = g.new_game(name, sid, previews[sid], path=path, background=background)
-        g.player.flags["difficulty"] = diff
-        g.player.flags["rules"] = rules
+        sid = st["starter"]
+        m = g.new_game(st["name"], sid, previews[sid], path=sorted(PATHS)[st["path"]],
+                       background=sorted(BACKGROUNDS)[st["bg"]])
+        g.player.flags["difficulty"] = st["diff"]
+        g.player.flags["rules"] = st["rules"]
         g.player.flags["tips"] = first
         self.bg_fn = None
         self.dialog("Old Pell", "A fine %s! It's yours. Name it, if you like." % m.name)
@@ -317,6 +402,7 @@ class TitleMixin:
         self.dialog("Old Pell", INTRO_TEXT)
         self.log("{yellow}Welcome to Lanternfall.{/} Walk into townsfolk to talk. Press {yellow}?{/} for help.")
         g.save()
+        return True
 
     def run(self):
         from ..game import Game
@@ -351,8 +437,9 @@ class TitleMixin:
                     self.game = None
                     self.dialog("Error", "Couldn't load the save: %s" % e)
                     continue
-            else:
-                self.new_game_flow()
+            elif not self.new_game_flow():
+                self.game = None
+                continue
             if self.main_loop() != "title":
                 return
             self.game = None
