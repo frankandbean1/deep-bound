@@ -28,6 +28,7 @@ class TitleMixin:
         """Returns ("new", slot), ("continue", slot) or None to quit."""
         from ..game import Game
         self.bg_fn = self.draw_logo
+        self.music("title")
         self.fresh_start()
         while True:
             opts = ["New game", "Continue", "How to play", "Quit"] if Game.has_save() else \

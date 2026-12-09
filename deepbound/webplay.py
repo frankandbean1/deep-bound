@@ -62,7 +62,8 @@ class Session:
             pairs = {str(k): v for k, v in webcurses.pairs().items()}
             cues, self.cues = self.cues, []
             return dict(v=self.version, rows=self.frame, pairs=pairs, palette=PALETTE, done=self.done,
-                        error=self.error, size=[self.screen.rows, self.screen.cols], cues=cues)
+                        error=self.error, size=[self.screen.rows, self.screen.cols], cues=cues,
+                        mood=self.screen.mood)
 
 
 KEYS = {"ArrowUp": webcurses.KEY_UP, "ArrowDown": webcurses.KEY_DOWN, "ArrowLeft": webcurses.KEY_LEFT,

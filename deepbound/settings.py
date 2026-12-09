@@ -11,6 +11,7 @@ DEFAULTS = {
     "plain_lines": False,  # draw boxes with +-| even where the terminal could show solid lines
     "classic_colors": False,  # the terminal's own bright colours instead of the dim dungeon theme
     "colorblind": False,      # colour-blind-friendly colours (theme.COLORBLIND)
+    "big_tiles": False,       # dungeon tiles two columns wide: a squarer, closer map
 }
 
 

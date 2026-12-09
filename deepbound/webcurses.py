@@ -115,6 +115,7 @@ class Screen:
         self.cues = []                  # sounds and effects asked for since the last refresh ("hit", "crit"...)
         self.new_size = None
         self.waiting = False            # the game is waiting for a key
+        self.mood = ""                  # the music to play: "town", "dungeon", "battle", "boss" or "" (none)
 
     @staticmethod
     def _blank(rows, cols):
@@ -151,6 +152,10 @@ class Screen:
         """A sound or effect for the page to play with the next refresh (not part of curses)."""
         if len(self.cues) < 16:
             self.cues.append(name)
+
+    def set_mood(self, mood):
+        """The music the page should play (not part of curses)."""
+        self.mood = mood
 
     def snapshot(self):
         """The screen as rows of [text, attribute] runs."""

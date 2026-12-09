@@ -44,17 +44,19 @@ class FieldMixin:
         cy = max(0, min(H_ - mh, py - mh // 2)) if H_ > mh else -((mh - H_) // 2)
         return cx, cy
 
-    def map_zone(self, ox, oy, mw, mh, cx, cy):
+    def map_zone(self, ox, oy, mw, mh, cx, cy, z=1):
         """Clicking the map reads as "#tile:x,y", the map tile under the pointer."""
-        self.zone(oy, ox, mh, mw, lambda sx, sy: "#tile:%d,%d" % (cx + sx - ox, cy + sy - oy))
+        self.zone(oy, ox, mh, mw, lambda sx, sy: "#tile:%d,%d" % (cx + (sx - ox) // z, cy + sy - oy))
 
     def draw_floor(self, ox, oy, mw, mh):
         g = self.game
         f = g.floor
         px, py = g.pos
+        z = self.tile_w()
+        mw //= z                                # (now: tiles across)
         cx, cy = self.cam(px, py, mw, mh, DG.W, DG.H)
-        self.map_zone(ox, oy, mw, mh, cx, cy)
-        self.map_origin = (ox, oy, cx, cy)
+        self.map_zone(ox, oy, mw * z, mh, cx, cy, z)
+        self.map_origin = (ox, oy, cx, cy, z)
         _, bcol = SP.biome_for(g.floor_no)
         from ..layouts import HAZARDS, biome_index
         hcol = HAZARDS[biome_index(g.floor_no)][1]
@@ -90,7 +92,9 @@ class FieldMixin:
                         a = self.A(bcol)
                 else:                   # remembered, not seen now
                     a = self.A("deep")
-                self.put(oy + sy, ox + sx, wall if ch == "#" else (floor if ch == "." else ch), a)
+                self.put(oy + sy, ox + sx * z, wall if ch == "#" else (floor if ch == "." else ch), a)
+                if z == 2:
+                    self.put(oy + sy, ox + sx * 2 + 1, wall if ch == "#" else " ", a)
         for e in f.entities:
             vis = (e.x, e.y) in f.visible
             sx, sy = e.x - cx, e.y - cy
@@ -119,8 +123,8 @@ class FieldMixin:
                 a |= curses.A_BOLD | curses.A_UNDERLINE
             if dim:
                 a = self.A("dim")
-            self.put(oy + sy, ox + sx, e.glyph, a)
-        self.put(oy + py - cy, ox + px - cx, "@", self.A("white") | curses.A_BOLD)
+            self.put(oy + sy, ox + sx * z, e.glyph, a)
+        self.put(oy + py - cy, ox + (px - cx) * z, "@", self.A("white") | curses.A_BOLD)
 
     def draw_town(self, ox, oy, mw, mh):
         g = self.game
@@ -334,6 +338,7 @@ class FieldMixin:
         while True:
             if g.over:
                 return
+            self.music("town" if g.mode == "town" else "dungeon")
             self.redraw_bg()
             self.scr.refresh()
             tip = TP.field_tip(g)
@@ -602,11 +607,12 @@ class FieldMixin:
             side = 32 if W >= 96 else 27
             logh = 7 if H >= 30 else 6
             mw, mh = W - side, H - logh - 1
-            camx, camy = self.cam(g.pos[0], g.pos[1], mw, mh, DG.W, DG.H)
+            z = self.tile_w()
+            camx, camy = self.cam(g.pos[0], g.pos[1], mw // z, mh, DG.W, DG.H)
             sx, sy = cx - camx, cy - camy
-            if 0 <= sx < mw and 0 <= sy < mh:
+            if 0 <= sx < mw // z and 0 <= sy < mh:
                 ch = self.map_char(cx, cy)
-                self.put(1 + sy, sx, ch if ch.strip() else "X", self.A("yellow") | curses.A_REVERSE)
+                self.put(1 + sy, sx * z, ch if ch.strip() else "X", self.A("yellow") | curses.A_REVERSE)
             y0 = H - logh
             self.put(y0, 0, " " * W)
             self.rule(y0, 0, W)

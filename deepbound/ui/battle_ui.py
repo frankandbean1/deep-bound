@@ -39,6 +39,7 @@ class BattleMixin:
     # ================================================================ battle UI
     def battle_start(self, b):
         self.battle = b
+        self.music("boss" if b.kind == "boss" else "battle")
         self.blog = []
         self.unpaused = 0
         self.blog_round = 0
@@ -60,8 +61,7 @@ class BattleMixin:
         self.battle = b
         spot = getattr(g, "battle_spot", None)
         if spot is not None and self.map_origin is not None:
-            ox, oy, cx, cy = self.map_origin
-            sx, sy = ox + spot[0] - cx, oy + spot[1] - cy
+            sx, sy = self.map_xy(*spot)
             e = next(iter(g.floor.entities_at(*spot)), None)
             glyph = e.glyph if e is not None else "!"
             self.put(sy, sx, glyph, self.A("red") | curses.A_REVERSE | curses.A_BOLD)
@@ -205,14 +205,20 @@ class BattleMixin:
         """Let changed health bars slide to their new value over a few quick frames, instead of jumping."""
         mons = list(b.foe_list) + list(b.player.party)
         start = {id(m): self.shown_hp[id(m)] for m in mons if id(m) in self.shown_hp and self.shown_hp[id(m)] != m.hp}
-        for k in range(1, steps + 1 if start else 1):
-            for m in mons:
-                if id(m) in start:
-                    a = start[id(m)]
-                    self.shown_hp[id(m)] = int(round(a + (m.hp - a) * k / steps))
-            self.draw_battle(b)
-            self.scr.refresh()
-            self.nap(28)
+        # (a hit jolts the card and tints it red; healing tints it green)
+        self.jolt = {i: ("red" if m.hp < start[i] else "green") for m in mons for i in [id(m)] if i in start}
+        try:
+            for k in range(1, steps + 1 if start else 1):
+                self.jolt_frame = k if k < steps else 0
+                for m in mons:
+                    if id(m) in start:
+                        a = start[id(m)]
+                        self.shown_hp[id(m)] = int(round(a + (m.hp - a) * k / steps))
+                self.draw_battle(b)
+                self.scr.refresh()
+                self.nap(28)
+        finally:
+            self.jolt, self.jolt_frame = {}, 0
         for m in mons:
             self.shown_hp[id(m)] = m.hp
 
@@ -255,8 +261,8 @@ class BattleMixin:
                 H, W = self.size()
                 spot = getattr(g, "battle_spot", None)
                 if spot is not None and self.map_origin is not None:
-                    ox, oy, cx, cy = self.map_origin
-                    self.put(oy + spot[1] - cy, ox + spot[0] - cx, "!", self.A("red") | curses.A_REVERSE)
+                    sx, sy = self.map_xy(*spot)
+                    self.put(sy, sx, "!", self.A("red") | curses.A_REVERSE)
                 kind, color = self.battle_kind(b)
                 bar = " %s %s Round %d %s the battle is paused: any key goes back to it " % (
                     kind, self.gl["dot"], b.round, self.gl["dot"])
@@ -291,13 +297,16 @@ class BattleMixin:
     def card(self, c, y, x, w, foe, title, color, portrait_side=None, acting=False):
         """One monster: a box with its name, HP, status and what you know of it, and its portrait beside it
         (portrait_side 'left' or 'right', if there's room)."""
-        self.box(y, x, 6, w, title, self.A("yellow" if acting else color))
+        tint = getattr(self, "jolt", {}).get(id(c.mon)) if getattr(self, "jolt_frame", 0) else None
+        shake = (1 if self.jolt_frame % 2 else -1) if tint == "red" and self.jolt_frame < 4 else 0
+        self.box(y, x, 6, w, title, self.A(tint or ("yellow" if acting else color)))
         self.draw_combatant(c, y + 1, x + 2, w - 4, foe=foe, compact=b_double(self.battle), acting=acting)
         if portrait_side:
             art = portrait(c.mon.sp["art"], c.mon.gleaming)
             ax = x - 15 if portrait_side == "left" else x + w + 2
+            ax = max(0, min(self.size()[1] - 15, ax + shake))
             for i, l in enumerate(art[:6]):
-                self.put(y + i, ax, l, self.A(c.mon.color) if c.alive else self.A("gray"))
+                self.put(y + i, ax, l, self.A(tint) if tint else (self.A(c.mon.color) if c.alive else self.A("gray")))
 
     def draw_battle(self, b):
         self.scr.erase()

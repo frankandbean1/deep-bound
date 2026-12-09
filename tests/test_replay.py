@@ -253,3 +253,26 @@ def test_compare_shows_two_monsters_side_by_side():
     keys = iter(["\x1b"])
     ui.scr.keys = lambda: next(keys, None)
     assert ui.choose_monster("Compare", [a], compare=b) is None      # (it draws without trouble)
+
+
+def test_big_map_tiles_draw_and_click_two_columns_a_tile():
+    ui = headless()
+    g = new_game(ui, 11)
+    g.start_run(1)
+    ui.settings["big_tiles"] = True
+    ui.draw_main()
+    sx, sy = ui.map_xy(*g.pos)
+    assert ui.tile_w() == 2 and ui.map_origin[4] == 2
+    ox, oy, cx, cy, z = ui.map_origin
+    assert (sx - ox) % 2 == 0 and g.pos[0] == cx + (sx - ox) // 2
+    click = next(k for y, x, h, w, k in ui.zones if callable(k) and y <= sy < y + h and x <= sx + 1 < x + w)
+    assert click(sx + 1, sy) == "#tile:%d,%d" % tuple(g.pos)      # (either column of the tile)
+
+
+def test_the_browser_gets_a_music_mood():
+    from deepbound import webcurses as WC
+    scr = WC.Screen(30, 100)
+    ui = CursesUI.__new__(CursesUI)
+    ui.scr = scr
+    ui.music("dungeon")
+    assert scr.mood == "dungeon"

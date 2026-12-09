@@ -101,6 +101,18 @@ critical hit (the terminal uses its visual bell), and health bars slide down ove
 jumping (not on Fast). The sounds come from the battle messages the screen already shows, so the battle
 engine and its logs are unchanged.
 
+**Music.** The browser also plays music, made up as it plays (no music files): a gentle tune on the title
+screen and in Lanternfall, a slow, sparse drone in the Undervault, a driving beat in battle, and a heavier,
+faster one against a guardian. It fades from one to the next. The ♫ button turns the music off while
+keeping the sound effects; ♪ mutes everything.
+
+**Hits you can see.** When a monster is hit, its card jolts and flashes red as its health bar slides
+down; healing flashes it green (not on Fast).
+
+**Big map tiles.** Options (`O`) has *Big map tiles*: each dungeon tile is drawn two columns wide, so the
+map looks square and closer (showing less of the floor at once). In the browser, A+ and A− also change
+the size of everything.
+
 **Colour-blind colours** (Options) swap in an Okabe-Ito set that stays apart for every kind of colour
 blindness: health bars go bluish green, gold, vermilion, and rarities and damage types use the same set
 (rarity also always shows a letter). In the browser, the **A− / A+** buttons in the bottom-right corner

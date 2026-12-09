@@ -42,6 +42,7 @@ PAGE = r"""<!DOCTYPE html>
   <button id="zminus" title="Smaller text (shows more of the map)">A&minus;</button>
   <button id="zplus" title="Bigger text">A+</button>
   <button id="zsound" title="Sound on or off">&#9834;</button>
+  <button id="zmusic" title="Music on or off">&#9835;</button>
 </div>
 <div id="flash"></div>
 <script>
@@ -114,6 +115,7 @@ async function poll() {
         if (d.rows) draw(d.rows);
         if (d.cues && d.cues.length) play(d.cues);
       }
+      if (d.mood !== undefined) setMood(d.mood);
       if (d.done) {
         note(d.error ? "Deepbound stopped because of an error: " + d.error
                      : "Thanks for playing Deepbound! Your progress is saved. You can close this tab.");
@@ -217,6 +219,80 @@ function play(cues) {
   let t = actx.currentTime + 0.01;
   for (const c of cues.slice(-8)) { if (SOUNDS[c]) { SOUNDS[c](t); t += 0.07; } }
 }
+
+// ---- music: made up as it plays (no music files), one mood for each place; its own on/off button
+let musicOn = localStorage.getItem("deepbound-music") !== "0";
+let mood = "", playing = "", mgain = null, nextBeat = 0, beat = 0, bar = 0;
+const musicBtn = document.getElementById("zmusic");
+function showMusic() { musicBtn.style.textDecoration = musicOn ? "none" : "line-through";
+                       musicBtn.title = musicOn ? "Music is on (click to turn it off)" : "Music is off (click to turn it on)"; }
+showMusic();
+musicBtn.addEventListener("click", () => { musicOn = !musicOn; localStorage.setItem("deepbound-music", musicOn ? "1" : "0");
+                                           showMusic(); musicBtn.blur(); playing = ""; });
+const hz = (n) => 440 * Math.pow(2, (n - 69) / 12);         // (MIDI note number to pitch)
+// tempo, the scale (from its root), the chords (scale steps, one a bar), and how busy each part is
+const MOODS = {
+  title:   {bpm: 72,  root: 62, scale: [0, 2, 4, 7, 9],          chords: [0, 4, 3, 2], vol: 0.5, arp: 0.5, drums: 0},
+  town:    {bpm: 84,  root: 62, scale: [0, 2, 4, 7, 9],          chords: [0, 3, 1, 4], vol: 0.5, arp: 0.8, drums: 0},
+  dungeon: {bpm: 56,  root: 57, scale: [0, 2, 3, 5, 7, 8, 10],   chords: [0, 0, 5, 4], vol: 0.6, arp: 0.18, drums: 0},
+  battle:  {bpm: 132, root: 52, scale: [0, 2, 3, 5, 7, 8, 10],   chords: [0, 5, 3, 4], vol: 0.55, arp: 0.55, drums: 1},
+  boss:    {bpm: 148, root: 50, scale: [0, 1, 4, 5, 7, 8, 10],   chords: [0, 1, 0, 6], vol: 0.6, arp: 0.7, drums: 2},
+};
+function note1(t, n, dur, type, vol, cut) {
+  const o = actx.createOscillator(), g = actx.createGain(), f = actx.createBiquadFilter();
+  o.type = type; o.frequency.value = hz(n); f.type = "lowpass"; f.frequency.value = cut || 2400;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.04, dur / 4));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f).connect(g).connect(mgain); o.start(t); o.stop(t + dur + 0.05);
+}
+function thump(t, vol, low) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.frequency.setValueAtTime(low ? 90 : 180, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  o.connect(g).connect(mgain); o.start(t); o.stop(t + 0.2);
+}
+function hiss(t, vol, dur) {
+  const n = Math.floor(actx.sampleRate * dur), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+  src.buffer = buf; f.type = "highpass"; f.frequency.value = 3000;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(mgain); src.start(t);
+}
+function step(m, t, len) {
+  // one eighth note of the current mood: bass on the beat, a chord pad each bar, an arpeggio, drums
+  const sc = m.scale, deg = (k) => m.root + sc[((k % sc.length) + sc.length) % sc.length] + 12 * Math.floor(k / sc.length);
+  const c = m.chords[bar % m.chords.length], b8 = beat % 8;
+  if (b8 === 0) for (const k of [0, 2, 4]) note1(t, deg(c + k), len * 8, "sine", 0.035, 1200);
+  if (b8 % (m.drums ? 2 : 4) === 0) note1(t, deg(c) - 24, len * (m.drums ? 1.6 : 3.8), m.drums ? "sawtooth" : "triangle", 0.07, m.drums ? 500 : 900);
+  if (Math.random() < m.arp) note1(t, deg(c + [0, 2, 4, 7, 4, 2][Math.floor(Math.random() * 6)]) + 12, len * 1.6,
+                                   m.drums ? "square" : "triangle", m.drums ? 0.025 : 0.035, m.drums ? 1800 : 3000);
+  if (m.drums && b8 % 4 === 0) thump(t, 0.16, true);
+  if (m.drums === 2 && b8 % 4 === 2) thump(t, 0.12, false);
+  if (m.drums && b8 % 2 === 1) hiss(t, m.drums === 2 ? 0.035 : 0.025, 0.05);
+  if (!m.drums && mood === "dungeon" && Math.random() < 0.04) hiss(t, 0.02, 0.4);
+}
+function setMood(m) { mood = m || ""; }
+setInterval(() => {
+  const want = musicOn && !muted ? mood : "";
+  if (!actx || actx.state !== "running") return;
+  if (want !== playing) {                              // fade out what's playing, start the new mood
+    if (mgain) { const old = mgain; old.gain.setTargetAtTime(0.0001, actx.currentTime, 0.4); setTimeout(() => old.disconnect(), 2500); }
+    mgain = null; playing = want; beat = 0; bar = 0;
+    if (!want || !MOODS[want]) return;
+    mgain = actx.createGain(); mgain.gain.setValueAtTime(0.0001, actx.currentTime);
+    mgain.gain.setTargetAtTime(MOODS[want].vol, actx.currentTime + 0.3, 0.8); mgain.connect(master);
+    nextBeat = actx.currentTime + 0.4;
+  }
+  const m = MOODS[playing];
+  if (!m || !mgain) return;
+  const len = 30 / m.bpm;                              // (an eighth note, in seconds)
+  while (nextBeat < actx.currentTime + 0.3) {          // (schedule a little ahead, so it never stutters)
+    step(m, nextBeat, len);
+    nextBeat += len; beat++;
+    if (beat % 8 === 0) bar++;
+  }
+}, 100);
 
 function fit() {
   // the biggest font (up to the chosen size) that still shows at least 80 x 24, then as many cells as fit

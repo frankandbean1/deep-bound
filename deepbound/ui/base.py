@@ -107,6 +107,25 @@ class BaseUI:
         if f is not None:
             f(name)
 
+    def music(self, mood):
+        """Set the browser's music: "title", "town", "dungeon", "battle", "boss" or "" for none."""
+        f = getattr(self.scr, "set_mood", None)
+        if f is not None:
+            f(mood)
+
+    def tile_w(self):
+        """Screen columns per dungeon tile: 2 with Big map tiles on, else 1."""
+        g = getattr(self, "game", None)
+        return 2 if self.settings.get("big_tiles") and g is not None and g.mode == "dungeon" else 1
+
+    def map_xy(self, x, y):
+        """Where map tile (x, y) is on screen, as the map was last drawn (None if it hasn't been)."""
+        if self.map_origin is None:
+            return None
+        ox, oy, cx, cy = self.map_origin[:4]
+        z = self.map_origin[4] if len(self.map_origin) > 4 else 1
+        return ox + (x - cx) * z, oy + y - cy
+
     def set_lines(self):
         self.gl = PLAIN if self.settings["plain_lines"] or not self.unicode else FANCY
 
@@ -149,7 +168,7 @@ class BaseUI:
     def options_screen(self):
         names = {"speed": "Battle speed", "compact": "Battle log", "mouse": "Mouse",
                  "plain_lines": "Simple lines", "classic_colors": "Classic colours",
-                 "colorblind": "Colour-blind colours"}
+                 "colorblind": "Colour-blind colours", "big_tiles": "Big map tiles"}
         descs = {"speed": "{yellow}Slow{/}: battle messages appear one at a time, and the battle waits for a "
                           "key after each turn.\n\n{yellow}Normal{/}: each message appears at once, and the "
                           "battle waits for a key after each turn.\n\n{yellow}Fast{/}: no waiting; a whole turn "
@@ -164,6 +183,9 @@ class BaseUI:
                  "plain_lines": "Draw boxes and health bars with plain characters (+-| and #) instead of "
                                 "solid lines. Turn this on if your window shows boxes or question marks "
                                 "where lines should be.",
+                 "big_tiles": "Draw each dungeon tile two columns wide, so the map looks square and closer: "
+                              "bigger and easier to read, showing less of the floor at once. (In the browser, "
+                              "the A+ and A- buttons also change the size of everything.)",
                  "mouse": "Click a menu option to choose it, or a spot on the map to walk there (a monster or "
                           "person next to you: walk into them). Right-click goes back, and the wheel scrolls "
                           "menus.\n\nTurn it off to select text in the window with the mouse.",
