@@ -223,6 +223,7 @@ class FlowMixin:
             self.pause()
             if self.result:
                 return
+        self.conc_tidy()
         self.death_saves_round()
 
     def field_cleared(self):

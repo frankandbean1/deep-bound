@@ -915,6 +915,7 @@ stat = "WIS"
 uses = 3
 save = "STR"
 cond = "restrained"
+flags = ["concentration"]
 desc = "Grasping roots restrain the foe."
 
 [web]
@@ -924,6 +925,7 @@ stat = "DEX"
 uses = 3
 save = "DEX"
 cond = "restrained"
+flags = ["concentration"]
 desc = "Sticky webbing restrains the foe."
 
 [faerie_fire]
@@ -934,6 +936,7 @@ uses = 3
 save = "DEX"
 cond = "outlined"
 dur = 3
+flags = ["concentration"]
 desc = "Outlines the foe in light: attacks against it have advantage."
 
 [blindness]
@@ -952,6 +955,7 @@ stat = "CHA"
 uses = 3
 save = "WIS"
 cond = "frightened"
+flags = ["concentration"]
 desc = "Fills the foe with dread."
 
 [howl]
@@ -981,6 +985,7 @@ stat = "INT"
 uses = 1
 save = "WIS"
 cond = "paralyzed"
+flags = ["concentration"]
 desc = "Paralyzes the foe. It repeats the save each turn."
 
 [lullaby]
@@ -1000,7 +1005,7 @@ uses = 1
 save = "WIS"
 cond = "dazed"
 dur = 3
-flags = ["area"]
+flags = ["area", "concentration"]
 desc = "Swirling colors. Failed save: dazed until damaged."
 
 [stinking_cloud]
@@ -1032,6 +1037,7 @@ uses = 2
 save = "CHA"
 cond = "baned"
 dur = 3
+flags = ["concentration"]
 desc = "-1d4 to the foe's attacks and saves."
 
 [goad]
@@ -1074,6 +1080,7 @@ uses = 2
 cond = "hunted"
 dur = 5
 prio = 1
+flags = ["concentration"]
 desc = "Marks the foe: your hits deal +1d6 per tier."
 
 # ---------------------------------------------------------------- self buffs & healing
@@ -1121,6 +1128,7 @@ stat = "WIS"
 uses = 2
 cond = "blessed"
 dur = 3
+flags = ["concentration"]
 desc = "+1d4 to attack rolls and saves for 3 turns."
 
 [blur]
@@ -1130,6 +1138,7 @@ stat = "WIS"
 uses = 1
 cond = "blurred"
 dur = 3
+flags = ["concentration"]
 desc = "Attacks against it have disadvantage for 3 turns."
 
 [haste]
@@ -1139,6 +1148,7 @@ stat = "WIS"
 uses = 1
 cond = "hasted"
 dur = 3
+flags = ["concentration"]
 desc = "+2 AC, acts first, advantage on DEX saves for 3 turns."
 
 [enlarge]
@@ -1148,6 +1158,7 @@ stat = "WIS"
 uses = 2
 cond = "enlarged"
 dur = 4
+flags = ["concentration"]
 desc = "STR attacks deal +1d4 per tier for 4 turns."
 
 [rage]
@@ -1381,6 +1392,7 @@ stat = "CHA"
 uses = 2
 cond = "linked"
 dur = 4
+flags = ["concentration"]
 desc = "Binds the foe's fate to its own with a hag's curse: for 4 turns, damage the user takes is also dealt to the foe."
 
 [lay_on_hands]
@@ -1716,6 +1728,7 @@ save = "WIS"
 cond = "slowed"
 dur = 3
 uses = 2
+flags = ["concentration"]
 desc = "Time drags around the foe. WIS save or slowed."
 
 [necrotic_ray]

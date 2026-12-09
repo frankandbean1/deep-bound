@@ -46,7 +46,9 @@ class TechniquesMixin:
                 AB.of(target.mon).reflects(self, target, user, tech):
             target = user
         helped = user.has("helped") and tech.kind in ("attack", "save")
+        before = self.conc_snapshot(tech)
         self.resolve_tech(user, target, tech)
+        self.conc_start(user, tech, before)
         if helped:
             user.st.pop("helped", None)
 

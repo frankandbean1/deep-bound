@@ -694,4 +694,7 @@ class BaseUI:
         area = " {gray}(Area: in a double battle it hits both foes for 75%.){/}" if is_area(t) else ""
         if targets_ally(t) and not partner_only(t):
             area = " {gray}(In a double battle you can use it on your partner.){/}"
+        if "concentration" in t.flags:
+            area += " {magenta}Concentration:{/}{gray} it lasts while the caster keeps its focus (damage forces a " \
+                    "CON save), and the caster can hold only one such spell at a time.{/}"
         return "{cyan}%s{/} - %s\n%s%s" % (t.name, self.tech_line(m, tid), t.desc, area)

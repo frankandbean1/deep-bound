@@ -146,4 +146,5 @@ class EffectsMixin:
             self.linking = False
         if m.hp <= 0 and src is not None and src.alive:
             AB.of(src.mon).on_kill(self, src, tgt)
+        self.conc_check(tgt, amount)
         return amount

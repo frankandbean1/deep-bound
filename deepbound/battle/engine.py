@@ -11,10 +11,11 @@ from .rewards import RewardsMixin
 from .ai import AIMixin
 from .lair import LairMixin
 from .death import DeathMixin
+from .concentration import ConcentrationMixin
 
 
 class Battle(FlowMixin, SummonerMixin, BindingMixin, TurnsMixin, TechniquesMixin, EffectsMixin, RewardsMixin, AIMixin,
-             LairMixin, DeathMixin):
+             LairMixin, DeathMixin, ConcentrationMixin):
     """kind: 'wild', 'boss' or 'trainer'. double=True puts two monsters on each side."""
 
     def __init__(self, game, foes, kind="wild", trainer=None, ambush=False, double=False, band=False, first_strike=False):
@@ -37,6 +38,7 @@ class Battle(FlowMixin, SummonerMixin, BindingMixin, TurnsMixin, TechniquesMixin
         self.bound = None
         self.gold_won = 0
         self.ambush = ambush
+        self.conc = {}              # caster's uid -> the concentration spell it keeps up
         self.first_strike = first_strike      # True: your side acts first, with advantage; "foe": theirs
         self.martyr = {}
         self.linking = False

@@ -55,6 +55,8 @@ FLAGS = {
     "avarice": "more dice the more Dragon's Hoard the user has",
     "best_stat": "uses whichever of the user's abilities is highest (bond techniques)",
     "chromatic": "deals whichever element the foe is weakest to",
+    "concentration": "the caster must keep its focus: damage forces a CON save (DC 10 or half the damage), "
+                     "and failing, fainting or leaving the field ends it",
     "construct_disadv": "Constructs and Elementals save with disadvantage",
     "corrode": "lowers the target's AC",
     "death_knell": "bigger damage die against a wounded target",
