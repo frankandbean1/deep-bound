@@ -555,7 +555,7 @@ class ScreensMixin:
             self.scr.erase()
             H, W = self.size()
             p = self.game.player
-            known = not foe or p.dex(m.sid)["bound"]
+            known = not foe or p.knows(m.sid)
             title = "%s%s  Lv %d" % (m.label(), "" if m.name == m.kind_name else " {gray}(%s){/}" % m.kind_name,
                                      m.level)
             self.box(0, 0, H - 1, W, title, self.A("cyan"))
@@ -605,7 +605,7 @@ class ScreensMixin:
                     if ci:
                         lines.append("Can't be " + ", ".join(cond_label(c) for c in ci))
                 else:
-                    lines.append("{gray}Unknown: bind one to learn its resistances and weaknesses.{/}")
+                    lines.append("{gray}Unknown: beat or bind one to learn its resistances and weaknesses.{/}")
                 lines.append(self.section("Ability and traits"))
                 hid = " {magenta}(hidden){/}" if m.ability == m.sp["hidden"] else ""
                 lines.append("{cyan}%s{/}%s: %s" % (ability_name(m.ability), hid, ability_desc(m.ability)))

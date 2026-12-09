@@ -84,6 +84,11 @@ class Player:
     def dex(self, sid):
         return self.bestiary.setdefault(sid, dict(seen=False, bound=False, gseen=False, gbound=False, defeated=0))
 
+    def knows(self, sid):
+        """Know its defences: you've bound one, or beaten one in battle."""
+        d = self.bestiary.get(sid, {})
+        return bool(d.get("bound") or d.get("defeated"))
+
     def bound_species(self):
         return sum(1 for v in self.bestiary.values() if v.get("bound"))
 

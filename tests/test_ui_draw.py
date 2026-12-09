@@ -224,3 +224,23 @@ def test_health_bars_slide_to_the_new_value(game):
     ui.slide_hp(b)
     assert len(seen) >= 3 and seen == sorted(seen, reverse=True) and seen[-1] == foe.hp
     assert ui.shown(foe) == foe.hp
+
+
+def test_known_foes_show_how_each_technique_fares(game):
+    """Know your enemy: once you've beaten or bound one, the technique list marks x2 / 1/2 / 0 against it."""
+    ui = headless()
+    ui.game = game
+    game.ui = game.controller = ui
+    mage = generate("mage", 10)
+    mage.techs = ["fire_bolt", "magic_missile"]
+    game.player.party = [mage]
+    game.start_run(5)
+    foe = generate("mummy", 6)                          # weak to fire, immune to poison
+    b = Battle(game, [foe], kind="wild")
+    assert strip_markup(ui.matchup_tag(b, "fire_bolt")).strip() == ""      # not known yet
+    game.player.dex("mummy")["defeated"] = 1
+    assert game.player.knows("mummy")
+    assert strip_markup(ui.matchup_tag(b, "fire_bolt")).strip() == "x2"
+    assert strip_markup(ui.matchup_tag(b, "poison_spray")).strip() == "0"
+    assert strip_markup(ui.matchup_tag(b, "magic_missile")).strip() == ""
+    assert "vulnerable to fire" in ui.matchup(b, "fire_bolt")

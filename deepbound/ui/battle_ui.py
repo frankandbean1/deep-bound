@@ -374,7 +374,7 @@ class BattleMixin:
         m = c.mon
         p = self.game.player
         star = " {yellow}* Gleaming *{/}" if m.gleaming else ""
-        known = p.dex(m.sid)["bound"]
+        known = p.knows(m.sid)
         if compact:
             star = ""                     # the label already carries the Gleaming star
             self.put_mk(y, x, "%s  Lv %d {%s}[%s]{/}%s" % (m.label(), m.level, RARITY_COLOR[m.rarity],
@@ -407,7 +407,7 @@ class BattleMixin:
                     info.append("{yellow}Weak to %s{/}" % ", ".join(sorted(m.vulns)))
                 info.append("{gray}%s{/}" % ability_name(m.ability))
             else:
-                info.append("{gray}bind one to learn its weaknesses{/}")
+                info.append("{gray}beat or bind one to learn its weaknesses{/}")
             if c.legres:
                 info.append("{magenta}Legendary Res. %d{/}" % c.legres)
         else:
@@ -650,7 +650,8 @@ class BattleMixin:
             else:
                 u = "--"
             nm = "%-18s %5s" % (tq.name, u)
-            labels.append(nm if ok else "{gray}%s{/}" % nm)
+            tag = self.matchup_tag(b, t)
+            labels.append((nm + tag) if ok else "{gray}%s{/}" % (nm + strip_markup(tag)))
         while True:
             j = self.choose("Techniques", labels, desc=lambda j: self.tech_desc(m, techs[j]) + self.matchup(b, techs[j]),
                             anchor="br")
@@ -665,10 +666,25 @@ class BattleMixin:
                 continue
             return ("tech", t)
 
+    def matchup_tag(self, b, tid):
+        """A short mark for the technique list against a foe you know: x2 (it's weak to this), 1/2 (it
+        resists), 0 (immune). Blank for foes you don't know yet, and for techniques without a damage type."""
+        t = TQ.get(tid)
+        fm = b.foe.mon
+        if not t.dtype or not t.damaging or not self.game.player.knows(fm.sid):
+            return "    "
+        if t.dtype in fm.immunes:
+            return " {red}  0{/}"
+        if t.dtype in fm.vulns:
+            return " {yellow} x2{/}"
+        if t.dtype in fm.resists:
+            return " {gray}1/2{/}"
+        return "    "
+
     def matchup(self, b, tid):
         t = TQ.get(tid)
         fm = b.foe.mon
-        if not t.dtype or not self.game.player.dex(fm.sid)["bound"]:
+        if not t.dtype or not self.game.player.knows(fm.sid):
             return ""
         if t.dtype in fm.immunes:
             return "\n{red}The foe is immune to %s!{/}" % t.dtype
