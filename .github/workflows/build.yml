@@ -1,6 +1,14 @@
 # Tests the game on Windows, Mac and Linux, and builds the Windows and Mac apps.
 # Publishing a release on GitHub (Releases > Draft a new release), or pushing a tag like v1.0,
 # attaches the apps to that release.
+#
+# GitHub sometimes has no Mac free (the job is "not acquired" and cancelled after a while). So:
+#   - the Mac tests run on the Mac build machine, so a Mac is needed once, not twice;
+#   - if no Apple-silicon Mac turns up, the app is built on an Intel Mac instead (it also runs on
+#     Apple-silicon Macs);
+#   - a release gets whichever apps built: a missing Mac never holds back the Windows app.
+# To add a missing app to a release later: Actions > Test and build > Run workflow, and type the
+# release's tag (such as v.1.4). That builds that version and attaches the apps to the release.
 name: Test and build
 
 on:
@@ -9,18 +17,28 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach the apps to (such as v.1.4). Leave empty just to test."
+        required: false
+        default: ""
   release:
     types: [published]
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
 
 jobs:
   test:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || '' }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -40,22 +58,17 @@ jobs:
           Start-Process -Wait -FilePath python -ArgumentList "tools/term_probe.py", "--out", "probe.txt"
           Get-Content -Encoding utf8 probe.txt
 
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+  build-windows:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || '' }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install build tools
-        shell: bash
-        run: |
-          python -m pip install pyinstaller
-          if [ "$RUNNER_OS" = "Windows" ]; then python -m pip install windows-curses; fi
+        run: python -m pip install pyinstaller windows-curses
       - name: Build the app
         run: python tools/build_app.py --zip
       - name: Check the app starts
@@ -63,16 +76,61 @@ jobs:
         run: python tools/build_app.py --check
       - uses: actions/upload-artifact@v4
         with:
-          name: Deepbound-${{ runner.os }}
+          name: Deepbound-Windows
+          path: dist/Deepbound-*.zip
+
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || '' }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install test and build tools
+        run: python -m pip install pytest pyinstaller
+      - name: Run the tests
+        run: python -m pytest -q
+      - name: Build the app
+        run: python tools/build_app.py --zip
+      - name: Check the app starts
+        run: python tools/build_app.py --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Deepbound-Mac-${{ runner.arch }}
+          path: dist/Deepbound-*.zip
+
+  build-mac-intel:
+    # Only when no Apple-silicon Mac could be had (or its build failed).
+    needs: build-mac
+    if: always() && needs.build-mac.result != 'success'
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || '' }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install test and build tools
+        run: python -m pip install pytest pyinstaller
+      - name: Run the tests
+        run: python -m pytest -q
+      - name: Build the app
+        run: python tools/build_app.py --zip
+      - name: Check the app starts
+        run: python tools/build_app.py --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Deepbound-Mac-${{ runner.arch }}
           path: dist/Deepbound-*.zip
 
   release:
-    # Attach whichever apps built, even if one build failed or GitHub had no machine for it (Mac runners are
-    # sometimes unavailable): re-running the failed job later from the Actions tab adds the missing app.
     if: >-
-      always() && (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v'))
-      && needs.test.result == 'success' && needs.build.result != 'skipped'
-    needs: [test, build]
+      always() && (github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v') || inputs.tag != '')
+      && needs.test.result == 'success'
+    needs: [test, build-windows, build-mac, build-mac-intel]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -84,11 +142,10 @@ jobs:
       - name: Attach the apps to the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || github.ref_name }}
         run: |
           ls dist/*.zip >/dev/null 2>&1 || { echo "::error::No app built, so nothing to attach."; exit 1; }
           for os in Windows Mac; do
-            ls dist/*"$os"*.zip >/dev/null 2>&1 || echo "::warning::The $os app didn't build; re-run the failed job to add it."
+            ls dist/*"$os"*.zip >/dev/null 2>&1 || echo "::warning::The $os app didn't build. Run this workflow again by hand with the tag $TAG to add it."
           done
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/*.zip --clobber --repo "$GITHUB_REPOSITORY"
