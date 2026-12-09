@@ -2,6 +2,7 @@
 from ..core import d20, fmt_mod
 from ..conditions import BIND_COND_BONUS
 from .. import items as IT
+from ..monster import stars
 from .. import abilities as AB
 from .common import _seals
 
@@ -61,7 +62,7 @@ class BindingMixin:
         """Exact chance that one throw binds, following attempt_bind's rules: the monster rolls
         until two failed or two passed seals; natural 1 binds, natural 20 escapes (unless your
         lead has Jinx), and each Legendary Resistance it has left cancels one failed seal."""
-        if self.sovereign_blocks():
+        if self.sovereign_blocks() or self.vessel_too_weak(vessel_id):
             return 0.0
         dc, _ = self.bind_dc(vessel_id)
         will = self.foe.mon.will
@@ -92,6 +93,11 @@ class BindingMixin:
             return memo[key]
         return p_bind(0, 0, max(0, self.foe.legres))
 
+    def vessel_too_weak(self, vessel_id, mon=None):
+        """True if the vessel can't hold a creature of this much Potential."""
+        p = (mon or self.foe.mon).potential
+        return p is not None and p > IT.vessel_holds(vessel_id)
+
     def sovereign_blocks(self):
         fm = self.foe.mon
         return AB.of(fm).blocks_bind(fm)
@@ -112,6 +118,12 @@ class BindingMixin:
         if self.sovereign_blocks():
             self.msg("You raise a vessel, but %s's sovereign will hurls it back into your hands!" % self.foe.name)
             self.msg("{gray}(Sovereign: it can't be bound above half HP. The vessel isn't used up.){/}")
+            return
+        if self.vessel_too_weak(vessel_id):
+            self.msg("The %s trembles in your hand. It is far too weak to hold a creature as mighty as %s!"
+                     % (IT.name(vessel_id), self.foe.name))
+            self.msg("{gray}(It holds up to %s Potential; %s has %s. The vessel isn't used up.){/}" % (
+                stars(IT.vessel_holds(vessel_id)), self.foe.name, stars(self.foe.mon.potential)))
             return
         if not p.take_item(vessel_id):
             return

@@ -29,6 +29,21 @@ BOND_LEVELS = [
 ]
 BOND_MODS = {1: dict(saves=1), 4: dict(ac=1, hit=1)}   # added at that level and every level after
 
+# Potential: how far a kind of creature can grow, 1-5 stars from its challenge rating. Species without a
+# challenge rating (the original bestiary) have none and grow the old way. See docs/monster-overhaul.md.
+POTENTIAL_NAMES = {1: "Humble", 2: "Promising", 3: "Heroic", 4: "Epic", 5: "Mythic"}
+POT_PEAK = {1: 8, 2: 11, 3: 14, 4: 17, 5: MAX_LEVEL}     # grows at full speed up to this level, half after
+POT_GROWTH = {1: 0.45, 2: 0.48, 3: 0.5, 4: 0.53, 5: 0.56}   # HP growth per level before the peak
+POT_ASI = {1: 2, 2: 3, 3: 4, 4: 5, 5: 5}                 # ability score improvements over its life
+POT_XP = {1: 0.8, 2: 0.9, 3: 1.0, 4: 1.15, 5: 1.3}       # experience needed per level
+POT_WILL = {1: 0, 2: 1, 3: 3, 4: 6, 5: 10}               # added to its will against binding
+def stars(p):
+    """Potential as filled and empty stars."""
+    return "\u2605" * p + "\u2606" * (5 - p)
+
+
+GRADE_PEAK = {"S": 3, "A": 2, "B": 1, "C": 0, "D": -1, "F": -1}
+
 GRADES = [(12, "S"), (8, "A"), (4, "B"), (0, "C"), (-4, "D"), (-99, "F")]
 GRADE_COLOR = {"S": "yellow", "A": "magenta", "B": "cyan", "C": "green", "D": "white", "F": "gray"}
 
@@ -57,6 +72,7 @@ class Monster:
         self.kills = 0
         self.gear = ""          # item id of the gear it holds, or ""
         self.bond = 0           # bond points with the binder (see BOND_LEVELS)
+        self.breakthrough = 0   # extra Potential stars earned by breaking through its peak
 
     # ------------------------------------------------------------------ identity
     @property
@@ -82,6 +98,51 @@ class Monster:
     @property
     def color(self):
         return self.sp["gcolor"] if self.gleaming else self.sp["color"]
+
+    @property
+    def potential(self):
+        """Stars of Potential (1-5), or None for a species from the original bestiary."""
+        p = self.sp.get("potential")
+        return None if p is None else min(5, p + self.breakthrough)
+
+    @property
+    def potential_name(self):
+        p = self.potential
+        return POTENTIAL_NAMES[p] if p else ""
+
+    @property
+    def peak(self):
+        """The level after which it grows at half speed (MAX_LEVEL: never slows)."""
+        p = self.potential
+        if p is None or p >= 5:
+            return MAX_LEVEL
+        return max(1, min(MAX_LEVEL, POT_PEAK[p] + GRADE_PEAK[self.grade()]))
+
+    def asi_levels(self):
+        p = self.potential
+        return ASI_LEVELS if p is None else ASI_LEVELS[:POT_ASI[p]]
+
+    def xp_needed(self):
+        """Experience to reach the next level."""
+        p = self.potential
+        need = xp_to_next(self.level)
+        return need if p is None else max(1, int(need * POT_XP[p]))
+
+    def breakthrough_ready(self):
+        """True once it has reached its peak with a Loyal bond and can break through, once in its life."""
+        p = self.potential
+        return (p is not None and p < 5 and not self.breakthrough and self.level >= self.peak
+                and self.bond_level >= self.LOYAL)
+
+    def break_through(self):
+        """Raise its Potential one star. Returns the ability score improvements it is now owed."""
+        old = len([lv for lv in self.asi_levels() if lv <= self.level])
+        frac = self.hp / max(1, self.max_hp)
+        self.breakthrough += 1
+        owed = len([lv for lv in self.asi_levels() if lv <= self.level]) - old
+        self.pending_asi += owed
+        self.hp = max(1, int(round(self.max_hp * frac))) if self.hp > 0 else 0
+        return owed
 
     def label(self):
         """Markup name with gleam star."""
@@ -189,7 +250,13 @@ class Monster:
 
     @property
     def max_hp(self):
-        base = (self.sp["hd"] + self.mod("CON")) * (1 + 0.5 * self.level)
+        lv, p = self.level, self.potential
+        if p is None:
+            growth = 0.5 * lv
+        else:
+            g, pk = POT_GROWTH[p], self.peak
+            growth = g * min(lv, pk) + g / 2 * max(0, lv - pk)
+        base = (self.sp["hd"] + self.mod("CON")) * (1 + growth)
         base *= 1 + self.trait_sum("hp_pct") / 100.0
         if self.elite:
             base *= self.boss_hp
@@ -276,7 +343,9 @@ class Monster:
     @property
     def will(self):
         """Bonus to its saves against binding."""
-        w = max(self.mod("WIS"), self.mod("CHA")) + RARITY_WILL[self.rarity] + self.level // 4
+        p = self.potential
+        w = max(self.mod("WIS"), self.mod("CHA")) + (RARITY_WILL[self.rarity] if p is None else POT_WILL[p])
+        w += self.level // 4
         w += self.trait_sum("will") + 2 * self.sp.get("hard", 0)
         if self.gleaming:
             w += 2
@@ -364,8 +433,8 @@ class Monster:
         if self.level >= MAX_LEVEL:
             return events
         self.xp += int(amount)
-        while self.level < MAX_LEVEL and self.xp >= xp_to_next(self.level):
-            self.xp -= xp_to_next(self.level)
+        while self.level < MAX_LEVEL and self.xp >= self.xp_needed():
+            self.xp -= self.xp_needed()
             events += self.level_up()
         if self.level >= MAX_LEVEL:
             self.xp = 0
@@ -376,7 +445,7 @@ class Monster:
         self.level += 1
         self.hp = min(self.max_hp, self.hp + (self.max_hp - old_max)) if self.hp > 0 else 0
         ev = [("level", self.level)]
-        if self.level in ASI_LEVELS:
+        if self.level in self.asi_levels():
             self.pending_asi += 1
             ev.append(("asi", None))
         for lv, t in self.sp["learnset"]:
@@ -451,7 +520,8 @@ class Monster:
                     asi=self.asi, traits=self.traits, ability=self.ability, techs=self.techs, uses=self.uses,
                     hp=self.hp, gleaming=self.gleaming, heart=self.heart, elite=self.elite, boss_hp=self.boss_hp,
                     pending_asi=self.pending_asi, pending_learn=self.pending_learn,
-                    caught_floor=self.caught_floor, kills=self.kills, gear=self.gear, bond=self.bond)
+                    caught_floor=self.caught_floor, kills=self.kills, gear=self.gear, bond=self.bond,
+                    breakthrough=self.breakthrough)
 
     @classmethod
     def from_dict(cls, d):
@@ -540,7 +610,7 @@ def generate(sid, level, gleaming=None, gleam_odds=160, elite=False, hidden_bonu
         m.ability = RNG.choice(s["abilities"])
     m.elite = elite
     m.techs = choose_techs(m)
-    m.pending_asi = sum(1 for lv in ASI_LEVELS if lv <= level)
+    m.pending_asi = sum(1 for lv in m.asi_levels() if lv <= level)
     m.auto_asi()
     m.restore()
     return m

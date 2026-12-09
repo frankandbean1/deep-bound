@@ -1,5 +1,5 @@
 """Using items on the map, and gear."""
-from ..core import RNG, xp_to_next
+from ..core import RNG
 from .. import species as SP
 from .. import items as IT
 from .. import techniques as TQ
@@ -147,7 +147,7 @@ class ItemsMixin:
                 self.ui.log("%s is already at its peak." % m.label())
                 return False
             p.take_item(iid)
-            need = xp_to_next(m.level) - m.xp
+            need = m.xp_needed() - m.xp
             ev = m.gain_xp(need)
             self.ui.log("%s grew to level %d!" % (m.label(), m.level))
             for e in ev:

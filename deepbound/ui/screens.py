@@ -4,8 +4,8 @@ import curses
 from .. import history as HI, items as IT, milestones as MS, species as SP, techniques as TQ
 from ..art import portrait
 from ..conditions import cond_label
-from ..core import ABILS, DTYPE_COLOR, MAX_FLOOR, MAX_LEVEL, PARTY_MAX, RARITY_COLOR, fmt_mod, xp_to_next
-from ..monster import BOND_LEVELS, GRADE_COLOR
+from ..core import ABILS, DTYPE_COLOR, MAX_FLOOR, MAX_LEVEL, PARTY_MAX, RARITY_COLOR, fmt_mod
+from ..monster import BOND_LEVELS, GRADE_COLOR, stars
 from ..traits import FIELD_SKILLS, PERSONALITIES, TRAITS, ability_desc, ability_name
 from .base import RARITY_TAG
 from .text import HELP_TEXT
@@ -119,18 +119,35 @@ class ScreensMixin:
         """A heading line for detail_text."""
         return "\x00" + title
 
+    def potential_line(self, m, foe=False):
+        """Its Potential as stars, and where it stands against its peak; None for the original bestiary."""
+        pot = m.potential
+        if pot is None:
+            return None
+        line = "Potential {yellow}%s{/} %s" % (stars(pot), m.potential_name)
+        if foe:
+            return line
+        if m.peak >= MAX_LEVEL:
+            return line + "{gray}, never stops growing{/}"
+        if m.level >= m.peak:
+            more = "" if m.breakthrough or pot >= 5 else ", a Loyal bond can break through"
+            return line + "{gray}, past its peak (Lv %d): grows slowly%s{/}" % (m.peak, more)
+        return line + "{gray}, grows fast until Lv %d{/}" % m.peak
+
     def mon_detail_lines(self, m):
         """Everything worth knowing about one of your monsters at a glance."""
         p = self.game.player
         nick = " {gray}(%s){/}" % m.sp["name"] if m.nick else ""
         out = ["%s%s  Lv %d" % (m.label(), nick, m.level),
                "{%s}%s{/} %s   Grade {%s}%s{/}" % (RARITY_COLOR[m.rarity], m.rarity, m.ctype,
-                                                  GRADE_COLOR[m.grade()], m.grade()),
-               ""]
+                                                  GRADE_COLOR[m.grade()], m.grade())]
+        if self.potential_line(m):
+            out.append(self.potential_line(m))
+        out.append("")
         out.append("HP  %s %s" % (self.bar(m.hp, m.max_hp, 14), "{red}fainted{/}" if m.hp <= 0 else
                                    "%d/%d" % (m.hp, m.max_hp)))
         if m.level < MAX_LEVEL:
-            need = xp_to_next(m.level)
+            need = m.xp_needed()
             n = int(round(14 * m.xp / max(1, need)))
             out.append("XP  {cyan}%s{/}{gray}%s{/} %d/%d" % (self.gl["full"] * n, self.gl["empty"] * (14 - n),
                                                             m.xp, need))
@@ -509,13 +526,15 @@ class ScreensMixin:
                                              "   {yellow}* Gleaming *{/}" if m.gleaming else "")]
                 if not foe:
                     lines.append("Grade {%s}%s{/}" % (GRADE_COLOR[m.grade()], m.grade()))
+                if self.potential_line(m, foe):
+                    lines.append(self.potential_line(m, foe))
                 lines.append("")
                 lines.append("HP  %s %d/%d" % (self.bar(m.hp, m.max_hp, 16), max(0, m.hp), m.max_hp))
                 if not foe:
                     if m.level >= MAX_LEVEL:
                         lines.append("XP  {gray}max level{/}")
                     else:
-                        need = xp_to_next(m.level)
+                        need = m.xp_needed()
                         n = int(round(16 * m.xp / max(1, need)))
                         lines.append("XP  {cyan}%s{/}{gray}%s{/} %d/%d" % (self.gl["full"] * n,
                                                                           self.gl["empty"] * (16 - n), m.xp, need))

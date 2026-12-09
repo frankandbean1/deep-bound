@@ -1,5 +1,6 @@
 """Growth: bonds, levels, talents."""
 from .. import techniques as TQ
+from ..monster import stars
 
 
 class GrowthMixin:
@@ -27,6 +28,14 @@ class GrowthMixin:
                 self.ui.log("%s forgot %s and learned {cyan}%s{/}!" % (m.label(), TQ.get(old).name, TQ.get(t).name))
             else:
                 self.ui.log("%s did not learn %s." % (m.label(), TQ.get(t).name))
+        if m.breakthrough_ready():
+            m.break_through()
+            self.ui.dialog("Breakthrough!", "{yellow}%s breaks through its limits!{/}\n\nIt reached its peak and "
+                           "trusts you completely, and that trust carries it further. Its Potential rises to "
+                           "{cyan}%s %s{/}: it grows at full speed again until level %d." % (
+                               m.name, stars(m.potential), m.potential_name, m.peak))
+            self.growth(m)
+            return
         to = m.evo_ready()
         if to and not m.__dict__.get("_evo_declined_at") == m.level:
             if ui.confirm_evolve(m, to):

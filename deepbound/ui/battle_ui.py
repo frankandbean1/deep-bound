@@ -4,11 +4,12 @@ import re
 
 from .. import tips as TP
 from .. import items as IT, species as SP, techniques as TQ
+from ..monster import stars
 from ..art import portrait
 from ..battlelog import render as render_log
 from ..battle import SUPPORT, is_area, partner_only, targets_ally, targets_foe
 from ..conditions import CONDITIONS, cond_color, cond_label
-from ..core import ABILS, ABIL_NAMES, MAX_LEVEL, RARITY_COLOR, fmt_mod, strip_markup, xp_to_next
+from ..core import ABILS, ABIL_NAMES, MAX_LEVEL, RARITY_COLOR, fmt_mod, strip_markup
 from ..traits import ability_name
 from .base import RARITY_TAG
 
@@ -402,7 +403,7 @@ class BattleMixin:
         else:
             info.append("{gray}%s{/}" % ability_name(m.ability))
             if m.level < MAX_LEVEL:
-                info.append("{gray}XP %d/%d{/}" % (m.xp, xp_to_next(m.level)))
+                info.append("{gray}XP %d/%d{/}" % (m.xp, m.xp_needed()))
         self.put_mk(y + 3, x, "   ".join(info), maxw=w)
 
     def battle_bound(self):
@@ -545,6 +546,10 @@ class BattleMixin:
 
                 def vdesc(j):
                     dc, parts = b.bind_dc(vs[j])
+                    if b.vessel_too_weak(vs[j]):
+                        return ("{red}Too weak to hold %s.{/} It holds up to %s Potential; %s has %s.\n\n%s" % (
+                            b.foe.name, stars(IT.vessel_holds(vs[j])), b.foe.name, stars(b.foe.mon.potential),
+                            IT.get(vs[j])["desc"]))
                     s = "Binding DC {yellow}%d{/} vs its will %s\n" % (dc, fmt_mod(b.foe.mon.will) if lens else "(?)")
                     s += "{gray}" + ", ".join("%s %s" % (n, fmt_mod(v)) for n, v in parts) + "{/}\n"
                     if lens:

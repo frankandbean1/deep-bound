@@ -87,10 +87,11 @@ use = "field"
 amount = 10
 party = true
 
-# --- binding vessels: bonus to binding DC
+# --- binding vessels: bonus to binding DC. holds = the strongest Potential (stars) the vessel can contain
 [clay_vessel]
 name = "Clay Vessel"
 kind = "vessel"
+holds = 2
 price = 20
 desc = "A simple binding vessel. +0 to binding DC."
 use = "battle"
@@ -99,6 +100,7 @@ bonus = 0
 [silver_vessel]
 name = "Silver Vessel"
 kind = "vessel"
+holds = 3
 price = 60
 desc = "Silver-chased binding vessel. +3 to binding DC."
 use = "battle"
@@ -107,6 +109,7 @@ bonus = 3
 [runed_vessel]
 name = "Runed Vessel"
 kind = "vessel"
+holds = 4
 price = 150
 desc = "Etched with binding runes. +5 to binding DC."
 use = "battle"
@@ -116,6 +119,7 @@ unlock = 5
 [astral_vessel]
 name = "Astral Vessel"
 kind = "vessel"
+holds = 5
 price = 400
 desc = "Holds a fragment of the night sky. +8 to binding DC."
 use = "battle"
@@ -125,6 +129,7 @@ unlock = 15
 [dusk_vessel]
 name = "Dusk Vessel"
 kind = "vessel"
+holds = 4
 price = 120
 desc = "+6 vs Undead and Fiends, otherwise +1."
 use = "battle"
@@ -135,6 +140,7 @@ unlock = 5
 [verdant_vessel]
 name = "Verdant Vessel"
 kind = "vessel"
+holds = 3
 price = 120
 desc = "+6 vs Beasts, Plants and Fey, otherwise +1."
 use = "battle"
@@ -144,6 +150,7 @@ vs = { Beast = 6, Plant = 6, Fey = 6 }
 [gearlock_vessel]
 name = "Gearlock Vessel"
 kind = "vessel"
+holds = 4
 price = 120
 desc = "+6 vs Constructs, Elementals and Oozes, otherwise +1."
 use = "battle"
@@ -154,6 +161,7 @@ unlock = 10
 [wyrm_vessel]
 name = "Wyrm Vessel"
 kind = "vessel"
+holds = 4
 price = 200
 desc = "+6 vs Dragons, Aberrations, Celestials and Monstrosities, otherwise +1."
 use = "battle"
@@ -164,6 +172,7 @@ unlock = 10
 [lullaby_vessel]
 name = "Lullaby Vessel"
 kind = "vessel"
+holds = 3
 price = 110
 desc = "+7 if the target is Asleep, Paralyzed, Stunned, Petrified or Dazed."
 use = "battle"
@@ -173,6 +182,7 @@ helpless = 7
 [quick_vessel]
 name = "Quick Vessel"
 kind = "vessel"
+holds = 3
 price = 100
 desc = "+7 if thrown in the first round of battle, otherwise +0."
 use = "battle"
@@ -182,6 +192,7 @@ quick = 7
 [heart_vessel]
 name = "Heart Vessel"
 kind = "vessel"
+holds = 3
 price = 160
 desc = "+2. The bound monster is fully healed, gains 50% more XP for life, and starts out Familiar with you."
 use = "battle"
@@ -191,6 +202,7 @@ heart = true
 [cracked_vessel]
 name = "Cracked Vessel"
 kind = "vessel"
+holds = 1
 price = 5
 desc = "A chipped old vessel. -2 to binding DC."
 use = "battle"
@@ -199,6 +211,7 @@ bonus = -2
 [sovereign_seal]
 name = "Sovereign Seal"
 kind = "vessel"
+holds = 5
 price = 0
 desc = "A seal of the old binder-kings. +25 to binding DC."
 use = "battle"

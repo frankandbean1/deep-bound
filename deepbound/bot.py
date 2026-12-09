@@ -95,7 +95,8 @@ class BotUI:
             if others and RNG.random() < 0.5:
                 return ("switch", RNG.choice(others))
         if b.kind in ("wild", "boss") and not b.no_bind_reason() and f.mon.hp < f.mon.max_hp * 0.55:
-            vessels = [i for i in IT.VESSEL_STOCK + ["cracked_vessel", "sovereign_seal"] if p.count(i)]
+            vessels = [i for i in IT.VESSEL_STOCK + ["cracked_vessel", "sovereign_seal"]
+                       if p.count(i) and not b.vessel_too_weak(i)]
             if vessels and RNG.random() < 0.7:
                 best = max(vessels, key=lambda v: b.bind_dc(v)[0])
                 return ("bind", best)

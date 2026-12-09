@@ -12,11 +12,27 @@ ORDER = []
 _REQUIRED = ("name", "glyph", "color", "gcolor", "ctype", "rarity", "scores", "hd", "ac", "learnset",
              "abilities", "hidden")
 _OPTIONAL = ("floors", "saves", "res", "vul", "imm", "cimm", "evo", "field", "art", "desc", "wild", "legres",
-             "boss", "stage", "hard", "minions")
+             "boss", "stage", "hard", "minions", "cr", "potential")
 _TYPES = dict(name=str, glyph=str, color=str, gcolor=str, ctype=str, rarity=str, floors=list, scores=list,
               hd=int, ac=int, learnset=str, abilities=list, hidden=str, saves=list, res=list, vul=list, imm=list,
               cimm=list, evo=dict, field=str, art=str, desc=str, wild=list, legres=int, boss=bool, stage=int,
-              hard=int, minions=list)
+              hard=int, minions=list, cr=(str, int, float), potential=int)
+
+
+def parse_cr(cr):
+    """A challenge rating as a number: "1/8" -> 0.125, 5 -> 5.0."""
+    if isinstance(cr, str) and "/" in cr:
+        a, b = cr.split("/")
+        return int(a) / int(b)
+    return float(cr)
+
+
+def potential_for_cr(cr):
+    """Potential (1-5 stars) from a challenge rating; see docs/monster-overhaul.md."""
+    for top, pot in ((0.25, 1), (1, 2), (4, 3), (9, 4)):
+        if cr <= top:
+            return pot
+    return 5
 
 
 def _parse_learnset(sid, learn):
@@ -48,6 +64,13 @@ def _add(sid, d):
     if floors is not None and (len(floors) != 2 or floors[0] > floors[1]):
         raise DataError("%s: floors should be [min, max]" % where)
     stage, boss = d.get("stage", 1), d.get("boss", False)
+    try:
+        cr = parse_cr(d["cr"]) if "cr" in d else None
+    except (ValueError, ZeroDivisionError):
+        raise DataError("%s: bad cr %r" % (where, d["cr"])) from None
+    pot = d.get("potential", potential_for_cr(cr) if cr is not None else None)
+    if pot is not None and not 1 <= pot <= 5:
+        raise DataError("%s: potential should be 1-5" % where)
     SPECIES[sid] = dict(
         id=sid, name=d["name"], glyph=d["glyph"], color=d["color"], gcolor=d["gcolor"], ctype=d["ctype"],
         rarity=d["rarity"], floors=tuple(floors) if floors else None, scores=list(d["scores"]), hd=d["hd"],
@@ -57,7 +80,7 @@ def _add(sid, d):
         evo=d.get("evo"), field=d.get("field"), art=d.get("art", "quad"), desc=d.get("desc", ""),
         wild=list(d.get("wild", [])), legres=d.get("legres", 0), boss=boss, stage=stage,
         xp=RARITY_XP[d["rarity"]] + 15 * (stage - 1) + (40 if boss else 0), hard=d.get("hard", 0),
-        prevo=None, minions=list(d.get("minions", [])),
+        prevo=None, minions=list(d.get("minions", [])), cr=cr, potential=pot,
     )
     ORDER.append(sid)
 

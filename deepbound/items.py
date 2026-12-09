@@ -4,7 +4,7 @@ from .datafiles import load, check, where, DataError
 ITEMS = {}
 USES = ("battle", "field", "both", "passive")
 _OPTIONAL = ("use", "unlock", "amount", "party", "pct", "cures", "bonus", "vs", "helpless", "quick", "heart",
-             "cond", "save", "dur", "dmg", "dtype",
+             "cond", "save", "dur", "dmg", "dtype", "holds",
              # gear
              "mods", "ac", "hit", "init", "saves", "hp_pct", "xp", "crit", "resist", "vuln", "cond_immune",
              "flags", "rider", "loot",
@@ -23,13 +23,21 @@ for _iid, _d in load("items.toml").items():
           dict(name=str, kind=str, price=int, desc=str, use=str, unlock=int, amount=int, pct=int, cures=list,
                bonus=int, vs=dict, mods=dict, ac=int, hit=int, init=int, saves=int, hp_pct=int,
                xp=(int, float), crit=int, resist=list, vuln=list, cond_immune=list, flags=list, rider=str,
-               loot=bool, shop=bool))
+               loot=bool, shop=bool, holds=int))
     _kw = dict(_d)
     if _kw.get("use", "both") not in USES:
         raise DataError("%s: use should be one of %s" % (where("items.toml", _iid), ", ".join(USES)))
     if _kw.get("use") == "passive":
         _kw["use"] = None
     item(_iid, **_kw)
+
+# The strongest Potential (1-5 stars) a vessel can hold; creatures with no Potential fit any vessel.
+VESSEL_HOLDS_DEFAULT = 5
+
+
+def vessel_holds(iid):
+    return ITEMS[iid].get("holds", VESSEL_HOLDS_DEFAULT)
+
 
 # --- legendary sigils: one per wild Legendary. Used on its floors, it calls that Legendary to the floor.
 SIGIL_STOCK = []    # (item id, deepest floor needed before Thessaly will sell it)

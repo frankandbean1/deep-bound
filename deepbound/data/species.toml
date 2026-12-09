@@ -9,6 +9,9 @@
 #           may add bond = N: it also needs that bond level (2 Trusting, 3 Loyal)
 # Optional, with defaults: saves res vul imm cimm wild = [], evo field = none, art = "quad",
 # stage = 1, legres = 0, boss = false, hard = 0, desc = "".
+# cr        challenge rating ("1/8", 3, ...): gives the species its Potential (1-5 stars), which sets how
+#           fast it grows, where it peaks, how hard it is to bind and which vessels can hold it. Leave out
+#           for the original bestiary, which grows the old way. potential = N overrides the stars.
 # Abilities and field skills are listed in traits.toml; their behaviour is in abilities.py.
 
 # =========================================================== I. THE MOSSY CELLARS (1-5)
