@@ -23,7 +23,8 @@ def test_gear_comparison_reads_the_difference(game):
     ui.game = game
     RNG.seed(1)
     m = generate("guard", 8)
-    assert "+3 AC" in ui.gear_compare(m, "plate")
+    m.armor = "chain_mail"                              # (AC 16, then plate's 18)
+    assert "+2 AC" in ui.gear_compare(m, "plate")
     assert "damage" in ui.gear_compare(m, "longsword")
 
 

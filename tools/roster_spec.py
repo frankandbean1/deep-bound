@@ -19,6 +19,31 @@ def R(sid, mm, glyph, color, gcolor, rarity, floors, art, learn, abilities, hidd
 
 
 # =========================================================== I. THE UPPER WARRENS (1-5)
+R("rat", "Rat", "r", "yellow", "white", "Common", (1, 2), "rat",
+  "1:bite 3:quick_strike 6:wriggle", ["pack_tactics", "keen_senses"], "sticky_fingers", evo=("giant_rat", 3),
+  desc="An ordinary cellar rat. Where there is one, there are more; and some of them grow.")
+R("bat", "Bat", "b", "white", "magenta", "Common", (1, 2), "bat",
+  "1:bite 3:wing_buffet 6:quick_strike", ["echolocation", "flyby"], "skittish", evo=("giant_bat", 3),
+  desc="A small bat that squeaks its way through the dark. It bites when cornered.")
+R("spider", "Spider", "s", "white", "green", "Common", (1, 2), "spider",
+  "1:bite 3:venom_fang 6:web", ["web_walker", "swift"], "opportunist", evo=("giant_wolf_spider", 4),
+  desc="A hand-sized spider. Its bite stings, and it will not stay this small.")
+R("scorpion", "Scorpion", "s", "yellow", "red", "Common", (1, 3), "bug",
+  "1:venom_fang 4:quick_strike 7:claw", ["poison_skin", "sure_footed"], "opportunist",
+  desc="A scorpion as long as your hand, tail raised. Mind where you put your fingers.")
+R("lizard", "Lizard", "l", "green", "white", "Common", (1, 2), "lizard",
+  "1:bite 4:quick_strike", ["sure_footed", "keen_senses"], "adaptive", evo=("giant_lizard", 3),
+  desc="A cave lizard sunning itself on a warm pipe. It grows big on the Undervault's leavings.")
+R("frog", "Frog", "f", "green", "yellow", "Common", (1, 2), "toad",
+  "1:bite 3:tongue_lash", ["sure_footed", "adhesive"], "lucky", evo=("giant_frog", 3),
+  desc="A pale cave frog with a long, sticky tongue.")
+R("giant_crab", "Giant Crab", "c", "red", "cyan", "Common", (1, 4), "crab",
+  "1:claw 4:harden 7:constrict", ["thick_hide", "sure_footed"], "stalwart",
+  desc="A crab the size of a dog, from the underground lakes. Its shell turns blades.")
+R("commoner", "Commoner", "p", "white", "yellow", "Common", (1, 3), "robed",
+  "1:weapon_attack 4:dodge 7:goad", ["stalwart", "lucky"], "martyr", arms=["club"],
+  evo=("guard", {"level": 3, "alt": ["bandit", "warrior_infantry"]}),
+  desc="A miner, a scavenger, a lost pilgrim: an ordinary person in the wrong place. Give them time.")
 R("giant_rat", "Giant Rat", "r", "white", "yellow", "Common", (1, 4), "rat",
   "1:bite,quick_strike 4:dodge 7:venom_fang 11:rend", ["pack_tactics", "keen_senses"], "sticky_fingers",
   field="keen_nose", wild=["pilfer"],
@@ -33,13 +58,13 @@ R("giant_bat", "Giant Bat", "b", "magenta", "cyan", "Common", (2, 5), "bat",
 R("swarm_of_bats", "Swarm of Bats", "b", "blue", "cyan", "Common", (2, 5), "bat",
   "1:bite,wing_buffet 6:blood_drain 10:howl", ["swarm", "echolocation"], "flyby",
   desc="A whirling cloud of leathery wings that blinds and bites.")
-R("giant_centipede", "Giant Centipede", "c", "yellow", "red", "Common", (1, 4), "bug",
+R("giant_centipede", "Giant Centipede", "c", "yellow", "red", "Common", (2, 4), "bug",
   "1:bite,venom_fang 5:wriggle 9:barbed_sting 13:rend", ["poison_skin", "sure_footed"], "web_walker",
   desc="A hundred legs and one bad temper. Its bite numbs, then burns.")
 R("giant_fire_beetle", "Giant Fire Beetle", "B", "red", "yellow", "Common", (1, 3), "beetle",
   "1:bite 4:harden 7:ember_spit 11:ignite", ["luminous", "thick_hide"], "heated_body",
   field="light", desc="Two glands on its back glow like coals. Miners keep them as lanterns.")
-R("giant_wolf_spider", "Giant Wolf Spider", "s", "white", "yellow", "Common", (1, 5), "spider",
+R("giant_wolf_spider", "Giant Wolf Spider", "s", "white", "yellow", "Common", (2, 5), "spider",
   "1:bite,venom_fang 5:pounce 9:web 13:rend", ["web_walker", "swift"], "opportunist",
   desc="It spins no web. It runs you down instead.")
 R("giant_lizard", "Giant Lizard", "l", "green", "yellow", "Common", (2, 5), "lizard",
@@ -51,7 +76,7 @@ R("giant_weasel", "Giant Weasel", "w", "white", "magenta", "Common", (1, 4), "fe
 R("venomous_snake", "Venomous Snake", "s", "green", "yellow", "Common", (1, 4), "serpent",
   "1:bite,venom_fang 6:dodge 10:barbed_sting", ["poison_skin", "keen_senses"], "swift",
   desc="Small, quick and patient. One bite is usually enough.")
-R("giant_frog", "Giant Frog", "f", "green", "cyan", "Common", (1, 5), "toad",
+R("giant_frog", "Giant Frog", "f", "green", "cyan", "Common", (2, 5), "toad",
   "1:bite,tongue_lash 5:engulf 9:dodge", ["sure_footed", "adhesive"], "poison_skin",
   field="herbalist", desc="It swallows rats whole, and sometimes tries the same with goblins.")
 R("stirge", "Stirge", "x", "red", "yellow", "Common", (1, 4), "moth",
@@ -72,7 +97,7 @@ R("goblin_minion", "Goblin Minion", "g", "green", "white", "Common", (1, 4), "go
   "1:weapon_attack 4:dodge 7:pilfer 11:blade_flurry", ["nimble_escape", "sticky_fingers"], "lucky",
   names="goblin", arms=["dagger"], field="forager", evo=("goblin_warrior", 5),
   desc="The smallest goblin in the warren, armed with whatever it stole last.")
-R("goblin_warrior", "Goblin Warrior", "g", "green", "yellow", "Common", (1, 5), "goblin",
+R("goblin_warrior", "Goblin Warrior", "g", "green", "yellow", "Common", (2, 5), "goblin",
   "1:weapon_attack 4:dodge 7:pilfer 10:extra_attack 14:blade_flurry", ["nimble_escape", "sticky_fingers"],
   "opportunist", names="goblin", arms=["scimitar", "leather", "shield"], evo=("goblin_boss", 10),
   desc="Sneaky, spiteful and quicker than it looks. It fights dirty and runs away clean.")
@@ -86,11 +111,11 @@ R("troglodyte", "Troglodyte", "T", "green", "white", "Common", (2, 5), "lizard",
 R("flumph", "Flumph", "F", "cyan", "magenta", "Uncommon", (1, 5), "jelly",
   "1:acidic_touch,stench_spray 5:dodge 8:psychic_needle 12:cure_wounds", ["telepathic", "flyby"], "luminous",
   field="warden", desc="A gentle, glowing jellyfish of the deep that reads minds and means well.")
-R("skeleton", "Skeleton", "z", "white", "cyan", "Common", (1, 5), "skeleton",
+R("skeleton", "Skeleton", "z", "white", "cyan", "Common", (2, 5), "skeleton",
   "1:weapon_attack 4:bone_shard 7:shield 10:extra_attack 14:grave_smite", ["reassemble", "stalwart"], "savage",
   arms=["shortsword"], evo=("flaming_skeleton", {"item": "ember_core"}),
   desc="Old bones bound to old orders. It doesn't tire, doesn't fear, and doesn't stop.")
-R("zombie", "Zombie", "Z", "green", "white", "Common", (1, 5), "zombie",
+R("zombie", "Zombie", "Z", "green", "white", "Common", (2, 5), "zombie",
   "1:slam 4:constrict 8:bite 12:twin_slam", ["undead_fortitude", "sure_footed"], "rampage",
   desc="It shambles, it moans, and it gets back up again.")
 R("crawling_claw", "Crawling Claw", "c", "white", "magenta", "Common", (1, 4), "bug",
@@ -103,7 +128,7 @@ R("shrieker_fungus", "Shrieker Fungus", "m", "magenta", "yellow", "Common", (1, 
   "1:thunderclap,spore_puff 6:howl 10:mandrake_shriek", ["false_appearance", "sure_footed"], "echolocation",
   evo=("violet_fungus", {"item": "heartwood_seed"}),
   desc="A man-high mushroom that screams when anything comes near. Other things come to see why.")
-R("violet_fungus", "Violet Fungus", "m", "magenta", "green", "Common", (1, 5), "fungus",
+R("violet_fungus", "Violet Fungus", "m", "magenta", "green", "Common", (2, 5), "fungus",
   "1:rotting_touch,vine_lash 5:entangle 9:rot_spores 13:twin_slam", ["false_appearance", "verdant_mend"],
   "thorny_body", evo=("violet_fungus_necrohulk", 14), desc="It waits among ordinary mushrooms, then lashes out with rotting tendrils.")
 R("gas_spore", "Gas Spore Fungus", "o", "white", "yellow", "Uncommon", (3, 6), "puff",
@@ -117,7 +142,7 @@ R("myconid_adult", "Myconid Adult", "M", "green", "magenta", "Common", (3, 6), "
   "1:slam,spore_puff 5:pacifying_spores 9:cure_wounds 13:rot_spores", ["verdant_mend", "telepathic"], "martyr",
   field="herbalist", evo=("myconid_sovereign", 12),
   desc="Peaceful, patient and slow. Its spores calm a fight, or end one.")
-R("gray_ooze", "Gray Ooze", "j", "white", "cyan", "Common", (2, 6), "blob",
+R("gray_ooze", "Gray Ooze", "j", "white", "cyan", "Common", (3, 6), "blob",
   "1:acidic_touch,corrode 5:acid_spit 9:engulf", ["amorphous", "metal_eater"], "acidic_body",
   desc="A puddle of wet stone that eats through iron. Watch where you step.")
 R("darkmantle", "Darkmantle", "d", "magenta", "cyan", "Common", (3, 6), "tentacle",
@@ -129,10 +154,10 @@ R("piercer", "Piercer", "p", "white", "yellow", "Common", (3, 6), "rock",
 R("rust_monster", "Rust Monster", "R", "red", "yellow", "Uncommon", (3, 6), "beetle",
   "1:bite,corrode 5:dodge 9:acid_spit 13:rend", ["metal_eater", "keen_senses"], "adaptive",
   field="treasure_sense", desc="Every adventurer's nightmare: it smells iron, and it's hungry.")
-R("animated_broom", "Animated Broom", "/", "yellow", "white", "Uncommon", (1, 4), "doll",
+R("animated_broom", "Animated Broom", "/", "yellow", "white", "Uncommon", (2, 4), "doll",
   "1:slam,quick_strike 5:wing_buffet 9:dodge", ["flyby", "swift"], "jinx",
   field="scavenger", desc="A wizard's chore-broom that kept sweeping long after the wizard was gone.")
-R("animated_flying_sword", "Animated Flying Sword", "/", "cyan", "yellow", "Uncommon", (1, 5), "sword",
+R("animated_flying_sword", "Animated Flying Sword", "/", "cyan", "yellow", "Uncommon", (2, 5), "sword",
   "1:slash,quick_strike 4:dodge 7:blade_flurry 11:rend 15:valiant_strike", ["savage", "flyby"], "spell_mirror",
   name="Flying Sword", evo=("animated_armor", 9),
   desc="A haunted blade that fights by itself. Whatever possessed it still wants to win.")
@@ -169,12 +194,12 @@ R("guard", "Guard", "p", "cyan", "yellow", "Common", (2, 5), "soldier",
   "1:weapon_attack 3:shield_bash 6:shield 10:extra_attack 14:second_wind", ["stalwart", "keen_senses"], "martyr",
   arms=["spear", "chain_shirt", "shield"], evo=("guard_captain", 11),
   desc="A watchman with a spear and shield, posted down here by someone who wanted the dark kept out.")
-R("priest_acolyte", "Priest Acolyte", "p", "yellow", "white", "Common", (1, 5), "priest",
+R("priest_acolyte", "Priest Acolyte", "p", "yellow", "white", "Common", (2, 5), "priest",
   "1:weapon_attack 3:cure_wounds 9:shield_of_faith",
   ["radiant_aura", "stalwart"], "wellspring", field="healer", arms=["mace", "chain_shirt"],
   evo=("priest", 8), schools=['life', 'light', 'war', 'grave_domain', 'tempest'],
   desc="A young cleric on a first pilgrimage into the dark. Its prayers mend and burn.")
-R("scout", "Scout", "p", "green", "yellow", "Common", (2, 5), "archer",
+R("scout", "Scout", "p", "green", "yellow", "Common", (3, 5), "archer",
   "1:weapon_attack 3:hunters_mark 6:dodge 9:extra_attack 13:thorn_volley", ["keen_senses", "swift"],
   "opportunist", field="pathfinder", arms=["longbow", "leather"], evo=("scout_captain", 10),
   desc="A tracker who maps the tunnels and shoots from the shadows.")
@@ -185,7 +210,7 @@ R("tough", "Tough", "p", "red", "yellow", "Common", (3, 6), "brute",
 R("mastiff", "Mastiff", "d", "yellow", "white", "Common", (1, 4), "dog",
   "1:bite,pounce 5:howl 9:unyielding_stand 13:rend", ["keen_senses", "pack_tactics"], "martyr", field="warden",
   desc="A heavy war dog. It will stand between you and anything.")
-R("wolf", "Wolf", "d", "white", "cyan", "Common", (1, 5), "dog",
+R("wolf", "Wolf", "d", "white", "cyan", "Common", (2, 5), "dog",
   "1:bite,pounce 5:howl 9:rend 13:cause_fear", ["pack_tactics", "keen_senses"], "swift", field="keen_nose",
   evo=("dire_wolf", 9), desc="A lean grey hunter that wandered in after the goblins and stayed for the rats.")
 
