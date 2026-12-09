@@ -416,11 +416,11 @@ R("ghast_gravecaller", "Ghast Gravecaller", "Z", "magenta", "red", "Rare", (18, 
 # =========================================================== guardians
 R("g_black_wyrmling", "Black Dragon Wyrmling", "D", "blue", "magenta", "Rare", None, "dragon",
   "1:bite,acid_breath 3:wing_buffet 6:rend 10:frightful_presence", ["dragons_hoard", "sure_footed"], "menacing",
-  boss=True, guard_hp=1.02, names="dragon", minions=["kobold_warrior|winged_kobold", "kobold_warrior", "winged_kobold|kobold_warrior|giant_lizard"],
+  boss=True, guard_hp=0.92, names="dragon", minions=["kobold_warrior|winged_kobold", "kobold_warrior", "winged_kobold|kobold_warrior|giant_lizard"],
   desc="A young black dragon, already cruel, worshipped by the kobolds of the warrens as a god.")
 R("g_goblin_boss", "Goblin Boss", "G", "yellow", "red", "Rare", None, "goblin",
   "1:weapon_attack 3:extra_attack 5:goad 9:dodge 13:blade_flurry", ["nimble_escape", "pack_tactics"],
-  "sticky_fingers", boss=True, guard_hp=0.86, names="goblin", arms=["scimitar", "chain_shirt", "shield"],
+  "sticky_fingers", boss=True, guard_hp=0.78, names="goblin", arms=["scimitar", "chain_shirt", "shield"],
   minions=["goblin_warrior|goblin_minion", "worg|wolf", "bugbear_warrior|goblin_warrior"],
   desc="The self-crowned king of the goblin warrens, sitting on a throne of stolen junk.")
 R("g_ghast_gravecaller", "Ghast Gravecaller", "Z", "magenta", "red", "Rare", None, "lich",
@@ -720,7 +720,7 @@ R("questing_knight", "Questing Knight", "P", "yellow", "white", "Very Rare", (24
 # =========================================================== guardians (floors 15 and 20)
 R("g_fire_giant", "Fire Giant", "O", "red", "yellow", "Very Rare", None, "giant",
   "1:weapon_attack,stone_toss 5:fire_breath 9:boulder_crash 16:extra_attack", ["heated_body", "brute"], "stalwart",
-  boss=True, guard_hp=0.46, names="giant", arms=["greatsword"], minions=["hell_hound", "hell_hound|salamander_fire_snake", "azer_sentinel|magmin"],
+  boss=True, guard_hp=0.43, names="giant", arms=["greatsword"], minions=["hell_hound", "hell_hound|salamander_fire_snake", "azer_sentinel|magmin"],
   desc="The forge-lord of the halls, who works the great anvil with slaves and hounds.")
 R("g_young_red_dragon", "Young Red Dragon", "D", "red", "yellow", "Very Rare", None, "dragon",
   "1:bite,fire_breath 4:rend 8:wing_buffet 12:frightful_presence", ["dragons_hoard", "heated_body"], "menacing",
@@ -935,7 +935,7 @@ R("g_lich", "Lich", "L", "white", "magenta", "Legendary", None, "lich",
   desc="The Lich at the bottom of the Undervault, who built the dungeon to keep the world out.")
 R("g_vampire", "Vampire", "V", "red", "white", "Legendary", None, "vampire",
   "1:vampiric_bite,claw 5:charm 9:blur 13:umbral_strike", ["vampiric", "regeneration"], "consume_life",
-  boss=True, guard_hp=1.75, names="dark", minions=["vampire_spawn", "vampire_nightbringer|vampire_spawn", "swarm_of_bats|vampire_familiar"],
+  boss=True, guard_hp=1.55, names="dark", minions=["vampire_spawn", "vampire_nightbringer|vampire_spawn", "swarm_of_bats|vampire_familiar"],
   desc="The vampire lord of the deep halls, holding court among its spawn.")
 R("g_mummy_lord", "Mummy Lord", "M", "yellow", "red", "Legendary", None, "mummy",
   "1:rotting_touch,cause_fear 4:hold 8:rot_spores 12:finger_of_death", ["undead_fortitude", "magic_resistance"],
