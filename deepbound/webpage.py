@@ -25,7 +25,9 @@ PAGE = r"""<!DOCTYPE html>
   #note { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
           color: var(--fg); font: 18px system-ui, sans-serif; text-align: center; background: rgba(16,18,24,.92); }
   #note p { max-width: 34em; line-height: 1.5; }
-  #zoom { position: fixed; right: 6px; bottom: 6px; display: flex; gap: 4px; opacity: .35; transition: opacity .2s; }
+  #zoom { position: fixed; right: 6px; bottom: 6px; display: flex; gap: 4px; align-items: center; opacity: .5; transition: opacity .2s; }
+  #zvol { width: 70px; accent-color: #c8a03c; }
+  #zoom button.off { color: #7c808a; text-decoration: line-through; }
   #zoom:hover { opacity: 1; }
   #flash { position: fixed; inset: 0; background: #f4e8cc; opacity: 0; pointer-events: none; }
   #flash.on { animation: flash .22s ease-out; }
@@ -41,8 +43,9 @@ PAGE = r"""<!DOCTYPE html>
 <div id="zoom" aria-label="Text size">
   <button id="zminus" title="Smaller text (shows more of the map)">A&minus;</button>
   <button id="zplus" title="Bigger text">A+</button>
-  <button id="zsound" title="Sound on or off">&#9834;</button>
-  <button id="zmusic" title="Music on or off">&#9835;</button>
+  <button id="zsound" title="Sound on or off">Sound</button>
+  <button id="zmusic" title="Music on or off">Music</button>
+  <input id="zvol" type="range" min="0" max="100" step="5" title="Volume" aria-label="Volume">
 </div>
 <div id="flash"></div>
 <script>
@@ -159,24 +162,41 @@ for (const [id, step] of [["zminus", -0.1], ["zplus", 0.1]]) {
 
 // ---- sound: small synthesised effects (no sound files); the mute choice is remembered
 let muted = localStorage.getItem("deepbound-mute") === "1";
-let actx = null, master = null;
-const soundBtn = document.getElementById("zsound");
-function showMute() { soundBtn.style.textDecoration = muted ? "line-through" : "none";
-                      soundBtn.title = muted ? "Sound is off (click to turn it on)" : "Sound is on (click to mute)"; }
+let volume = Number(localStorage.getItem("deepbound-volume") || 70) / 100;
+let actx = null, master = null, sfxBus = null, musicBus = null;
+const soundBtn = document.getElementById("zsound"), volSlider = document.getElementById("zvol");
+function showMute() { soundBtn.classList.toggle("off", muted);
+                      soundBtn.title = muted ? "Sound is off (click to turn it on)" : "Sound is on (click to turn it off)"; }
 showMute();
+volSlider.value = Math.round(volume * 100);
 soundBtn.addEventListener("click", () => { muted = !muted; localStorage.setItem("deepbound-mute", muted ? "1" : "0");
                                            showMute(); soundBtn.blur(); if (!muted) { audio(); play(["bind"]); } });
+volSlider.addEventListener("input", () => { volume = volSlider.value / 100; localStorage.setItem("deepbound-volume", String(volSlider.value));
+                                            if (master) master.gain.setTargetAtTime(volume, actx.currentTime, 0.05); });
+volSlider.addEventListener("change", () => { volSlider.blur(); if (!muted && audio()) play(["levelup"]); });
 
 function audio() {
   if (!actx) {
     try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
-    master = actx.createGain(); master.gain.value = 0.55; master.connect(actx.destination);
+    // effects and music each have a bus; both go through the volume, then a limiter so nothing distorts
+    const lim = actx.createDynamicsCompressor();
+    lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.2;
+    lim.connect(actx.destination);
+    master = actx.createGain(); master.gain.value = volume; master.connect(lim);
+    sfxBus = actx.createGain(); sfxBus.gain.value = 4.5; sfxBus.connect(master);
+    musicBus = actx.createGain(); musicBus.gain.value = 4; musicBus.connect(master);
   }
-  if (actx.state === "suspended") actx.resume();
+  if (actx.state !== "running") {
+    actx.resume();
+    try {                                                          // (a silent blip unlocks audio in Safari)
+      const b = actx.createBufferSource(); b.buffer = actx.createBuffer(1, 1, 22050); b.connect(actx.destination); b.start(0);
+    } catch (e) {}
+  }
   return actx;
 }
-addEventListener("keydown", () => audio(), {once: true});         // (browsers allow sound after a gesture)
-addEventListener("mousedown", () => audio(), {once: true});
+// browsers only allow sound after a click or key press: try on every one until it's running
+for (const ev of ["keydown", "mousedown", "pointerdown", "touchend", "click"])
+  addEventListener(ev, () => { if (!actx || actx.state !== "running") audio(); }, true);
 
 function tone(t, freq, dur, type, vol, to) {
   const o = actx.createOscillator(), g = actx.createGain();
@@ -184,7 +204,7 @@ function tone(t, freq, dur, type, vol, to) {
   if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.03);
+  o.connect(g).connect(sfxBus); o.start(t); o.stop(t + dur + 0.03);
 }
 function noise(t, dur, vol, freq, kind) {
   const n = Math.floor(actx.sampleRate * dur), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
@@ -192,15 +212,16 @@ function noise(t, dur, vol, freq, kind) {
   const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
   src.buffer = buf; f.type = kind || "bandpass"; f.frequency.value = freq || 1500;
   g.gain.setValueAtTime(vol || 0.1, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f).connect(g).connect(master); src.start(t);
+  src.connect(f).connect(g).connect(sfxBus); src.start(t);
 }
 const SOUNDS = {
   dice: (t) => { for (const k of [0, 0.055, 0.1]) noise(t + k, 0.025, 0.18, 2600); },
-  hit: (t) => { tone(t, 150, 0.14, "triangle", 0.3, 55); noise(t, 0.06, 0.12, 700, "lowpass"); },
+  hit: (t) => { tone(t, 150, 0.14, "triangle", 0.25, 55); tone(t, 330, 0.12, "triangle", 0.14, 140);
+                noise(t, 0.07, 0.16, 1400); },
   crit: (t) => { SOUNDS.hit(t); tone(t + 0.02, 990, 0.16, "square", 0.06, 420); },
-  miss: (t) => noise(t, 0.2, 0.07, 1100),
+  miss: (t) => noise(t, 0.2, 0.2, 1600),
   faint: (t) => tone(t, 440, 0.55, "sine", 0.12, 98),
-  break: (t) => tone(t, 320, 0.18, "square", 0.05, 150),
+  break: (t) => tone(t, 320, 0.18, "square", 0.07, 150),
   bind: (t) => [1047, 1319, 1568, 2093].forEach((f, i) => tone(t + i * 0.09, f, 0.32, "sine", 0.08)),
   levelup: (t) => [523, 659, 784, 1047].forEach((f, i) => tone(t + i * 0.08, f, 0.2, "triangle", 0.1)),
   victory: (t) => { [523, 659, 784].forEach((f, i) => tone(t + i * 0.12, f, 0.16, "triangle", 0.11));
@@ -224,7 +245,7 @@ function play(cues) {
 let musicOn = localStorage.getItem("deepbound-music") !== "0";
 let mood = "", playing = "", mgain = null, nextBeat = 0, beat = 0, bar = 0;
 const musicBtn = document.getElementById("zmusic");
-function showMusic() { musicBtn.style.textDecoration = musicOn ? "none" : "line-through";
+function showMusic() { musicBtn.classList.toggle("off", !musicOn);
                        musicBtn.title = musicOn ? "Music is on (click to turn it off)" : "Music is off (click to turn it on)"; }
 showMusic();
 musicBtn.addEventListener("click", () => { musicOn = !musicOn; localStorage.setItem("deepbound-music", musicOn ? "1" : "0");
@@ -234,7 +255,7 @@ const hz = (n) => 440 * Math.pow(2, (n - 69) / 12);         // (MIDI note number
 const MOODS = {
   title:   {bpm: 72,  root: 62, scale: [0, 2, 4, 7, 9],          chords: [0, 4, 3, 2], vol: 0.5, arp: 0.5, drums: 0},
   town:    {bpm: 84,  root: 62, scale: [0, 2, 4, 7, 9],          chords: [0, 3, 1, 4], vol: 0.5, arp: 0.8, drums: 0},
-  dungeon: {bpm: 56,  root: 57, scale: [0, 2, 3, 5, 7, 8, 10],   chords: [0, 0, 5, 4], vol: 0.6, arp: 0.18, drums: 0},
+  dungeon: {bpm: 56,  root: 57, scale: [0, 2, 3, 5, 7, 8, 10],   chords: [0, 0, 5, 4], vol: 0.9, arp: 0.18, drums: 0},
   battle:  {bpm: 132, root: 52, scale: [0, 2, 3, 5, 7, 8, 10],   chords: [0, 5, 3, 4], vol: 0.55, arp: 0.55, drums: 1},
   boss:    {bpm: 148, root: 50, scale: [0, 1, 4, 5, 7, 8, 10],   chords: [0, 1, 0, 6], vol: 0.6, arp: 0.7, drums: 2},
 };
@@ -247,7 +268,7 @@ function note1(t, n, dur, type, vol, cut) {
 }
 function thump(t, vol, low) {
   const o = actx.createOscillator(), g = actx.createGain();
-  o.frequency.setValueAtTime(low ? 90 : 180, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+  o.frequency.setValueAtTime(low ? 120 : 220, t); o.frequency.exponentialRampToValueAtTime(50, t + 0.15);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
   o.connect(g).connect(mgain); o.start(t); o.stop(t + 0.2);
 }
@@ -264,7 +285,7 @@ function step(m, t, len) {
   const sc = m.scale, deg = (k) => m.root + sc[((k % sc.length) + sc.length) % sc.length] + 12 * Math.floor(k / sc.length);
   const c = m.chords[bar % m.chords.length], b8 = beat % 8;
   if (b8 === 0) for (const k of [0, 2, 4]) note1(t, deg(c + k), len * 8, "sine", 0.035, 1200);
-  if (b8 % (m.drums ? 2 : 4) === 0) note1(t, deg(c) - 24, len * (m.drums ? 1.6 : 3.8), m.drums ? "sawtooth" : "triangle", 0.07, m.drums ? 500 : 900);
+  if (b8 % (m.drums ? 2 : 4) === 0) note1(t, deg(c) - 12, len * (m.drums ? 1.6 : 3.8), m.drums ? "sawtooth" : "triangle", 0.07, m.drums ? 900 : 1200);
   if (Math.random() < m.arp) note1(t, deg(c + [0, 2, 4, 7, 4, 2][Math.floor(Math.random() * 6)]) + 12, len * 1.6,
                                    m.drums ? "square" : "triangle", m.drums ? 0.025 : 0.035, m.drums ? 1800 : 3000);
   if (m.drums && b8 % 4 === 0) thump(t, 0.16, true);
@@ -281,7 +302,7 @@ setInterval(() => {
     mgain = null; playing = want; beat = 0; bar = 0;
     if (!want || !MOODS[want]) return;
     mgain = actx.createGain(); mgain.gain.setValueAtTime(0.0001, actx.currentTime);
-    mgain.gain.setTargetAtTime(MOODS[want].vol, actx.currentTime + 0.3, 0.8); mgain.connect(master);
+    mgain.gain.setTargetAtTime(MOODS[want].vol, actx.currentTime + 0.3, 0.8); mgain.connect(musicBus);
     nextBeat = actx.currentTime + 0.4;
   }
   const m = MOODS[playing];
