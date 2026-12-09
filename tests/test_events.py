@@ -66,6 +66,8 @@ def test_dragon_lair_sneak_or_fight(game, monkeypatch):
     e = place(game, DG.make_lair, 10)
     assert e.data["dragon"].ctype == "Dragon"
     monkeypatch.setattr(EV, "d20", lambda adv=0: (20, [20]))
+    from deepbound import skills as SK
+    monkeypatch.setattr(SK, "d20", lambda adv=0: (20, [20]))      # (the stealth check rolls its own die)
     gold = game.player.run_gold
     answers(game, [0])
     EV.npc(game, e)
