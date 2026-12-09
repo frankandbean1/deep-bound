@@ -82,6 +82,7 @@ class Town:
         self.npcs.append(NPC("pell", "Old Pell", "Retired Binder (bestiary rewards)", 28, 10, "white"))
         self.npcs.append(NPC("tamsin", "Tamsin", "Monster-mad kid (judges potential)", 39, 11, "green"))
         self.npcs.append(NPC("brask", "Brask", "The Broken Shield (sellswords for hire)", 44, 10, "red"))
+        self.npcs.append(NPC("mortimer", "Mortimer", "Necromancer (raises the fallen)", 60, 10, "magenta"))
         self.grid = g
         self.spawn = (33, 12)
 
@@ -286,6 +287,53 @@ class Town:
                 if i is not None and ui.confirm("Let %s go? It leaves with its own arms." % hired[i].name):
                     HR.dismiss(g, hired[i])
                     ui.dialog("Brask", "No hard feelings. Mostly.")
+
+    def npc_mortimer(self, n):
+        """Mortimer, by the old graves: raises a dead humanoid as undead, for gold; sells Animate Dead."""
+        from . import undeath as UD, modes as MD
+        from .monster import Monster
+        g = self.game
+        p = g.player
+        ui = g.ui
+        ui.dialog("Mortimer", RNG.choice([
+            "Death is a door, binder. I merely know where the hinges are.",
+            "They come back hungry, and they come back angry. But they come back.",
+            "Bring me the names of your fallen. People only: beasts don't remember enough to return.",
+        ]))
+        if not MD.nuzlocke(p):
+            ui.dialog("Mortimer", "Your companions merely faint, I hear. How... quaint. Nothing for me to do here.")
+            return
+        while True:
+            recs = UD.raisable_records(g)
+            opts = ["Raise one of your fallen (%d)" % len(recs), "Buy an Animate Dead scroll (900g)", "Leave"]
+            k = ui.choose("Mortimer, necromancer  -  Gold: %d" % p.gold, opts)
+            if k is None or k == 2:
+                return
+            if k == 1:
+                if g.spend(900):
+                    p.add_item("animate_dead")
+                    ui.dialog("Mortimer", "Read it over the body before the soul wanders too far. This trip, not "
+                                          "the next.")
+                else:
+                    ui.dialog("Mortimer", "Nine hundred. The dead are patient; my creditors are not.")
+                continue
+            if not recs:
+                ui.dialog("Mortimer", "None of your fallen were people. I can't raise what never had a mind.")
+                continue
+            mons = [Monster.from_dict(r["mon"]) for r in recs]
+            j = ui.choose("Raise whom?", ["%s, Lv %d %s  -  %dg" % (m.full_name, m.level, m.kind_name, UD.cost(m))
+                                          for m in mons],
+                          desc=lambda j: "It will rise as a {magenta}%s{/}, keeping its name, its nature and "
+                                         "half its bond. It will remember dying, and resent you for it." % (
+                                             SP.get(UD.form_for(mons[j]))["name"]))
+            if j is None:
+                continue
+            if not g.spend(UD.cost(mons[j])):
+                ui.dialog("Mortimer", "Not enough. Death is free; returning from it is not.")
+                continue
+            m = UD.raise_dead(g, recs[j])
+            ui.dialog("Mortimer", "The candles gutter. %s opens its eyes: a %s now, and it knows what you did."
+                      % (m.full_name, m.kind_name))
 
     def npc_bram(self, n):
         g = self.game

@@ -10,10 +10,11 @@ from .effects import EffectsMixin
 from .rewards import RewardsMixin
 from .ai import AIMixin
 from .lair import LairMixin
+from .death import DeathMixin
 
 
 class Battle(FlowMixin, SummonerMixin, BindingMixin, TurnsMixin, TechniquesMixin, EffectsMixin, RewardsMixin, AIMixin,
-             LairMixin):
+             LairMixin, DeathMixin):
     """kind: 'wild', 'boss' or 'trainer'. double=True puts two monsters on each side."""
 
     def __init__(self, game, foes, kind="wild", trainer=None, ambush=False, double=False, band=False, first_strike=False):

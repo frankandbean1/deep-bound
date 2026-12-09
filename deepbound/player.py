@@ -15,6 +15,7 @@ class Player:
         self.party = []
         self.vault = []
         self.lost = []
+        self.graveyard = []     # Nuzlocke rules: the dead, as dict(mon=..., floor=, cause=, trip=)
         self.bestiary = {}          # sid -> dict(seen, bound, gseen, gbound, defeated)
         self.quests = []            # active quests
         self.offers = []            # quest board offers
@@ -137,7 +138,7 @@ class Player:
         return dict(
             name=self.name, gold=self.gold, run_gold=self.run_gold, inv=self.inv, stash=self.stash,
             keyitems=self.keyitems, party=[m.to_dict() for m in self.party],
-            vault=[m.to_dict() for m in self.vault], lost=[m.to_dict() for m in self.lost],
+            vault=[m.to_dict() for m in self.vault], lost=[m.to_dict() for m in self.lost], graveyard=self.graveyard,
             bestiary=self.bestiary, quests=self.quests, offers=self.offers, done_quests=self.done_quests,
             waystones=self.waystones, deepest=self.deepest, runs=self.runs, wipes=self.wipes,
             victories=self.victories, bosses=self.bosses, flags=self.flags, stats=self.stats,

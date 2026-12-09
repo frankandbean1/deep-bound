@@ -25,6 +25,27 @@ DIFFICULTY = {
 DIFF_ORDER = ["easy", "normal", "hard"]
 
 
+# Rules: what fainting means. Nuzlocke (the default for new games): a monster at 0 HP is dying and rolls
+# death saves; three failures and it's dead for good. Classic: a fainted monster just needs healing.
+RULES = {
+    "nuzlocke": dict(name="Nuzlocke", desc="A monster that drops to 0 HP is dying: it rolls a d20 death save "
+                     "each round (10 or more succeeds; a natural 20 wakes it with 1 HP, a natural 1 counts twice). "
+                     "Three successes and it is stable; three failures and it is dead, for good. After a battle a "
+                     "healer, or a Medicine check, can save the dying. A wiped party dies."),
+    "classic": dict(name="Classic", desc="A fainted monster is only out of the fight: heal it in town or with "
+                    "a Revival Feather. A wiped party is lost in the depths, and the Guild can recover it."),
+}
+
+
+def rules_id(player):
+    r = player.flags.get("rules", "classic")
+    return r if r in RULES else "classic"
+
+
+def nuzlocke(player):
+    return rules_id(player) == "nuzlocke"
+
+
 def difficulty_id(player):
     d = player.flags.get("difficulty", "normal")
     return d if d in DIFFICULTY else "normal"

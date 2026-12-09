@@ -223,6 +223,7 @@ class FlowMixin:
             self.pause()
             if self.result:
                 return
+        self.death_saves_round()
 
     def field_cleared(self):
         """Double battles: end the fight once no foe is left standing (fainted, bound or fled)."""

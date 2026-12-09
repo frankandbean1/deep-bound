@@ -57,6 +57,45 @@ class BattlesMixin:
             return self.encounter(e)
         self.fight(Battle(self, [e.mon], kind=kind, ambush=bool(ambush)), e)
 
+    # ================================================================ Nuzlocke: the dying and the dead
+    def tend_the_dying(self, cause=""):
+        """After a battle (Nuzlocke rules): a healer in the party, or the binder's Medicine check, saves the
+        dying; the rest roll death saves until they are stable or dead. Then the dead are buried."""
+        from .. import modes as MD, skills as SK
+        from ..battle.death import death_save
+        p = self.player
+        if not MD.nuzlocke(p) or MD.is_daily(self):     # (Pell's loaned monsters never die)
+            return
+        for m in [x for x in p.party if x.dying]:
+            if self.field_active("healer"):
+                m.stable = True
+                self.ui.log("{cyan}Your healer reaches %s in time: it's stable.{/}" % m.label())
+                continue
+            ok, note = SK.check(self, "medicine", 10 + 2 * m.death_fail)
+            if ok:
+                m.stable = True
+                self.ui.log("{cyan}You bind %s's wounds: it's stable.{/} %s" % (m.label(), note))
+                continue
+            self.ui.log("{red}You can't stop the bleeding on %s.{/} %s" % (m.label(), note))
+            while m.dying:
+                death_save(m, self.ui.log)
+        for m in [x for x in p.party if x.dead]:
+            self.bury(m, cause)
+
+    def bury(self, m, cause=""):
+        """A monster has died (Nuzlocke rules): it leaves the party for the graveyard, with its story."""
+        p = self.player
+        for lst in (p.party, p.vault):
+            if m in lst:
+                lst.remove(m)
+        self.unequip_all(m) if hasattr(self, "unequip_all") else None
+        p.graveyard.append(dict(mon=m.to_dict(), floor=self.floor_no, cause=cause, trip=p.runs))
+        p.stats["died"] = p.stats.get("died", 0) + 1
+        self.ui.dialog("A death in the dark", "{red}%s has died%s.{/}\n\nLevel %d %s, bound on floor %d. %s" % (
+            m.full_label(), " on floor %d" % self.floor_no if self.floor_no else "", m.level, m.kind_name,
+            m.caught_floor, "Its name goes in your book of the fallen." if not cause else
+            "It fell to %s. Its name goes in your book of the fallen." % cause))
+
     def parley(self, e, band):
         """Meeting a war band: fight, or try the binder's skills first. Returns "done" (no fight), True (you
         strike first), "foe" (they do) or False (a plain fight)."""
@@ -155,6 +194,7 @@ class BattlesMixin:
             self.run["fell_to"] = HI.describe_foes(b)
             self.wipe()
             return res
+        self.tend_the_dying(HI.describe_foes(b))
         MS.check(self, "battle", battle=b, result=res,
                  fainted=any(m.uid in standing0 and m.hp <= 0 for m in p.party + p.vault))
         for m in p.party:

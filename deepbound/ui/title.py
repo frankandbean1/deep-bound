@@ -231,6 +231,14 @@ class TitleMixin:
                         "\n\n{gray}You can change this later from the Options screen (O).{/}")
         return DIFF_ORDER[i]
 
+    def choose_rules(self):
+        from ..modes import RULES
+        order = ["nuzlocke", "classic"]
+        i = self.choose("When a monster falls...", ["%s%s" % (RULES[r]["name"], "  (recommended)" if r == "nuzlocke"
+                                                              else "") for r in order], cancel=False,
+                        desc=lambda i: RULES[order[i]]["desc"] + "\n\n{gray}This can't be changed later.{/}")
+        return order[i]
+
     def choose_talent(self, opts):
         from ..summoner import TALENTS, CAPSTONES, tags
         p = self.game.player
@@ -267,6 +275,7 @@ class TitleMixin:
         name = self.ask_text("What is your name, binder?", "") or "Wren"
         path, background = self.choose_origin(name)
         diff = self.choose_difficulty()
+        rules = self.choose_rules()
         from ..game import Game
         previews = {sid: Game.make_starter(sid) for sid in SP.STARTERS}
         blurb = {"pseudodragon": "A familiar: a cat-sized dragon with a sleepy sting. Shrugs off magic, and helps "
@@ -296,6 +305,7 @@ class TitleMixin:
                 break
         m = g.new_game(name, sid, previews[sid], path=path, background=background)
         g.player.flags["difficulty"] = diff
+        g.player.flags["rules"] = rules
         g.player.flags["tips"] = first
         self.bg_fn = None
         self.dialog("Old Pell", "A fine %s! It's yours. Name it, if you like." % m.name)

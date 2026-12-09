@@ -271,6 +271,13 @@ price = 120
 desc = "Returns you safely to Lanternfall with everything you carry."
 use = "field"
 
+[animate_dead]
+name = "Animate Dead"
+kind = "field"
+price = 900
+desc = "A necromancer's scroll. Read over a fallen humanoid from this trip, it rises as undead, here and now."
+use = "field"
+
 [torch]
 name = "Torch"
 kind = "field"

@@ -15,6 +15,11 @@ class HelpersMixin:
             o //= 3
         return o
 
+    def raisable(self, m):
+        """Can this dead monster be raised as undead (Nuzlocke rules)?"""
+        from ..undeath import raisable
+        return raisable(m)
+
     def field_active(self, skill):
         return any(m.hp > 0 and m.field == skill for m in self.player.party)
 

@@ -203,8 +203,17 @@ class RunsMixin:
         HI.record(self, "wipe", lost_gold)
         for m in p.party:
             m.hp = 0
-        p.lost.extend(p.party)
         names = ", ".join(m.name for m in p.party)
+        nuz = MD.nuzlocke(p) and not MD.is_daily(self)
+        if nuz:                                     # Nuzlocke rules: the whole party dies
+            cause = self.run.get("fell_to", "")
+            for m in list(p.party):
+                m.dead = True
+                self.unequip_all(m)
+                p.graveyard.append(dict(mon=m.to_dict(), floor=self.floor_no, cause=cause, trip=p.runs))
+            p.stats["died"] = p.stats.get("died", 0) + len(p.party)
+        else:
+            p.lost.extend(p.party)
         p.party = []
         if not keep:
             p.inv = {}
@@ -212,9 +221,12 @@ class RunsMixin:
         p.wipes += 1
         QS.on_wipe(self)
         note = MD.finish(self, safe=False)
-        lost = ("Your party ({yellow}%s{/}) is lost in the depths.\n\n"
-                "Captain Ysolde at the Guild can arrange a recovery... for a price." % names) if names else \
-            "Pell's loaned monsters limp home to him, none the worse."
+        if nuz and names:
+            lost = "{red}Your party ({yellow}%s{/}{red}) is dead.{/} Their names go in your book of the fallen." % names
+        else:
+            lost = ("Your party ({yellow}%s{/}) is lost in the depths.\n\n"
+                    "Captain Ysolde at the Guild can arrange a recovery... for a price." % names) if names else \
+                "Pell's loaned monsters limp home to him, none the worse."
         self.ui.dialog("Defeat", "{red}Your party has fallen on floor %d.{/}\n\n"
                        "Scavengers drag you back to the surface. You lost the %d gold you carried and %d items.\n"
                        "%s%s" % (self.floor_no, lost_gold, lost_items, lost, "\n\n" + note if note else ""))

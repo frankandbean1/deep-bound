@@ -197,7 +197,11 @@ def settle(game, how):
                        "or hold it with a Geas.{/}" % m.name)
         elif chance(ESCAPE_CHANCE):
             leave(game, m)
-            out.append("{red}%s slipped away in the night. It left your gear behind.{/}" % m.name)
+            if "risen" in m.traits:
+                out.append("{red}%s remembers what it was, and what you made it. It turned on you in the night "
+                           "and stalked off into the dark.{/}" % m.name)
+            else:
+                out.append("{red}%s slipped away in the night. It left your gear behind.{/}" % m.name)
     if not p.party and p.vault:
         p.party.append(p.vault.pop(0))
     if out:

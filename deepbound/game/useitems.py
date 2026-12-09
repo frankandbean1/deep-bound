@@ -29,10 +29,14 @@ class ItemsMixin:
             if combatant is None and m.hp > before and m.personality == "gentle" and m in self.player.party:
                 self.bond_gain(m, 1)
         elif k == "revive":
+            if m.dead:
+                log("%s is dead. No feather can bring it back." % m.label())
+                return False
             if m.hp > 0:
                 log("%s isn't fainted." % m.label())
                 return False
             m.hp = max(1, m.max_hp * it["pct"] // 100)
+            m.reset_death()
             log("%s is revived with {green}%d HP{/}!" % (m.label(), m.hp))
         elif k == "cure":
             if combatant is None:
@@ -104,6 +108,22 @@ class ItemsMixin:
             p.take_item(iid)
             self.ui.log("The scroll crumbles to light...")
             self.return_to_town("safe")
+            return True
+        if iid == "animate_dead":
+            from .. import undeath as UD
+            from ..monster import Monster
+            recs = UD.raisable_records(self, this_trip=True)
+            if self.mode != "dungeon" or not recs:
+                self.ui.log("There's no fallen humanoid from this trip to read it over.")
+                return False
+            mons = [Monster.from_dict(r["mon"]) for r in recs]
+            j = self.ui.choose("Raise whom?", ["%s, Lv %d %s" % (m.full_name, m.level, m.kind_name) for m in mons])
+            if j is None:
+                return False
+            p.take_item(iid)
+            m = UD.raise_dead(self, recs[j])
+            self.ui.log("{magenta}The scroll burns black. %s rises, a %s now, and it remembers.{/}" % (
+                m.full_name, m.kind_name))
             return True
         if iid == "torch":
             if self.mode != "dungeon":

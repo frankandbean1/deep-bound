@@ -830,7 +830,7 @@ LOOT_MAJOR = [("superior_draught", 10), ("greater_draught", 15), ("revival_feath
               ("heartwood_seed", 1), ("moonstone", 1), ("ember_core", 0.8),
               ("storm_shard", 0.8), ("titan_core", 0.5), ("dream_pearl", 0.6),
               ("eternal_flame", 0.25), ("phoenix_ash", 2), ("alchemist_fire", 5),
-              ("skeleton_key", 4)]
+              ("skeleton_key", 4), ("animate_dead", 0.6)]
 
 
 def roll_loot(depth, minor=False):
@@ -854,7 +854,7 @@ def peddler_stock(depth):
     pool = ["healing_draught", "greater_draught", "revival_feather", "silver_vessel", "runed_vessel",
             "lullaby_vessel", "quick_vessel", "recall_scroll", "smoke_bomb", "sleep_dust", "lure_incense",
             "focus_elixir", "panacea", "superior_draught", "honey_bait", "wyrm_vessel", "dusk_vessel",
-            "heartwood_seed", "moonstone", "ember_core", "storm_shard"]
+            "heartwood_seed", "moonstone", "ember_core", "storm_shard", "animate_dead"]
     picks = RNG.sample(pool, 6)
     if chance(0.6):
         picks.append(roll_gear(depth + 5))

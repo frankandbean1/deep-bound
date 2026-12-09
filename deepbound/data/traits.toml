@@ -273,6 +273,13 @@ name = "Rebirth"
 desc = "Once per battle, when it drops to 0 HP it bursts into flame and returns with half its HP."
 
 # ---------------------------------------------------------------- traits
+[traits.risen]
+name = "Risen"
+desc = "Raised from death, and it remembers: +2 CON, -2 CHA."
+mods = { CON = 2, CHA = -2 }
+good = 0
+weight = 0
+
 [traits.mighty]
 name = "Mighty"
 desc = "+2 STR."

@@ -75,6 +75,10 @@ class Monster:
         self.caught_floor = 0
         self.school = ""        # a caster's school of magic (traits.toml), which adds its spells
         self.hd_spent = 0       # Hit Dice spent on short rests since its last long rest (in town)
+        self.death_succ = 0     # Nuzlocke rules: death saves while dying (at 0 HP)
+        self.death_fail = 0
+        self.stable = False     # at 0 HP but no longer dying
+        self.dead = False
         self.kills = 0
         self.gear = ""          # item id of the trinket it holds, or ""
         self.weapon = ""        # creatures with hands (see KITS in species.py): weapon or focus,
@@ -523,9 +527,22 @@ class Monster:
         n += AB.of(self).extra_uses
         return n
 
+    def reset_death(self):
+        """Back on its feet (or freshly stable): the death saves start over."""
+        self.death_succ = self.death_fail = 0
+        self.stable = False
+
+    @property
+    def dying(self):
+        """At 0 HP, not yet stable and not dead (Nuzlocke rules)."""
+        return self.hp <= 0 and not self.stable and not self.dead
+
     def restore(self):
+        if self.dead:
+            return
         self.hp = self.max_hp
         self.hd_spent = 0
+        self.reset_death()
         self.restore_uses()
 
     # ------------------------------------------------------------------ hit dice (short rests)
@@ -699,7 +716,8 @@ class Monster:
                     people=self.people, given=self.given, surname=self.surname, weapon=self.weapon,
                     offhand=self.offhand, armor=self.armor, wage=self.wage, morale=self.morale,
                     sworn=self.sworn, warned=self.warned, own_arms=self.own_arms, resentful=self.resentful,
-                    escape_warned=self.escape_warned, geas=self.geas, school=self.school, hd_spent=self.hd_spent)
+                    escape_warned=self.escape_warned, geas=self.geas, school=self.school, hd_spent=self.hd_spent,
+                    death_succ=self.death_succ, death_fail=self.death_fail, stable=self.stable, dead=self.dead)
 
     @classmethod
     def from_dict(cls, d):

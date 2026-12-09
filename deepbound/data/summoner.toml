@@ -42,8 +42,8 @@ power_desc = "Chalk a glyph under a wild foe: WIS save (DC 10 + your rank) or it
 [paths.beastwarden]
 name = "Beastwarden"
 desc = "You were raised among animals and talk to monsters like old friends. They fight harder for you."
-perks = "Bonds grow 50% faster, and your party recovers 10% HP on each new floor. Starts with 2 Greater Draughts. Skilled in Persuasion."
-skills = ["persuasion"]
+perks = "Bonds grow 50% faster, and your party recovers 10% HP on each new floor. Starts with 2 Greater Draughts. Skilled in Persuasion and Medicine."
+skills = ["persuasion", "medicine"]
 bond_pct = 50
 floor_heal_pct = 10
 kit = { greater_draught = 2 }
@@ -79,8 +79,8 @@ power_desc = "Hurl a flash of powder: CON save (DC 10 + your rank) or the foe is
 [backgrounds.herbalist]
 name = "Herbalist's Apprentice"
 desc = "You grew up grinding roots for the shrine. You know how to make a draught go further."
-perks = "Healing items heal 25% more. Starts with 3 extra Healing Draughts. Skilled in Insight."
-skills = ["insight"]
+perks = "Healing items heal 25% more. Starts with 3 extra Healing Draughts. Skilled in Medicine."
+skills = ["medicine"]
 heal_pct = 25
 kit = { healing_draught = 3 }
 

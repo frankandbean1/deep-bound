@@ -215,7 +215,14 @@ class ScreensMixin:
     def mon_row(self, m, lead=False):
         """One monster as a list row: name, level, and a small health bar."""
         mark = "{yellow}%s{/}" % self.gl["alive"] if lead else " "
-        hp = "{red}fainted{/}" if m.hp <= 0 else self.bar(m.hp, m.max_hp, 8)
+        if m.dead:
+            hp = "{red}dead{/}"
+        elif m.dying:
+            hp = "{red}dying{/} {green}%s{/}{red}%s{/}" % ("*" * m.death_succ, "x" * m.death_fail)
+        elif m.hp <= 0:
+            hp = "{cyan}stable{/}" if m.stable else "{red}fainted{/}"
+        else:
+            hp = self.bar(m.hp, m.max_hp, 8)
         return "%s {%s}%-13s{/} Lv%-2d %s" % (mark, m.color, m.name[:13], m.level, hp)
 
     # ================================================================ screens
@@ -394,13 +401,13 @@ class ScreensMixin:
                 return
             self.gear_for(mons[k])
 
-    MENAGERIE_TABS = ["Party", "Storage", "Items", "Loadouts"]
+    MENAGERIE_TABS = ["Party", "Storage", "Items", "Loadouts", "Fallen"]
 
     def menagerie(self):
-        """Ollo's Menagerie: Party, Storage, Items and Loadouts tabs."""
+        """Ollo's Menagerie: Party, Storage, Items, Loadouts and Fallen tabs."""
         g = self.game
         p = g.player
-        tab, sel = 0, [0, 0, 0, 0]
+        tab, sel = 0, [0, 0, 0, 0, 0]
         d = self.gl["dot"]
         while True:
             if tab in (0, 1):
@@ -435,6 +442,30 @@ class ScreensMixin:
                 where = "Items"
                 hint = "{yellow}Enter{/} moves between pack and storage %s {yellow}Left/Right{/} tabs %s " \
                        "{yellow}Esc{/} leave" % (d, d)
+            elif tab == 4:
+                from ..monster import Monster
+                fallen = list(reversed(p.graveyard))
+                rows = []
+                for f in fallen:
+                    fm = Monster.from_dict(f["mon"])
+                    rows.append("{gray}%s{/} %-13s Lv%-2d {gray}fl %s{/}" % (
+                        self.gl["down"], fm.name[:13], fm.level, f.get("floor") or "-"))
+
+                def detail(i, y, x, w, h, fallen=fallen):
+                    from ..monster import Monster as M_
+                    f = fallen[i]
+                    fm = M_.from_dict(f["mon"])
+                    lines = ["{red}%s{/}" % fm.full_label(), "Level %d %s" % (fm.level, fm.kind_name),
+                             "Died on floor %s%s." % (f.get("floor") or "?", (", fighting %s" % f["cause"])
+                                                      if f.get("cause") else ""),
+                             "Bound on floor %d; it felled %d foes." % (fm.caught_floor, fm.kills), ""]
+                    if self.game.raisable(fm):
+                        lines.append("{magenta}A humanoid: Mortimer the necromancer, by the old chapel, "
+                                     "could raise it as undead.{/}")
+                    lines.append("{gray}Under Nuzlocke rules the dead stay dead.{/}")
+                    self.detail_text(lines, y, x, w, h, art=portrait(fm.sp["art"], fm.gleaming), color="gray")
+                where = "Fallen (%d)" % len(fallen)
+                hint = "{yellow}Left/Right{/} tabs %s {yellow}Esc{/} leave" % d
             else:
                 rows = []
                 for slot in ("1", "2", "3"):
@@ -473,7 +504,7 @@ class ScreensMixin:
                 else:
                     del p.stash[iid]
                     p.add_item(iid, c)
-            else:
+            elif tab == 3:
                 self.menagerie_loadout(str(k + 1))
 
     def menagerie_party(self, m):
@@ -889,6 +920,10 @@ class ScreensMixin:
         from ..summoner import PATHS, BACKGROUNDS, TALENTS, CAPSTONES, capstone
         lines = ["Binder Rank {yellow}%d{/} %s   {gray}binding DC base %d{/}" % (p.rank(), p.rank_title(), 8 + p.rank()),
                  "Gold {yellow}%d{/} banked%s" % (p.gold, ", {yellow}%d{/} carried" % p.run_gold if p.run_gold else "")]
+        from .. import modes as MD_
+        lines.append("Rules {%s}%s{/}%s" % ("red" if MD_.nuzlocke(p) else "cyan", MD_.RULES[MD_.rules_id(p)]["name"],
+                                            "   {gray}fallen %d, raised %d{/}" % (len(p.graveyard), p.stats.get("raised", 0))
+                                            if MD_.nuzlocke(p) else ""))
         if p.path:
             pd, bd = PATHS[p.path], BACKGROUNDS.get(p.background)
             lines.append(self.section("Path and background"))

@@ -13,6 +13,7 @@ SKILLS = {
     "intimidation": ("Intimidation", "CHA", "Make captors give up a prisoner, or a war band give up its gold."),
     "stealth": ("Stealth", "DEX", "Creep up on a war band or a ritual and strike first, or into a dragon's hoard."),
     "insight": ("Insight", "WIS", "See through a lie: a prisoner who is not a prisoner, a hard bargain."),
+    "medicine": ("Medicine", "WIS", "Save a dying monster after a battle, before its death saves run out."),
 }
 
 

@@ -16,7 +16,11 @@ class RewardsMixin:
             for c in self.foes + self.allies:
                 if not c.alive and not c.handled:
                     c.handled = True
-                    self.msg("{red}%s faints!{/}" % c.name)
+                    from .. import modes as MD
+                    if c.side == "ally" and MD.nuzlocke(self.player):
+                        self.msg("{red}%s falls, and is dying!{/}" % c.name)
+                    else:
+                        self.msg("{red}%s faints!{/}" % c.name)
                     o = self.other(c)
                     AB.of(c.mon).on_faint(self, c, o)
                     if c.side == "foe":
