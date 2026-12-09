@@ -20,7 +20,6 @@ def problems():
         out.append("%s: %s" % (where(fname, eid), msg))
 
     from .traits import LAIRS, SCHOOLS
-    from .conditions import CONDITIONS
     for g, lair in LAIRS.items():
         if g not in SP.SPECIES or not SP.SPECIES[g]["boss"]:
             bad("traits.toml", "lairs." + lair["id"], "%r isn't a guardian" % g)
