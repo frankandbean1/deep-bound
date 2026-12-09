@@ -57,6 +57,8 @@ class FlowMixin:
         elif self.kind == "boss":
             g = fs[0]
             self.msg("{red}A guardian of the depths blocks the way!{/}")
+            if g.surname:
+                self.msg("{yellow}%s{/} {gray}(%s){/}" % (g.full_name, g.kind_name))
             self.msg("%s (Lv %d) attacks, and %s (Lv %d) fights at its side!" % (g.label(), g.level, fs[1].label(),
                                                                                 fs[1].level))
             if self.reserve():
@@ -94,6 +96,8 @@ class FlowMixin:
             self.msg("%s sends out %s (Lv %d)!" % (self.trainer["name"], f.label(), f.level))
         elif self.kind == "boss":
             self.msg("{red}A guardian of the depths blocks the way!{/}")
+            if f.surname:
+                self.msg("{yellow}%s{/} {gray}(%s){/}" % (f.full_name, f.kind_name))
             self.msg("%s (Lv %d) attacks!" % (f.full_label(), f.level))
         elif f.name != f.sp["name"]:
             self.msg("%s (Lv %d, {%s}%s{/}) appears!" % (f.full_label(), f.level, _rc(f.rarity), f.rarity))

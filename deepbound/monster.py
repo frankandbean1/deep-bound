@@ -106,7 +106,7 @@ class Monster:
     @property
     def kind_name(self):
         """What it is: "drow Guard", or just the species name."""
-        if self.people:
+        if self.people and not self.sp["name"].lower().startswith(PEOPLES[self.people]["adj"].lower()):
             return "%s %s" % (PEOPLES[self.people]["adj"], self.sp["name"])
         return self.sp["name"]
 

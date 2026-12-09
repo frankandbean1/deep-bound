@@ -407,20 +407,20 @@ R("ghast_gravecaller", "Ghast Gravecaller", "Z", "magenta", "red", "Rare", (18, 
 # =========================================================== guardians
 R("g_black_wyrmling", "Black Dragon Wyrmling", "D", "blue", "magenta", "Rare", None, "dragon",
   "1:bite,acid_breath 3:wing_buffet 6:rend 10:frightful_presence", ["dragons_hoard", "sure_footed"], "menacing",
-  boss=True, guard_hp=1.25, names="dragon", minions=["kobold_warrior", "kobold_warrior", "winged_kobold"],
+  boss=True, guard_hp=1.25, names="dragon", minions=["kobold_warrior|winged_kobold", "kobold_warrior", "winged_kobold|kobold_warrior|giant_lizard"],
   desc="A young black dragon, already cruel, worshipped by the kobolds of the warrens as a god.")
 R("g_goblin_boss", "Goblin Boss", "G", "yellow", "red", "Rare", None, "goblin",
   "1:weapon_attack 3:extra_attack 5:goad 9:dodge 13:blade_flurry", ["nimble_escape", "pack_tactics"],
-  "sticky_fingers", boss=True, guard_hp=1.55, names="goblin", arms=["scimitar", "chain_shirt", "shield"],
-  minions=["goblin_warrior", "worg", "bugbear_warrior"],
+  "sticky_fingers", boss=True, guard_hp=1.3, names="goblin", arms=["scimitar", "chain_shirt", "shield"],
+  minions=["goblin_warrior|goblin_minion", "worg|wolf", "bugbear_warrior|goblin_warrior"],
   desc="The self-crowned king of the goblin warrens, sitting on a throne of stolen junk.")
 R("g_ghast_gravecaller", "Ghast Gravecaller", "Z", "magenta", "red", "Rare", None, "lich",
   "1:paralyzing_claw,rotting_touch 5:cause_fear 9:vampiric_touch 13:keening_wail", ["stench", "undead_fortitude"],
-  "menacing", boss=True, guard_hp=1.7, names="dark", minions=["ghast", "ghoul", "ghast"],
+  "menacing", boss=True, guard_hp=1.7, names="dark", minions=["ghast", "ghoul|lacedon_ghoul", "ghast|ghoul"],
   desc="Master of the sunken crypts. It calls the hungry dead to its table.")
 R("g_minotaur", "Minotaur of Baphomet", "M", "red", "yellow", "Rare", None, "horned",
   "1:gore,weapon_attack 5:reckless_attack 9:extra_attack 13:earth_tremor", ["charge", "keen_senses"], "brute",
-  boss=True, guard_hp=0.95, kit="armed", names="giant", arms=["glaive"], minions=["minotaur_skeleton", "minotaur_skeleton"],
+  boss=True, guard_hp=0.75, kit="armed", names="giant", arms=["glaive"], minions=["minotaur_skeleton", "minotaur_skeleton|ogre_zombie"],
   name="Minotaur", desc="A bull-headed servant of the demon lord of beasts, lord of a labyrinth of crypts.")
 
 # =========================================================== III. THE FORGE HALLS (11-15)
@@ -705,18 +705,40 @@ R("questing_knight", "Questing Knight", "P", "yellow", "white", "Very Rare", Non
 # =========================================================== guardians (floors 15 and 20)
 R("g_fire_giant", "Fire Giant", "O", "red", "yellow", "Very Rare", None, "brute",
   "1:weapon_attack,stone_toss 5:fire_breath 9:boulder_crash 16:extra_attack", ["heated_body", "brute"], "stalwart",
-  boss=True, guard_hp=0.58, names="giant", arms=["greatsword"], minions=["hell_hound", "hell_hound", "azer_sentinel"],
+  boss=True, guard_hp=0.58, names="giant", arms=["greatsword"], minions=["hell_hound", "hell_hound|salamander_fire_snake", "azer_sentinel|magmin"],
   desc="The forge-lord of the halls, who works the great anvil with slaves and hounds.")
 R("g_young_red_dragon", "Young Red Dragon", "D", "red", "yellow", "Very Rare", None, "dragon",
   "1:bite,fire_breath 4:rend 8:wing_buffet 12:frightful_presence", ["dragons_hoard", "heated_body"], "menacing",
-  boss=True, guard_hp=1.12, names="dragon", minions=["salamander_fire_snake", "magma_mephit", "salamander_fire_snake"],
+  boss=True, guard_hp=1.12, names="dragon", minions=["salamander_fire_snake|magmin", "magma_mephit|smoke_mephit", "salamander_fire_snake"],
   desc="A young red dragon that took the forge halls for a lair, and their gold for a bed.")
 R("g_aboleth", "Aboleth", "A", "cyan", "magenta", "Legendary", None, "tentacle",
   "1:constrict,psychic_needle 5:charm 9:mind_blast 13:dream_eat", ["telepathic", "regeneration"], "sovereign",
-  boss=True, names="dark", minions=["chuul", "chuul", "quaggoth"],
+  boss=True, names="dark", minions=["chuul", "chuul|grell", "quaggoth|water_weird"],
   desc="An ancient fish-thing from before the gods, dreaming in a black lake and enslaving whatever wades in.")
 R("g_drow_priestess", "Fiend Cultist", "P", "magenta", "red", "Very Rare", None, "robed",
   "1:weapon_attack,scorching_ray 5:extra_attack 9:faerie_fire 13:hellfire_chains", ["devils_sight", "stalwart"],
-  "martyr", boss=True, guard_hp=2.05, peoples=["drow"], arms=["greataxe", "breastplate"], name="Drow High Priestess",
-  minions=["drider", "phase_spider", "drider"],
+  "martyr", boss=True, guard_hp=1.65, peoples=["drow"], arms=["greataxe", "breastplate"], name="Drow High Priestess",
+  minions=["drider", "phase_spider|giant_spider", "drider|drider"],
   desc="A high priestess of the drow, served by driders who failed her goddess.")
+
+# =========================================================== more guardians (each floor rolls one of three)
+R("g_bugbear_chief", "Bugbear Stalker", "B", "magenta", "yellow", "Rare", None, "brute",
+  "1:weapon_attack,constrict 4:extra_attack 8:stunning_strike 12:rend", ["false_appearance", "brute"],
+  "shadowmeld", boss=True, guard_hp=0.6, names="bugbear", arms=["morningstar", "chain_shirt"], name="Bugbear Chief",
+  minions=["goblin_warrior|goblin_minion", "bugbear_warrior|goblin_warrior", "wolf|giant_weasel"],
+  desc="A bugbear who rules the warrens by snatching anyone who disagrees.")
+R("g_wight_lord", "Wight", "W", "white", "red", "Rare", None, "lich",
+  "1:weapon_attack,life_drain 5:extra_attack 9:grave_smite 13:cause_fear", ["menacing", "consume_life"],
+  "vampiric", boss=True, guard_hp=1.0, names="dark", arms=["longsword", "studded_leather"], name="Wight Lord",
+  minions=["skeleton|zombie", "specter|ghoul", "warhorse_skeleton|minotaur_skeleton"],
+  desc="A dead warlord who still commands, and the crypts are full of its soldiers.")
+R("g_hobgoblin_warlord", "Hobgoblin Warlord", "H", "magenta", "yellow", "Very Rare", None, "soldier",
+  "1:weapon_attack,bless 5:extra_attack 9:inspiring_tune 13:goad", ["stalwart", "binding_aura"], "martyr",
+  boss=True, guard_hp=1.4, names="hobgoblin", arms=["longsword", "plate", "shield"],
+  minions=["hobgoblin_captain", "hobgoblin_warrior|bugbear_warrior", "hobgoblin_warrior|worg"],
+  desc="A hobgoblin general holding the forge halls with an army that never breaks ranks.")
+R("g_death_priest", "Death Cultist", "P", "white", "magenta", "Very Rare", None, "robed",
+  "1:weapon_attack,inflict_wounds 5:keening_wail 9:extra_attack 13:finger_of_death", ["consume_life", "stalwart"],
+  "martyr", boss=True, guard_hp=1.15, arms=["glaive", "splint"], name="Death Priest",
+  minions=["wraith|specter", "ghast|ghoul", "flameskull|banshee"],
+  desc="The high priest of a death cult, harvesting the Underdark for its god.")

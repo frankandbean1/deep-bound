@@ -478,6 +478,8 @@ class FieldMixin:
                     continue
                 dex = p.dex(m.sid)
                 nm = m.sp["name"] if dex["seen"] else "an unknown monster"
+                if e.kind == "boss" and m.surname:
+                    nm = "%s, %s" % (m.full_name, nm)
                 bits = ["Lv %d" % m.level, "{%s}%s{/}" % (RARITY_COLOR[m.rarity], m.rarity), m.ctype]
                 if m.gleaming:
                     bits.append("{yellow}Gleaming!{/}")
@@ -485,7 +487,8 @@ class FieldMixin:
                     " {green}(you have bound one){/}" if dex["bound"] else " {cyan}(new species!){/}")
                 out.append("{%s}%s{/} - %s%s" % (e.color, nm, ", ".join(bits), note))
                 if e.kind == "boss" and m.sp["minions"]:
-                    mins = [SP.get(s)["name"] if p.dex(s)["seen"] else "something" for s in m.sp["minions"]]
+                    mins = [" or ".join(SP.get(s)["name"] if p.dex(s)["seen"] else "something"
+                                        for s in slot.split("|")) for slot in m.sp["minions"]]
                     out.append("{red}...with minions at its call:{/} %s. {gray}One fights beside it, the rest step "
                                "in when one falls; bring the guardian down and they scatter.{/}" % ", ".join(mins))
                 band = e.data.get("band")

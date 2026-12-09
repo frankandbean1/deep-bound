@@ -70,7 +70,9 @@ class BattleMixin:
         if b.kind == "trainer":
             line = "{magenta}%s{/} wants to battle!" % b.trainer["name"]
         elif b.kind == "boss":
-            line = "%s, guardian of floor %d, blocks the way!" % (foes[0].full_label(), g.floor_no)
+            gm = foes[0]
+            who = "{yellow}%s{/} {gray}(%s){/}" % (gm.full_name, gm.kind_name) if gm.surname else gm.full_label()
+            line = "%s, guardian of floor %d, blocks the way!" % (who, g.floor_no)
         elif b.band:
             line = "{red}%s!{/} %s leads %d more." % (b.band_name or "A war band", b.foe_list[0].full_label(),
                                                        len(b.foe_list) - 1)

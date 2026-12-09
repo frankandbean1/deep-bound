@@ -272,6 +272,7 @@ def make_guardian(sid, depth, gleam_odds=160):
     m = generate(sid, guardian_level(depth), gleam_odds=max(2, gleam_odds // 2), elite=True, floor=depth)
     m.boss_hp = guardian_hp(depth) * SP.get(sid).get("guard_hp", 1.0)    # (guard_hp: a per-guardian tune)
     FG.kit_out(m, depth, guardian=True)
+    title_guardian(m, depth)
     # guardians fight with their whole repertoire, not a random four
     full = []
     for t in m.learnable_upto():
@@ -281,6 +282,35 @@ def make_guardian(sid, depth, gleam_odds=160):
     m.restore()
     m.hp = m.max_hp
     return m
+
+
+# Guardians earn a title from their nature and their floor: "Irarigorax the Savage, Tyrant of the Warrens".
+EPITHET = {"mighty": "the Mighty", "agile": "the Swift", "hardy": "the Unbroken", "clever": "the Cunning",
+           "perceptive": "the Watchful", "commanding": "the Commander", "thick_skinned": "Ironhide",
+           "swift": "the Fleet", "savage": "the Savage", "lucky": "the Lucky", "vampiric": "the Bloodthirsty",
+           "thorny": "the Thorned", "resolute": "the Resolute", "tough": "the Enduring", "prodigy": "the Prodigy",
+           "keen_eyed": "the Keen-Eyed", "emberborn": "the Burning", "frostborn": "the Cold",
+           "stormborn": "Stormcaller", "venomous": "the Venomous"}
+EPITHETS = ["the Cruel", "the Grim", "the Old", "the Hungry", "the Black", "the Pale", "the Dread", "the Proud",
+            "the Patient", "the Undying", "Oathbreaker", "the Red"]
+ROLE = {"Dragon": ["Tyrant", "Wyrm-King", "Terror"], "Undead": ["Lord", "Master", "Warden"],
+        "Giant": ["Warlord", "Chieftain", "King"], "Fiend": ["Prince", "Tormentor", "Master"],
+        "Aberration": ["Dreamer", "Devourer", "Mind"], "Humanoid": ["Chief", "Captain", "High Priest", "Master"],
+        "Monstrosity": ["Beast", "Terror", "Hunter"], "Fey": ["Chief", "Warlord", "King"],
+        "Construct": ["Guardian", "Warden"], "Elemental": ["Heart", "Fury"], "Ooze": ["Hunger"], "Plant": ["Root"],
+        "Beast": ["Terror", "Hunter"], "Celestial": ["Warden"]}
+PLACE = [(5, "the Warrens"), (10, "the Crypts"), (15, "the Forge"), (20, "the Deep Reaches"), (25, "the Abyss")]
+
+
+def title_guardian(m, depth):
+    """Give a guardian a title. Only named guardians get one: their name already says who they are."""
+    if not m.given:
+        return
+    good = [t for t in m.traits if t in EPITHET]
+    ep = EPITHET[good[0]] if good else RNG.choice(EPITHETS)
+    role = RNG.choice(ROLE.get(m.ctype, ["Master"]))
+    place = next((p for top, p in PLACE if depth <= top), "the Endless Below")
+    m.surname = "%s, %s of %s" % (ep, role, place)
 
 
 MINION_LEVELS = 2           # a guardian's minions are this many levels below it
@@ -299,7 +329,12 @@ def ascended(sid, level):
 def guardian_minions(boss, depth):
     """The monsters a guardian calls to its side: one fights beside it, the rest wait to step in."""
     lvl = max(1, boss.level - MINION_LEVELS)
-    return [generate(ascended(sid, lvl), lvl) for sid in SP.get(boss.sid)["minions"]]
+    out = []
+    for slot in SP.get(boss.sid)["minions"]:    # each slot of the retinue may be one of several kinds
+        m = generate(ascended(RNG.choice(slot.split("|")), lvl), lvl, floor=depth)
+        FG.kit_out(m, depth)
+        out.append(m)
+    return out
 
 
 def guardian_foes(boss, depth):

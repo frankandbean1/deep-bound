@@ -5,6 +5,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import dashboard  # noqa: E402
+from deepbound import species as SP  # noqa: E402
 
 
 def test_dashboard_runs_and_compares(tmp_path):
@@ -14,7 +15,7 @@ def test_dashboard_runs_and_compares(tmp_path):
     assert dashboard.main(args) == 0
     with open(os.path.join(out, "balance.json")) as fh:
         m = json.load(fh)
-    assert len(m["guardians"]) == 10 and m["packs"][0]["floor"] == 4 and m["seeds"][0]["seed"] == 1
+    assert len(m["guardians"]) == sum(len(s) for s in SP.BOSSES.values()) and m["packs"][0]["floor"] == 4 and m["seeds"][0]["seed"] == 1
     for k in ("wild_loss", "guardian_win", "bind_hold", "deepest", "banked"):
         assert k in m["kpi"]
     page = open(os.path.join(out, "balance.html")).read()

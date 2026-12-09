@@ -121,14 +121,16 @@ for _sid, _s in SPECIES.items():
     if _s["evo"]:
         for _to in [_s["evo"]["to"]] + list(_s["evo"].get("alt", [])):
             SPECIES[_to]["prevo"] = _sid
-    for _m in _s["minions"]:
-        if _m not in SPECIES:
-            raise DataError("%s: unknown minion %r" % (_where("species.toml", _sid), _m))
+    for _slot in _s["minions"]:                 # a slot may offer a choice: "kobold_warrior|winged_kobold"
+        for _m in _slot.split("|"):
+            if _m not in SPECIES:
+                raise DataError("%s: unknown minion %r" % (_where("species.toml", _sid), _m))
 
 # Each guardian floor rolls one of two guardians whenever the floor is generated.
-BOSSES = {5: ["g_black_wyrmling", "g_goblin_boss"], 10: ["g_ghast_gravecaller", "g_minotaur"],
-          15: ["g_fire_giant", "g_young_red_dragon"],
-          20: ["g_aboleth", "g_drow_priestess"], 25: ["maw_of_deep", "zarvoth"]}
+BOSSES = {5: ["g_black_wyrmling", "g_goblin_boss", "g_bugbear_chief"],
+          10: ["g_ghast_gravecaller", "g_minotaur", "g_wight_lord"],
+          15: ["g_fire_giant", "g_young_red_dragon", "g_hobgoblin_warlord"],
+          20: ["g_aboleth", "g_drow_priestess", "g_death_priest"], 25: ["maw_of_deep", "zarvoth"]}
 # Your first companion: a familiar, an alchemist's creation, a sellsword, a haunted blade, a hound or a
 # risen servant.
 STARTERS = ["pseudodragon", "homunculus", "warrior_infantry", "animated_flying_sword", "wolf", "skeleton"]
