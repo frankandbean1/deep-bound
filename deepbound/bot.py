@@ -43,6 +43,8 @@ class BotUI:
             p = self.game.player
             hired = sum(1 for m in p.party + p.vault if m.wage)
             return hired < 2 and p.gold > 800 and RNG.random() < 0.5
+        if text.startswith("Your party is full"):
+            return False                        # (it sorts its party at the Menagerie instead)
         if text.startswith(("Climb back up", "Return to Lanternfall through the waystone")):
             return bool(getattr(self.game, "bot_home", False))   # only when it chose to head home
         return RNG.random() < 0.85

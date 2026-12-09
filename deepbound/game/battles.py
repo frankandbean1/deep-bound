@@ -363,9 +363,9 @@ class BattlesMixin:
         if nick:
             m.nick = nick[:16]
         where = p.add_monster(m)
-        if where == "vault":
+        if where == "vault" and not self.offer_swap(m):
             self.ui.log("%s is sent to Ollo's Menagerie (your party is full)." % m.label())
-        else:
+        elif where != "vault":
             self.ui.log("%s joins your party!" % m.label())
         if first:
             self.ui.log("{cyan}New bestiary entry: %s!{/}" % m.sp["name"])
@@ -379,6 +379,23 @@ class BattlesMixin:
         MS.check(self, "bind", mon=m)
         if was_elite and e is not None and e.kind == "boss":
             self.boss_down(m, bound=True)
+
+    def offer_swap(self, m):
+        """The party is full and m has just been bound (it went to the vault): offer to bring it into the
+        party, sending a party member back to Ollo's Menagerie. True if they swapped."""
+        p = self.player
+        if m not in p.vault or not self.ui.confirm("Your party is full. Swap %s in for one of your party?"
+                                                     % m.label()):
+            return False
+        i = self.ui.choose_monster("Send whom to Ollo's Menagerie?", p.party)
+        if i is None:
+            return False
+        out = p.party[i]
+        p.vault.remove(m)
+        p.party[i] = m
+        p.vault.append(out)
+        self.ui.log("%s joins your party, and %s goes back to Ollo's Menagerie." % (m.label(), out.label()))
+        return True
 
     def on_defeat(self, mon, battle):
         self.player.dex(mon.sid)["defeated"] = self.player.dex(mon.sid).get("defeated", 0) + 1

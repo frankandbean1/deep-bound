@@ -219,7 +219,8 @@ the target's worst condition + bait + your lead monster's Charisma. The monster 
 rolling its will save until it fails twice (it is bound) or succeeds twice (it escapes).
 A natural 1 is an instant bind and a natural 20 is an instant escape. Rare, Gleaming,
 high-level and Feral monsters have much more will. Legendaries can refuse failed seals.
-Sleep, paralysis and nets help a lot. Each new species you bind raises your Binder Rank.
+Sleep, paralysis and nets help a lot. Each new species you bind raises your Binder Rank. With a full
+party you can swap the new monster in for one of your six, who goes back to Ollo's Menagerie.
 
 **Monsters.** Every monster is a real D&D creature (Monster Manual 2025 and the open SRD 5.2): 281
 wild species in 5 rarity tiers, from Common up to Legendary, plus 16 floor guardians and 13 deep

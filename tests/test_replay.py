@@ -205,3 +205,35 @@ def test_escape_menu_resumes_and_opens_screens():
     ui.scr.keys = lambda: next(keys, None)
     play(ui)
     assert opened == ["party"] and not g.over
+
+
+def test_a_bind_into_a_full_party_can_swap_with_a_party_member():
+    from deepbound.monster import Monster
+    ui = headless()
+    g = new_game(ui, 8)
+    p = g.player
+    while len(p.party) < 6:
+        p.add_monster(Monster("rat", 1))
+    out = p.party[2]
+    new = Monster("bat", 1)
+    keys = iter(["\n", "\n"] * 3)                     # (the name prompt, then Yes, then the third in the list)
+    picks = []
+    ui.choose_monster = lambda title, mons, cancel=True: picks.append(title) or 2
+    ui.scr.keys = lambda: next(keys, None)
+    g.on_bind(new)
+    assert picks and p.party[2] is new and out in p.vault and new not in p.vault and len(p.party) == 6
+
+
+def test_a_bind_into_a_full_party_can_go_to_the_menagerie():
+    from deepbound.monster import Monster
+    ui = headless()
+    g = new_game(ui, 9)
+    p = g.player
+    while len(p.party) < 6:
+        p.add_monster(Monster("rat", 1))
+    party = list(p.party)
+    new = Monster("bat", 1)
+    keys = iter(["\n", "2"] + ["\n"] * 6)             # (the name prompt, then No, then any notes)
+    ui.scr.keys = lambda: next(keys, None)
+    g.on_bind(new)
+    assert p.party == party and new in p.vault
