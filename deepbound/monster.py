@@ -74,6 +74,7 @@ class Monster:
         self.pending_learn = []
         self.caught_floor = 0
         self.school = ""        # a caster's school of magic (traits.toml), which adds its spells
+        self.hd_spent = 0       # Hit Dice spent on short rests since its last long rest (in town)
         self.kills = 0
         self.gear = ""          # item id of the trinket it holds, or ""
         self.weapon = ""        # creatures with hands (see KITS in species.py): weapon or focus,
@@ -524,7 +525,28 @@ class Monster:
 
     def restore(self):
         self.hp = self.max_hp
+        self.hd_spent = 0
         self.restore_uses()
+
+    # ------------------------------------------------------------------ hit dice (short rests)
+    @property
+    def hit_die(self):
+        """The die it heals with on a short rest: its kind's hit die (d4 to d12)."""
+        return max(4, min(12, int(self.sp["hd"]) // 2 * 2))
+
+    @property
+    def hit_dice_left(self):
+        return max(0, self.level - self.hd_spent)
+
+    def spend_hit_die(self):
+        """Spend one Hit Die: heal its roll + CON modifier (at least 1). Returns the HP regained."""
+        if self.hit_dice_left <= 0 or self.hp <= 0:
+            return 0
+        self.hd_spent += 1
+        gain = max(1, roll(1, self.hit_die) + self.mod("CON"))
+        gain = min(gain, self.max_hp - self.hp)
+        self.hp += gain
+        return gain
 
     def restore_uses(self):
         self.uses = {t: self.max_uses(t) for t in self.techs}
@@ -677,7 +699,7 @@ class Monster:
                     people=self.people, given=self.given, surname=self.surname, weapon=self.weapon,
                     offhand=self.offhand, armor=self.armor, wage=self.wage, morale=self.morale,
                     sworn=self.sworn, warned=self.warned, own_arms=self.own_arms, resentful=self.resentful,
-                    escape_warned=self.escape_warned, geas=self.geas, school=self.school)
+                    escape_warned=self.escape_warned, geas=self.geas, school=self.school, hd_spent=self.hd_spent)
 
     @classmethod
     def from_dict(cls, d):

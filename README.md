@@ -55,6 +55,7 @@ continue later.
 | `o` | Auto-explore (stops when something comes into view; any key interrupts) |
 | `l` | Look: move a cursor to identify things, Tab jumps between them |
 | `.` / `z` / `5` | Wait a turn |
+| `r` | Short rest: once a floor, your monsters spend Hit Dice to heal (something may find your camp) |
 | `i` `p` `b` `j` `c` `m` | Inventory, party, bestiary, contracts, binder sheet, message log |
 | `f` | Battle speed: slow, normal or fast |
 | `O` | Options: battle speed, battle log short (no dice arithmetic) or full, mouse, simple lines, classic colours, colour-blind colours. Saved in `settings.json` |

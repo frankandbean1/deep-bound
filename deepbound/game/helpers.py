@@ -68,3 +68,53 @@ class HelpersMixin:
 
     def passive_perception(self):
         return max([m.passive_perception for m in self.player.party if m.hp > 0] + [10]) + self.player.perk("perception")
+
+    # ================================================================ short rests
+    REST_TURNS = 10                 # what a short rest costs (a ritual nearby keeps chanting)
+    REST_WANDERER = 0.2             # chance something finds your camp (more on a Teeming floor)
+
+    def can_rest(self):
+        """None if the party can take a short rest here, else why not."""
+        if self.mode != "dungeon":
+            return "You can only make camp in the Undervault."
+        if self.floor_no in self.run.get("rested", []):
+            return "You've already rested on this floor."
+        if not any(m.hp > 0 and m.hp < m.max_hp and m.hit_dice_left for m in self.player.party):
+            return "Nobody needs to rest (or has Hit Dice left to spend)."
+        vis = self.floor.compute_fov(self.pos[0], self.pos[1], self.light_radius())
+        if any(e.kind in ("monster", "boss") and not e.hidden and (e.x, e.y) in vis for e in self.floor.entities):
+            return "Not with monsters in sight."
+        return None
+
+    def short_rest(self):
+        """Make camp once a floor: each hurt monster spends Hit Dice to heal. Something may find the camp
+        first. Returns True if the party rested."""
+        from ..core import chance
+        from .. import dungeon as DG, events as EV
+        why = self.can_rest()
+        if why:
+            self.ui.log("{gray}%s{/}" % why)
+            return False
+        self.run.setdefault("rested", []).append(self.floor_no)
+        self.ui.log("{cyan}You make camp and rest a while...{/}")
+        for _ in range(self.REST_TURNS):
+            EV.ritual_tick(self)
+        if chance(self.REST_WANDERER + (0.15 if self.floor.has("teeming") else 0)):
+            m = DG.floor_wild(self.floor)
+            e = DG.monster_entity(m, *self.pos)
+            self.ui.log("{red}Something finds your camp: %s!{/}" % m.label())
+            self.floor.entities.append(e)
+            self.encounter(e)
+            if self.mode != "dungeon" or not self.player.first_healthy():
+                return False
+            if e in self.floor.entities:
+                self.floor.entities.remove(e)
+        for m in self.player.party:
+            spent = gained = 0
+            while m.hp > 0 and m.hit_dice_left and m.max_hp - m.hp >= m.hit_die // 2:
+                gained += m.spend_hit_die()
+                spent += 1
+            if spent:
+                self.ui.log("%s spends %d Hit %s and recovers {green}%d HP{/} {gray}(%d left){/}." % (
+                    m.label(), spent, "Die" if spent == 1 else "Dice", gained, m.hit_dice_left))
+        return True

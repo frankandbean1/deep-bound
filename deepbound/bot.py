@@ -288,6 +288,12 @@ def bot_step(game):
     if getattr(game, "bot_floor", None) is not f:
         game.bot_floor, game.bot_floor_steps = f, 0
     game.bot_floor_steps += 1
+    # a short rest when the team is worn down and nothing is in sight (once a floor)
+    hurt = sum(m.hp for m in p.party) / max(1, sum(m.max_hp for m in p.party))
+    if hurt < 0.6 and game.can_rest() is None:
+        game.short_rest()
+        if game.mode != "dungeon":
+            return
     # heal between fights (and top up before walking into a guardian)
     near_boss = f.boss_alive and any(e.kind == "boss" and max(abs(e.x - game.pos[0]), abs(e.y - game.pos[1])) <= 3
                                      for e in f.entities)

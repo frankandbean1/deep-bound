@@ -15,7 +15,7 @@ INTRO_TEXT = (
 HELP_TEXT = (
     "{yellow}MOVEMENT{/}  Arrow keys / WASD / numpad (7 9 1 3 for diagonals). Walk into things to interact.\n"
     "{yellow}>{/} descend (or walk to known stairs)   {yellow}o{/} auto-explore   {yellow}l{/} look   "
-    "{yellow}.{/} or {yellow}z{/} wait a turn\n"
+    "{yellow}.{/} or {yellow}z{/} wait a turn   {yellow}r{/} short rest (once a floor: spend Hit Dice to heal)\n"
     "{yellow}i{/} inventory   {yellow}p{/} party   {yellow}b{/} bestiary   {yellow}j{/} contracts   "
     "{yellow}c{/} binder sheet   {yellow}m{/} message log   {yellow}h{/} history of your trips   "
     "{yellow}f{/} battle speed (slow, normal, fast)\n"

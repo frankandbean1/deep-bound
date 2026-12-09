@@ -358,6 +358,8 @@ class FieldMixin:
                 self.look_mode()
             elif k in (".", "5", "z") and g.mode == "dungeon":
                 g.end_turn()
+            elif k == "r" and g.mode == "dungeon":
+                g.short_rest()
             elif k == "i":
                 self.inventory_screen()
             elif k == "p":
