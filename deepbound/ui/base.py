@@ -697,4 +697,16 @@ class BaseUI:
         if "concentration" in t.flags:
             area += " {magenta}Concentration:{/}{gray} it lasts while the caster keeps its focus (damage forces a " \
                     "CON save), and the caster can hold only one such spell at a time.{/}"
-        return "{cyan}%s{/} - %s\n%s%s" % (t.name, self.tech_line(m, tid), t.desc, area)
+        return "{cyan}%s{/} - %s\n%s%s" % (t.name, self.tech_line(m, tid), self.tech_blurb(m, tid), area)
+
+    @staticmethod
+    def tech_blurb(m, tid):
+        """A technique's description as this monster uses it: weapon techniques name the weapon it holds."""
+        t = TQ.get(tid)
+        if "weapon" not in t.flags:
+            return t.desc
+        if m.weapon:
+            from .. import items as IT_
+            two = "Two swings" if tid == "extra_attack" else "Strikes"
+            return "%s with its %s." % (two, IT_.name(m.weapon))
+        return "%s bare-handed: it holds no weapon." % ("Two blows" if tid == "extra_attack" else "Strikes")

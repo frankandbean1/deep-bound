@@ -739,7 +739,7 @@ class ScreensMixin:
                     tq = TQ.get(t)
                     lines.append(self.section(tq.name))
                     lines.append(self.tech_line(m, t))
-                    lines.append("{gray}%s{/}" % tq.desc)
+                    lines.append("{gray}%s{/}" % self.tech_blurb(m, t))
                 if not foe:
                     up = [(lv, t) for lv, t in m.learnset if lv > m.level]
                     if up:
