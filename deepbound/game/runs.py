@@ -239,6 +239,10 @@ class RunsMixin:
         keep = MD.difficulty(p)["keep_items"] and not MD.is_daily(self)
         lost_items = 0 if keep else sum(p.inv.values())
         lost_gold = p.run_gold
+        mule = any(m.field == "pack_mule" for m in p.party)
+        if mule and lost_gold:                      # (a pack mule carries half the purse home)
+            p.gold += lost_gold // 2
+            lost_gold -= lost_gold // 2
         HI.record(self, "wipe", lost_gold)
         for m in p.party:
             m.hp = 0
@@ -267,8 +271,10 @@ class RunsMixin:
                     "Captain Ysolde at the Guild can arrange a recovery... for a price." % names) if names else \
                 "Pell's loaned monsters limp home to him, none the worse."
         self.ui.dialog("Defeat", "{red}Your party has fallen on floor %d.{/}\n\n"
-                       "Scavengers drag you back to the surface. You lost the %d gold you carried and %d items.\n"
-                       "%s%s" % (self.floor_no, lost_gold, lost_items, lost, "\n\n" + note if note else ""))
+                       "Scavengers drag you back to the surface. You lost the %d gold you carried and %d items.%s\n"
+                       "%s%s" % (self.floor_no, lost_gold, lost_items,
+                                 " {green}(Your pack mule hauled the other half home.){/}" if mule and lost_gold else "",
+                                 lost, "\n\n" + note if note else ""))
         # move vault monsters up
         while len(p.party) < 6 and p.vault:
             p.party.append(p.vault.pop(0))

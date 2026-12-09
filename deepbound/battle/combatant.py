@@ -36,6 +36,8 @@ class Combatant:
         self.gone = False           # left the field without fainting (bound or fled, in a double battle)
         self.facing = None          # the opponent it last targeted (double battles)
         self.last_hit_by = None
+        self.used = set()           # once-per-battle abilities already spent (Shapechanger, Relentless...)
+        self.ma_round = -1          # Martial Advantage: the round it last added its extra damage
 
     @property
     def name(self):

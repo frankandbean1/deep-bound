@@ -69,7 +69,8 @@ class RewardsMixin:
                 self.msg("From %s you take {%s}%s{/}." % (
                     f.name, RARITY_COLOR.get(IT.get(iid).get("rarity", "Common"), "cyan"), IT.name(iid)))
             from .. import crafting as CR
-            for iid, n in CR.drops(f, guardian=self.kind == "boss" and f is self.foe_list[0]):
+            for iid, n in CR.drops(f, guardian=self.kind == "boss" and f is self.foe_list[0],
+                                   mult=2.0 if self.game.field_active("essence_hunter") else 1.0):
                 self.player.add_item(iid, n)
                 self.msg("You gather {magenta}%s%s{/}." % (IT.name(iid), " x%d" % n if n > 1 else ""))
         if f.sid == "gelatinous_cube" and self.kind == "wild" and chance(0.5):     # things stuck inside it

@@ -77,7 +77,7 @@ R("venomous_snake", "Venomous Snake", "s", "green", "yellow", "Common", (1, 4), 
   "1:bite,venom_fang 6:dodge 10:barbed_sting", ["poison_skin", "keen_senses"], "swift",
   desc="Small, quick and patient. One bite is usually enough.")
 R("giant_frog", "Giant Frog", "f", "green", "cyan", "Common", (2, 5), "toad",
-  "1:bite,tongue_lash 5:engulf 9:dodge", ["sure_footed", "adhesive"], "poison_skin",
+  "1:bite,tongue_lash 5:engulf 9:dodge", ["sure_footed", "adhesive"], "swallow",
   field="herbalist", desc="It swallows rats whole, and sometimes tries the same with goblins.")
 R("stirge", "Stirge", "x", "red", "yellow", "Common", (1, 4), "moth",
   "1:blood_drain,quick_strike 6:dodge 10:vampiric_bite", ["flyby", "vampiric"], "blood_frenzy",
@@ -257,7 +257,7 @@ R("flaming_skeleton", "Flaming Skeleton", "z", "red", "yellow", "Uncommon", (9, 
   "1:ember_spit,slam 5:fire_bolt 9:scorching_ray 13:fireball", ["death_burst", "heated_body"], "luminous",
   field="light", desc="Bones wreathed in fire that never consumes them. It explodes when it falls.")
 R("gelatinous_cube", "Gelatinous Cube", "C", "cyan", "yellow", "Uncommon", (8, 10), "cube",
-  "1:acidic_touch,engulf 6:acid_spit 10:hibernate", ["false_appearance", "acidic_body"], "adhesive",
+  "1:acidic_touch,engulf 6:acid_spit 10:hibernate", ["false_appearance", "acidic_body"], "swallow",
   field="scavenger", desc="A nearly invisible block of jelly that sweeps the halls clean of everything, "
                           "adventurers included.")
 R("ochre_jelly", "Ochre Jelly", "j", "yellow", "red", "Common", (8, 10), "blob",
@@ -267,26 +267,26 @@ R("black_pudding", "Black Pudding", "j", "magenta", "red", "Rare", (9, 10), "blo
   "1:acidic_touch,corrode 5:mitosis 9:engulf 13:acid_spit", ["amorphous", "metal_eater"], "regeneration",
   desc="A heap of black slime that dissolves wood, metal and flesh alike.")
 R("mimic", "Mimic", "&", "yellow", "red", "Rare", (8, 10), "chest",
-  "1:bite,constrict 5:pilfer 9:acid_spit 13:mimic", ["adhesive", "false_appearance"], "opportunist",
+  "1:bite,constrict 5:pilfer 9:acid_spit 13:mimic", ["adhesive", "false_appearance"], "shapechanger",
   desc="That chest has teeth. It also has a tongue, and it's sticky.")
 R("gibbering_mouther", "Gibbering Mouther", "G", "magenta", "green", "Rare", (7, 10), "blob",
   "1:bite,maddening_gibber 5:blindness 9:devour 13:engulf", ["gibbering", "adhesive"], "regeneration",
   desc="A mass of mouths and eyes that never stops babbling. Listening too long is dangerous.")
 R("grick", "Grick", "g", "white", "green", "Common", (8, 10), "worm",
-  "1:bite,constrict 5:dodge 9:rend 13:gore", ["shadowmeld", "sure_footed"], "opportunist",
+  "1:bite,constrict 5:dodge 9:rend 13:gore", ["shadowmeld", "sure_footed"], "chameleon_skin",
   evo=("grick_ancient", 14), desc="A worm with a beak and four tentacles that lies in wait on cave ledges.")
 R("nothic", "Nothic", "N", "cyan", "magenta", "Uncommon", (7, 10), "eye",
-  "1:claw,rotting_gaze 5:psychic_needle 9:blindness 13:dream_eat", ["all_seeing", "telepathic"], "spell_mirror",
+  "1:claw,rotting_gaze 5:psychic_needle 9:blindness 13:dream_eat", ["all_seeing", "telepathic"], "true_sight",
   field="cartographer", desc="A one-eyed wretch that was once a wizard. It sees your secrets and wants them.")
 R("swarm_of_stirges", "Swarm of Stirges", "x", "red", "magenta", "Common", (7, 10), "moth",
   "1:blood_drain,quick_strike 5:vampiric_bite 9:rend", ["swarm", "vampiric"], "flyby",
   desc="A cloud of blood-drinking stirges. They drain a mule dry in a minute.")
 R("hobgoblin_warrior", "Hobgoblin Warrior", "h", "red", "yellow", "Common", (5, 9), "soldier",
-  "1:weapon_attack 3:goad 6:shield_bash 9:extra_attack 13:bless", ["pack_tactics", "stalwart"], "martyr",
+  "1:weapon_attack 3:goad 6:shield_bash 9:extra_attack 13:bless", ["martial_advantage", "stalwart"], "martyr",
   names="hobgoblin", arms=["longsword", "half_plate", "shield"], evo=("hobgoblin_captain", 12),
   desc="A disciplined goblinoid soldier in good armour. Where there's one, there's a squad.")
 R("hobgoblin_captain", "Hobgoblin Captain", "H", "red", "yellow", "Uncommon", (8, 10), "soldier",
-  "1:weapon_attack,bless 5:extra_attack 9:inspiring_tune 13:goad", ["stalwart", "opportunist"], "binding_aura",
+  "1:weapon_attack,bless 5:extra_attack 9:inspiring_tune 13:goad", ["stalwart", "opportunist"], "martial_advantage",
   names="hobgoblin", arms=["greatsword", "half_plate"],
   evo=("hobgoblin_warlord", 16), desc="It leads from the front and expects its soldiers to keep up.")
 R("bugbear_warrior", "Bugbear Warrior", "B", "yellow", "red", "Common", (7, 10), "brute",
@@ -334,7 +334,7 @@ R("giant_spider", "Giant Spider", "S", "white", "magenta", "Common", (7, 10), "s
   "1:bite,web 5:venom_fang 9:rend 13:barbed_sting", ["web_walker", "keen_senses"], "opportunist",
   field="trapsense", desc="A spider as big as a horse, sitting at the heart of a web that fills the hall.")
 R("giant_toad", "Giant Toad", "F", "green", "yellow", "Common", (7, 9), "toad",
-  "1:bite,tongue_lash 5:engulf 9:poison_spray 13:devour", ["adhesive", "sure_footed"], "poison_skin",
+  "1:bite,tongue_lash 5:engulf 9:poison_spray 13:devour", ["adhesive", "sure_footed"], "swallow",
   desc="It swallows whole anything smaller than itself, which is most things.")
 R("giant_constrictor_snake", "Giant Constrictor Snake", "S", "green", "yellow", "Uncommon", (8, 10), "serpent",
   "1:bite,constrict 5:tail_sweep 9:devour 13:rend", ["brute", "sure_footed"], "thick_hide",
@@ -376,7 +376,7 @@ R("green_hag", "Green Hag", "H", "green", "magenta", "Rare", (9, 10), "hag",
   names="hag", kit="full", evo=("night_hag", {"item": "dream_pearl"}),
   desc="A wicked crone of the swamps who mimics voices to lure the lost.")
 R("wererat", "Wererat", "r", "magenta", "yellow", "Rare", (7, 10), "rat",
-  "1:bite,weapon_attack 5:venom_fang 9:pilfer 13:rend", ["pack_tactics", "adaptive"], "sticky_fingers",
+  "1:bite,weapon_attack 5:venom_fang 9:pilfer 13:rend", ["pack_tactics", "shapechanger"], "sticky_fingers",
   arms=["hand_crossbow"], kit="full",
   desc="A thief who is sometimes a rat, and sometimes something in between.")
 R("cultist_fanatic", "Cultist Fanatic", "p", "magenta", "red", "Uncommon", (7, 10), "robed",
@@ -527,7 +527,7 @@ R("shield_guardian", "Shield Guardian", "A", "cyan", "yellow", "Rare", (14, 15),
   "1:slam,unyielding_stand 5:shield 9:twin_slam 13:harden", ["regeneration", "martyr"], "overclock",
   desc="A hulking construct bound to an amulet. It takes the blows meant for its master.")
 R("basilisk", "Basilisk", "l", "green", "yellow", "Uncommon", (12, 15), "lizard",
-  "1:bite,petrify_gaze 5:venom_fang 9:rend", ["thick_hide", "sure_footed"], "menacing",
+  "1:bite,petrify_gaze 5:venom_fang 9:rend", ["petrifying_gaze", "thick_hide"], "sure_footed",
   desc="An eight-legged lizard whose gaze stiffens flesh into stone. Its lair is full of statues.")
 R("gorgon", "Gorgon", "B", "cyan", "yellow", "Rare", (13, 15), "horned",
   "1:gore,pounce 5:petrifying_breath 9:reckless_attack 13:earth_tremor", ["charge", "thick_hide"], "stone_skin",
@@ -540,7 +540,7 @@ R("minotaur", "Minotaur of Baphomet", "M", "red", "yellow", "Uncommon", (12, 15)
   kit="armed", names="giant", arms=["glaive"], name="Minotaur",
   desc="A bull-headed servant of the demon lord of beasts. It never loses its way in a maze.")
 R("ettin", "Ettin", "O", "yellow", "red", "Uncommon", (12, 15), "ettin",
-  "1:weapon_attack 5:extra_attack 9:reckless_attack 13:earth_tremor", ["all_seeing", "brute"], "stalwart",
+  "1:weapon_attack 5:extra_attack 9:reckless_attack 13:earth_tremor", ["two_heads", "brute"], "all_seeing",
   names="giant", arms=["battleaxe"], desc="A two-headed giant whose heads argue about everything except smashing you.")
 R("troll", "Troll", "T", "green", "yellow", "Uncommon", (13, 15), "troll",
   "1:claw,bite 5:rend 9:reckless_attack 13:devour", ["regeneration", "keen_senses"],
@@ -576,11 +576,11 @@ R("hobgoblin_warlord", "Hobgoblin Warlord", "H", "magenta", "yellow", "Rare", (1
   "martyr", names="hobgoblin", arms=["longsword", "plate", "shield"],
   desc="A hobgoblin general in full plate who has never lost a battle it chose to fight.")
 R("werewolf", "Werewolf", "d", "yellow", "white", "Uncommon", (12, 15), "dog",
-  "1:bite,weapon_attack 5:pounce 9:howl 13:rend", ["pack_tactics", "regeneration"], "keen_senses",
+  "1:bite,weapon_attack 5:pounce 9:howl 13:rend", ["pack_tactics", "regeneration"], "shapechanger",
   kit="full", arms=["longbow"], desc="A cursed hunter who becomes the wolf under no moon at all down here.")
 R("wereboar", "Wereboar", "B", "red", "white", "Uncommon", (12, 15), "brute",
   "1:gore,weapon_attack 5:reckless_attack 9:rend 13:rage", ["charge", "regeneration"],
-  "brute", kit="full", arms=["javelin"], desc="A short-tempered brute who becomes a boar, and a worse-tempered one.")
+  "relentless", kit="full", arms=["javelin"], desc="A short-tempered brute who becomes a boar, and a worse-tempered one.")
 R("knight", "Knight", "P", "white", "yellow", "Uncommon", (12, 15), "knight",
   "1:weapon_attack 4:shield 7:extra_attack 11:valiant_strike 15:bless", ["stalwart", "martyr"], "charge",
   titles=["Sir", "Dame"], arms=["greatsword", "plate"], evo=("questing_knight", 17),
@@ -598,7 +598,7 @@ R("drider", "Drider", "S", "magenta", "white", "Uncommon", (18, 20), "spider",
   ["web_walker", "fey_ancestry"], "shadowmeld",
   desc="A drow cursed into a spider's body by its goddess. Bitter, proud and lethal.")
 R("phase_spider", "Phase Spider", "S", "cyan", "magenta", "Uncommon", (16, 19), "spider",
-  "1:bite,venom_fang 5:phase_strike 9:paralyzing_claw 13:rend", ["blink", "web_walker"], "opportunist",
+  "1:bite,venom_fang 5:phase_strike 9:paralyzing_claw 13:rend", ["blink", "web_walker"], "true_sight",
   desc="A spider that steps out of the Ethereal Plane, bites, and steps back in.")
 R("ettercap", "Ettercap", "c", "green", "magenta", "Common", (16, 18), "mantis",
   "1:bite,web 5:venom_fang 9:claw 13:rend", ["web_walker", "keen_senses"], "poison_skin", field="trapsense",
@@ -637,7 +637,7 @@ R("water_weird", "Water Weird", "j", "cyan", "blue", "Uncommon", (16, 19), "serp
   "1:constrict,rime_bite 5:engulf 9:ray_of_frost", ["incorporeal", "false_appearance"], "adaptive",
   desc="A serpent of water bound to guard a pool. Lean too close and it drowns you.")
 R("doppelganger", "Doppelganger", "P", "white", "magenta", "Rare", (16, 20), "doll",
-  "1:slam,mimic 5:cause_fear 9:psychic_needle 13:dazzling_trick", ["telepathic", "blink"], "sticky_fingers",
+  "1:slam,mimic 5:cause_fear 9:psychic_needle 13:dazzling_trick", ["telepathic", "blink"], "shapechanger",
   desc="It could be anyone. Right now it's pretending to be your friend.")
 R("ghost", "Ghost", "W", "white", "cyan", "Uncommon", (17, 20), "ghost",
   "1:vampiric_touch,chill_touch 5:cause_fear 9:charm 13:keening_wail", ["incorporeal", "blink"], "consume_life",
@@ -852,10 +852,10 @@ R("aboleth", "Aboleth", "A", "cyan", "magenta", "Rare", (25, 25), "tentacle",
   "1:constrict,psychic_needle 5:charm 9:mind_blast 13:dream_eat", ["telepathic", "regeneration"], "sovereign",
   names="dark", desc="An ancient fish-thing from before the gods, dreaming in a black lake.")
 R("behir", "Behir", "W", "blue", "cyan", "Rare", (24, 25), "serpent",
-  "1:bite,constrict 5:lightning_breath 9:devour 13:storm_lash", ["sure_footed", "static_body"], "brute",
+  "1:bite,constrict 5:lightning_breath 9:devour 13:storm_lash", ["sure_footed", "static_body"], "swallow",
   desc="A many-legged blue serpent that breathes lightning and swallows dragons' eggs whole.")
 R("purple_worm", "Purple Worm", "W", "magenta", "yellow", "Very Rare", (25, 25), "worm",
-  "1:bite,barbed_sting 5:devour 9:earth_tremor 13:boulder_crash", ["siege_monster", "thick_hide"], "brute",
+  "1:bite,barbed_sting 5:devour 9:earth_tremor 13:boulder_crash", ["siege_monster", "thick_hide"], "swallow",
   desc="A worm big enough to swallow a horse, tunnelling through solid rock.")
 R("dao", "Dao", "J", "yellow", "white", "Rare", (24, 25), "djinn",
   "1:slam,earth_tremor 5:stone_toss 9:boulder_crash 13:harden", ["stone_skin", "magic_resistance"], "siege_monster",
@@ -1043,7 +1043,7 @@ R("druid", "Druid", "p", "green", "yellow", "Uncommon", (7, 10), "druid",
   arms=["quarterstaff", "hide"], schools=["moon", "thorn", "spores", "druid_storm"],
   desc="A keeper of the deep groves, where mushrooms grow taller than trees.")
 R("yuan_ti_infiltrator", "Yuan-ti Infiltrator", "n", "green", "yellow", "Uncommon", (8, 10), "naga",
-  "1:weapon_attack,poison_spray 5:charm 9:venom_fang", ["magic_resistance", "poison_skin"], "shadowmeld",
+  "1:weapon_attack,poison_spray 5:charm 9:venom_fang", ["magic_resistance", "poison_skin"], "shapechanger",
   names="dark", arms=["scimitar"], evo=("yuan_ti_malison", 11),
   desc="A serpent-blooded spy who passes for human, until it smiles.")
 R("spectator", "Spectator", "e", "magenta", "yellow", "Rare", (9, 10), "beholder",
@@ -1059,7 +1059,7 @@ R("yuan_ti_malison", "Yuan-ti Malison (Type 1)", "n", "green", "magenta", "Uncom
   "1:bite,poison_spray 5:charm 9:venom_fang 13:constrict", ["magic_resistance", "poison_skin"], "adaptive",
   names="dark", evo=("yuan_ti_abomination", 17), name="Yuan-ti Malison", desc="A yuan-ti more serpent than human, and proud of it.")
 R("shambling_mound", "Shambling Mound", "M", "green", "yellow", "Uncommon", (12, 15), "mound",
-  "1:slam,vine_lash 5:engulf 9:constrict 13:twin_slam", ["photosynth", "static_body"], "adhesive",
+  "1:slam,vine_lash 5:engulf 9:constrict 13:twin_slam", ["photosynth", "static_body"], "swallow",
   desc="A heap of rotting vines that lightning only makes stronger.")
 R("githzerai_monk", "Githzerai Monk", "g", "yellow", "white", "Uncommon", (13, 15), "knight",
   "1:psychic_needle,quick_strike 5:dodge 9:stunning_strike 13:telekinetic_thrust", ["telepathic", "swift"],
@@ -1069,7 +1069,7 @@ R("red_slaad", "Red Slaad", "S", "red", "yellow", "Rare", (14, 15), "slaad",
   "1:claw,bite 5:venom_fang 9:rend 13:pounce", ["regeneration", "magic_resistance"], "savage",
   evo=("blue_slaad", 17), desc="A toad-thing of chaos that lays its eggs in whatever it claws.")
 R("intellect_devourer", "Intellect Devourer", "i", "magenta", "white", "Common", (16, 18), "brain",
-  "1:claw,psychic_needle 5:dodge 9:soul_swap 13:mind_blast", ["telepathic", "false_appearance"], "opportunist",
+  "1:claw,psychic_needle 5:dodge 9:soul_swap 13:mind_blast", ["telepathic", "false_appearance"], "mind_shield",
   desc="A brain on legs. It eats a mind, then wears the body.")
 R("umber_hulk", "Umber Hulk", "U", "yellow", "red", "Uncommon", (16, 19), "hulk",
   "1:rend,claw 5:maddening_gibber 9:earth_tremor 13:twin_slam", ["gibbering", "siege_monster"], "brute",

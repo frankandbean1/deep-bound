@@ -145,7 +145,8 @@ class HelpersMixin:
         self.ui.log("{cyan}You make camp and %s a while...{/}" % ("practise" if practise else "rest"))
         for _ in range(self.REST_TURNS):
             EV.ritual_tick(self)
-        if chance(self.REST_WANDERER + (0.15 if self.floor.has("teeming") else 0)):
+        if chance((self.REST_WANDERER + (0.15 if self.floor.has("teeming") else 0)) *
+                  (0.5 if self.field_active("lookout") else 1)):
             m = DG.floor_wild(self.floor)
             e = DG.monster_entity(m, *self.pos)
             self.ui.log("{red}Something finds your camp: %s!{/}" % m.label())
@@ -160,8 +161,14 @@ class HelpersMixin:
             return True
         for m in self.player.party:
             spent = gained = 0
+            mend = 1.5 if self.field_active("mender") else 1
             while m.hp > 0 and m.hit_dice_left and m.max_hp - m.hp >= m.hit_die // 2:
-                gained += m.spend_hit_die()
+                g = m.spend_hit_die()
+                if mend > 1:                    # (a mender at camp: each Hit Die heals half as much again)
+                    extra = min(m.max_hp - m.hp, g // 2)
+                    m.hp += extra
+                    g += extra
+                gained += g
                 spent += 1
             if spent:
                 self.ui.log("%s spends %d Hit %s and recovers {green}%d HP{/} {gray}(%d left){/}." % (

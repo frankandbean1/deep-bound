@@ -76,6 +76,54 @@ desc = "Melee attackers must pass a CON save or be poisoned."
 name = "Adhesive"
 desc = "Melee attackers must pass a STR save or be restrained."
 
+[abilities.shapechanger]
+name = "Shapechanger"
+desc = "The first time it drops below half HP it shifts shape: it shakes off every bad condition and gains 1d8 per tier temporary HP."
+
+[abilities.swallow]
+name = "Swallow"
+desc = "Against a restrained or grappled foe its hits swallow and digest: +1d6 per tier acid damage."
+
+[abilities.petrifying_gaze]
+name = "Petrifying Gaze"
+desc = "A foe that starts its turn facing it must make a CON save or its limbs turn to stone (restrained for a turn)."
+
+[abilities.two_heads]
+name = "Two Heads"
+desc = "Advantage on saves against being charmed, frightened, stunned or put to sleep, and +3 passive Perception."
+
+[abilities.martial_advantage]
+name = "Martial Advantage"
+desc = "Once a turn, +1d6 per tier damage on a hit while another of its party is still standing."
+
+[abilities.relentless]
+name = "Relentless"
+desc = "Once per battle, a blow that would drop it (if no bigger than 7 per tier) leaves it at 1 HP instead."
+
+[abilities.grappler]
+name = "Grappler"
+desc = "Advantage on melee attacks against restrained or grappled foes."
+
+[abilities.mind_shield]
+name = "Mind Shield"
+desc = "Its mind can't be charmed or frightened."
+
+[abilities.true_sight]
+name = "True Sight"
+desc = "Sees things as they are: Dodge, Blur, Blink and invisibility don't fool it."
+
+[abilities.unbound]
+name = "Unbound"
+desc = "Nothing holds it: it can't be restrained or paralyzed."
+
+[abilities.chameleon_skin]
+name = "Chameleon Skin"
+desc = "Its skin matches its surroundings: in the first round of a battle, attacks against it have disadvantage."
+
+[abilities.soul_eater]
+name = "Soul Eater"
+desc = "When it fells a foe it feeds on the soul: it regains 1d10 per tier HP."
+
 [abilities.false_appearance]
 name = "False Appearance"
 desc = "Ambusher: acts first and attacks with advantage in round 1."
@@ -543,6 +591,113 @@ weight = 4
 hp_pct = -10
 will = -2
 
+
+[traits.iron_jawed]
+name = "Iron-Jawed"
+desc = "+1 damage on its hits."
+dmg = 1
+weight = 6
+
+[traits.thunderborn]
+name = "Thunderborn"
+desc = "Resists thunder, and its hits add 1d4 thunder."
+resist = ["thunder"]
+rider = "thunder"
+weight = 3
+
+[traits.tireless]
+name = "Tireless"
+desc = "+1 to every saving throw and 5% more max HP."
+saves = 1
+hp_pct = 5
+weight = 6
+
+[traits.quick_witted]
+name = "Quick-Witted"
+desc = "+1 INT, +1 WIS and +1 initiative."
+mods = { INT = 1, WIS = 1 }
+init = 1
+weight = 6
+
+[traits.star_blessed]
+name = "Star-Blessed"
+desc = "Resists radiant, and +1 to every saving throw."
+resist = ["radiant"]
+saves = 1
+weight = 2
+
+[traits.stoneborn]
+name = "Stoneborn"
+desc = "+1 AC and +1 CON, but -2 initiative."
+ac = 1
+mods = { CON = 1 }
+init = -2
+good = 0
+weight = 5
+
+[traits.reckless]
+name = "Reckless"
+desc = "+2 damage on its hits, but -1 AC."
+dmg = 2
+ac = -1
+good = 0
+weight = 5
+
+[traits.night_eyed]
+name = "Night-Eyed"
+desc = "+1 to hit, but radiant light burns it (vulnerable to radiant)."
+hit = 1
+vuln = ["radiant"]
+good = 0
+weight = 4
+
+[traits.stubborn]
+name = "Stubborn"
+desc = "+2 to every saving throw, but it learns slowly (15% less experience) and resists binding."
+saves = 2
+xp = 0.85
+will = 2
+good = 0
+weight = 4
+
+[traits.glass_boned]
+name = "Glass-Boned"
+desc = "Lands critical hits on 19-20, but 10% less max HP."
+crit = 1
+hp_pct = -10
+good = 0
+weight = 4
+
+[traits.bulky]
+name = "Bulky"
+desc = "15% more max HP, but -3 initiative."
+hp_pct = 15
+init = -3
+good = 0
+weight = 5
+
+[traits.slow_witted]
+name = "Slow-Witted"
+desc = "-2 INT, and 10% less experience."
+mods = { INT = -2 }
+xp = 0.9
+good = -1
+weight = 4
+
+[traits.half_blind]
+name = "Half-Blind"
+desc = "-1 to hit."
+hit = -1
+good = -1
+weight = 4
+
+[traits.thin_skinned]
+name = "Thin-Skinned"
+desc = "-1 AC."
+ac = -1
+good = -1
+weight = 4
+
 # ---------------------------------------------------------------- field skills
 [field_skills.light]
 name = "Light"
@@ -599,6 +754,27 @@ desc = "Every chest yields one extra item."
 [field_skills.warden]
 name = "Warden"
 desc = "Weaker wild monsters keep their distance, as if you'd drawn Ward Chalk."
+
+
+[field_skills.lookout]
+name = "Lookout"
+desc = "Keeps watch at camp: half as likely that something finds you while you rest."
+
+[field_skills.mender]
+name = "Mender"
+desc = "Tends wounds at camp: each Hit Die spent on a short rest heals 50% more."
+
+[field_skills.essence_hunter]
+name = "Essence Hunter"
+desc = "Knows where to look: beaten monsters drop their essence twice as often."
+
+[field_skills.pack_mule]
+name = "Pack Mule"
+desc = "Carries the spoils: if your party falls, half the gold you carried still comes home."
+
+[field_skills.omen_reader]
+name = "Omen-Reader"
+desc = "Reads the floor's omens: shrines, fountains, binders, events and their like show on your map as you arrive."
 
 # ---------------------------------------------------------------- personalities
 # Every monster has one, fixed for life. It sets one extra way its bond with you grows (the rule is
@@ -706,6 +882,60 @@ name = "Crusher"
 desc = "+1 STR, and it lands critical hits on 19-20."
 mods = { STR = 1 }
 crit = 1
+
+[feats.grappler]
+name = "Grappler"
+desc = "+1 STR, and advantage on melee attacks against restrained or grappled foes."
+mods = { STR = 1 }
+hook = "grappler"
+
+[feats.steeled_mind]
+name = "Steeled Mind"
+desc = "+1 WIS, and it can't be charmed or frightened."
+mods = { WIS = 1 }
+hook = "mind_shield"
+
+[feats.relentless_endurance]
+name = "Relentless Endurance"
+desc = "+1 CON, and once per battle a blow that would drop it (if not too big) leaves it at 1 HP."
+mods = { CON = 1 }
+hook = "relentless"
+
+[feats.observant]
+name = "Observant"
+desc = "+1 WIS, and it sees through Dodge, Blur, Blink and invisibility."
+mods = { WIS = 1 }
+hook = "true_sight"
+
+[feats.mobile]
+name = "Mobile"
+desc = "+2 initiative, and nothing can restrain or paralyze it."
+init = 2
+hook = "unbound"
+
+[feats.tactician]
+name = "Tactician"
+desc = "+1 INT, and once a turn +1d6 per tier damage while another of its party still stands."
+mods = { INT = 1 }
+hook = "martial_advantage"
+
+[feats.defensive_duelist]
+name = "Defensive Duelist"
+desc = "+1 DEX and +1 AC."
+mods = { DEX = 1 }
+ac = 1
+
+[feats.inspiring_leader]
+name = "Inspiring Leader"
+desc = "+1 CHA, and +1 to every saving throw."
+mods = { CHA = 1 }
+saves = 1
+
+[feats.athlete]
+name = "Athlete"
+desc = "+1 STR and +2 initiative."
+mods = { STR = 1 }
+init = 2
 
 # ---------------------------------------------------------------- peoples
 # Humanoid roles (species with peoples = true) are born to one of these. adj names it ("drow Guard"),

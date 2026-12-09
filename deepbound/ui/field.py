@@ -62,6 +62,7 @@ class FieldMixin:
         hcol = HAZARDS[biome_index(g.floor_no)][1]
         nose = g.field_active("keen_nose")
         tsense = g.field_active("treasure_sense")
+        omens = g.field_active("omen_reader")
         gsense = g.field_active("gleam_sense")
         r = max(1, g.light_radius())
         wall, floor = self.gl["wall"], self.gl["floor"]
@@ -107,6 +108,8 @@ class FieldMixin:
             if not vis and nose and e.kind in ("monster", "boss"):
                 show, dim = True, True
             if not vis and tsense and e.kind in ("chest", "item", "gold"):
+                show, dim = True, True
+            if not vis and omens and e.kind in ("npc", "shrine", "fountain", "cage", "waystone"):
                 show, dim = True, True
             if not vis and gsense and e.kind == "monster" and e.mon.gleaming:
                 show, dim = True, False

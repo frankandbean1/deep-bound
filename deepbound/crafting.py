@@ -67,14 +67,14 @@ def essence_of(m):
 DROP = {"Common": 0.1, "Uncommon": 0.12, "Rare": 0.18, "Very Rare": 0.3, "Legendary": 1.0}
 
 
-def drops(m, guardian=False):
-    """Essences a beaten foe leaves: [(item id, count)]."""
+def drops(m, guardian=False, mult=1.0):
+    """Essences a beaten foe leaves: [(item id, count)]. mult: an Essence Hunter in the party doubles the odds."""
     e = essence_of(m)
     if e is None:
         return []
     if guardian:
         return [(ESSENCES[e]["item"], 2)]
-    return [(ESSENCES[e]["item"], 1)] if chance(DROP.get(m.rarity, 0.2)) else []
+    return [(ESSENCES[e]["item"], 1)] if chance(min(1.0, DROP.get(m.rarity, 0.2) * mult)) else []
 
 
 def carried(p):

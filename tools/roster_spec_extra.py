@@ -74,15 +74,17 @@ TRAIT_ABILITY = {
     "Incorporeal Movement": "incorporeal", "Amorphous": "amorphous", "Fey Step": "blink", "Flyby": "flyby",
     "Poisonous Skin": "poison_skin", "Evasion": "nimble_escape", "Cunning Action": "nimble_escape",
     "Reckless": "brute", "Martial Fury": "brute", "Stench": "stench", "Swarm": "swarm",
-    "Telepathic Hub": "telepathic", "Telepathic Shroud": "telepathic", "Psychic Defense": "telepathic",
+    "Telepathic Hub": "telepathic", "Telepathic Shroud": "telepathic", "Psychic Defense": "mind_shield",
     "Illumination": "luminous", "Duergar Resilience": "stalwart", "Indomitable": "stalwart",
-    "Mental Fortitude": "stalwart", "Turn Resistance": "undead_fortitude", "Rejuvenation": "rebirth",
+    "Mental Fortitude": "mind_shield", "Turn Resistance": "undead_fortitude", "Rejuvenation": "rebirth",
     "Death Throes": "death_burst", "Death Burn": "death_burst", "Death Flash": "death_burst", "War Magic": "spellsurge",
-    "Shapechanger": "adaptive", "Ambusher": "opportunist", "Low Cunning": "opportunist", "Tunneler": "sure_footed",
+    "Shapechanger": "shapechanger", "Martial Advantage": "martial_advantage", "Relentless": "relentless",
+    "Grappler": "grappler", "Chameleon Skin": "chameleon_skin", "Soul Feeding": "soul_eater",
+    "Freedom of Movement": "unbound", "Ethereal Sight": "true_sight", "Ambusher": "opportunist", "Low Cunning": "opportunist", "Tunneler": "sure_footed",
     "Standing Leap": "swift", "Extraordinary Leap": "swift", "Immutable Form": "stone_skin",
     "Engine of Pain": "menacing", "Stunning Gaze": "menacing", "Death Gaze": "menacing",
     "Lightning Blood": "static_body", "Adhesive Filament": "adhesive", "Boggle Oil": "adhesive",
-    "Two Heads": "keen_senses", "Heated Body": "heated_body", "Unarmored Defense": "nimble_escape",
+    "Two Heads": "two_heads", "Heated Body": "heated_body", "Unarmored Defense": "nimble_escape",
 }
 TYPE_ABILITIES = {
     "Aberration": ["telepathic", "gibbering", "spell_mirror"], "Beast": ["keen_senses", "pack_tactics", "blood_frenzy"],
@@ -217,6 +219,13 @@ def learnset(techs):
 
 def abilities_for(c, ct):
     found = []
+    acts = [a["name"].split(" (")[0] for a in c.get("actions", []) + c.get("bonus", [])]
+    if "Swallow" in acts:
+        found.append("swallow")
+    if any("Petrif" in a for a in acts):
+        found.append("petrifying_gaze")
+    if "Truesight" in c.get("senses", ""):
+        found.append("true_sight")
     for tr in c.get("traits", []):
         a = TRAIT_ABILITY.get(tr["name"].split(" (")[0])
         if a and a not in found:
@@ -773,3 +782,10 @@ for _n, _sid, _glyph, _col, _gcol, _art, _min, _desc in (
 ):
     X(_n, None, "Legendary", _art, _glyph, _col, _gcol, _desc, sid=_sid, boss=True, deep=True, minions=_min,
       guard_hp=LORD_HP.get(_sid, 1.0))
+
+
+# ---------------------------------------------------------------- field skills for some of the new creatures
+FIELDS = {'gnoll_hunter': 'lookout', 'shadow_mastiff': 'lookout', 'archer': 'lookout', 'tortle_druid': 'mender', 'war_priest': 'mender', 'archdruid': 'mender', 'cranium_rat': 'essence_hunter', 'maw_demon': 'essence_hunter', 'barghest': 'essence_hunter', 'deep_rothe': 'pack_mule', 'ogre_howdah': 'pack_mule', 'male_steeder': 'pack_mule', 'giant_strider': 'pack_mule', 'diviner': 'omen_reader', 'berbalang': 'omen_reader', 'darkling_elder': 'omen_reader', 'mindwitness': 'omen_reader'}
+for _r in EXTRA_ROSTER:
+    if _r["id"] in FIELDS:
+        _r["field"] = FIELDS[_r["id"]]

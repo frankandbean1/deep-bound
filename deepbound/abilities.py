@@ -678,6 +678,99 @@ class MetalEater(Ability):
         return min(cm, 18) if target.ac() >= 16 else cm
 
 
+# ---------------------------------------------------------------- signature abilities (true to the stat blocks)
+@ability("shapechanger")
+class Shapechanger(Ability):
+    def wounded(self, b, tgt):
+        m = tgt.mon
+        if "shapechanger" not in tgt.used and m.hp * 2 < m.max_hp:
+            tgt.used.add("shapechanger")
+            _cleanse(tgt)
+            tgt.temp_hp = max(tgt.temp_hp, roll(m.tier, 8))
+            b.msg("  {magenta}%s twists into another shape, shaking off what ailed it!{/} (%d temporary HP)" % (
+                tgt.name, tgt.temp_hp))
+
+
+@ability("swallow")
+class Swallow(Ability):
+    def extra_damage(self, b, user, target, tier, crit, dtype):
+        if target.has("restrained") or target.has("grappled"):
+            if "swallow_msg" not in user.used:
+                user.used.add("swallow_msg")
+                b.msg("  {red}%s swallows %s whole!{/}" % (user.name, target.name))
+            return [(roll(tier * (2 if crit else 1), 6), "acid")]
+        return []
+
+
+@ability("petrifying_gaze")
+class PetrifyingGaze(_AuraCondition):
+    save, cond, text = "CON", "restrained", "%s's gaze turns %s's limbs to stone!"
+
+
+@ability("two_heads")
+class TwoHeads(Ability):
+    def perception(self, m):
+        return 3
+
+    def save_adv(self, b, target, abil, cond):
+        return 1 if cond in ("charmed", "frightened", "stunned", "asleep") else 0
+
+
+@ability("martial_advantage")
+class MartialAdvantage(Ability):
+    def extra_damage(self, b, user, target, tier, crit, dtype):
+        if user.ma_round == b.round:
+            return []
+        if any(x is not user.mon and x.hp > 0 for x in b._side_party(user)) or b.partners(user):
+            user.ma_round = b.round
+            return [(roll(tier * (2 if crit else 1), 6), dtype)]
+        return []
+
+
+@ability("relentless")
+class Relentless(Ability):
+    def survive(self, b, tgt, amount, dtype):
+        m = tgt.mon
+        if "relentless" not in tgt.used and amount <= 7 * m.tier:
+            tgt.used.add("relentless")
+            m.hp = 1
+            b.msg("  {green}%s shrugs off the blow and keeps coming! (Relentless){/}" % tgt.name)
+
+
+@ability("grappler")
+class Grappler(Ability):
+    def attack_adv(self, b, user, target, tech):
+        return 1 if (target.has("restrained") or target.has("grappled")) and tech.melee else 0
+
+
+@ability("mind_shield")
+class MindShield(Ability):
+    cond_immune = ("charmed", "frightened")
+
+
+@ability("true_sight")
+class TrueSight(Ability):
+    sees_all = True
+
+
+@ability("unbound")
+class Unbound(Ability):
+    cond_immune = ("restrained", "paralyzed")
+
+
+@ability("chameleon_skin")
+class ChameleonSkin(Ability):
+    def defend_adv(self, b, target, user, tech, ignores_blur):
+        return -1 if b.round <= 1 and not ignores_blur else 0
+
+
+@ability("soul_eater")
+class SoulEater(Ability):
+    def on_kill(self, b, src, tgt):
+        if src is not None and src.alive:
+            b.heal(src, roll(src.mon.tier, 10), "feeds on the fallen soul and heals")
+
+
 @ability("brute")
 class Brute(Ability):
     def strength_damage(self, b, user, dice, crit):

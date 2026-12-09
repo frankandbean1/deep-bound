@@ -415,6 +415,19 @@ deepens its bond with you. Bonds climb from Wary to Familiar (+1 to saves, more 
 Soulbound (+1 AC and to hit). Monsters bound with a Heart Vessel start out Familiar. Check a
 bond on the monster's sheet.
 
+**Abilities, traits, feats and field skills.** Besides its two abilities and a hidden one, a monster may be
+born with a trait or two (54 in all: good ones like Iron-Jawed, Tireless or Thunderborn; trade-offs like
+Reckless, Bulky or Glass-Boned; flaws like Half-Blind or Thin-Skinned). Many creatures carry the signature
+abilities of their stat blocks: a basilisk's **Petrifying Gaze**, a purple worm's or a giant toad's
+**Swallow**, a doppelganger's or a werewolf's **Shapechanger**, an ettin's **Two Heads**, a hobgoblin's
+**Martial Advantage**, a wereboar's **Relentless**, a demon's **True Sight**, a barghest's **Soul Eater**,
+a grick's **Chameleon Skin**, **Mind Shield**. Creatures of modest Potential choose **feats** as they grow (21
+in all, among them Grappler, Steeled Mind, Relentless Endurance, Observant, Mobile and Tactician, which teach
+some of those same abilities). And 19 **field skills** help between fights, including the new **Lookout**
+(camp is found half as often), **Mender** (Hit Dice heal half as much again at camp), **Essence Hunter**
+(twice the essences), **Pack Mule** (half your purse comes home if the party falls) and **Omen-Reader**
+(shrines, fountains, binders and events show on the map as you arrive).
+
 Every monster also has a personality, which adds one way its bond grows: Brave (landing a
 knockout), Gentle (being tended with healing items between fights), Proud (beating a guardian
 or a rival), Playful (twice the bond from each new floor), Curious (binding a new species) or
