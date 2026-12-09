@@ -19,6 +19,18 @@ def problems():
     def bad(fname, eid, msg):
         out.append("%s: %s" % (where(fname, eid), msg))
 
+    from .traits import LAIRS, SCHOOLS
+    from .conditions import CONDITIONS
+    for g, lair in LAIRS.items():
+        if g not in SP.SPECIES or not SP.SPECIES[g]["boss"]:
+            bad("traits.toml", "lairs." + lair["id"], "%r isn't a guardian" % g)
+        for a in lair["actions"]:
+            if a.get("cond") and a["cond"] not in CONDITIONS:
+                bad("traits.toml", "lairs." + lair["id"], "unknown condition %r" % a["cond"])
+    for sc, d in SCHOOLS.items():
+        for _, t in d["spells"]:
+            if t not in TQ.TECHS:
+                bad("traits.toml", "schools." + sc, "unknown spell %r" % t)
     for sid, s in SP.SPECIES.items():
         for _, t in s["learnset"]:
             if t not in TQ.TECHS:

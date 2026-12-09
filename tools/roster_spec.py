@@ -416,20 +416,20 @@ R("ghast_gravecaller", "Ghast Gravecaller", "Z", "magenta", "red", "Rare", (18, 
 # =========================================================== guardians
 R("g_black_wyrmling", "Black Dragon Wyrmling", "D", "blue", "magenta", "Rare", None, "dragon",
   "1:bite,acid_breath 3:wing_buffet 6:rend 10:frightful_presence", ["dragons_hoard", "sure_footed"], "menacing",
-  boss=True, guard_hp=1.25, names="dragon", minions=["kobold_warrior|winged_kobold", "kobold_warrior", "winged_kobold|kobold_warrior|giant_lizard"],
+  boss=True, guard_hp=1.02, names="dragon", minions=["kobold_warrior|winged_kobold", "kobold_warrior", "winged_kobold|kobold_warrior|giant_lizard"],
   desc="A young black dragon, already cruel, worshipped by the kobolds of the warrens as a god.")
 R("g_goblin_boss", "Goblin Boss", "G", "yellow", "red", "Rare", None, "goblin",
   "1:weapon_attack 3:extra_attack 5:goad 9:dodge 13:blade_flurry", ["nimble_escape", "pack_tactics"],
-  "sticky_fingers", boss=True, guard_hp=1.3, names="goblin", arms=["scimitar", "chain_shirt", "shield"],
+  "sticky_fingers", boss=True, guard_hp=0.86, names="goblin", arms=["scimitar", "chain_shirt", "shield"],
   minions=["goblin_warrior|goblin_minion", "worg|wolf", "bugbear_warrior|goblin_warrior"],
   desc="The self-crowned king of the goblin warrens, sitting on a throne of stolen junk.")
 R("g_ghast_gravecaller", "Ghast Gravecaller", "Z", "magenta", "red", "Rare", None, "lich",
   "1:paralyzing_claw,rotting_touch 5:cause_fear 9:vampiric_touch 13:keening_wail", ["stench", "undead_fortitude"],
-  "menacing", boss=True, guard_hp=1.7, names="dark", minions=["ghast", "ghoul|lacedon_ghoul", "ghast|ghoul"],
+  "menacing", boss=True, guard_hp=0.94, names="dark", minions=["ghast", "ghoul|lacedon_ghoul", "ghast|ghoul"],
   desc="Master of the sunken crypts. It calls the hungry dead to its table.")
 R("g_minotaur", "Minotaur of Baphomet", "M", "red", "yellow", "Rare", None, "horned",
   "1:gore,weapon_attack 5:reckless_attack 9:extra_attack 13:earth_tremor", ["charge", "keen_senses"], "brute",
-  boss=True, guard_hp=0.75, kit="armed", names="giant", arms=["glaive"], minions=["minotaur_skeleton", "minotaur_skeleton|ogre_zombie"],
+  boss=True, guard_hp=0.63, kit="armed", names="giant", arms=["glaive"], minions=["minotaur_skeleton", "minotaur_skeleton|ogre_zombie"],
   name="Minotaur", desc="A bull-headed servant of the demon lord of beasts, lord of a labyrinth of crypts.")
 
 # =========================================================== III. THE FORGE HALLS (11-15)
@@ -720,41 +720,41 @@ R("questing_knight", "Questing Knight", "P", "yellow", "white", "Very Rare", (24
 # =========================================================== guardians (floors 15 and 20)
 R("g_fire_giant", "Fire Giant", "O", "red", "yellow", "Very Rare", None, "giant",
   "1:weapon_attack,stone_toss 5:fire_breath 9:boulder_crash 16:extra_attack", ["heated_body", "brute"], "stalwart",
-  boss=True, guard_hp=0.58, names="giant", arms=["greatsword"], minions=["hell_hound", "hell_hound|salamander_fire_snake", "azer_sentinel|magmin"],
+  boss=True, guard_hp=0.46, names="giant", arms=["greatsword"], minions=["hell_hound", "hell_hound|salamander_fire_snake", "azer_sentinel|magmin"],
   desc="The forge-lord of the halls, who works the great anvil with slaves and hounds.")
 R("g_young_red_dragon", "Young Red Dragon", "D", "red", "yellow", "Very Rare", None, "dragon",
   "1:bite,fire_breath 4:rend 8:wing_buffet 12:frightful_presence", ["dragons_hoard", "heated_body"], "menacing",
-  boss=True, guard_hp=1.12, names="dragon", minions=["salamander_fire_snake|magmin", "magma_mephit|smoke_mephit", "salamander_fire_snake"],
+  boss=True, guard_hp=0.91, names="dragon", minions=["salamander_fire_snake|magmin", "magma_mephit|smoke_mephit", "salamander_fire_snake"],
   desc="A young red dragon that took the forge halls for a lair, and their gold for a bed.")
 R("g_aboleth", "Aboleth", "A", "cyan", "magenta", "Legendary", None, "tentacle",
   "1:constrict,psychic_needle 5:charm 9:mind_blast 13:dream_eat", ["telepathic", "regeneration"], "sovereign",
-  boss=True, names="dark", minions=["chuul", "chuul|grell", "quaggoth|water_weird"],
+  boss=True, guard_hp=0.81, names="dark", minions=["chuul", "chuul|grell", "quaggoth|water_weird"],
   desc="An ancient fish-thing from before the gods, dreaming in a black lake and enslaving whatever wades in.")
 R("g_drow_priestess", "Fiend Cultist", "P", "magenta", "red", "Very Rare", None, "robed",
   "1:weapon_attack,scorching_ray 5:extra_attack 9:faerie_fire 13:hellfire_chains", ["devils_sight", "stalwart"],
-  "martyr", boss=True, guard_hp=1.65, peoples=["drow"], arms=["greataxe", "breastplate"], name="Drow High Priestess",
+  "martyr", boss=True, guard_hp=1.42, peoples=["drow"], arms=["greataxe", "breastplate"], name="Drow High Priestess",
   minions=["drider", "phase_spider|giant_spider", "drider|drider"],
   desc="A high priestess of the drow, served by driders who failed her goddess.")
 
 # =========================================================== more guardians (each floor rolls one of three)
 R("g_bugbear_chief", "Bugbear Stalker", "B", "magenta", "yellow", "Rare", None, "brute",
   "1:weapon_attack,constrict 4:extra_attack 8:stunning_strike 12:rend", ["false_appearance", "brute"],
-  "shadowmeld", boss=True, guard_hp=0.6, names="bugbear", arms=["morningstar", "chain_shirt"], name="Bugbear Chief",
+  "shadowmeld", boss=True, guard_hp=0.43, names="bugbear", arms=["morningstar", "chain_shirt"], name="Bugbear Chief",
   minions=["goblin_warrior|goblin_minion", "bugbear_warrior|goblin_warrior", "wolf|giant_weasel"],
   desc="A bugbear who rules the warrens by snatching anyone who disagrees.")
 R("g_wight_lord", "Wight", "W", "white", "red", "Rare", None, "lich",
   "1:weapon_attack,life_drain 5:extra_attack 9:grave_smite 13:cause_fear", ["menacing", "consume_life"],
-  "vampiric", boss=True, guard_hp=1.0, names="dark", arms=["longsword", "studded_leather"], name="Wight Lord",
+  "vampiric", boss=True, guard_hp=0.54, names="dark", arms=["longsword", "studded_leather"], name="Wight Lord",
   minions=["skeleton|zombie", "specter|ghoul", "warhorse_skeleton|minotaur_skeleton"],
   desc="A dead warlord who still commands, and the crypts are full of its soldiers.")
 R("g_hobgoblin_warlord", "Hobgoblin Warlord", "H", "magenta", "yellow", "Very Rare", None, "knight",
   "1:weapon_attack,bless 5:extra_attack 9:inspiring_tune 13:goad", ["stalwart", "binding_aura"], "martyr",
-  boss=True, guard_hp=1.4, names="hobgoblin", arms=["longsword", "plate", "shield"],
+  boss=True, guard_hp=1.05, names="hobgoblin", arms=["longsword", "plate", "shield"],
   minions=["hobgoblin_captain", "hobgoblin_warrior|bugbear_warrior", "hobgoblin_warrior|worg"],
   desc="A hobgoblin general holding the forge halls with an army that never breaks ranks.")
 R("g_death_priest", "Death Cultist", "P", "white", "magenta", "Very Rare", None, "priest",
   "1:weapon_attack,inflict_wounds 5:keening_wail 9:extra_attack 13:finger_of_death", ["consume_life", "stalwart"],
-  "martyr", boss=True, guard_hp=1.15, arms=["glaive", "splint"], name="Death Priest",
+  "martyr", boss=True, guard_hp=0.92, arms=["glaive", "splint"], name="Death Priest",
   minions=["wraith|specter", "ghast|ghoul", "flameskull|banshee"],
   desc="The high priest of a death cult, harvesting the Underdark for its god.")
 
@@ -931,7 +931,7 @@ R("blob_of_annihilation", "Blob of Annihilation", "J", "magenta", "white", "Lege
 # =========================================================== guardians of floor 25 and the deep
 R("g_lich", "Lich", "L", "white", "magenta", "Legendary", None, "lich",
   "1:eldritch_blast,paralyzing_claw 4:fireball 8:finger_of_death 12:disintegrate", ["magic_resistance", "reassemble"],
-  "spellsurge", boss=True, guard_hp=2.0, names="dark", minions=["wraith|banshee", "flameskull|wraith", "death_knight_aspirant|bone_naga"],
+  "spellsurge", boss=True, guard_hp=1.26, names="dark", minions=["wraith|banshee", "flameskull|wraith", "death_knight_aspirant|bone_naga"],
   desc="The Lich at the bottom of the Undervault, who built the dungeon to keep the world out.")
 R("g_vampire", "Vampire", "V", "red", "white", "Legendary", None, "vampire",
   "1:vampiric_bite,claw 5:charm 9:blur 13:umbral_strike", ["vampiric", "regeneration"], "consume_life",
@@ -939,31 +939,31 @@ R("g_vampire", "Vampire", "V", "red", "white", "Legendary", None, "vampire",
   desc="The vampire lord of the deep halls, holding court among its spawn.")
 R("g_mummy_lord", "Mummy Lord", "M", "yellow", "red", "Legendary", None, "mummy",
   "1:rotting_touch,cause_fear 4:hold 8:rot_spores 12:finger_of_death", ["undead_fortitude", "magic_resistance"],
-  "menacing", boss=True, guard_hp=2.5, names="dark", minions=["mummy", "mummy|wight", "haunting_revenant|graveyard_revenant"],
+  "menacing", boss=True, guard_hp=1.71, names="dark", minions=["mummy", "mummy|wight", "haunting_revenant|graveyard_revenant"],
   desc="A god-king entombed at the bottom of the world, whose curse made the Abyssal Deep.")
 R("g_adult_red_dragon", "Adult Red Dragon", "D", "red", "yellow", "Legendary", None, "wyrm",
   "1:bite,fire_breath 4:rend 8:wing_buffet 12:frightful_presence 16:fireball", ["dragons_hoard", "heated_body"], "menacing",
-  boss=True, guard_hp=0.6, names="dragon", minions=["red_dragon_wyrmling|young_red_dragon", "hell_hound|salamander", "fire_elemental|salamander"],
+  boss=True, guard_hp=0.46, names="dragon", minions=["red_dragon_wyrmling|young_red_dragon", "hell_hound|salamander", "fire_elemental|salamander"],
   desc="A red dragon asleep on the treasure of a hundred dead delvers.")
 R("g_adult_black_dragon", "Adult Black Dragon", "D", "blue", "green", "Legendary", None, "wyrm",
   "1:bite,acid_breath 4:rend 8:wing_buffet 12:frightful_presence", ["dragons_hoard", "sure_footed"], "menacing",
-  boss=True, guard_hp=0.9, names="dragon", minions=["young_black_dragon|black_dragon_wyrmling", "chuul|lacedon_ghoul", "water_weird|chuul"],
+  boss=True, guard_hp=0.66, names="dragon", minions=["young_black_dragon|black_dragon_wyrmling", "chuul|lacedon_ghoul", "water_weird|chuul"],
   desc="A black dragon in a drowned cavern, poisoning the water for fun.")
 R("g_death_knight", "Death Knight", "K", "red", "white", "Legendary", None, "armor",
   "1:weapon_attack,fireball 4:extra_attack 8:cause_fear 12:grave_smite", ["magic_resistance", "menacing"], "undead_fortitude",
-  boss=True, guard_hp=0.9, names="dark", kit="full", arms=["longsword", "plate", "shield"], minions=["death_knight_aspirant|wight", "nightmare", "wraith|ghost"],
+  boss=True, guard_hp=0.55, names="dark", kit="full", arms=["longsword", "plate", "shield"], minions=["death_knight_aspirant|wight", "nightmare", "wraith|ghost"],
   desc="A cursed paladin riding a nightmare at the head of its dead legion.")
 R("g_balor", "Balor", "B", "red", "yellow", "Legendary", None, "fiend",
   "1:weapon_attack,fire_breath 4:extra_attack 8:hellfire_chains 12:fireball", ["heated_body", "death_burst"], "magic_resistance",
-  boss=True, guard_hp=0.48, names="fiend", kit="armed", arms=["longsword"], minions=["vrock|hezrou", "glabrezu|nalfeshnee", "barlgura|chasme"],
+  boss=True, guard_hp=0.26, names="fiend", kit="armed", arms=["longsword"], minions=["vrock|hezrou", "glabrezu|nalfeshnee", "barlgura|chasme"],
   desc="A demon lord's general, wreathed in fire, with a horde behind it.")
 R("g_pit_fiend", "Pit Fiend", "I", "red", "magenta", "Legendary", None, "fiend",
   "1:bite,fireball 4:weapon_attack 8:frightful_presence 12:hellfire_chains", ["menacing", "magic_resistance"], "devils_sight",
-  boss=True, guard_hp=0.58, names="fiend", kit="armed", arms=["mace"], minions=["erinyes|horned_devil", "barbed_devil|kyton", "bone_devil"],
+  boss=True, guard_hp=0.32, names="fiend", kit="armed", arms=["mace"], minions=["erinyes|horned_devil", "barbed_devil|kyton", "bone_devil"],
   desc="A general of Hell holding a fortress in the deep, with its legions.")
 R("g_marilith", "Marilith", "M", "red", "yellow", "Legendary", None, "naga",
   "1:blade_flurry,constrict 4:weapon_attack 8:extra_attack 12:valiant_strike", ["magic_resistance", "opportunist"], "savage",
-  boss=True, guard_hp=0.95, names="fiend", kit="armed", arms=["longsword"], minions=["chasme|vrock", "yochlol|barlgura", "succubus|incubus"],
+  boss=True, guard_hp=0.65, names="fiend", kit="armed", arms=["longsword"], minions=["chasme|vrock", "yochlol|barlgura", "succubus|incubus"],
   desc="A six-armed demon general whose blades never stop.")
 R("g_vampire_umbral_lord", "Vampire Umbral Lord", "V", "magenta", "red", "Legendary", None, "vampire",
   "1:vampiric_bite,umbral_strike 4:charm 8:blur 12:vampiric_touch", ["vampiric", "shadowmeld"], "consume_life",
@@ -971,23 +971,23 @@ R("g_vampire_umbral_lord", "Vampire Umbral Lord", "V", "magenta", "red", "Legend
   desc="An ancient vampire that rules the dark between the deep floors.")
 R("g_dracolich", "Dracolich", "D", "white", "green", "Legendary", None, "wyrm",
   "1:bite,necrotic_breath 4:rend 8:frightful_presence 12:finger_of_death", ["magic_resistance", "undead_fortitude"], "menacing",
-  boss=True, guard_hp=0.88, names="dragon", minions=["wraith|banshee", "death_knight_aspirant", "flameskull|ghost"],
+  boss=True, guard_hp=0.53, names="dragon", minions=["wraith|banshee", "death_knight_aspirant", "flameskull|ghost"],
   desc="A dead dragon bound to unlife by a cult of the dragon.")
 R("g_demilich", "Demilich", "L", "yellow", "magenta", "Legendary", None, "candle",
   "1:necrotic_ray,keening_wail 4:blur 8:finger_of_death 12:dream_eat", ["incorporeal", "reassemble"], "sovereign",
-  boss=True, guard_hp=1.65, names="dark", minions=["flameskull|wraith", "banshee|ghost", "bone_naga|spirit_naga"],
+  boss=True, guard_hp=0.79, names="dark", minions=["flameskull|wraith", "banshee|ghost", "bone_naga|spirit_naga"],
   desc="A jewelled skull in a vault of traps, all that remains of a great lich.")
 R("g_purple_worm", "Purple Worm", "W", "magenta", "yellow", "Legendary", None, "worm",
   "1:bite,barbed_sting 5:devour 9:earth_tremor 13:boulder_crash", ["siege_monster", "thick_hide"], "brute",
-  boss=True, guard_hp=0.56, minions=["bulette|xorn", "earth_elemental|bulette", "xorn"],
+  boss=True, guard_hp=0.32, minions=["bulette|xorn", "earth_elemental|bulette", "xorn"],
   desc="A worm that has eaten its way through the bottom of the world.")
 R("g_blob", "Blob of Annihilation", "J", "magenta", "white", "Legendary", None, "blob",
   "1:engulf,acidic_touch 4:devour 8:earth_tremor 12:disintegrate", ["amorphous", "regeneration"], "sovereign",
-  boss=True, guard_hp=0.6, minions=["black_pudding|gelatinous_cube", "ochre_jelly|black_pudding", "gibbering_mouther|gelatinous_cube"],
+  boss=True, guard_hp=0.25, minions=["black_pudding|gelatinous_cube", "ochre_jelly|black_pudding", "gibbering_mouther|gelatinous_cube"],
   desc="The thing at the very bottom: a hunger from beyond the stars.")
 R("g_ancient_red_dragon", "Ancient Red Dragon", "D", "red", "magenta", "Legendary", None, "wyrm",
   "1:bite,fire_breath 4:rend 8:frightful_presence 12:fireball", ["dragons_hoard", "heated_body"], "menacing",
-  boss=True, guard_hp=0.33, names="dragon", minions=["young_red_dragon", "adult_red_dragon|fire_elemental", "salamander_inferno_master|hell_hound"],
+  boss=True, guard_hp=0.18, names="dragon", minions=["young_red_dragon", "adult_red_dragon|fire_elemental", "salamander_inferno_master|hell_hound"],
   desc="The oldest dragon in the Undervault, sleeping on the hoard of an empire.")
 
 

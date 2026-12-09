@@ -955,3 +955,161 @@ name = "The Circle of the Sea"
 adj = "Tide"
 spells = "1:thunderclap 4:thunderwave 8:lightning_bolt 12:storm_lash"
 desc = "The underground seas' storms obey it."
+
+# ---------------------------------------------------------------- guardian lairs
+# Once a round, before anyone moves, a guardian's lair acts: one of its actions, never the same twice
+# running. kind: damage (dice to your active monsters; save halves when half = true), cond (a condition;
+# save resists), mend (the guardian heals pct of its HP), boon (a good condition on the guardian's side).
+# target: all (your active monsters) or one (one of them at random). Damage dice grow with depth (x1 to
+# floor 9, x2 to 19, x3 to 29...); save DCs are 9 + the guardian's proficiency.
+[lairs.warrens]
+name = "The war camp"
+guardians = ["g_goblin_boss", "g_bugbear_chief", "g_hobgoblin_warlord"]
+actions = [
+  { text = "Rocks rain from a trapped ceiling.", kind = "damage", dice = "2d6", dtype = "bludgeoning", save = "DEX", half = true, target = "all" },
+  { text = "War drums pound, and the guardian's warband takes heart.", kind = "boon", cond = "blessed", dur = 2 },
+  { text = "A pit trap yawns open.", kind = "cond", cond = "restrained", save = "DEX", dur = 1, target = "one" },
+]
+
+[lairs.red_dragon]
+name = "A red dragon's lair"
+guardians = ["g_young_red_dragon", "g_adult_red_dragon", "g_ancient_red_dragon"]
+actions = [
+  { text = "Magma bursts up through the floor.", kind = "damage", dice = "2d8", dtype = "fire", save = "DEX", half = true, target = "one" },
+  { text = "Volcanic gas fills the cavern.", kind = "cond", cond = "poisoned", save = "CON", dur = 2, target = "all" },
+  { text = "A tremor shakes the lair.", kind = "cond", cond = "prone", save = "DEX", dur = 1, target = "all" },
+]
+
+[lairs.black_dragon]
+name = "A black dragon's swamp"
+guardians = ["g_black_wyrmling", "g_adult_black_dragon"]
+actions = [
+  { text = "Acid bubbles up from the black water.", kind = "damage", dice = "2d6", dtype = "acid", save = "DEX", half = true, target = "all" },
+  { text = "Sucking mud grabs at your legs.", kind = "cond", cond = "restrained", save = "STR", dur = 1, target = "one" },
+  { text = "A cloud of biting flies swarms up.", kind = "cond", cond = "blinded", save = "CON", dur = 1, target = "one" },
+]
+
+[lairs.crypt]
+name = "The crypt"
+guardians = ["g_ghast_gravecaller", "g_wight_lord", "g_death_priest"]
+actions = [
+  { text = "Skeletal hands claw up out of the floor.", kind = "cond", cond = "restrained", save = "STR", dur = 1, target = "one" },
+  { text = "A wave of grave-cold rolls through the crypt.", kind = "damage", dice = "2d6", dtype = "necrotic", save = "CON", half = true, target = "all" },
+  { text = "The crypt's dead lend their master their last strength.", kind = "mend", pct = 5 },
+]
+
+[lairs.labyrinth]
+name = "The labyrinth"
+guardians = ["g_minotaur"]
+actions = [
+  { text = "The walls shift, and you lose your way.", kind = "cond", cond = "confused", save = "WIS", dur = 1, target = "one" },
+  { text = "A bellow echoes down every passage at once.", kind = "cond", cond = "frightened", save = "WIS", dur = 1, target = "all" },
+  { text = "A loose block drops from the ceiling.", kind = "damage", dice = "2d8", dtype = "bludgeoning", save = "DEX", half = true, target = "one" },
+]
+
+[lairs.forge]
+name = "The giant's forge"
+guardians = ["g_fire_giant"]
+actions = [
+  { text = "Molten iron spills from a toppled crucible.", kind = "damage", dice = "2d8", dtype = "fire", save = "DEX", half = true, target = "all" },
+  { text = "The bellows blast choking smoke.", kind = "cond", cond = "blinded", save = "CON", dur = 1, target = "one" },
+  { text = "The forge roars, and its heat steels the giant.", kind = "boon", cond = "shielded", dur = 2 },
+]
+
+[lairs.aboleth]
+name = "The black lake"
+guardians = ["g_aboleth"]
+actions = [
+  { text = "The black lake surges over the shore.", kind = "cond", cond = "prone", save = "STR", dur = 1, target = "all" },
+  { text = "Its mind presses on yours.", kind = "damage", dice = "2d6", dtype = "psychic", save = "WIS", half = true, target = "all" },
+  { text = "Slime clings to the skin and turns it to a thin, wet membrane.", kind = "cond", cond = "withered", save = "CON", dur = 3, target = "one" },
+]
+
+[lairs.drow]
+name = "The spider temple"
+guardians = ["g_drow_priestess"]
+actions = [
+  { text = "Webs drop from the shadows above.", kind = "cond", cond = "restrained", save = "DEX", dur = 1, target = "one" },
+  { text = "Faerie fire limns your monsters in violet light.", kind = "cond", cond = "outlined", save = "DEX", dur = 2, target = "all" },
+  { text = "The temple's spiders swarm out to bite.", kind = "damage", dice = "2d6", dtype = "poison", save = "CON", half = true, target = "all" },
+]
+
+[lairs.beholder]
+name = "The eye tyrant's lair"
+guardians = ["g_beholder", "g_death_tyrant"]
+actions = [
+  { text = "An eye opens in the wall and fires a paralysing ray.", kind = "cond", cond = "paralyzed", save = "WIS", dur = 1, target = "one" },
+  { text = "Another eye in the stone fires a slowing ray.", kind = "cond", cond = "slowed", save = "DEX", dur = 2, target = "one" },
+  { text = "Grasping appendages sprout from the walls.", kind = "cond", cond = "restrained", save = "STR", dur = 1, target = "one" },
+  { text = "Slime spills across the floor.", kind = "cond", cond = "prone", save = "DEX", dur = 1, target = "all" },
+]
+
+[lairs.lich]
+name = "The lich's sanctum"
+guardians = ["g_lich", "g_demilich", "g_dracolich"]
+actions = [
+  { text = "Necrotic tendrils lash out from the phylactery.", kind = "damage", dice = "2d8", dtype = "necrotic", save = "CON", half = true, target = "all" },
+  { text = "The spirits of its victims wail.", kind = "cond", cond = "frightened", save = "WIS", dur = 1, target = "all" },
+  { text = "The sanctum feeds its master the death in the air.", kind = "mend", pct = 5 },
+]
+
+[lairs.vampire]
+name = "The vampire's castle"
+guardians = ["g_vampire", "g_vampire_umbral_lord"]
+actions = [
+  { text = "A swarm of bats fills the hall.", kind = "cond", cond = "blinded", save = "CON", dur = 1, target = "one" },
+  { text = "Shadows cling and drink.", kind = "cond", cond = "withered", save = "CON", dur = 2, target = "all" },
+  { text = "Mist rises to veil the vampire.", kind = "boon", cond = "blurred", dur = 2 },
+]
+
+[lairs.mummy]
+name = "The tomb"
+guardians = ["g_mummy_lord"]
+actions = [
+  { text = "Sand howls through the tomb.", kind = "cond", cond = "blinded", save = "CON", dur = 1, target = "all" },
+  { text = "A curse of rot settles on you.", kind = "cond", cond = "withered", save = "CON", dur = 3, target = "one" },
+  { text = "The tomb's dead give up their strength to their lord.", kind = "mend", pct = 5 },
+]
+
+[lairs.keep]
+name = "The cursed keep"
+guardians = ["g_death_knight"]
+actions = [
+  { text = "Spectral knights charge through the hall.", kind = "damage", dice = "2d8", dtype = "necrotic", save = "DEX", half = true, target = "one" },
+  { text = "Despair falls like a shroud.", kind = "cond", cond = "frightened", save = "WIS", dur = 1, target = "all" },
+  { text = "The black chapel steels its lord.", kind = "boon", cond = "shielded", dur = 2 },
+]
+
+[lairs.abyss]
+name = "A rift into the Abyss"
+guardians = ["g_balor", "g_marilith"]
+actions = [
+  { text = "Abyssal flame erupts from the rift.", kind = "damage", dice = "2d8", dtype = "fire", save = "DEX", half = true, target = "all" },
+  { text = "Screaming souls claw out of the pit.", kind = "cond", cond = "frightened", save = "WIS", dur = 1, target = "all" },
+  { text = "The ground splits underfoot.", kind = "cond", cond = "prone", save = "DEX", dur = 1, target = "all" },
+]
+
+[lairs.hell]
+name = "A pit fiend's court"
+guardians = ["g_pit_fiend"]
+actions = [
+  { text = "Barbed chains whip out of the walls.", kind = "cond", cond = "restrained", save = "DEX", dur = 1, target = "one" },
+  { text = "Hellfire rains from the ceiling.", kind = "damage", dice = "2d10", dtype = "fire", save = "DEX", half = true, target = "all" },
+  { text = "An infernal contract tightens around your monsters.", kind = "cond", cond = "baned", save = "CHA", dur = 2, target = "all" },
+]
+
+[lairs.worm]
+name = "The worm's tunnels"
+guardians = ["g_purple_worm"]
+actions = [
+  { text = "The tunnel collapses.", kind = "damage", dice = "2d8", dtype = "bludgeoning", save = "DEX", half = true, target = "all" },
+  { text = "Tremors knock you flat.", kind = "cond", cond = "prone", save = "DEX", dur = 1, target = "all" },
+]
+
+[lairs.blob]
+name = "The bottom of the world"
+guardians = ["g_blob"]
+actions = [
+  { text = "The walls weep acid.", kind = "damage", dice = "2d6", dtype = "acid", save = "DEX", half = true, target = "all" },
+  { text = "The floor tries to swallow you.", kind = "cond", cond = "restrained", save = "STR", dur = 1, target = "one" },
+]

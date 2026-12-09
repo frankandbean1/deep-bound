@@ -79,3 +79,18 @@ for _id, _d in _DATA.get("schools", {}).items():
           dict(name=str, adj=str, spells=str, desc=str))
 SCHOOLS = {k: dict(d, spells=_parse_spells("traits.toml: schools.%s" % k, d["spells"]))
            for k, d in _DATA.get("schools", {}).items()}
+
+
+# Guardian lairs: once a round the lair acts (battle/lair.py). Keyed here by the guardian that rules it.
+_LAIR_KINDS = ("damage", "cond", "mend", "boon")
+LAIRS = {}
+for _id, _d in _DATA.get("lairs", {}).items():
+    check("traits.toml", "lairs.%s" % _id, _d, ("name", "guardians", "actions"), (),
+          dict(name=str, guardians=list, actions=list))
+    for _a in _d["actions"]:
+        if _a.get("kind") not in _LAIR_KINDS or not _a.get("text"):
+            from .datafiles import DataError
+            raise DataError("traits.toml: lairs.%s: each action needs text and a kind (%s)" % (
+                _id, ", ".join(_LAIR_KINDS)))
+    for _g in _d["guardians"]:
+        LAIRS[_g] = dict(_d, id=_id)

@@ -185,6 +185,11 @@ class FlowMixin:
             self.summoner_action(act)
             if self.result:
                 return
+        if self.kind == "boss":                 # the lair acts first: initiative count 20
+            self.lair_action()
+            self.pause()
+            if self.result:
+                return
         if self.kind == "wild":
             for f in self.foes:
                 if f.alive and f.mon.has("skittish") and self.round >= 1 and chance(0.4) and \
