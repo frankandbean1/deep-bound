@@ -186,6 +186,11 @@ def bot_town(game):
             game.equip(bare[0], iid)
         elif RNG.random() < 0.2:
             game.equip(RNG.choice(p.party), iid)
+    # fit any arms in the pack onto party members with an empty slot for them
+    for iid in [i for i in list(p.inv) if IT.slot_of(i) in ("weapon", "offhand", "armor")]:
+        free = [m for m in p.party if m.can_wear(iid) and not getattr(m, IT.slot_of(iid))]
+        if free:
+            game.equip(free[0], iid)
     # have Garrick reinforce worn gear when rich
     if p.gold > 1500 and RNG.random() < 0.3:
         from .town import reinforceable, reinforce

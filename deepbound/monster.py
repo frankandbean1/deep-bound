@@ -1,4 +1,5 @@
 """Individual monsters: stats, variance, growth, ascension."""
+import dataclasses
 import itertools
 import zlib
 
@@ -73,7 +74,10 @@ class Monster:
         self.pending_learn = []
         self.caught_floor = 0
         self.kills = 0
-        self.gear = ""          # item id of the gear it holds, or ""
+        self.gear = ""          # item id of the trinket it holds, or ""
+        self.weapon = ""        # creatures with hands (see KITS in species.py): weapon or focus,
+        self.offhand = ""       # shield,
+        self.armor = ""         # and armour
         self.bond = 0           # bond points with the binder (see BOND_LEVELS)
         self.breakthrough = 0   # extra Potential stars earned by breaking through its peak
         self.feats = []         # feats it chose (see FEATS in traits.py)
@@ -272,6 +276,56 @@ class Monster:
     def bond_mod(self, key):
         return sum(d.get(key, 0) for lv, d in BOND_MODS.items() if self.bond_level >= lv)
 
+    # ------------------------------------------------------------------ arms
+    def slots(self):
+        """The gear slots its body allows: weapon, offhand, armor, gear (trinket)."""
+        return SP.KITS[self.sp.get("kit", "trinket")]
+
+    def can_wear(self, iid):
+        slot = IT.slot_of(iid)
+        return slot is not None and slot in self.slots()
+
+    def worn(self):
+        """(slot, item id) for everything it wears."""
+        return [(s, getattr(self, s)) for s in ("weapon", "offhand", "armor", "gear") if getattr(self, s)]
+
+    @property
+    def weapon_data(self):
+        return IT.get(self.weapon) if self.weapon else {}
+
+    @property
+    def two_handed(self):
+        return "two_handed" in self.weapon_data.get("props", ())
+
+    @property
+    def focus(self):
+        """+N to its INT/WIS/CHA attacks and save DCs from a wand or holy symbol it holds."""
+        w = self.weapon_data
+        return w.get("focus", 0) + w.get("plus", 0) if w.get("focus") else 0
+
+    def weapon_stat(self):
+        props = self.weapon_data.get("props", ())
+        if "ranged" in props:
+            return "DEX"
+        if "finesse" in props and self.mod("DEX") > self.mod("STR"):
+            return "DEX"
+        return "STR"
+
+    def armed(self, t):
+        """Technique t as this creature uses it: a weapon technique takes on its weapon's dice, damage type,
+        magic and mastery. Anything else comes back unchanged."""
+        w = self.weapon_data
+        if "weapon" not in t.flags or not w.get("dice"):
+            return t
+        stat = self.weapon_stat()
+        return dataclasses.replace(t, dice=w["dice"], dtype=w["dtype"], stat=stat, bonus=w.get("plus", 0),
+                                   melee="ranged" not in w.get("props", ()), mastery=w["mastery"])
+
+    @property
+    def slowed_by_armor(self):
+        a = IT.get(self.armor) if self.armor else {}
+        return a.get("str", 0) > self.score("STR")
+
     @property
     def gear_data(self):
         return IT.get(self.gear) if self.gear else {}
@@ -314,13 +368,25 @@ class Monster:
 
     @property
     def ac(self):
-        base_dex = mod(self.sp["scores"][1])
-        dex_shift = max(-2, min(2, self.mod("DEX") - base_dex))
-        ac = self.sp["ac"] + dex_shift + self.trait_sum("ac")
+        if self.armor:
+            a = IT.get(self.armor)
+            dex = {"light": self.mod("DEX"), "medium": min(2, self.mod("DEX")), "heavy": 0}[a["cat"]]
+            ac = max(a["armor_ac"] + a.get("plus", 0) + dex, self.natural_ac())
+        else:
+            ac = self.natural_ac()
+        if self.offhand and not self.two_handed:
+            sh = IT.get(self.offhand)
+            ac += sh["shield"] + sh.get("plus", 0)
+        ac += self.trait_sum("ac")
         ac += AB.of(self).ac
         if self.gleaming:
             ac += 1
         return ac
+
+    def natural_ac(self):
+        """AC without armour or shield: its species' AC, shifted by how its DEX differs from the norm."""
+        base_dex = mod(self.sp["scores"][1])
+        return self.sp["ac"] + max(-2, min(2, self.mod("DEX") - base_dex))
 
     @property
     def resists(self):
@@ -370,6 +436,8 @@ class Monster:
     def init_bonus(self):
         b = self.mod("DEX") + self.trait_sum("init")
         b += AB.of(self).init
+        if self.armor and self.slowed_by_armor:
+            b -= 2
         return b
 
     @property
@@ -575,7 +643,8 @@ class Monster:
                     pending_asi=self.pending_asi, pending_learn=self.pending_learn,
                     caught_floor=self.caught_floor, kills=self.kills, gear=self.gear, bond=self.bond,
                     breakthrough=self.breakthrough, feats=self.feats, pending_feat=self.pending_feat,
-                    people=self.people, given=self.given, surname=self.surname)
+                    people=self.people, given=self.given, surname=self.surname, weapon=self.weapon,
+                    offhand=self.offhand, armor=self.armor)
 
     @classmethod
     def from_dict(cls, d):
@@ -674,6 +743,8 @@ def generate(sid, level, gleaming=None, gleam_odds=160, elite=False, hidden_bonu
     m = Monster(sid, level)
     m.people = roll_people(sid, floor if floor is not None else round(level / 0.8))
     give_name(m)
+    for a in m.sp["arms"]:                 # it comes carrying the arms its kind carries
+        setattr(m, IT.slot_of(a), a)
     if gleaming is None:
         gleaming = RNG.randrange(gleam_odds) == 0
     m.gleaming = gleaming

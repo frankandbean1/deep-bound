@@ -13,7 +13,8 @@ from .text import HELP_TEXT
 
 KIND_NAME = {"heal": "Healing", "revive": "Revival", "restore": "Restoration", "vessel": "Binding vessel",
              "gear": "Gear (a monster holds it)", "catalyst": "Ascension catalyst", "growth": "Growth", "tome": "Tome",
-             "key": "Key item"}
+             "key": "Key item", "weapon": "Weapon (for creatures with hands)",
+             "armor": "Armour (for creatures with hands)", "shield": "Shield (for creatures with hands)"}
 USE_NAME = {"field": "Used on the map", "battle": "Used in battle", "both": "Used on the map or in battle"}
 
 
@@ -170,7 +171,8 @@ class ScreensMixin:
         if m.field:
             out.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[m.field])
         out.append(self.section("Gear and bond"))
-        out.append("Holding {cyan}%s{/}" % IT.name(m.gear) if m.gear else "{gray}Holding no gear{/}")
+        worn = m.worn()
+        out.append(", ".join("{cyan}%s{/}" % IT.name(i) for _, i in worn) if worn else "{gray}Wearing no gear{/}")
         out.append("Bond: {magenta}%s{/}  %s" % (m.bond_name, self.bond_bar(m)))
         if p is not None and m.evo_waits_on_bond():
             out.append("{magenta}Ready to ascend once its bond grows.{/}")
@@ -233,7 +235,7 @@ class ScreensMixin:
                             else it["desc"])
                 continue
             needs_target = it["kind"] in ("heal", "revive", "restore", "catalyst", "growth", "tome") and iid != "trail_rations"
-            if it["kind"] == "gear":
+            if IT.wearable(iid):
                 k = self.choose_monster("Give the %s to which monster?" % it["name"], p.party)
                 if k is not None:
                     g.use_field_item(iid, p.party[k])
@@ -270,7 +272,7 @@ class ScreensMixin:
         techs = ", ".join(TQ.get(t).name for t in m.techs)
         fld = (" | Field: %s" % FIELD_SKILLS[m.field][0]) if m.field else ""
         tr = ", ".join(TRAITS[t]["name"] for t in m.traits) or "no traits"
-        gear = " | Gear: %s" % IT.name(m.gear) if m.gear else ""
+        gear = " | Gear: %s" % ", ".join(IT.name(i) for _, i in m.worn()) if m.worn() else ""
         if m.bond_level:
             gear += " | Bond: %s" % m.bond_name
         return "{%s}%s{/} %s | AC %d | Grade {%s}%s{/}%s\nAbility: %s | Traits: %s%s\n%s" % (
@@ -320,26 +322,37 @@ class ScreensMixin:
             elif j == 5:
                 self.gear_for(m)
 
+    SLOT_NAMES = dict(weapon="Weapon", offhand="Shield", armor="Armour", gear="Trinket")
+
     def gear_for(self, m):
-        """Fit, swap or remove one monster's gear."""
+        """Fit, swap or remove one monster's gear: its trinket, and arms if it has hands."""
         g = self.game
         p = g.player
         while True:
-            pack = sorted([i for i in p.inv if IT.get(i)["kind"] == "gear"], key=IT.name)
-            opts = ["Hold: %s" % IT.name(i) for i in pack]
-            if m.gear:
-                opts.append("Take off the %s" % IT.name(m.gear))
+            pack = sorted([i for i in p.inv if m.can_wear(i)], key=lambda i: (m.slots().index(IT.slot_of(i)),
+                                                                              IT.name(i)))
+            worn = m.worn()
+            opts = ["%s: %s" % (self.SLOT_NAMES[IT.slot_of(i)], IT.name(i)) for i in pack]
+            opts += ["Take off the %s" % IT.name(i) for _, i in worn]
             opts.append("Done")
-            now = ("Holding {cyan}%s{/}: %s" % (IT.name(m.gear), IT.get(m.gear)["desc"])) if m.gear \
-                else "{gray}Holding nothing.{/}"
-            k = self.choose("%s's gear" % m.name, opts, desc=lambda k: IT.get(pack[k])["desc"] + "\n\n" + now
-                            if k < len(pack) else now)
+            now = "\n".join("%s: {cyan}%s{/}" % (self.SLOT_NAMES[s], IT.name(i)) for s, i in worn) \
+                or "{gray}Wearing nothing.{/}"
+            if len(m.slots()) == 1:
+                now += "\n{gray}(No hands for weapons or armour: a trinket only.){/}"
+
+            def desc(k):
+                if k < len(pack):
+                    return IT.get(pack[k])["desc"] + "\n\n" + now
+                if k < len(pack) + len(worn):
+                    return IT.get(worn[k - len(pack)][1])["desc"]
+                return now
+            k = self.choose("%s's gear" % m.name, opts, desc=desc)
             if k is None or opts[k] == "Done":
                 return
             if k < len(pack):
                 g.equip(m, pack[k])
             else:
-                g.unequip(m)
+                g.unequip(m, worn[k - len(pack)][0])
 
     def gear_menu(self):
         """Pick any monster you own and change its gear."""
@@ -347,7 +360,8 @@ class ScreensMixin:
         while True:
             mons = p.party + p.vault
             k = self.choose("Gear - choose a monster", [
-                "%-16s %s" % (m.name, ("{cyan}%s{/}" % IT.name(m.gear)) if m.gear else "{gray}-{/}") +
+                "%-16s %s" % (m.name, ("{cyan}%s{/}" % ", ".join(IT.name(i) for _, i in m.worn()))
+                              if m.worn() else "{gray}-{/}") +
                 ("  {gray}(vault){/}" if m in p.vault else "") for m in mons],
                 desc=lambda k: self.mon_brief(mons[k]))
             if k is None:
@@ -366,7 +380,7 @@ class ScreensMixin:
             if tab in (0, 1):
                 mons = p.party if tab == 0 else p.vault
                 rows = [self.mon_row(m, m is p.first_healthy() and tab == 0) +
-                        (" {cyan}%s{/}" % self.gl["arrow"] if m.gear else "") for m in mons]
+                        (" {cyan}%s{/}" % self.gl["arrow"] if m.worn() else "") for m in mons]
 
                 def detail(i, y, x, w, h, mons=mons):
                     m = mons[i]
@@ -486,8 +500,7 @@ class ScreensMixin:
             self.dialog("Ollo", "That's your last party member!")
             return
         if self.confirm("Release %s forever?" % m.name):
-            if m.gear:
-                g.unequip(m)
+            g.unequip_all(m)
             (p.vault if m in p.vault else p.party).remove(m)
             self.dialog("Ollo", "%s scampers off into the hills. Be well, little one." % m.name)
 
@@ -583,9 +596,13 @@ class ScreensMixin:
                         lines.append("{gray}Next feat at level %d.{/}" % left[0])
                 if m.field:
                     lines.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[m.field])
-                if m.gear:
-                    lines.append("Holding {cyan}%s{/}: %s" % (IT.name(m.gear),
-                                                             IT.get(m.gear)["desc"].removeprefix("Gear: ")))
+                if m.worn():
+                    lines.append(self.section("Gear"))
+                for slot, iid in m.worn():
+                    desc = IT.get(iid)["desc"].split(": ", 1)[-1]
+                    lines.append("%s {cyan}%s{/}: %s" % (self.SLOT_NAMES[slot], IT.name(iid), desc))
+                if m.armor and m.slowed_by_armor:
+                    lines.append("{red}Too weak for its armour: -2 initiative.{/}")
                 if m.legres:
                     lines.append("{magenta}Legendary Resistance (%d per battle){/}" % m.legres)
                 if m.heart:

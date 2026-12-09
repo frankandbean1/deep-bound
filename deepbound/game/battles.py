@@ -134,27 +134,45 @@ class BattlesMixin:
             self.ui.dialog("Bond", "{magenta}Your bond with %s deepens: %s!{/}\n\n%s%s" % (m.name, name, perk, extra))
 
     def equip(self, m, iid):
-        """Give m a piece of gear from the pack; whatever it held goes back in the pack."""
+        """Give m a piece of gear (a trinket, weapon, shield or armour) from the pack; whatever it had in
+        that slot goes back in the pack. Returns False (and says why) if it can't wear it."""
         p = self.player
+        slot = IT.slot_of(iid)
+        if not m.can_wear(iid):
+            self.ui.log("%s can't use the %s." % (m.label(), IT.name(iid)))
+            return False
+        if slot == "offhand" and m.two_handed:
+            self.ui.log("%s needs both hands for its %s. Take that off first." % (m.label(), IT.name(m.weapon)))
+            return False
         if not p.take_item(iid):
             return False
-        old = m.gear
+        old = getattr(m, slot)
         if old:
             p.add_item(old)
-        m.gear = iid
+        setattr(m, slot, iid)
+        note = " (the %s goes back in your pack)" % IT.name(old) if old else ""
+        if slot == "weapon" and m.two_handed and m.offhand:
+            p.add_item(m.offhand)
+            note += " (it needs both hands, so the %s goes in your pack)" % IT.name(m.offhand)
+            m.offhand = ""
         m.hp = min(m.hp, m.max_hp)
-        self.ui.log("%s now holds the {cyan}%s{/}%s." % (
-            m.label(), IT.name(iid), " (the %s goes back in your pack)" % IT.name(old) if old else ""))
+        verb = {"armor": "now wears", "offhand": "now carries"}.get(slot, "now holds")
+        self.ui.log("%s %s the {cyan}%s{/}%s." % (m.label(), verb, IT.name(iid), note))
         return True
 
-    def unequip(self, m):
-        if not m.gear:
+    def unequip(self, m, slot="gear"):
+        iid = getattr(m, slot)
+        if not iid:
             return False
-        self.player.add_item(m.gear)
-        self.ui.log("You take the %s from %s." % (IT.name(m.gear), m.label()))
-        m.gear = ""
+        self.player.add_item(iid)
+        self.ui.log("You take the %s from %s." % (IT.name(iid), m.label()))
+        setattr(m, slot, "")
         m.hp = min(m.hp, m.max_hp)
         return True
+
+    def unequip_all(self, m):
+        for slot, _ in m.worn():
+            self.unequip(m, slot)
 
     def boss_down(self, boss, bound):
         p = self.player

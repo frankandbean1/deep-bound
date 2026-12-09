@@ -49,6 +49,7 @@ class AIMixin:
         """How much technique t is worth to `me` against `foe`, roughly in expected damage. `ally` is who a
         heal would land on (yourself unless it's your partner)."""
         m, fm = me.mon, foe.mon
+        t = m.armed(t)              # weapon techniques hit as hard as the weapon it holds
         rc = ally or me             # the recipient of a heal
         rm = rc.mon
         val = 0.0

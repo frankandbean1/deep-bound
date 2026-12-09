@@ -17,6 +17,9 @@
 # names     a naming culture (see names.py) for other kinds that would have names: goblin, kobold,
 #           hobgoblin, bugbear, gnoll, giant, dragon, fiend, hag, dark.
 # titles    honorifics a named role may carry, e.g. ["Sir", "Dame"] for knights.
+# kit       what its body can wear: "full" (weapon, shield, armour and trinket), "armed" (weapon and
+#           trinket) or "trinket" (the default: a trinket only). Arms are in arms.toml.
+# arms      the arms it comes carrying, e.g. ["spear", "chain_shirt", "shield"]; beaten, it may drop one.
 # Abilities and field skills are listed in traits.toml; their behaviour is in abilities.py.
 
 # =========================================================== I. THE MOSSY CELLARS (1-5)

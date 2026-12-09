@@ -1566,3 +1566,26 @@ stat = "STR"
 dice = "1d4"
 dtype = "bludgeoning"
 desc = "Flails desperately."
+
+# ---------------------------------------------------------------- weapon techniques
+# flags = ["weapon"]: with a weapon in hand these use its dice, damage type, magic and mastery (and
+# DEX for ranged or finesse weapons); bare-handed they use the dice below.
+[weapon_attack]
+name = "Weapon Attack"
+kind = "attack"
+stat = "STR"
+dice = "1d4"
+dtype = "bludgeoning"
+flags = ["weapon"]
+desc = "Strikes with the weapon it holds (bare-handed: 1d4)."
+
+[extra_attack]
+name = "Extra Attack"
+kind = "attack"
+stat = "STR"
+dice = "1d4"
+dtype = "bludgeoning"
+hits = 2
+uses = 3
+flags = ["weapon"]
+desc = "Two swings with the weapon it holds (bare-handed: 1d4 each)."

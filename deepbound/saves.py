@@ -41,8 +41,9 @@ def missing_content(d):
         for t in m.get("techs", []):
             if t not in TQ.TECHS:
                 miss.add("technique " + t)
-        if m.get("gear"):
-            item(m["gear"])
+        for slot in ("gear", "weapon", "offhand", "armor"):
+            if m.get(slot):
+                item(m[slot])
     p = d.get("player", {})
     for k in ("party", "vault", "lost"):
         for m in p.get(k, []):

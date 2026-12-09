@@ -115,7 +115,7 @@ class ItemsMixin:
             return True
         if k == "sigil":
             return self.use_sigil(iid, it)
-        if k == "gear":
+        if IT.wearable(iid):
             return target is not None and self.equip(target, iid)
         if iid in ("lure_incense", "ward_chalk"):
             if self.mode != "dungeon":

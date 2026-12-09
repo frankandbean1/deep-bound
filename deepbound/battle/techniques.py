@@ -6,12 +6,15 @@ from .. import abilities as AB
 from .common import dmg_word
 from .targeting import AREA_SPREAD, targets_foe, targets_ally, is_area
 
+MENTAL = ("INT", "WIS", "CHA")
+
 
 class TechniquesMixin:
     # ------------------------------------------------------------------ techniques
     def dc_for(self, m, tech):
         c = self.combatant_of(m) if self.double else None
-        return 8 + m.prof + m.tmod(tech) + (2 if c is not None and c.has("helped") else 0)
+        focus = m.focus if m.tech_stat(tech) in MENTAL else 0
+        return 8 + m.prof + m.tmod(tech) + focus + (2 if c is not None and c.has("helped") else 0)
 
     def use_tech(self, user, target, tech):
         m = user.mon
@@ -32,6 +35,7 @@ class TechniquesMixin:
             else:
                 self.msg("%s uses {cyan}%s{/}!" % (user.name, tech.name))
         user.last_tech = tech.id
+        tech = m.armed(tech)            # a weapon technique swings the weapon it holds
         if target.side != user.side and targets_foe(tech) and not is_area(tech):
             g = self.guards.get(id(target))
             if g is not None and g.has("guarding") and self.is_partner(target, g) and \
@@ -133,7 +137,9 @@ class TechniquesMixin:
 
     def attack_bonus(self, user, tech):
         m = user.mon
-        b = m.prof + m.tmod(tech) + m.hit_bonus + user.hoard + user.boost.get("hit", 0)
+        b = m.prof + m.tmod(tech) + m.hit_bonus + user.hoard + user.boost.get("hit", 0) + tech.bonus
+        if m.tech_stat(tech) in MENTAL:
+            b += m.focus
         return b + AB.of(m).attack_bonus(self, user, tech)
 
     def _side_party(self, c):
@@ -197,6 +203,9 @@ class TechniquesMixin:
                 advtxt, "/".join(str(x) for x in rolls), fmt_mod(self.attack_bonus(user, tech)), extra_txt, total, ac)
             if not hit:
                 self.msg("  %s Miss!%s" % (rolltxt, " {gray}(natural 1){/}" if r == 1 else ""))
+                if tech.mastery == "graze" and r != 1 and m.tmod(tech) > 0:
+                    self.msg("  {gray}(Graze){/} The blow still catches %s." % target.name)
+                    self.deal_damage(user, target, m.tmod(tech), dtype, melee=tech.melee, attack=True)
                 continue
             if tech.melee and any(target.has(c) for c in MELEE_CRIT_AGAINST):
                 crit = True
@@ -210,6 +219,8 @@ class TechniquesMixin:
                 dealt += self.deal_damage(user, target, amt, dt, melee=tech.melee, attack=True)
                 if not target.alive:
                     break
+            if tech.mastery and dealt:
+                self.weapon_mastery(user, target, tech, dice, dtype, crit)
             if "devour" in tech.flags and not target.alive and user.alive:
                 self.heal(user, m.max_hp // 2, "devours its prey and heals")
             target.blink_broken = True
@@ -244,7 +255,7 @@ class TechniquesMixin:
     def damage_parts(self, user, target, tech, dice, dtype, crit):
         m = user.mon
         tier = m.tier
-        base = roll_dice(dice, tier, crit) + m.tmod(tech) + m.trait_sum("dmg")
+        base = roll_dice(dice, tier, crit) + m.tmod(tech) + m.trait_sum("dmg") + tech.bonus
         if tech.stat == "STR":
             base += AB.of(m).strength_damage(self, user, dice, crit)
             if user.has("raging"):
@@ -254,6 +265,8 @@ class TechniquesMixin:
             if user.has("weakened"):
                 base -= roll(tier, 4)
         parts = [(max(1, base), dtype)]
+        if tech.mastery == "nick":                # a quick extra cut with a light blade
+            parts.append((roll_dice(dice, 1, crit), dtype))
         if tech.extra:
             parts.append((roll_dice(tech.extra[0], tier, crit), tech.extra[1]))
         if "undead_bane" in tech.flags and target.mon.ctype in ("Undead", "Fiend"):
@@ -264,6 +277,36 @@ class TechniquesMixin:
         for rd in m.riders():
             parts.append((roll(2 if crit else 1, 4), rd))
         return parts
+
+    def weapon_mastery(self, user, target, tech, dice, dtype, crit):
+        """What a weapon's mastery does when it hits (nick and graze are handled with the damage)."""
+        ms = tech.mastery
+        if ms == "cleave" and self.double:
+            other = next((e for e in self.enemies(user) if e.alive and e is not target), None)
+            if other is not None:
+                self.msg("  {gray}(Cleave){/} The swing carries on into %s!" % other.name)
+                self.deal_damage(user, other, roll_dice(dice, 1, crit), dtype, melee=tech.melee, attack=True)
+            return
+        if not target.alive:
+            return
+        if ms == "topple":
+            dc = 8 + user.mon.prof + user.mon.tmod(tech)
+            if not self.saving_throw(target, "CON", dc, cond="prone", tech=tech):
+                self.apply_cond(target, "prone", 1, None, None)
+        elif ms == "sap":
+            self.apply_cond(target, "distracted", 1, None, None, quiet=True)
+            self.msg("  {gray}(Sap){/} %s reels: disadvantage on its next attack." % target.name)
+        elif ms == "vex":
+            self.apply_cond(target, "marked", 2, None, None, quiet=True)
+            self.msg("  {gray}(Vex){/} %s leaves an opening: the next attack on it has advantage." % target.name)
+        elif ms == "slow":
+            self.apply_cond(target, "slowed", 1, None, None)
+        elif ms == "push":
+            guard = [c for c in ("shielded", "dodging", "blurred", "warded") if target.has(c)]
+            for c in guard:
+                target.st.pop(c, None)
+            if guard:
+                self.msg("  {gray}(Push){/} The blow knocks %s out of its guard!" % target.name)
 
     def retaliate(self, attacker, defender):
         dm = defender.mon

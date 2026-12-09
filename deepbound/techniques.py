@@ -30,6 +30,8 @@ class Tech:
     prio: int = 0
     melee: bool = True
     desc: str = ""
+    bonus: int = 0         # set on a weapon attack: a magic weapon's +N to hit and damage
+    mastery: str = ""      # set on a weapon attack: what a hit does besides damage (arms.toml)
 
     @property
     def damaging(self):
@@ -58,6 +60,7 @@ FLAGS = {
     "death_knell": "bigger damage die against a wounded target",
     "devour": "heals the user when it knocks the target out",
     "dispel": "strips the target's beneficial effects",
+    "weapon": "uses the dice, damage type and mastery of the weapon the user holds, if it holds one",
     "drain": "heals the user for half the damage",
     "dream_eat": "much stronger against a sleeping or dazed target",
     "explode": "the user faints afterwards",

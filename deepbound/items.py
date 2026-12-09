@@ -9,7 +9,13 @@ _OPTIONAL = ("use", "unlock", "amount", "party", "pct", "cures", "bonus", "vs", 
              "mods", "ac", "hit", "init", "saves", "hp_pct", "xp", "crit", "resist", "vuln", "cond_immune",
              "flags", "rider", "loot",
              # data packs: sold in town (consumables by Maren, vessels and catalysts by their sellers)
-             "shop")
+             "shop",
+             # arms (arms.toml)
+             "dice", "props", "mastery", "focus", "armor_ac", "cat", "str", "shield")
+ARMS_KINDS = ("weapon", "armor", "shield")
+PROPS = ("finesse", "light", "thrown", "two_handed", "heavy", "ranged")
+MASTERIES = ("nick", "vex", "slow", "sap", "topple", "push", "cleave", "graze")
+ARMOR_CATS = ("light", "medium", "heavy")
 
 
 def item(id, name, kind, price, desc, use="both", **kw):
@@ -18,18 +24,37 @@ def item(id, name, kind, price, desc, use="both", **kw):
     ITEMS[id] = d
 
 
-for _iid, _d in load("items.toml").items():
-    check("items.toml", _iid, _d, ("name", "kind", "price", "desc"), _OPTIONAL,
-          dict(name=str, kind=str, price=int, desc=str, use=str, unlock=int, amount=int, pct=int, cures=list,
-               bonus=int, vs=dict, mods=dict, ac=int, hit=int, init=int, saves=int, hp_pct=int,
-               xp=(int, float), crit=int, resist=list, vuln=list, cond_immune=list, flags=list, rider=str,
-               loot=bool, shop=bool, holds=int))
-    _kw = dict(_d)
-    if _kw.get("use", "both") not in USES:
-        raise DataError("%s: use should be one of %s" % (where("items.toml", _iid), ", ".join(USES)))
-    if _kw.get("use") == "passive":
-        _kw["use"] = None
-    item(_iid, **_kw)
+def _check_arms(fname, iid, d):
+    w = where(fname, iid)
+    k = d["kind"]
+    if k == "weapon":
+        if not d.get("focus") and not ("dice" in d and "dtype" in d and d.get("mastery") in MASTERIES):
+            raise DataError("%s: a weapon needs dice, dtype and a mastery (%s), or focus" % (w, ", ".join(MASTERIES)))
+        bad = [x for x in d.get("props", []) if x not in PROPS]
+        if bad:
+            raise DataError("%s: unknown props %s (known: %s)" % (w, bad, ", ".join(PROPS)))
+    elif k == "armor" and ("armor_ac" not in d or d.get("cat") not in ARMOR_CATS):
+        raise DataError("%s: armour needs armor_ac and cat (%s)" % (w, ", ".join(ARMOR_CATS)))
+    elif k == "shield" and "shield" not in d:
+        raise DataError("%s: a shield needs shield = AC" % w)
+
+
+for _fname in ("items.toml", "arms.toml"):
+    for _iid, _d in load(_fname).items():
+        check(_fname, _iid, _d, ("name", "kind", "price", "desc"), _OPTIONAL,
+              dict(name=str, kind=str, price=int, desc=str, use=str, unlock=int, amount=int, pct=int, cures=list,
+                   bonus=int, vs=dict, mods=dict, ac=int, hit=int, init=int, saves=int, hp_pct=int,
+                   xp=(int, float), crit=int, resist=list, vuln=list, cond_immune=list, flags=list, rider=str,
+                   loot=bool, shop=bool, holds=int, dice=str, props=list, mastery=str, focus=int, armor_ac=int, cat=str,
+                   str=int, shield=int))
+        if _d["kind"] in ARMS_KINDS:
+            _check_arms(_fname, _iid, _d)
+        _kw = dict(_d)
+        if _kw.get("use", "both") not in USES:
+            raise DataError("%s: use should be one of %s" % (where(_fname, _iid), ", ".join(USES)))
+        if _kw.get("use") == "passive":
+            _kw["use"] = None
+        item(_iid, **_kw)
 
 # The strongest Potential (1-5 stars) a vessel can hold; creatures with no Potential fit any vessel.
 VESSEL_HOLDS_DEFAULT = 5
@@ -83,7 +108,7 @@ for _iid, _d in ITEMS.items():
     elif _d["kind"] == "catalyst":
         if _iid not in dict(CATALYST_STOCK):
             CATALYST_STOCK.append((_iid, _d.get("unlock", 0)))
-    elif _d["kind"] != "gear" and _iid not in dict(SHOP_STOCK):
+    elif _d["kind"] != "gear" and _d["kind"] not in ARMS_KINDS and _iid not in dict(SHOP_STOCK):
         SHOP_STOCK.append((_iid, _d.get("unlock", 0)))
 
 
@@ -132,11 +157,35 @@ def reinforce_cost(iid):
     return ITEMS[b]["price"] * (n + 1)
 
 
+MAX_MAGIC = 3          # arms come as +1, +2 or +3 magic pieces, found rather than reinforced
+_MAGIC_TEXT = dict(weapon="+%d to hit and damage", armor="+%d AC", shield="+%d AC")
+
+
+def magic_id(iid, n):
+    """The +n magic version of a weapon, armour or shield (n = 0: the plain one)."""
+    return base(iid) if n <= 0 else "%s+%d" % (base(iid), min(MAX_MAGIC, n))
+
+
+def _magic(iid, src, b, n):
+    if not 1 <= n <= MAX_MAGIC:
+        raise KeyError(iid)
+    if src.get("focus"):
+        text = "+%d to its INT, WIS and CHA attacks and save DCs" % n
+    else:
+        text = _MAGIC_TEXT[src["kind"]] % n
+    d = dict(src, id=iid, name="%s +%d" % (src["name"], n), price=src["price"] * (2 + 3 * n), plus=n, base=b,
+             desc="%s Magic +%d: %s." % (src["desc"], n, text))
+    _PLUS[iid] = d
+    return d
+
+
 def _reinforced(iid):
     if iid in _PLUS:
         return _PLUS[iid]
     b, n = split(iid)
     src = ITEMS.get(b)
+    if src is not None and src["kind"] in ARMS_KINDS:
+        return _magic(iid, src, b, n)
     if src is None or src["kind"] != "gear" or not 1 <= n <= MAX_PLUS:
         raise KeyError(iid)
     d = dict(src, id=iid, name="%s +%d" % (src["name"], n), price=src["price"] * (1 + n), plus=n, base=b)
@@ -161,3 +210,15 @@ def _reinforced(iid):
 GEAR = [i for i, d in ITEMS.items() if d["kind"] == "gear"]
 GEAR_STOCK = [i for i in GEAR if not ITEMS[i].get("loot")]
 LOOT_GEAR = [i for i in GEAR if ITEMS[i].get("loot") or ITEMS[i].get("unlock", 0) >= 15]
+
+# Arms: weapons, armour and shields. Garrick sells the plain ones; magic ones are found.
+ARMS = [i for i, d in ITEMS.items() if d["kind"] in ARMS_KINDS]
+
+
+def slot_of(iid):
+    """Which slot an item goes in: weapon, offhand, armor or gear (a trinket); None if not wearable."""
+    return {"weapon": "weapon", "shield": "offhand", "armor": "armor", "gear": "gear"}.get(get(iid)["kind"])
+
+
+def wearable(iid):
+    return slot_of(iid) is not None

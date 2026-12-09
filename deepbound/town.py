@@ -249,10 +249,12 @@ class Town:
             "One piece each, mind. Stack two charms on a ratling and it just chews them both.",
             "The good stuff - cloaks, periapts, brands that burn? That's guardian hoard. Bring me stories.",
             "Bring me any piece you've got - even hoard gear - and I'll reinforce it. Twice, if you go deep enough.",
+            "Swords, mail, shields: anything with hands can carry them. Magic blades? Those you find, not buy.",
         ]))
         deep = max(p.waystones + [0])
-        stock = [(i, IT.get(i)["price"]) for i in IT.GEAR_STOCK if deep >= IT.get(i).get("unlock", 0)]
-        locked = [i for i in IT.GEAR_STOCK if deep < IT.get(i).get("unlock", 0)]
+        wares = IT.GEAR_STOCK + IT.ARMS
+        stock = [(i, IT.get(i)["price"]) for i in wares if deep >= IT.get(i).get("unlock", 0)]
+        locked = [i for i in wares if deep < IT.get(i).get("unlock", 0)]
         if locked:
             nxt = min(IT.get(i)["unlock"] for i in locked)
             g.ui.log("{gray}Garrick's back room holds %d more pieces; the next unlock with the floor %d waystone.{/}"

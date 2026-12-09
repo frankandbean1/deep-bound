@@ -643,12 +643,13 @@ class BaseUI:
 
     # ================================================================ monster text helpers
     def tech_line(self, m, tid, with_uses=True):
-        t = TQ.get(tid)
+        t = m.armed(TQ.get(tid))
         tier = m.tier
+        focus = m.focus if m.tech_stat(t) in ("INT", "WIS", "CHA") else 0
         parts = []
         if t.kind == "attack":
-            hit = m.prof + m.tmod(t) + m.hit_bonus
-            dmg = dice_text(t.dice, tier, m.tmod(t) + m.trait_sum("dmg"))
+            hit = m.prof + m.tmod(t) + m.hit_bonus + t.bonus + focus
+            dmg = dice_text(t.dice, tier, m.tmod(t) + m.trait_sum("dmg") + t.bonus)
             if "chromatic" in t.flags:
                 dt = "best type"
             else:
@@ -660,7 +661,7 @@ class BaseUI:
         elif t.kind == "auto":
             parts.append("%dx %s {magenta}force{/}, never misses" % (t.hits, dice_text(t.dice, tier)))
         elif t.kind == "save":
-            dc = 8 + m.prof + m.tmod(t)
+            dc = 8 + m.prof + m.tmod(t) + focus
             s = "DC %d %s save" % (dc, t.save)
             if t.dice:
                 dd = "1d8/1d12" if "death_knell" in t.flags else dice_text(t.dice, tier)
@@ -675,6 +676,8 @@ class BaseUI:
         if t.cond and t.kind in ("attack", "save"):
             ch = "" if t.chance >= 1 else " %d%%" % int(t.chance * 100)
             parts.append("{%s}%s{/}%s" % (cond_color(t.cond), cond_label(t.cond).lower(), ch))
+        if t.mastery:
+            parts.append("{gray}%s{/}" % t.mastery)
         if t.prio > 0:
             parts.append("fast")
         if with_uses:

@@ -1,0 +1,540 @@
+# Arms: weapons, armour and shields for creatures with hands. Real D&D arms; numbers from the 2024 rules.
+# Which creatures can use them is set by their species' kit (see species.toml).
+#
+# weapon   dice + dtype: its damage, used by "weapon" techniques (Weapon Attack...) instead of their own
+#          dice; props: finesse, light, thrown, two_handed, heavy, ranged; mastery: nick, vex, slow,
+#          sap, topple, push, cleave, graze (what a hit does besides damage); focus = N: a wand or holy
+#          symbol, +N to the holder's INT/WIS/CHA attacks and save DCs instead of a weapon's damage
+# armor    armor_ac = its AC; cat light (adds DEX), medium (adds up to +2 DEX) or heavy (no DEX);
+#          str = the Strength it needs, or it slows the wearer (-2 initiative)
+# shield   shield = AC it adds; can't be used with a two-handed weapon
+# A "+N" version of any of these (id+1, id+2, id+3) is magic: +N to hit and damage, +N AC, or +N focus.
+# unlock = deepest floor reached before Garrick stocks it.
+
+# ---------------------------------------------------------------- weapons
+[club]
+name = "Club"
+kind = "weapon"
+price = 10
+desc = "Weapon: 1d4 bludgeoning, light. Slow: a hit leaves the foe Slowed for a turn (-2 AC, acts last)."
+use = "field"
+dice = "1d4"
+dtype = "bludgeoning"
+props = ["light"]
+mastery = "slow"
+
+[dagger]
+name = "Dagger"
+kind = "weapon"
+price = 15
+desc = "Weapon: 1d4 piercing, finesse, light, thrown. Nick: a quick extra cut adds one more weapon die."
+use = "field"
+dice = "1d4"
+dtype = "piercing"
+props = ["finesse", "light", "thrown"]
+mastery = "nick"
+
+[handaxe]
+name = "Handaxe"
+kind = "weapon"
+price = 25
+desc = "Weapon: 1d6 slashing, light, thrown. Vex: after a hit, its next attack on that foe has advantage."
+use = "field"
+dice = "1d6"
+dtype = "slashing"
+props = ["light", "thrown"]
+mastery = "vex"
+
+[javelin]
+name = "Javelin"
+kind = "weapon"
+price = 20
+desc = "Weapon: 1d6 piercing, thrown. Slow: a hit leaves the foe Slowed for a turn (-2 AC, acts last)."
+use = "field"
+dice = "1d6"
+dtype = "piercing"
+props = ["thrown"]
+mastery = "slow"
+
+[light_hammer]
+name = "Light Hammer"
+kind = "weapon"
+price = 15
+desc = "Weapon: 1d4 bludgeoning, light, thrown. Nick: a quick extra cut adds one more weapon die."
+use = "field"
+dice = "1d4"
+dtype = "bludgeoning"
+props = ["light", "thrown"]
+mastery = "nick"
+
+[mace]
+name = "Mace"
+kind = "weapon"
+price = 30
+desc = "Weapon: 1d6 bludgeoning. Sap: a hit leaves the foe at disadvantage on its next attack."
+use = "field"
+dice = "1d6"
+dtype = "bludgeoning"
+props = []
+mastery = "sap"
+
+[quarterstaff]
+name = "Quarterstaff"
+kind = "weapon"
+price = 15
+desc = "Weapon: 1d6 bludgeoning. Topple: a hit can knock the foe Prone (CON save)."
+use = "field"
+dice = "1d6"
+dtype = "bludgeoning"
+props = []
+mastery = "topple"
+
+[sickle]
+name = "Sickle"
+kind = "weapon"
+price = 15
+desc = "Weapon: 1d4 slashing, light. Nick: a quick extra cut adds one more weapon die."
+use = "field"
+dice = "1d4"
+dtype = "slashing"
+props = ["light"]
+mastery = "nick"
+
+[spear]
+name = "Spear"
+kind = "weapon"
+price = 20
+desc = "Weapon: 1d6 piercing, thrown. Sap: a hit leaves the foe at disadvantage on its next attack."
+use = "field"
+dice = "1d6"
+dtype = "piercing"
+props = ["thrown"]
+mastery = "sap"
+
+[greatclub]
+name = "Greatclub"
+kind = "weapon"
+price = 20
+desc = "Weapon: 1d8 bludgeoning, two-handed. Push: a hit shoves the foe out of its guard, stripping Shielded, Dodging, Blurred and Warded."
+use = "field"
+dice = "1d8"
+dtype = "bludgeoning"
+props = ["two_handed"]
+mastery = "push"
+
+[light_crossbow]
+name = "Light Crossbow"
+kind = "weapon"
+price = 60
+desc = "Weapon: 1d8 piercing, ranged, two-handed. Slow: a hit leaves the foe Slowed for a turn (-2 AC, acts last)."
+use = "field"
+dice = "1d8"
+dtype = "piercing"
+props = ["ranged", "two_handed"]
+mastery = "slow"
+
+[shortbow]
+name = "Shortbow"
+kind = "weapon"
+price = 50
+desc = "Weapon: 1d6 piercing, ranged, two-handed. Vex: after a hit, its next attack on that foe has advantage."
+use = "field"
+dice = "1d6"
+dtype = "piercing"
+props = ["ranged", "two_handed"]
+mastery = "vex"
+
+[sling]
+name = "Sling"
+kind = "weapon"
+price = 10
+desc = "Weapon: 1d4 bludgeoning, ranged. Slow: a hit leaves the foe Slowed for a turn (-2 AC, acts last)."
+use = "field"
+dice = "1d4"
+dtype = "bludgeoning"
+props = ["ranged"]
+mastery = "slow"
+
+[battleaxe]
+name = "Battleaxe"
+kind = "weapon"
+price = 60
+desc = "Weapon: 1d8 slashing. Topple: a hit can knock the foe Prone (CON save)."
+use = "field"
+dice = "1d8"
+dtype = "slashing"
+props = []
+mastery = "topple"
+unlock = 3
+
+[flail]
+name = "Flail"
+kind = "weapon"
+price = 60
+desc = "Weapon: 1d8 bludgeoning. Sap: a hit leaves the foe at disadvantage on its next attack."
+use = "field"
+dice = "1d8"
+dtype = "bludgeoning"
+props = []
+mastery = "sap"
+unlock = 3
+
+[glaive]
+name = "Glaive"
+kind = "weapon"
+price = 100
+desc = "Weapon: 1d10 slashing, heavy, two-handed. Graze: even a miss deals damage equal to its attack modifier."
+use = "field"
+dice = "1d10"
+dtype = "slashing"
+props = ["heavy", "two_handed"]
+mastery = "graze"
+unlock = 6
+
+[greataxe]
+name = "Greataxe"
+kind = "weapon"
+price = 120
+desc = "Weapon: 1d12 slashing, heavy, two-handed. Cleave: in a two-on-two, a hit also cuts the other foe for one weapon die."
+use = "field"
+dice = "1d12"
+dtype = "slashing"
+props = ["heavy", "two_handed"]
+mastery = "cleave"
+unlock = 6
+
+[greatsword]
+name = "Greatsword"
+kind = "weapon"
+price = 140
+desc = "Weapon: 2d6 slashing, heavy, two-handed. Graze: even a miss deals damage equal to its attack modifier."
+use = "field"
+dice = "2d6"
+dtype = "slashing"
+props = ["heavy", "two_handed"]
+mastery = "graze"
+unlock = 6
+
+[halberd]
+name = "Halberd"
+kind = "weapon"
+price = 100
+desc = "Weapon: 1d10 slashing, heavy, two-handed. Cleave: in a two-on-two, a hit also cuts the other foe for one weapon die."
+use = "field"
+dice = "1d10"
+dtype = "slashing"
+props = ["heavy", "two_handed"]
+mastery = "cleave"
+unlock = 6
+
+[longsword]
+name = "Longsword"
+kind = "weapon"
+price = 80
+desc = "Weapon: 1d8 slashing. Sap: a hit leaves the foe at disadvantage on its next attack."
+use = "field"
+dice = "1d8"
+dtype = "slashing"
+props = []
+mastery = "sap"
+unlock = 3
+
+[maul]
+name = "Maul"
+kind = "weapon"
+price = 120
+desc = "Weapon: 2d6 bludgeoning, heavy, two-handed. Topple: a hit can knock the foe Prone (CON save)."
+use = "field"
+dice = "2d6"
+dtype = "bludgeoning"
+props = ["heavy", "two_handed"]
+mastery = "topple"
+unlock = 6
+
+[morningstar]
+name = "Morningstar"
+kind = "weapon"
+price = 70
+desc = "Weapon: 1d8 piercing. Sap: a hit leaves the foe at disadvantage on its next attack."
+use = "field"
+dice = "1d8"
+dtype = "piercing"
+props = []
+mastery = "sap"
+unlock = 3
+
+[pike]
+name = "Pike"
+kind = "weapon"
+price = 80
+desc = "Weapon: 1d10 piercing, heavy, two-handed. Push: a hit shoves the foe out of its guard, stripping Shielded, Dodging, Blurred and Warded."
+use = "field"
+dice = "1d10"
+dtype = "piercing"
+props = ["heavy", "two_handed"]
+mastery = "push"
+unlock = 6
+
+[rapier]
+name = "Rapier"
+kind = "weapon"
+price = 100
+desc = "Weapon: 1d8 piercing, finesse. Vex: after a hit, its next attack on that foe has advantage."
+use = "field"
+dice = "1d8"
+dtype = "piercing"
+props = ["finesse"]
+mastery = "vex"
+unlock = 3
+
+[scimitar]
+name = "Scimitar"
+kind = "weapon"
+price = 60
+desc = "Weapon: 1d6 slashing, finesse, light. Nick: a quick extra cut adds one more weapon die."
+use = "field"
+dice = "1d6"
+dtype = "slashing"
+props = ["finesse", "light"]
+mastery = "nick"
+
+[shortsword]
+name = "Shortsword"
+kind = "weapon"
+price = 50
+desc = "Weapon: 1d6 piercing, finesse, light. Vex: after a hit, its next attack on that foe has advantage."
+use = "field"
+dice = "1d6"
+dtype = "piercing"
+props = ["finesse", "light"]
+mastery = "vex"
+
+[trident]
+name = "Trident"
+kind = "weapon"
+price = 60
+desc = "Weapon: 1d8 piercing, thrown. Topple: a hit can knock the foe Prone (CON save)."
+use = "field"
+dice = "1d8"
+dtype = "piercing"
+props = ["thrown"]
+mastery = "topple"
+unlock = 3
+
+[warhammer]
+name = "Warhammer"
+kind = "weapon"
+price = 70
+desc = "Weapon: 1d8 bludgeoning. Push: a hit shoves the foe out of its guard, stripping Shielded, Dodging, Blurred and Warded."
+use = "field"
+dice = "1d8"
+dtype = "bludgeoning"
+props = []
+mastery = "push"
+unlock = 3
+
+[war_pick]
+name = "War Pick"
+kind = "weapon"
+price = 60
+desc = "Weapon: 1d8 piercing. Sap: a hit leaves the foe at disadvantage on its next attack."
+use = "field"
+dice = "1d8"
+dtype = "piercing"
+props = []
+mastery = "sap"
+unlock = 3
+
+[whip]
+name = "Whip"
+kind = "weapon"
+price = 30
+desc = "Weapon: 1d4 slashing, finesse. Slow: a hit leaves the foe Slowed for a turn (-2 AC, acts last)."
+use = "field"
+dice = "1d4"
+dtype = "slashing"
+props = ["finesse"]
+mastery = "slow"
+
+[hand_crossbow]
+name = "Hand Crossbow"
+kind = "weapon"
+price = 120
+desc = "Weapon: 1d6 piercing, ranged, light. Vex: after a hit, its next attack on that foe has advantage."
+use = "field"
+dice = "1d6"
+dtype = "piercing"
+props = ["ranged", "light"]
+mastery = "vex"
+unlock = 6
+
+[heavy_crossbow]
+name = "Heavy Crossbow"
+kind = "weapon"
+price = 110
+desc = "Weapon: 1d10 piercing, ranged, heavy, two-handed. Push: a hit shoves the foe out of its guard, stripping Shielded, Dodging, Blurred and Warded."
+use = "field"
+dice = "1d10"
+dtype = "piercing"
+props = ["ranged", "heavy", "two_handed"]
+mastery = "push"
+unlock = 6
+
+[longbow]
+name = "Longbow"
+kind = "weapon"
+price = 100
+desc = "Weapon: 1d8 piercing, ranged, heavy, two-handed. Slow: a hit leaves the foe Slowed for a turn (-2 AC, acts last)."
+use = "field"
+dice = "1d8"
+dtype = "piercing"
+props = ["ranged", "heavy", "two_handed"]
+mastery = "slow"
+unlock = 6
+
+# ---------------------------------------------------------------- spellcasting focuses
+[arcane_wand]
+name = "Arcane Wand"
+kind = "weapon"
+price = 120
+desc = "Focus: +1 to the holder's INT, WIS and CHA attacks and save DCs."
+use = "field"
+focus = 1
+unlock = 3
+
+[holy_symbol]
+name = "Holy Symbol"
+kind = "weapon"
+price = 120
+desc = "Focus: +1 to the holder's INT, WIS and CHA attacks and save DCs."
+use = "field"
+focus = 1
+unlock = 3
+
+# ---------------------------------------------------------------- armour
+[padded]
+name = "Padded Armor"
+kind = "armor"
+price = 20
+desc = "Armour: AC 11 + DEX, light."
+use = "field"
+armor_ac = 11
+cat = "light"
+
+[leather]
+name = "Leather Armor"
+kind = "armor"
+price = 30
+desc = "Armour: AC 11 + DEX, light."
+use = "field"
+armor_ac = 11
+cat = "light"
+
+[studded_leather]
+name = "Studded Leather"
+kind = "armor"
+price = 90
+desc = "Armour: AC 12 + DEX, light."
+use = "field"
+armor_ac = 12
+cat = "light"
+unlock = 3
+
+[hide]
+name = "Hide Armor"
+kind = "armor"
+price = 30
+desc = "Armour: AC 12 + DEX (max 2), medium."
+use = "field"
+armor_ac = 12
+cat = "medium"
+
+[chain_shirt]
+name = "Chain Shirt"
+kind = "armor"
+price = 100
+desc = "Armour: AC 13 + DEX (max 2), medium."
+use = "field"
+armor_ac = 13
+cat = "medium"
+
+[scale_mail]
+name = "Scale Mail"
+kind = "armor"
+price = 150
+desc = "Armour: AC 14 + DEX (max 2), medium."
+use = "field"
+armor_ac = 14
+cat = "medium"
+unlock = 3
+
+[breastplate]
+name = "Breastplate"
+kind = "armor"
+price = 250
+desc = "Armour: AC 14 + DEX (max 2), medium."
+use = "field"
+armor_ac = 14
+cat = "medium"
+unlock = 6
+
+[half_plate]
+name = "Half Plate"
+kind = "armor"
+price = 450
+desc = "Armour: AC 15 + DEX (max 2), medium."
+use = "field"
+armor_ac = 15
+cat = "medium"
+unlock = 10
+
+[ring_mail]
+name = "Ring Mail"
+kind = "armor"
+price = 80
+desc = "Armour: AC 14, heavy."
+use = "field"
+armor_ac = 14
+cat = "heavy"
+unlock = 3
+
+[chain_mail]
+name = "Chain Mail"
+kind = "armor"
+price = 200
+desc = "Armour: AC 16, heavy. Needs STR 13, or it slows the wearer."
+use = "field"
+armor_ac = 16
+cat = "heavy"
+str = 13
+unlock = 6
+
+[splint]
+name = "Splint Armor"
+kind = "armor"
+price = 400
+desc = "Armour: AC 17, heavy. Needs STR 15, or it slows the wearer."
+use = "field"
+armor_ac = 17
+cat = "heavy"
+str = 15
+unlock = 10
+
+[plate]
+name = "Plate Armor"
+kind = "armor"
+price = 800
+desc = "Armour: AC 18, heavy. Needs STR 15, or it slows the wearer."
+use = "field"
+armor_ac = 18
+cat = "heavy"
+str = 15
+unlock = 15
+
+[shield]
+name = "Shield"
+kind = "shield"
+price = 40
+desc = "Shield: +2 AC. Not with a two-handed weapon."
+use = "field"
+shield = 2

@@ -13,12 +13,17 @@ _REQUIRED = ("name", "glyph", "color", "gcolor", "ctype", "rarity", "scores", "h
              "abilities", "hidden")
 _OPTIONAL = ("floors", "saves", "res", "vul", "imm", "cimm", "evo", "field", "art", "desc", "wild", "legres",
              "boss", "stage", "hard", "minions", "cr", "potential", "peoples",
-             "names", "titles")
+             "names", "titles", "kit", "arms")
 _TYPES = dict(name=str, glyph=str, color=str, gcolor=str, ctype=str, rarity=str, floors=list, scores=list,
               hd=int, ac=int, learnset=str, abilities=list, hidden=str, saves=list, res=list, vul=list, imm=list,
               cimm=list, evo=dict, field=str, art=str, desc=str, wild=list, legres=int, boss=bool, stage=int,
               hard=int, minions=list, cr=(str, int, float), potential=int,
-              peoples=(bool, list), names=str, titles=list)
+              peoples=(bool, list), names=str, titles=list, kit=str, arms=list)
+
+
+# What a creature can wear: "full" (weapon, shield, armour, trinket: people, goblinoids, giants, armed
+# undead...), "armed" (weapon and trinket) or "trinket" (a trinket only: beasts, oozes, dragons...).
+KITS = {"full": ("weapon", "offhand", "armor", "gear"), "armed": ("weapon", "gear"), "trinket": ("gear",)}
 
 
 def parse_cr(cr):
@@ -78,6 +83,12 @@ def _add(sid, d):
     for x in peoples:
         if x not in PEOPLES:
             raise DataError("%s: unknown people %r" % (where, x))
+    if d.get("kit", "trinket") not in KITS:
+        raise DataError("%s: kit should be one of %s" % (where, ", ".join(KITS)))
+    from . import items as IT
+    for a in d.get("arms", []):
+        if a not in IT.ITEMS or IT.slot_of(a) not in KITS[d.get("kit", "trinket")]:
+            raise DataError("%s: %r isn't arms its kit can carry" % (where, a))
     if d.get("names") and d["names"] not in CULTURES:
         raise DataError("%s: unknown naming culture %r (try %s)" % (where, d["names"], ", ".join(sorted(CULTURES))))
     if pot is not None and not 1 <= pot <= 5:
@@ -93,6 +104,7 @@ def _add(sid, d):
         xp=RARITY_XP[d["rarity"]] + 15 * (stage - 1) + (40 if boss else 0), hard=d.get("hard", 0),
         prevo=None, minions=list(d.get("minions", [])), cr=cr, potential=pot,
         peoples=peoples, names=d.get("names", ""), titles=list(d.get("titles", [])),
+        kit=d.get("kit", "trinket"), arms=list(d.get("arms", [])),
     )
     ORDER.append(sid)
 

@@ -1,5 +1,6 @@
 """Fainting, XP, gold and rewards."""
-from ..core import roll, RARITY_GOLD, MAX_LEVEL
+from ..core import RNG, chance, roll, RARITY_GOLD, MAX_LEVEL
+from .. import items as IT
 from .. import techniques as TQ
 from .. import abilities as AB
 from .combatant import Combatant
@@ -27,6 +28,8 @@ class RewardsMixin:
             else:
                 return
 
+    ARMS_DROP = 0.35        # chance a beaten foe carrying arms drops one piece
+
     def foe_fainted(self, c=None):
         c = c or self.foe
         f = c.mon
@@ -47,6 +50,12 @@ class RewardsMixin:
         if self.kind == "wild" or self.kind == "boss":
             self.gold_won += gold
             self.msg("You find {yellow}%d gold{/} among the remains." % gold)
+            arms = [i for s, i in f.worn() if s != "gear"]
+            if arms and chance(self.ARMS_DROP):
+                iid = RNG.choice(arms)
+                setattr(f, IT.slot_of(iid), "")
+                self.player.add_item(iid)
+                self.msg("%s drops its {cyan}%s{/}. You take it." % (f.name, IT.name(iid)))
         if self.is_guardian(f):
             self.scatter()
         nxt = self.reserve()
