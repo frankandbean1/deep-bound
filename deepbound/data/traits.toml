@@ -699,3 +699,117 @@ name = "Crusher"
 desc = "+1 STR, and it lands critical hits on 19-20."
 mods = { STR = 1 }
 crit = 1
+
+# ---------------------------------------------------------------- peoples
+# Humanoid roles (species with peoples = true) are born to one of these. adj names it ("drow Guard"),
+# names is its naming culture (names.py), weight how common it is, common = [lo, hi] floors where it is
+# four times as common. Same modifier fields as feats.
+[peoples.human]
+name = "Human"
+adj = "human"
+names = "human"
+weight = 30
+common = [1, 10]
+desc = "Resourceful: +1 to every saving throw, and 10% more experience."
+saves = 1
+xp = 1.1
+
+[peoples.dwarf]
+name = "Dwarf"
+adj = "dwarf"
+names = "dwarf"
+weight = 10
+common = [11, 15]
+desc = "Dwarven Resilience: resists poison, and 10% more max HP."
+resist = ["poison"]
+hp_pct = 10
+
+[peoples.duergar]
+name = "Duergar"
+adj = "duergar"
+names = "duergar"
+weight = 6
+common = [11, 20]
+desc = "Duergar Resilience: resists poison; advantage on saves against fear and charm; can't be knocked prone."
+resist = ["poison"]
+hook = "stalwart"
+
+[peoples.elf]
+name = "Elf"
+adj = "elf"
+names = "elf"
+weight = 6
+desc = "Fey Ancestry: advantage on saves against charm and can't be put to sleep; +2 initiative."
+hook = "fey_ancestry"
+init = 2
+
+[peoples.drow]
+name = "Drow"
+adj = "drow"
+names = "drow"
+weight = 8
+common = [16, 20]
+desc = "Drow Magic: wraps itself in darkness, so attacks against it have disadvantage for the first two rounds."
+hook = "shadowmeld"
+
+[peoples.halfling]
+name = "Halfling"
+adj = "halfling"
+names = "halfling"
+weight = 8
+common = [1, 5]
+desc = "Lucky: rerolls natural 1s on attack rolls and saving throws."
+flags = ["lucky"]
+
+[peoples.gnome]
+name = "Gnome"
+adj = "gnome"
+names = "gnome"
+weight = 6
+common = [11, 15]
+desc = "Gnomish Cunning: advantage on INT, WIS and CHA saves; can't be dazed or confused."
+hook = "telepathic"
+
+[peoples.orc]
+name = "Orc"
+adj = "orc"
+names = "orc"
+weight = 14
+common = [1, 10]
+desc = "Relentless Endurance: once per battle, drops to 1 HP instead of falling."
+hook = "reassemble"
+
+[peoples.goliath]
+name = "Goliath"
+adj = "goliath"
+names = "goliath"
+weight = 4
+desc = "Powerful Build: advantage on STR and DEX saves."
+hook = "sure_footed"
+
+[peoples.tiefling]
+name = "Tiefling"
+adj = "tiefling"
+names = "tiefling"
+weight = 6
+common = [21, 25]
+desc = "Infernal Legacy: resists fire, and sees through magical darkness and blurring."
+resist = ["fire"]
+hook = "devils_sight"
+
+[peoples.dragonborn]
+name = "Dragonborn"
+adj = "dragonborn"
+names = "dragonborn"
+weight = 3
+desc = "Draconic Ancestry: resists fire, and its hits add 1d4 fire."
+resist = ["fire"]
+rider = "fire"
+
+[peoples.aasimar]
+name = "Aasimar"
+adj = "aasimar"
+names = "aasimar"
+weight = 3
+desc = "Celestial Resistance: resists radiant and necrotic damage."
+resist = ["radiant", "necrotic"]

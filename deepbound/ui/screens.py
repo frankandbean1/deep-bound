@@ -6,7 +6,7 @@ from ..art import portrait
 from ..conditions import cond_label
 from ..core import ABILS, DTYPE_COLOR, MAX_FLOOR, MAX_LEVEL, PARTY_MAX, RARITY_COLOR, fmt_mod
 from ..monster import BOND_LEVELS, GRADE_COLOR, stars
-from ..traits import FEATS, FIELD_SKILLS, PERSONALITIES, TRAITS, ability_desc, ability_name
+from ..traits import FEATS, FIELD_SKILLS, PEOPLES, PERSONALITIES, TRAITS, ability_desc, ability_name
 from .base import RARITY_TAG
 from .text import HELP_TEXT
 
@@ -130,14 +130,14 @@ class ScreensMixin:
         if m.peak >= MAX_LEVEL:
             return line + "{gray}, never stops growing{/}"
         if m.level >= m.peak:
-            more = "" if m.breakthrough or pot >= 5 else ", a Loyal bond can break through"
-            return line + "{gray}, past its peak (Lv %d): grows slowly%s{/}" % (m.peak, more)
+            more = "" if m.breakthrough or pot >= 5 else "; Loyal bond breaks through"
+            return line + "{gray}, peaked at Lv %d%s{/}" % (m.peak, more)
         return line + "{gray}, grows fast until Lv %d{/}" % m.peak
 
     def mon_detail_lines(self, m):
         """Everything worth knowing about one of your monsters at a glance."""
         p = self.game.player
-        nick = " {gray}(%s){/}" % m.sp["name"] if m.nick else ""
+        nick = " {gray}(%s){/}" % m.kind_name if m.name != m.kind_name else ""
         out = ["%s%s  Lv %d" % (m.label(), nick, m.level),
                "{%s}%s{/} %s   Grade {%s}%s{/}" % (RARITY_COLOR[m.rarity], m.rarity, m.ctype,
                                                   GRADE_COLOR[m.grade()], m.grade())]
@@ -163,6 +163,8 @@ class ScreensMixin:
             tt = TRAITS[t]
             c = "green" if tt["good"] == 1 else ("yellow" if tt["good"] == 0 else "red")
             out.append("{%s}%s{/}: %s" % (c, tt["name"], tt["desc"]))
+        if m.people:
+            out.append("{cyan}%s{/} (people): %s" % (PEOPLES[m.people]["name"], PEOPLES[m.people]["desc"]))
         for f in m.feats:
             out.append("{yellow}%s{/} (feat): %s" % (FEATS[f]["name"], FEATS[f]["desc"]))
         if m.field:
@@ -514,7 +516,8 @@ class ScreensMixin:
             H, W = self.size()
             p = self.game.player
             known = not foe or p.dex(m.sid)["bound"]
-            title = "%s%s  Lv %d" % (m.label(), "" if not m.nick else " {gray}(%s){/}" % m.sp["name"], m.level)
+            title = "%s%s  Lv %d" % (m.label(), "" if m.name == m.kind_name else " {gray}(%s){/}" % m.kind_name,
+                                     m.level)
             self.box(0, 0, H - 1, W, title, self.A("cyan"))
             tx = 2
             for i, n in enumerate(pages):
@@ -524,6 +527,8 @@ class ScreensMixin:
                 tx += len(label) + 1
             lines = []
             if page == 0:
+                if m.full_name != m.name:
+                    lines.append("{white}%s{/}" % m.full_name)
                 lines += ["{%s}%s{/} %s%s" % (RARITY_COLOR[m.rarity], m.rarity, m.ctype,
                                              "   {yellow}* Gleaming *{/}" if m.gleaming else "")]
                 if not foe:
@@ -568,6 +573,8 @@ class ScreensMixin:
                     tt = TRAITS[t]
                     c = "green" if tt["good"] == 1 else ("yellow" if tt["good"] == 0 else "red")
                     lines.append("{%s}%s{/}: %s" % (c, tt["name"], tt["desc"]))
+                if m.people:
+                    lines.append("{cyan}%s{/} (people): %s" % (PEOPLES[m.people]["name"], PEOPLES[m.people]["desc"]))
                 for f in m.feats:
                     lines.append("{yellow}%s{/} (feat): %s" % (FEATS[f]["name"], FEATS[f]["desc"]))
                 if not foe and m.feat_levels():

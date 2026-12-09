@@ -70,12 +70,14 @@ class BattleMixin:
         if b.kind == "trainer":
             line = "{magenta}%s{/} wants to battle!" % b.trainer["name"]
         elif b.kind == "boss":
-            line = "%s, guardian of floor %d, blocks the way!" % (foes[0].label(), g.floor_no)
+            line = "%s, guardian of floor %d, blocks the way!" % (foes[0].full_label(), g.floor_no)
         elif len(foes) > 1:
-            line = "A wild pair: %s!" % " and ".join("%s Lv %d" % (m.label(), m.level) for m in foes)
+            line = "A wild pair: %s!" % " and ".join("%s Lv %d" % (m.full_label(), m.level) for m in foes)
         else:
             m = foes[0]
-            line = "A wild %s (Lv %d, {%s}%s{/}) attacks!" % (m.label(), m.level, RARITY_COLOR[m.rarity], m.rarity)
+            line = "%s %s (Lv %d, {%s}%s{/}) attacks!" % ("A wild" if m.name == m.sp["name"] else "", m.full_label(),
+                                                         m.level, RARITY_COLOR[m.rarity], m.rarity)
+            line = line.strip()
         w = min(W - 4, max(44, len(strip_markup(line)) + 8))
         y, x = H // 2 - 3, (W - w) // 2
         if spot is not None and self.map_origin is not None and y - 1 <= sy <= y + 5:
@@ -375,8 +377,9 @@ class BattleMixin:
                 self.put_mk(y + 1, x, "{gray}(%s){/}" % why, maxw=w)
                 return
         else:
+            what = m.kind_name if m.name != m.kind_name else m.ctype
             self.put_mk(y, x, "%s  Lv %d  {%s}%s{/} %s%s" % (m.label(), m.level, RARITY_COLOR[m.rarity], m.rarity,
-                                                             m.ctype, star), maxw=w)
+                                                             what, star), maxw=w)
         bw = max(8, min(24, w - 22))
         shown = self.shown(m)
         hp = "HP %s %d/%d" % (self.bar(shown, m.max_hp, bw), max(0, shown), m.max_hp)

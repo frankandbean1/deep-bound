@@ -12,11 +12,13 @@ ORDER = []
 _REQUIRED = ("name", "glyph", "color", "gcolor", "ctype", "rarity", "scores", "hd", "ac", "learnset",
              "abilities", "hidden")
 _OPTIONAL = ("floors", "saves", "res", "vul", "imm", "cimm", "evo", "field", "art", "desc", "wild", "legres",
-             "boss", "stage", "hard", "minions", "cr", "potential")
+             "boss", "stage", "hard", "minions", "cr", "potential", "peoples",
+             "names", "titles")
 _TYPES = dict(name=str, glyph=str, color=str, gcolor=str, ctype=str, rarity=str, floors=list, scores=list,
               hd=int, ac=int, learnset=str, abilities=list, hidden=str, saves=list, res=list, vul=list, imm=list,
               cimm=list, evo=dict, field=str, art=str, desc=str, wild=list, legres=int, boss=bool, stage=int,
-              hard=int, minions=list, cr=(str, int, float), potential=int)
+              hard=int, minions=list, cr=(str, int, float), potential=int,
+              peoples=(bool, list), names=str, titles=list)
 
 
 def parse_cr(cr):
@@ -69,6 +71,15 @@ def _add(sid, d):
     except (ValueError, ZeroDivisionError):
         raise DataError("%s: bad cr %r" % (where, d["cr"])) from None
     pot = d.get("potential", potential_for_cr(cr) if cr is not None else None)
+    from .traits import PEOPLES
+    from .names import CULTURES
+    peoples = d.get("peoples", False)
+    peoples = sorted(PEOPLES) if peoples is True else list(peoples or [])
+    for x in peoples:
+        if x not in PEOPLES:
+            raise DataError("%s: unknown people %r" % (where, x))
+    if d.get("names") and d["names"] not in CULTURES:
+        raise DataError("%s: unknown naming culture %r (try %s)" % (where, d["names"], ", ".join(sorted(CULTURES))))
     if pot is not None and not 1 <= pot <= 5:
         raise DataError("%s: potential should be 1-5" % where)
     SPECIES[sid] = dict(
@@ -81,6 +92,7 @@ def _add(sid, d):
         wild=list(d.get("wild", [])), legres=d.get("legres", 0), boss=boss, stage=stage,
         xp=RARITY_XP[d["rarity"]] + 15 * (stage - 1) + (40 if boss else 0), hard=d.get("hard", 0),
         prevo=None, minions=list(d.get("minions", [])), cr=cr, potential=pot,
+        peoples=peoples, names=d.get("names", ""), titles=list(d.get("titles", [])),
     )
     ORDER.append(sid)
 

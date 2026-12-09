@@ -6,7 +6,8 @@ from .core import (RNG, ABILS, mod, prof_for, tier_for, xp_to_next, MAX_LEVEL, R
                    weighted_choice, chance)
 from . import species as SP
 from . import techniques as TQ
-from .traits import TRAITS, FEATS, PERSONALITIES, PERSONALITY_ORDER
+from .traits import TRAITS, FEATS, PEOPLES, PERSONALITIES, PERSONALITY_ORDER
+from . import names as NM
 from . import abilities as AB
 from . import items as IT
 
@@ -76,6 +77,9 @@ class Monster:
         self.bond = 0           # bond points with the binder (see BOND_LEVELS)
         self.breakthrough = 0   # extra Potential stars earned by breaking through its peak
         self.feats = []         # feats it chose (see FEATS in traits.py)
+        self.people = ""        # humanoids: what it was born as (see PEOPLES in traits.py)
+        self.given = ""         # its own name, if its kind has names ("Gorolf", "Sir Monred")
+        self.surname = ""       # the rest of its name, shown on its sheet
         self.pending_feat = 0
 
     # ------------------------------------------------------------------ identity
@@ -85,7 +89,29 @@ class Monster:
 
     @property
     def name(self):
-        return self.nick or self.sp["name"]
+        return self.nick or self.given or self.sp["name"]
+
+    @property
+    def kind_name(self):
+        """What it is: "drow Guard", or just the species name."""
+        if self.people:
+            return "%s %s" % (PEOPLES[self.people]["adj"], self.sp["name"])
+        return self.sp["name"]
+
+    @property
+    def full_name(self):
+        """Its whole name with surname, or its kind if it has none."""
+        if self.nick:
+            return self.nick
+        if self.given:
+            return ("%s %s" % (self.given, self.surname)).strip()
+        return self.sp["name"]
+
+    def full_label(self):
+        """Its label, plus what it is when its name doesn't say so: "Gorolf (orc Guard)"."""
+        if self.nick or self.given or self.people:
+            return "%s {gray}(%s){/}" % (self.label(), self.kind_name)
+        return self.label()
 
     @property
     def rarity(self):
@@ -134,12 +160,16 @@ class Monster:
 
     def feat_options(self):
         """Feats it could pick now."""
-        return [f for f, d in FEATS.items() if f not in self.feats and d.get("hook") != self.ability
+        own = {self.ability, PEOPLES[self.people].get("hook") if self.people else None}
+        return [f for f, d in FEATS.items() if f not in self.feats and d.get("hook") not in own
                 and not (f == "lucky" and self.trait_flag("lucky"))]
 
     def perks(self):
         """The modifier tables from its traits and feats."""
-        return [TRAITS[t] for t in self.traits] + [FEATS[f] for f in self.feats]
+        out = [TRAITS[t] for t in self.traits] + [FEATS[f] for f in self.feats]
+        if self.people:
+            out.append(PEOPLES[self.people])
+        return out
 
     def xp_needed(self):
         """Experience to reach the next level."""
@@ -544,7 +574,8 @@ class Monster:
                     hp=self.hp, gleaming=self.gleaming, heart=self.heart, elite=self.elite, boss_hp=self.boss_hp,
                     pending_asi=self.pending_asi, pending_learn=self.pending_learn,
                     caught_floor=self.caught_floor, kills=self.kills, gear=self.gear, bond=self.bond,
-                    breakthrough=self.breakthrough, feats=self.feats, pending_feat=self.pending_feat)
+                    breakthrough=self.breakthrough, feats=self.feats, pending_feat=self.pending_feat,
+                    people=self.people, given=self.given, surname=self.surname)
 
     @classmethod
     def from_dict(cls, d):
@@ -618,9 +649,31 @@ def choose_techs(m):
     return chosen[:4]
 
 
-def generate(sid, level, gleaming=None, gleam_odds=160, elite=False, hidden_bonus=0.0):
+def roll_people(sid, floor):
+    """A people for a humanoid role, favouring those common on this floor; "" for other kinds."""
+    peoples = SP.get(sid)["peoples"]
+    if not peoples:
+        return ""
+    opts = []
+    for p in peoples:
+        d = PEOPLES[p]
+        lo, hi = d.get("common", (0, -1))
+        opts.append((p, d["weight"] * (4 if lo <= floor <= hi else 1)))
+    return weighted_choice(opts)
+
+
+def give_name(m):
+    """Name it, if its kind has names: by its people's culture, or its species' own."""
+    culture = PEOPLES[m.people]["names"] if m.people else m.sp["names"]
+    if culture:
+        m.given, m.surname = NM.name_for(culture, m.sp["titles"])
+
+
+def generate(sid, level, gleaming=None, gleam_odds=160, elite=False, hidden_bonus=0.0, floor=None):
     level = max(1, min(MAX_LEVEL, level))
     m = Monster(sid, level)
+    m.people = roll_people(sid, floor if floor is not None else round(level / 0.8))
+    give_name(m)
     if gleaming is None:
         gleaming = RNG.randrange(gleam_odds) == 0
     m.gleaming = gleaming

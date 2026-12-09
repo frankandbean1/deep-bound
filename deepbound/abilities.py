@@ -11,7 +11,7 @@ vampiric, skittish) are checked with Monster.has() and need no class.
 """
 from .core import RNG, roll, roll_dice, d20, chance, parse_dice, PHYSICAL
 from .conditions import CONDITIONS
-from .traits import FEATS
+from .traits import FEATS, PEOPLES
 
 REGISTRY = {}
 GEAR = {}          # gear item id -> behaviour, for gear with a special effect
@@ -268,7 +268,10 @@ def of(m):
     """The behaviour of a monster: its ability, plus its feats, its gear and its bond with you where
     those do anything in battle. Hooks run in that order."""
     a = REGISTRY.get(m.ability, NONE)
-    hooks = tuple(h for h in (FEATS[f].get("hook") for f in getattr(m, "feats", ())) if h in REGISTRY)
+    hooks = [FEATS[f].get("hook") for f in getattr(m, "feats", ())]
+    if getattr(m, "people", ""):
+        hooks.append(PEOPLES[m.people].get("hook"))
+    hooks = tuple(h for h in hooks if h in REGISTRY and h != m.ability)
     g = GEAR.get(getattr(m, "gear", "").partition("+")[0])     # reinforced gear keeps its effect
     bl = m.bond_level if hasattr(m, "bond") else 0
     bd = BOND.get(bl)

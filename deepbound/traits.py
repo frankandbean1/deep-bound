@@ -38,6 +38,15 @@ for _id, _d in _DATA.get("feats", {}).items():
                save_prof=list))
 FEATS = dict(_DATA.get("feats", {}))
 
+# Peoples: what a humanoid is born as (human, dwarf, drow...), with a small trait. Same fields as feats,
+# plus adj, names (naming culture), weight and common (floors where it is four times as common).
+for _id, _d in _DATA.get("peoples", {}).items():
+    check("traits.toml", "peoples.%s" % _id, _d, ("name", "adj", "names", "desc"),
+          _FEAT_FIELDS + ("weight", "common"),
+          dict(name=str, adj=str, names=str, desc=str, mods=dict, resist=list, vuln=list, flags=list, hook=str,
+               hp_per_level=int, save_prof=list, weight=int, common=list))
+PEOPLES = {k: dict(dict(weight=10), **d) for k, d in _DATA.get("peoples", {}).items()}
+
 
 def trait_name(tid):
     return TRAITS[tid]["name"]

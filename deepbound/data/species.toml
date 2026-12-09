@@ -12,6 +12,11 @@
 # cr        challenge rating ("1/8", 3, ...): gives the species its Potential (1-5 stars), which sets how
 #           fast it grows, where it peaks, how hard it is to bind and which vessels can hold it. Leave out
 #           for the original bestiary, which grows the old way. potential = N overrides the stars.
+# peoples   humanoid roles (Guard, Cultist...): true, or a list of peoples from traits.toml. Each one
+#           is born to a people (human, dwarf, drow...) with a small trait, and named in its culture.
+# names     a naming culture (see names.py) for other kinds that would have names: goblin, kobold,
+#           hobgoblin, bugbear, gnoll, giant, dragon, fiend, hag, dark.
+# titles    honorifics a named role may carry, e.g. ["Sir", "Dame"] for knights.
 # Abilities and field skills are listed in traits.toml; their behaviour is in abilities.py.
 
 # =========================================================== I. THE MOSSY CELLARS (1-5)
