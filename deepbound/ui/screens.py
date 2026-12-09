@@ -950,6 +950,14 @@ class ScreensMixin:
                     "  {gray}%s%s%s{/}" % ("expertise, " if prof > 1 else "trained, " if prof else "",
                                            "%s helps with %s" % (helper.name, stat) if helper else "", "")))
                 lines.append("  {gray}%s{/}" % desc)
+            from .. import reputation as REP
+            from ..dungeon import BANDS
+            rep = {f: n for f, n in p.flags.get("rep", {}).items() if f in BANDS}
+            if rep:
+                lines.append(self.section("Reputation"))
+                for f, n in sorted(rep.items(), key=lambda kv: kv[1]):
+                    name, color = REP.standing(n)
+                    lines.append("%-26s {%s}%s{/} {gray}(%+d){/}" % (BANDS[f]["name"].capitalize(), color, name, n))
             lines.append(self.section("Talents"))
             for t in p.talents:
                 lines.append("{cyan}%s{/}: %s" % (TALENTS[t]["name"], TALENTS[t]["desc"]))

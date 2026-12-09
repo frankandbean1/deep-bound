@@ -238,6 +238,8 @@ def band_offer(game, b):
     (p.party if len(p.party) < 6 else p.vault).append(m)
     p.dex(m.sid).update(seen=True, bound=True)
     game.ui.log("%s joins you as a hired sword." % m.label())
+    from . import reputation as REP
+    REP.change(game, REP.faction_of(m), +1, "you gave one of theirs work")
     return m
 
 

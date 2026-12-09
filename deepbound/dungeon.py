@@ -456,6 +456,9 @@ def band_table(depth):
     return out
 
 
+FACTION_WEIGHT = {}         # set from your reputation before a floor is made: hostile factions turn up more
+
+
 def band_size(depth):
     """How many follow the leader: two near the top, up to four in the depths."""
     return 2 + (depth >= 9) + (depth >= 16)
@@ -472,10 +475,11 @@ def roll_band(depth, gleam_odds=160, bonus=0, faction=None):
     """(leader, followers, name) for a war band on this floor, or None if no faction roams here. The band
     is put together fresh: the strongest leaders already roaming here are likeliest, followers lean the
     same way, and a faction of one people makes everyone that people."""
-    table = [t for t in band_table(depth) if faction is None or t[0] == faction]
+    table = [(f, w * FACTION_WEIGHT.get(f, 1.0)) for f, w in band_table(depth) if faction is None or f == faction]
     if not table:
         return None
-    b = BANDS[weighted_choice(table)]
+    fid = weighted_choice(table)
+    b = BANDS[fid]
     lvl = min(20, wild_level(depth, "Common") + bonus)
     leaders = [s for s in b["leaders"] if _here(s, depth)]
     lead_sid = weighted_choice([(s, (SP.get(s)["floors"][0] + 1) ** 2) for s in leaders])
@@ -499,6 +503,7 @@ def roll_band(depth, gleam_odds=160, bonus=0, faction=None):
                 give_name(m)
     for m in [leader] + followers:
         FG.kit_out(m, depth)
+        m.faction = fid
     return leader, followers, band_name(b, leader)
 
 

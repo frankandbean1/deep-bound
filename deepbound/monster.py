@@ -79,6 +79,7 @@ class Monster:
         self.death_fail = 0
         self.stable = False     # at 0 HP but no longer dying
         self.dead = False
+        self.faction = ""       # a war band member's faction (reputation.py)
         self.kills = 0
         self.gear = ""          # item id of the trinket it holds, or ""
         self.weapon = ""        # creatures with hands (see KITS in species.py): weapon or focus,
@@ -717,7 +718,7 @@ class Monster:
                     offhand=self.offhand, armor=self.armor, wage=self.wage, morale=self.morale,
                     sworn=self.sworn, warned=self.warned, own_arms=self.own_arms, resentful=self.resentful,
                     escape_warned=self.escape_warned, geas=self.geas, school=self.school, hd_spent=self.hd_spent,
-                    death_succ=self.death_succ, death_fail=self.death_fail, stable=self.stable, dead=self.dead)
+                    death_succ=self.death_succ, death_fail=self.death_fail, stable=self.stable, dead=self.dead, faction=self.faction)
 
     @classmethod
     def from_dict(cls, d):

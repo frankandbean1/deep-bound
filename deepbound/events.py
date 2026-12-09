@@ -314,6 +314,8 @@ def prisoners(game, e):
         res = game.fight(b, None)
     if res in ("win", "bound", "foe_fled") and e in game.floor.entities:
         game.floor.entities.remove(e)
+        from . import reputation as REP
+        REP.change(game, REP.faction_of(lead), -1, "you took their prisoner")
         if d.get("impostor"):
             unmask(game, d["impostor"], captive)
             return
@@ -364,6 +366,8 @@ def ritual(game, e):
     res = game.fight(b, None)
     if res in ("win", "bound", "foe_fled") and e in game.floor.entities:
         game.floor.entities.remove(e)
+        from . import reputation as REP
+        REP.change(game, REP.faction_of(lead), -1, "you broke their ritual")
         from . import forge as FG
         relic = FG.forge(rarity=FG.roll_rarity(game.floor_no + 4, magic=True), depth=game.floor_no)
         game.player.add_item(relic)

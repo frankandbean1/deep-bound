@@ -47,15 +47,45 @@ class RunsMixin:
         self.go_to_floor(start_floor)
         return True
 
+    HUNT_CHANCE = 0.25          # a hostile faction that roams this floor tracks you down
+
+    def hunted(self, depth):
+        """A faction that hates you may send a band after you as you arrive."""
+        from .. import reputation as REP
+        f = self.floor
+        if f.boss_alive or depth % 5 == 0:
+            return
+        here = {fid for fid, _ in DG.band_table(depth)}
+        for fid in REP.hostile(self.player):
+            if fid not in here or not chance(self.HUNT_CHANCE):
+                continue
+            band = DG.roll_band(depth, faction=fid)
+            sx, sy = f.start
+            spots = [(x, y) for y in range(len(f.tiles)) for x in range(len(f.tiles[0]))
+                     if f.walkable(x, y) and 5 <= max(abs(x - sx), abs(y - sy)) <= 9 and not f.entity_at(x, y)]
+            if not band or not spots:
+                return
+            e = DG.monster_entity(band[0], *RNG.choice(spots))
+            e.data["band"], e.data["band_name"], e.data["hunting"] = band[1], band[2], True
+            f.entities.append(e)
+            self.ui.log("{red}Boots on stone, close behind: %s have tracked you down. They're hunting you.{/}"
+                        % band[2])
+            return
+
     def go_to_floor(self, depth):
         p = self.player
         self.floor_no = depth
+        from .. import reputation as REP
+        DG.FACTION_WEIGHT = {} if MD.is_daily(self) else REP.weights(p)
         if MD.is_daily(self):
             with MD.seeded(MD.floor_seed(self, depth)):
                 self.floor = DG.generate_floor(depth, self)
         else:
             self.floor = DG.generate_floor(depth, self)
+        DG.FACTION_WEIGHT = {}
         self.pos = self.floor.start
+        if not MD.is_daily(self):
+            self.hunted(depth)
         if self.run is not None:
             self.run["deepest"] = max(self.run.get("deepest", 0), depth)
         known = depth < p.deepest and not MD.is_daily(self)

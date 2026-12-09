@@ -99,10 +99,15 @@ class BattlesMixin:
     def parley(self, e, band):
         """Meeting a war band: fight, or try the binder's skills first. Returns "done" (no fight), True (you
         strike first), "foe" (they do) or False (a plain fight)."""
-        from .. import skills as SK
+        from .. import skills as SK, reputation as REP
+        fac = REP.faction_of(e)
+        rep = REP.get(self.player, fac)
+        if rep >= REP.FRIENDLY and not e.data.get("hunting"):
+            return "done" if REP.friendly_help(self, e) else False
         if e.data.get("parleyed"):
             return False
         e.data["parleyed"] = True               # (one try at words per band)
+        grudge = 5 if rep <= REP.HOSTILE else 0     # (they have sworn to see you dead)
         lead = e.mon
         name = e.data.get("band_name") or "the war band"
         size = 1 + len(band)
@@ -114,8 +119,9 @@ class BattlesMixin:
         if not k:
             return False
         if k == 1:
-            ok, note = SK.check(self, "persuasion", SK.dc_for(self, 11, size))
+            ok, note = SK.check(self, "persuasion", SK.dc_for(self, 11, size + grudge))
             if ok:
+                REP.change(self, fac, +1, "you let each other be")
                 self.floor.entities.remove(e)
                 self.ui.log("{green}You talk %s out of a fight. They let you pass and melt into the dark.{/} %s"
                             % (name, note))
@@ -123,8 +129,9 @@ class BattlesMixin:
             self.ui.log("{red}%s won't hear it.{/} %s" % (lead.name, note))
             return False
         if k == 2:
-            ok, note = SK.check(self, "intimidation", SK.dc_for(self, 13, size))
+            ok, note = SK.check(self, "intimidation", SK.dc_for(self, 13, size + grudge // 2))
             if ok:
+                REP.change(self, fac, -1, "you humiliated them")
                 gold = 15 * size * (1 + self.floor_no // 3)
                 self.floor.entities.remove(e)
                 self.player.run_gold += gold
@@ -178,6 +185,9 @@ class BattlesMixin:
         elif res == "bound":
             if e is not None and e in f.entities:
                 f.entities.remove(e)
+        if b.band and res in ("win", "bound"):
+            from .. import reputation as REP
+            REP.change(self, REP.faction_of(b.foe_list[0]), -2, "you broke one of their bands")
         if res in ("win", "bound", "foe_fled"):
             for m in b.bound_all:
                 self.on_bind(m, e)
