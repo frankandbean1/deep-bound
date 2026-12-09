@@ -8,3 +8,92 @@
 # weight     how common it is among the bands on that floor (default 10)
 #
 # Bands for the new bestiary arrive with it; until then there are none and the dungeon is unchanged.
+
+# ---------------------------------------------------------------- I. the Upper Warrens (1-5)
+[goblin_gang]
+name = "Goblin gang"
+leader = "goblin_warrior"
+followers = ["goblin_minion", "goblin_minion", "goblin_warrior", "wolf"]
+pick = 2
+floors = [3, 6]
+
+[kobold_warren]
+name = "Kobold warren"
+leader = "winged_kobold"
+followers = ["kobold_warrior", "kobold_warrior", "kobold_warrior"]
+pick = 2
+floors = [3, 5]
+
+[bandit_crew]
+name = "Bandit crew"
+leader = "bandit"
+followers = ["bandit", "bandit", "tough", "scout"]
+pick = 2
+floors = [3, 7]
+
+[cult_circle]
+name = "Cult circle"
+leader = "cultist"
+followers = ["cultist", "cultist", "lemure", "manes"]
+pick = 2
+floors = [3, 7]
+
+[myconid_ring]
+name = "Myconid ring"
+leader = "myconid_adult"
+followers = ["myconid_sprout", "myconid_sprout", "myconid_sprout"]
+pick = 2
+floors = [3, 6]
+weight = 6
+
+# ---------------------------------------------------------------- II. the Sunken Crypts (6-10)
+[necromancers_dead]
+name = "A necromancer's dead"
+leader = "cultist_fanatic"
+followers = ["skeleton", "skeleton", "zombie", "zombie", "warhorse_skeleton"]
+pick = 3
+floors = [7, 10]
+
+[ghoul_pack]
+name = "Ghoul pack"
+leader = "ghast"
+followers = ["ghoul", "ghoul", "lacedon_ghoul"]
+pick = 2
+floors = [8, 10]
+
+[wights_host]
+name = "A wight's host"
+leader = "wight"
+followers = ["zombie", "zombie", "skeleton", "specter"]
+pick = 3
+floors = [9, 10]
+weight = 6
+
+[hobgoblin_squad]
+name = "Hobgoblin squad"
+leader = "hobgoblin_captain"
+followers = ["hobgoblin_warrior", "hobgoblin_warrior", "goblin_warrior", "goblin_warrior"]
+pick = 3
+floors = [8, 10]
+
+[gnoll_pack]
+name = "Gnoll pack"
+leader = "gnoll_pack_lord"
+followers = ["gnoll_warrior", "gnoll_warrior", "hyena", "hyena", "giant_hyena"]
+pick = 3
+floors = [8, 10]
+
+[bugbear_ambush]
+name = "Bugbear ambush"
+leader = "bugbear_warrior"
+followers = ["goblin_warrior", "goblin_warrior", "worg"]
+pick = 2
+floors = [6, 10]
+
+[spore_court]
+name = "Spore court"
+leader = "myconid_sovereign"
+followers = ["myconid_adult", "myconid_spore_servant", "myconid_spore_servant"]
+pick = 2
+floors = [8, 10]
+weight = 6

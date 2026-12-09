@@ -19,7 +19,8 @@ def run_bot(argv):
     g = G.Game(ui)
     ui.game = g
     from .summoner import PATHS, BACKGROUNDS
-    g.new_game("Bot", RNG.choice(["emberkit", "mossling", "pebblet"]),
+    from . import species as SP
+    g.new_game("Bot", RNG.choice(SP.STARTERS),
                path=RNG.choice(sorted(PATHS)), background=RNG.choice(sorted(BACKGROUNDS)))
     t = time.time()
     for i in range(steps):

@@ -220,7 +220,7 @@ class RunsMixin:
         while len(p.party) < 6 and p.vault:
             p.party.append(p.vault.pop(0))
         if not p.party:
-            sid = RNG.choice(["ratling", "burrowpup", "bogtoad", "shellback", "gloop", "webling"])
+            sid = RNG.choice(["giant_rat", "kobold_warrior", "goblin_warrior", "skeleton", "wolf", "guard"])
             m = generate(sid, max(4, int(p.deepest * 0.7)), gleaming=False)
             p.party.append(m)
             p.dex(sid).update(seen=True, bound=True)

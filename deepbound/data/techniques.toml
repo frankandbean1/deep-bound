@@ -1589,3 +1589,125 @@ hits = 2
 uses = 3
 flags = ["weapon"]
 desc = "Two swings with the weapon it holds (bare-handed: 1d4 each)."
+
+# ---------------------------------------------------------------- the new bestiary (floors 1-10)
+[slash]
+name = "Slash"
+kind = "attack"
+stat = "DEX"
+dice = "1d8"
+dtype = "slashing"
+desc = "A clean cut with a keen edge."
+
+[blood_drain]
+name = "Blood Drain"
+kind = "attack"
+stat = "DEX"
+dice = "1d4"
+dtype = "piercing"
+flags = ["drain"]
+desc = "Sinks in its proboscis and drinks, healing itself."
+
+[vile_slime]
+name = "Vile Slime"
+kind = "attack"
+stat = "STR"
+dice = "1d6"
+dtype = "poison"
+cond = "poisoned"
+chance = 0.3
+save = "CON"
+desc = "Smears the foe with infernal muck. Sometimes poisons."
+
+[rotting_touch]
+name = "Rotting Touch"
+kind = "attack"
+stat = "STR"
+dice = "1d8"
+dtype = "necrotic"
+cond = "withered"
+chance = 0.4
+desc = "Flesh blackens where it touches. Sometimes stops the foe healing."
+
+[life_drain]
+name = "Life Drain"
+kind = "attack"
+stat = "DEX"
+dice = "1d8"
+dtype = "necrotic"
+cond = "withered"
+chance = 0.5
+desc = "A cold touch that steals vigour. Often stops the foe healing."
+
+[telekinetic_thrust]
+name = "Telekinetic Thrust"
+kind = "save"
+stat = "CHA"
+dice = "1d8"
+dtype = "force"
+save = "STR"
+cond = "prone"
+desc = "An unseen force hurls the foe down. STR save or knocked prone."
+
+[stench_spray]
+name = "Stench Spray"
+kind = "save"
+stat = "CON"
+save = "DEX"
+cond = "poisoned"
+uses = 3
+desc = "A gag-inducing spray. DEX save or poisoned."
+
+[fetid_cloud]
+name = "Fetid Cloud"
+kind = "save"
+stat = "CON"
+dice = "1d4"
+dtype = "poison"
+save = "CON"
+cond = "poisoned"
+uses = 2
+flags = ["area"]
+desc = "A cloud of reeking gas. CON save or poisoned; it reaches both foes."
+
+[pacifying_spores]
+name = "Pacifying Spores"
+kind = "save"
+stat = "WIS"
+save = "CON"
+cond = "stunned"
+dur = 1
+uses = 2
+desc = "Soft spores that dull the mind. CON save or stunned for a turn."
+
+[rotting_gaze]
+name = "Rotting Gaze"
+kind = "save"
+stat = "CON"
+dice = "2d6"
+dtype = "necrotic"
+save = "CON"
+half = true
+uses = 3
+desc = "Its single eye withers what it looks upon. CON save halves."
+
+[acid_breath]
+name = "Acid Breath"
+kind = "save"
+stat = "CON"
+dice = "3d6"
+dtype = "acid"
+save = "DEX"
+half = true
+recharge = 5
+flags = ["area"]
+desc = "A line of hissing acid. DEX save halves. Recharge 5-6."
+
+[spiritual_weapon]
+name = "Spiritual Weapon"
+kind = "attack"
+stat = "WIS"
+dice = "1d8"
+dtype = "force"
+uses = 3
+desc = "A floating weapon of faith strikes for it."

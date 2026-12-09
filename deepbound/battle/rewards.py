@@ -66,6 +66,8 @@ class RewardsMixin:
             self.foes[next(i for i, x in enumerate(self.foes) if x is c)] = nc
             if self.kind == "boss":
                 self.msg("%s calls %s (Lv %d) to its side!" % (self.foe_list[0].label(), nf.label(), nf.level))
+            elif self.band:
+                self.msg("%s (Lv %d) steps up to fight beside its leader!" % (nf.full_label(), nf.level))
             else:
                 self.msg("%s sends out %s (Lv %d)!" % (self.trainer["name"], nf.label(), nf.level))
             self.game.see(nf)

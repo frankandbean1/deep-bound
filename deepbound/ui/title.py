@@ -245,15 +245,28 @@ class TitleMixin:
         diff = self.choose_difficulty()
         from ..game import Game
         previews = {sid: Game.make_starter(sid) for sid in SP.STARTERS}
-        blurb = {"emberkit": "Fast fire fox. Hits first, hits hard, burns things. Fragile.",
-                 "mossling": "Sturdy plant healer. Regenerates, restrains, outlasts. Heals the party between floors.",
-                 "pebblet": "Living rock. Huge AC, shrugs off blows, grows into a walking mountain."}
+        blurb = {"pseudodragon": "A familiar: a cat-sized dragon with a sleepy sting. Shrugs off magic, and helps "
+                                 "you bind.",
+                 "homunculus": "An alchemist's creation: tiny, fragile and fiercely loyal. Puts foes to sleep and "
+                               "gathers remedies on the way.",
+                 "warrior_infantry": "A hired sellsword in a chain shirt, with a spear. Wears any armour and weapon "
+                                     "you find, and rises through the ranks.",
+                 "animated_flying_sword": "A haunted blade that fights on its own. Quick, sharp and hard to hit; "
+                                          "it grows into a whole suit of animated armour.",
+                 "wolf": "A loyal hound. Fast, hunts in packs, knocks foes down, and grows into a dire wolf.",
+                 "skeleton": "A risen servant. Tireless and fearless, shrugs off poison, and carries a sword. "
+                             "An ember core sets it alight."}
+        suggest = {"scholar": "pseudodragon", "herbalist": "homunculus", "merchant": "warrior_infantry",
+                   "trapper": "wolf", "gravetender": "skeleton"}.get(background, "animated_flying_sword")
         self.dialog("Old Pell", "So you want to be a binder, eh, %s? Down the well's the Undervault: floor after "
                                 "floor of monsters, getting meaner the deeper you go.\n\n"
-                                "Every binder needs a first friend. I've got three that need a home." % name)
+                                "Every binder needs a first companion. I've a few here that need a home." % name)
         while True:
             i = self.choose("Choose your first companion", [SP.get(s)["name"] for s in SP.STARTERS], cancel=False,
-                            desc=lambda i: blurb[SP.STARTERS[i]] + "\n\n" + self.mon_brief(previews[SP.STARTERS[i]]))
+                            start=SP.STARTERS.index(suggest) if suggest in SP.STARTERS else 0,
+                            desc=lambda i: blurb[SP.STARTERS[i]] + ("  {gray}(Suits your background.){/}"
+                                                                     if SP.STARTERS[i] == suggest else "")
+                            + "\n\n" + self.mon_brief(previews[SP.STARTERS[i]]))
             sid = SP.STARTERS[i]
             if self.confirm("Take the %s?" % SP.get(sid)["name"]):
                 break

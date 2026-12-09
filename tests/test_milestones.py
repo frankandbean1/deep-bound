@@ -1,5 +1,5 @@
 """Milestones: goals between the guardians, earned once each, with a gold reward."""
-from deepbound import milestones as MS
+from deepbound import milestones as MS, species as SP
 from deepbound.battle import Battle
 from deepbound.monster import generate
 
@@ -35,7 +35,7 @@ def test_a_flawless_guardian_and_a_long_dive(game):
 def test_progress_counts_toward_the_bestiary_goals(game):
     p = game.player
     have, need = MS.progress(game, "dex_half")
-    assert have == p.bound_species() and need == round(140 * 0.5)
+    assert have == p.bound_species() and need == round(len(SP.SPECIES) * 0.5)
     for sid in list(p.bestiary)[:0] + ["ratling", "gloop", "bogtoad", "webling", "shellback", "burrowpup",
                                         "grubling", "duskbat", "herbling", "sludgeling"]:
         p.dex(sid)["bound"] = True

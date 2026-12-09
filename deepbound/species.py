@@ -13,12 +13,12 @@ _REQUIRED = ("name", "glyph", "color", "gcolor", "ctype", "rarity", "scores", "h
              "abilities", "hidden")
 _OPTIONAL = ("floors", "saves", "res", "vul", "imm", "cimm", "evo", "field", "art", "desc", "wild", "legres",
              "boss", "stage", "hard", "minions", "cr", "potential", "peoples",
-             "names", "titles", "kit", "arms")
+             "names", "titles", "kit", "arms", "guard_hp")
 _TYPES = dict(name=str, glyph=str, color=str, gcolor=str, ctype=str, rarity=str, floors=list, scores=list,
               hd=int, ac=int, learnset=str, abilities=list, hidden=str, saves=list, res=list, vul=list, imm=list,
               cimm=list, evo=dict, field=str, art=str, desc=str, wild=list, legres=int, boss=bool, stage=int,
               hard=int, minions=list, cr=(str, int, float), potential=int,
-              peoples=(bool, list), names=str, titles=list, kit=str, arms=list)
+              peoples=(bool, list), names=str, titles=list, kit=str, arms=list, guard_hp=(int, float))
 
 
 # What a creature can wear: "full" (weapon, shield, armour, trinket: people, goblinoids, giants, armed
@@ -87,7 +87,8 @@ def _add(sid, d):
         raise DataError("%s: kit should be one of %s" % (where, ", ".join(KITS)))
     from . import items as IT
     for a in d.get("arms", []):
-        if a not in IT.ITEMS or IT.slot_of(a) not in KITS[d.get("kit", "trinket")]:
+        slot = {"weapon": "weapon", "shield": "offhand", "armor": "armor"}.get(IT.ITEMS.get(a, {}).get("kind"))
+        if slot not in KITS[d.get("kit", "trinket")]:
             raise DataError("%s: %r isn't arms its kit can carry" % (where, a))
     if d.get("names") and d["names"] not in CULTURES:
         raise DataError("%s: unknown naming culture %r (try %s)" % (where, d["names"], ", ".join(sorted(CULTURES))))
@@ -104,7 +105,7 @@ def _add(sid, d):
         xp=RARITY_XP[d["rarity"]] + 15 * (stage - 1) + (40 if boss else 0), hard=d.get("hard", 0),
         prevo=None, minions=list(d.get("minions", [])), cr=cr, potential=pot,
         peoples=peoples, names=d.get("names", ""), titles=list(d.get("titles", [])),
-        kit=d.get("kit", "trinket"), arms=list(d.get("arms", [])),
+        kit=d.get("kit", "trinket"), arms=list(d.get("arms", [])), guard_hp=float(d.get("guard_hp", 1.0)),
     )
     ORDER.append(sid)
 
@@ -121,12 +122,15 @@ for _sid, _s in SPECIES.items():
             raise DataError("%s: unknown minion %r" % (_where("species.toml", _sid), _m))
 
 # Each guardian floor rolls one of two guardians whenever the floor is generated.
-BOSSES = {5: ["broodmatron", "mold_monarch"], 10: ["hollow_abbot", "drowned_knight"], 15: ["forgefather", "smeltmaw"],
+BOSSES = {5: ["g_black_wyrmling", "g_goblin_boss"], 10: ["g_ghast_gravecaller", "g_minotaur"],
+          15: ["forgefather", "smeltmaw"],
           20: ["thorn_queen", "erlking"], 25: ["maw_of_deep", "zarvoth"]}
-STARTERS = ["emberkit", "mossling", "pebblet"]
+# Your first companion: a familiar, an alchemist's creation, a sellsword, a haunted blade, a hound or a
+# risen servant.
+STARTERS = ["pseudodragon", "homunculus", "warrior_infantry", "animated_flying_sword", "wolf", "skeleton"]
 
 BIOMES = [
-    (1, 5, "The Mossy Cellars", "green"),
+    (1, 5, "The Upper Warrens", "green"),
     (6, 10, "The Sunken Crypts", "blue"),
     (11, 15, "The Emberforge Halls", "red"),
     (16, 20, "The Feywild Rift", "magenta"),

@@ -21,7 +21,7 @@ DTYPE_COLOR = {
 }
 
 CTYPES = ["Beast", "Plant", "Ooze", "Fey", "Elemental", "Undead", "Construct",
-          "Monstrosity", "Fiend", "Aberration", "Dragon", "Celestial"]
+          "Monstrosity", "Fiend", "Aberration", "Dragon", "Celestial", "Humanoid", "Giant"]
 
 RARITIES = ["Common", "Uncommon", "Rare", "Very Rare", "Legendary"]
 RARITY_COLOR = {"Common": "white", "Uncommon": "green", "Rare": "cyan",

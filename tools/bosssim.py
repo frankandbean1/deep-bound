@@ -31,6 +31,11 @@ for _kv in filter(None, os.environ.get("GHP", "").split(",")):
     _f, _v = _kv.split(":")
     DG.GUARDIAN_HP[int(_f)] = float(_v)
 
+# GHPS="g_goblin_boss:1.4,..." overrides one guardian's own HP factor (guard_hp) for a sweep
+for _kv in filter(None, os.environ.get("GHPS", "").split(",")):
+    _s, _v = _kv.split(":")
+    SP.SPECIES[_s]["guard_hp"] = float(_v)
+
 DRAUGHTS = {5: [("healing_draught", 5)], 10: [("greater_draught", 5)], 15: [("superior_draught", 4)],
             20: [("superior_draught", 4), ("supreme_draught", 1)],
             25: [("superior_draught", 4), ("supreme_draught", 2)]}

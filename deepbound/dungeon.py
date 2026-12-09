@@ -239,7 +239,7 @@ def guardian_level(depth):
 
 
 # Guardian HP multiplier by floor: the main dial for the boss difficulty curve (see tools/bosssim.py).
-GUARDIAN_HP = {5: 1.1, 10: 2.0, 15: 2.2, 20: 3.4, 25: 2.5}
+GUARDIAN_HP = {5: 2.0, 10: 2.6, 15: 2.2, 20: 3.0, 25: 2.1}
 DEEP_EVERY = 5              # past the last guardian, a deep guardian waits on every fifth floor (30, 35...)
 
 
@@ -269,7 +269,7 @@ def guardian_hp(depth):
 
 def make_guardian(sid, depth, gleam_odds=160):
     m = generate(sid, guardian_level(depth), gleam_odds=max(2, gleam_odds // 2), elite=True)
-    m.boss_hp = guardian_hp(depth)
+    m.boss_hp = guardian_hp(depth) * SP.get(sid).get("guard_hp", 1.0)    # (guard_hp: a per-guardian tune)
     # guardians fight with their whole repertoire, not a random four
     full = []
     for t in m.learnable_upto():
@@ -442,7 +442,7 @@ BANDS = _load_bands()
 def monster_entity(mon, x, y):
     from . import abilities as AB
     ambusher = AB.of(mon).ambusher
-    lurker = ambusher and mon.sid in ("mimicling", "grand_mimic")
+    lurker = ambusher and mon.sid in ("mimic", "mimicling", "grand_mimic")
     from .core import RARITY_COLOR
     color = "yellow" if mon.gleaming else RARITY_COLOR[mon.rarity]
     glyph = "&" if lurker else mon.glyph

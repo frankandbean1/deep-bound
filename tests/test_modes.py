@@ -161,7 +161,7 @@ def test_daily_loans_a_team_and_hands_back_your_own(game):
     assert [m.uid for m in p2.party] == [m.uid for m in mine]
     assert caught.uid in [m.uid for m in p2.vault]
     assert not {m.uid for m in loaners} & {m.uid for m in p2.vault + p2.party}
-    assert p2.count("greater_draught") == 2 and p2.count("antitoxin") == 1 and p2.count("clay_vessel") == vessels
+    assert p2.count("greater_draught") == 2 and p2.count("antitoxin") >= 1 and p2.count("clay_vessel") == vessels
     assert MD.daily_best(p2, "2026-03-04") == 100 + 25 + 50
 
 

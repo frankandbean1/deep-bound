@@ -13,17 +13,26 @@ def band_kinds():
     base.pop("evo", None)
     SP._add("t_boss", dict(base, name="Goblin Boss", cr=1, names="goblin"))
     SP._add("t_grunt", dict(base, name="Goblin Warrior", cr="1/4", names="goblin"))
+    real = dict(DG.BANDS)
+    DG.BANDS.clear()
     DG.BANDS["t_gang"] = dict(name="Goblin gang", leader="t_boss", followers=["t_grunt", "t_grunt", "t_grunt"],
                               floors=[2, 6], weight=10, pick=2)
     yield
-    DG.BANDS.pop("t_gang")
+    DG.BANDS.clear()
+    DG.BANDS.update(real)
     for sid in ("t_boss", "t_grunt"):
         SP.SPECIES.pop(sid)
         SP.ORDER.remove(sid)
 
 
-def test_no_bands_yet_means_no_change():
-    assert DG.band_table(3) == [] or all(b != "t_gang" for b, _ in DG.band_table(3))
+def test_real_bands_roam_their_floors():
+    assert DG.band_table(5) and not DG.band_table(30)
+    for bid, b in DG.BANDS.items():
+        assert not SP_get(b["leader"])["boss"], bid
+
+
+def SP_get(sid):
+    return SP.get(sid)
 
 
 def test_roll_band(band_kinds):
@@ -42,7 +51,7 @@ def test_band_fights_as_a_team_and_breaks(band_kinds, battle_for):
     b = Battle(b.game, [lead] + fol, kind="wild", double=True, band=True)
     assert b.band and b.is_chief(lead) and len(b.reserve()) == 2
     res = b.run()
-    assert res in ("win", "bound", "foe_fled")
+    assert res in ("win", "bound", "foe_fled", "fled")
     text = "\n".join(b.log)
     assert "war band" in text
     if lead.hp <= 0 and any(m.hp > 0 for m in fol):

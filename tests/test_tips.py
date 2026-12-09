@@ -11,19 +11,22 @@ def test_every_tip_has_a_title_and_text():
 
 
 def test_tips_follow_a_first_trip_and_show_once():
-    ui = headless()
-    shown = []
-    dialog = ui.dialog
-    ui.dialog = lambda who, text: (shown.append(who), dialog(who, text))
-    ui.scr.keys = Player(ui, 7, wander=60)
-    g = new_game(ui, 7)
-    g.player.flags["tips"] = True
-    g.start_run(1)
-    play(ui)
-    tips = [w[5:] for w in shown if w.startswith("Tip: ")]
-    assert tips[0] == "The Undervault"
+    for seed in range(7, 17):                                   # (a random walk that meets a monster)
+        ui = headless()
+        shown = []
+        dialog = ui.dialog
+        ui.dialog = lambda who, text, shown=shown, dialog=dialog: (shown.append(who), dialog(who, text))
+        ui.scr.keys = Player(ui, seed, wander=60)
+        g = new_game(ui, seed)
+        g.player.flags["tips"] = True
+        g.start_run(1)
+        play(ui)
+        tips = [w[5:] for w in shown if w.startswith("Tip: ")]
+        assert tips[0] == "The Undervault"
+        assert len(tips) == len(set(tips))                      # never twice
+        if "Your first battle" in tips:
+            break
     assert "Your first battle" in tips
-    assert len(tips) == len(set(tips))                          # never twice
     assert set(g.player.flags["tips_seen"]) >= {"dungeon", "battle"}
 
 
