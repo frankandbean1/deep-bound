@@ -17,6 +17,7 @@ class TitleMixin:
         self.put(y + 5, (W - len(sub)) // 2, sub, self.A("yellow"))
         tip = "a monster-binding roguelite with d20 dice"
         self.put(y + 6, (W - len(tip)) // 2, tip, self.A("gray"))
+        self.logo_bottom = y + 6                # (menus open below this: see choose)
         from ..datafiles import active
         packs = active()
         if packs:

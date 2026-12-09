@@ -66,6 +66,21 @@ LOGO = [
 ]
 
 
+
+def number_key(typed, k, count):
+    """A digit typed in a numbered menu of `count` options. Returns (digits still being typed, index to
+    select or None). A number that can't grow any longer picks at once: in a menu of 12, "5" picks 5,
+    "1" moves to 1 and waits (it may be 10, 11 or 12), then "2" picks 12, or Enter picks 1."""
+    digits = typed + k
+    if int(digits) > count or int(digits) == 0:
+        digits = k if k != "0" else ""
+    if not digits:
+        return "", None
+    n = int(digits)
+    if n > count:
+        return "", None
+    return (digits if n * 10 <= count else ""), n - 1
+
 class BaseUI:
     records_keys = True         # runs played through this UI are recorded for replays
 
@@ -566,10 +581,12 @@ class BaseUI:
         H, W = self.size()
         sel = max(0, min(start, len(options) - 1))
         top = 0
+        typed = ""                              # digits typed so far, for menus of 10 or more
         while True:
             H, W = self.size()
             self.redraw_bg()
-            ow = max(len(strip_markup(o)) for o in options) + 7
+            nw = len(str(len(options)))          # (room for the biggest number: 1-9, or 10 and up)
+            ow = max(len(strip_markup(o)) for o in options) + 6 + nw
             w = min(W - 2, max(len(strip_markup(title)) + 6, ow, 46 if desc else 24))
             dlines = []
             if desc:
@@ -587,6 +604,8 @@ class BaseUI:
                 y, x = H - h, W - w
             else:
                 y, x = max(0, (H - h) // 2), max(0, (W - w) // 2)
+                if self.bg_fn == getattr(self, "draw_logo", None):      # (on the title screen: below the logo)
+                    y = max(y, min(getattr(self, "logo_bottom", 0) + 1, H - h))
             if sel < top:
                 top = sel
             if sel >= top + rows:
@@ -598,14 +617,15 @@ class BaseUI:
                     break
                 label = options[i]
                 self.zone(y + 1 + r, x + 1, 1, w - 2, "#pick%d" % i)
-                num = ("%d " % (i + 1)) if i < 9 else "  "
+                num = "%*d " % (nw, i + 1)
+                lx = x + 4 + nw
                 if i == sel:
                     self.put(y + 1 + r, x + 1, " " * (w - 2), curses.A_REVERSE)
                     self.put(y + 1 + r, x + 2, ">" + num, curses.A_REVERSE | curses.A_BOLD)
-                    self.put_mk(y + 1 + r, x + 5, label, maxw=w - 7, extra=curses.A_REVERSE)
+                    self.put_mk(y + 1 + r, lx, label, maxw=w - 3 - (lx - x), extra=curses.A_REVERSE)
                 else:
                     self.put(y + 1 + r, x + 2, " " + num, self.A("gray"))
-                    self.put_mk(y + 1 + r, x + 5, label, maxw=w - 7)
+                    self.put_mk(y + 1 + r, lx, label, maxw=w - 3 - (lx - x))
             if top > 0:
                 self.put(y, x + w - 4, "^", self.A("yellow"))
             if top + rows < len(options):
@@ -621,6 +641,15 @@ class BaseUI:
                 return k
             if k.startswith("#pick"):
                 return int(k[5:])
+            if len(k) == 1 and k.isdigit():
+                typed, n = number_key(typed, k, len(options))
+                if n is not None:
+                    if typed:                   # (could still grow: "1" of 12 may become 10-12)
+                        sel = n
+                    else:
+                        return n
+                continue
+            typed = ""
             if k in ("up", "w", "k", "#wheelup"):
                 sel = (sel - 1) % len(options)
             elif k in ("down", "s", "j", "#wheeldown"):
@@ -633,10 +662,6 @@ class BaseUI:
                 return sel
             elif k in ("esc", "q", "backspace") and cancel:
                 return None
-            elif len(k) == 1 and k.isdigit() and k != "0":
-                n = int(k) - 1
-                if n < len(options):
-                    return n
 
     def confirm(self, text):
         return self.choose(strip_markup(text) if len(strip_markup(text)) < 60 else "Confirm",

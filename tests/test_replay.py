@@ -276,3 +276,12 @@ def test_the_browser_gets_a_music_mood():
     ui.scr = scr
     ui.music("dungeon")
     assert scr.mood == "dungeon"
+
+
+def test_menus_past_nine_take_two_digit_numbers():
+    ui = headless()
+    opts = ["Option %d" % n for n in range(1, 13)]
+    for keys, want in ((["1", "2"], 11), (["5"], 4), (["1", "\n"], 0), (["1", "0"], 9)):
+        it = iter(keys)
+        ui.scr.keys = lambda: next(it, None)
+        assert ui.choose("Pick", opts) == want
