@@ -257,7 +257,8 @@ def status_line(m):
         return "{yellow}Resentful{/}: may slip away in town until its bond is Familiar."
     if m.geas:
         return "{gray}Held by a Geas: it can't leave, but its bond grows slowly.{/}"
-    return None
+    from . import pacts as PA
+    return PA.status_line(m)
 
 
 def geas_item():

@@ -85,6 +85,7 @@ class Monster:
         self.weapon = ""        # creatures with hands (see KITS in species.py): weapon or focus,
         self.offhand = ""       # shield,
         self.armor = ""         # and armour
+        self.pact_strain = 0    # a bound fiend straining at its pact (see pacts.py)
         self.attuned = ""       # the one Very Rare or better piece it is attuned to (others work as plain arms)
         self.bond = 0           # bond points with the binder (see BOND_LEVELS)
         self.breakthrough = 0   # extra Potential stars earned by breaking through its peak
@@ -744,7 +745,7 @@ class Monster:
                     caught_floor=self.caught_floor, kills=self.kills, gear=self.gear, bond=self.bond,
                     breakthrough=self.breakthrough, feats=self.feats, pending_feat=self.pending_feat,
                     people=self.people, given=self.given, surname=self.surname, weapon=self.weapon,
-                    offhand=self.offhand, armor=self.armor, attuned=self.attuned, wage=self.wage, morale=self.morale,
+                    offhand=self.offhand, armor=self.armor, attuned=self.attuned, pact_strain=self.pact_strain, wage=self.wage, morale=self.morale,
                     sworn=self.sworn, warned=self.warned, own_arms=self.own_arms, resentful=self.resentful,
                     escape_warned=self.escape_warned, geas=self.geas, school=self.school, hd_spent=self.hd_spent,
                     death_succ=self.death_succ, death_fail=self.death_fail, stable=self.stable, dead=self.dead, faction=self.faction)

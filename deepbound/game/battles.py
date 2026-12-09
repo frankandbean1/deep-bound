@@ -383,7 +383,7 @@ class BattlesMixin:
         if self.run:
             self.run["bound"] = self.run.get("bound", 0) + 1
         old_rank = p.rank()
-        nick = self.ui.ask_text("Give %s a name? (Enter to skip)" % m.sp["name"], "")
+        nick = "" if m.nick else self.ui.ask_text("Give %s a name? (Enter to skip)" % m.sp["name"], "")
         if nick:
             m.nick = nick[:16]
         where = p.add_monster(m)

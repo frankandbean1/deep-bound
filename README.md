@@ -302,6 +302,14 @@ then a wage each trip. Hirelings have morale; leave it unpaid or lose too often 
 then walk. At Loyal they swear to you for half pay. Humanoids you bind by force start Resentful
 and may slip away from your party in town until they come round (a Geas scroll binds them for good).
 
+**Fiends and their pacts.** A bound devil or demon serves because the binding holds it. Until its bond
+reaches Trusting, each new floor there's a 1 in 8 chance it tests the pact: a Charisma check
+(Persuasion or Intimidation, whichever is better) against DC 10 + a point for every three floors (+2 for
+a Very Rare or Legendary fiend). Pass and it settles; fail and it strains at the pact (a warning, shown
+on its sheet); fail again while it strains and it breaks loose and fights you then and there. Bind it
+again and it's yours once more; beat it otherwise and it's banished to its own plane, gear and all. A
+Geas scroll holds a fiend for good.
+
 **Arms.** Creatures with hands carry D&D weapons, shields and armour (a guard's spear, chain shirt
 and shield), which set their attacks and armour class; weapons have masteries (Topple, Sap, Vex, Cleave...).
 Magic arms come in D&D rarities, Uncommon to Legendary, with a bonus and properties that grow with

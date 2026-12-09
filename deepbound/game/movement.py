@@ -140,6 +140,8 @@ class MovementMixin:
             return
         self.ui.log("You descend deeper...")
         self.go_to_floor(nxt)
+        from .. import pacts as PA
+        PA.on_new_floor(self)
 
     def end_turn(self):
         if self.mode != "dungeon":
