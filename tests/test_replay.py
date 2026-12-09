@@ -180,3 +180,28 @@ def test_old_replays_are_pruned(tmp_path):
     RP.prune(str(tmp_path))
     left = sorted(p.name for p in tmp_path.iterdir())
     assert len(left) == RP.KEEP and left[0] == "005.json"
+
+
+def test_escape_menu_saves_and_goes_back_to_the_title():
+    ui = headless()
+    g = new_game(ui, 6)
+    g.start_run(1)
+    before = list(g.run["replay"]["keys"])
+    keys = iter(["\x1b", "w", "w", "\n", "\n"])     # Menu, up twice (wraps to "Save and quit to title"), Yes
+    ui.scr.keys = lambda: next(keys, None)
+    assert ui.main_loop() == "title"
+    assert g.run["replay"]["keys"] == before        # the menu's keys are not part of the run
+    g2 = Game(headless())
+    g2.load()
+    assert g2.mode == "dungeon" and g2.floor_no == g.floor_no
+
+
+def test_escape_menu_resumes_and_opens_screens():
+    ui = headless()
+    g = new_game(ui, 7)
+    opened = []
+    ui.party_screen = lambda: opened.append("party")
+    keys = iter(["\x1b", "2", "\x1b", "\x1b", "1"])  # Menu > Party, back in the menu, Esc, Menu > Resume
+    ui.scr.keys = lambda: next(keys, None)
+    play(ui)
+    assert opened == ["party"] and not g.over

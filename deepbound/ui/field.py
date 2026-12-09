@@ -308,7 +308,7 @@ class FieldMixin:
         d = self.gl["dot"]
         if g.mode == "town":
             hints = ["{yellow}i{/} items %s {yellow}p{/} party %s {yellow}h{/} history" % (d, d),
-                     "{yellow}?{/} help %s {yellow}Q{/} save & quit" % d]
+                     "{yellow}?{/} help %s {yellow}Esc{/} menu" % d]
         else:
             hints = ["{yellow}o{/} explore %s {yellow}>{/} stairs" % d,
                      "{yellow}i{/} items %s {yellow}p{/} party %s {yellow}?{/} help" % (d, d)]
@@ -387,7 +387,41 @@ class FieldMixin:
                 if self.confirm("Save and quit?"):
                     RP.unrecord_since(g, max(0, mark))
                     g.save()
-                    return
+                    return "exit"
+            elif k == "esc":
+                left = self.game_menu(RP.key_count(g) - 1)
+                if left:
+                    return left
+
+    GAME_MENU = [("Resume", None), ("Party", "party_screen"), ("Inventory", "inventory_screen"),
+                 ("Binder sheet", "summoner_screen"), ("Contracts", "quest_screen"),
+                 ("Bestiary", "bestiary_screen"), ("Message log", "log_screen"), ("History", "history_screen"),
+                 ("Help", "help_screen"), ("Options", "options_screen"), ("Save game", "save"),
+                 ("Save and quit to title", "title"), ("Save and exit the game", "exit")]
+
+    def game_menu(self, mark):
+        """The Escape menu: every screen in one list, plus saving and quitting. Returns "title" or "exit"
+        when the player leaves (after saving), None when play goes on. `mark` is the replay key count
+        before Escape, so leaving takes the menu's keys out of the run's recording."""
+        g = self.game
+        sel = 0
+        while True:
+            i = self.choose("Menu", [label for label, _ in self.GAME_MENU], start=sel)
+            if i is None or i == 0:
+                return None
+            sel = i
+            label, what = self.GAME_MENU[i]
+            if what == "save":
+                g.save()
+                self.log("{green}Game saved.{/}")
+                return None
+            if what in ("title", "exit"):
+                if self.confirm(label + "?"):
+                    RP.unrecord_since(g, max(0, mark))
+                    g.save()
+                    return what
+                continue
+            getattr(self, what)()
 
     def click_tile(self, x, y):
         """A click on the map: walk into the tile if it's next to you (attack, talk, open), go down if it's

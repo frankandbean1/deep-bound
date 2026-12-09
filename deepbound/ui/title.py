@@ -351,5 +351,6 @@ class TitleMixin:
                     continue
             else:
                 self.new_game_flow()
-            self.main_loop()
-            return
+            if self.main_loop() != "title":
+                return
+            self.game = None

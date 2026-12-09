@@ -31,7 +31,7 @@ just loads it), and *Delete a saved game* clears one. *Back up or import saves* 
 **Deepbound backups** folder in your user folder (named after the binder and the date), or brings a backup
 from there or from Downloads into a slot, after checking it's a save this game can read
 (`deepbound/backup.py`). Copy a backup file to another computer and import it there to carry a binder across. Set `DEEPBOUND_SAVE_DIR` to keep them somewhere else.
-The game autosaves on every new floor and when you return to town. `Q` saves and quits, and so does Hob at the Last Lantern.
+The game autosaves on every new floor and when you return to town. `Q` saves and quits, and so does Hob at the Last Lantern. `Esc` opens a menu with every screen, *Save game*, *Save and quit to title* and *Save and exit the game*.
 
 **The fresh start.** Games saved before the monsters became D&D creatures can't be continued. The first
 time this version starts, it moves them (with any replays recorded before the change) into a **Before the
@@ -61,6 +61,7 @@ continue later.
 | `f` | Battle speed: slow, normal or fast |
 | `O` | Options: battle speed, battle log short (no dice arithmetic) or full, mouse, simple lines, classic colours, colour-blind colours. Saved in `settings.json` |
 | `?` | Help |
+| `Esc` | Menu: party, inventory, binder sheet, contracts, bestiary, log, history, help, options, save, save and quit to title, save and exit |
 | `Q` | Save and quit |
 
 In menus: arrows and Enter, number keys, Esc to go back.
