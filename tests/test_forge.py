@@ -86,8 +86,24 @@ def test_beaten_foes_drop_named_arms(battle_for):
     foe = plain("guard", 3)
     foe.given = "Jimmy"
     b = battle_for([plain("ogre", 12)], foe)
-    b.ARMS_DROP = 1.0
+    b.DROP_CHANCE = dict.fromkeys(b.DROP_CHANCE, 1.0)
     foe.hp = 0
     b.foe_fainted()
     names = [IT.name(i) for i in b.game.player.inv if FG.is_forged(i)]
     assert any(n.startswith("Jimmy's ") for n in names)
+
+
+def test_great_treasures_almost_always_drop(battle_for):
+    from deepbound.battle import Battle
+    assert Battle.DROP_CHANCE["Very Rare"] >= 0.9 and Battle.DROP_CHANCE["Artifact"] == 1.0
+    assert 0.2 <= Battle.DROP_CHANCE[None] <= 0.4                     # plain kit: uncommon, not rare
+    RNG.seed(4)
+    got = 0
+    for _ in range(40):
+        foe = plain("guard", 3)
+        foe.weapon = FG.forge(kind="weapon", rarity="Legendary", depth=20)
+        b = battle_for([plain("ogre", 12)], foe)
+        foe.hp = 0
+        b.foe_fainted()
+        got += not foe.weapon
+    assert got >= 34

@@ -33,7 +33,10 @@ class RewardsMixin:
             else:
                 return
 
-    ARMS_DROP = 0.35        # chance a beaten foe carrying arms drops one piece
+    # chance each piece a beaten foe wore (weapon, shield, armour, trinket) is left for you, by rarity:
+    # plain kit now and then, magic more often, and the great treasures almost always
+    DROP_CHANCE = {None: 0.25, "Common": 0.25, "Uncommon": 0.35, "Rare": 0.5, "Very Rare": 0.9,
+                   "Legendary": 0.95, "Artifact": 1.0}
 
     def foe_fainted(self, c=None):
         c = c or self.foe
@@ -57,10 +60,10 @@ class RewardsMixin:
         if self.kind == "wild" or self.kind == "boss":
             self.gold_won += gold
             self.msg("You find {yellow}%d gold{/} among the remains." % gold)
-            arms = [i for s, i in f.worn() if s != "gear"]
-            if arms and chance(self.ARMS_DROP):
-                iid = RNG.choice(arms)
-                setattr(f, IT.slot_of(iid), "")
+            for slot, iid in list(f.worn()):
+                if not chance(self.DROP_CHANCE.get(IT.get(iid).get("rarity"), 0.25)):
+                    continue
+                setattr(f, slot, "")
                 iid = FG.claim(iid, f.given or f.sp["name"])     # named for whoever carried it
                 self.player.add_item(iid)
                 self.msg("From %s you take {%s}%s{/}." % (
