@@ -1,0 +1,10449 @@
+[
+ {
+  "name": "Banderhobb",
+  "family": "Bestiary",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Large",
+  "type": "Monstrosity",
+  "tags": "",
+  "ac": 15,
+  "hp": 84,
+  "hp_dice": "8d10+40",
+  "speed": {
+   "walk": 30
+  },
+  "init": 1,
+  "scores": [
+   20,
+   12,
+   20,
+   11,
+   14,
+   8
+  ],
+  "skills": {
+   "Athletics": 8,
+   "Stealth": 7
+  },
+  "immune": [],
+  "cond_immune": [
+   "charmed",
+   "frightened"
+  ],
+  "senses": "Darkvision 120 ft., Passive Perception 12",
+  "languages": "Common and the languages of its creator but can't speak",
+  "cr": "5",
+  "xp": 1800,
+  "traits": [
+   {
+    "name": "Resonant Connection"
+   },
+   {
+    "name": "Shadow Stealth"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 8,
+    "damage": [
+     [
+      "5d6+5",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Tongue",
+    "attack": "melee",
+    "bonus": 8,
+    "save": "STR",
+    "dc": 15,
+    "damage": [
+     [
+      "3d6",
+      "necrotic"
+     ]
+    ]
+   },
+   {
+    "name": "Swallow",
+    "damage": [
+     [
+      "3d6",
+      "necrotic"
+     ]
+    ]
+   },
+   {
+    "name": "Shadow Step"
+   }
+  ]
+ },
+ {
+  "name": "Barghest",
+  "family": "Barghest",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Large",
+  "type": "Fiend",
+  "tags": "Shapechanger",
+  "ac": 17,
+  "hp": 90,
+  "hp_dice": "12d10+24",
+  "speed": {
+   "walk": 60
+  },
+  "init": 2,
+  "scores": [
+   19,
+   15,
+   14,
+   13,
+   12,
+   14
+  ],
+  "skills": {
+   "Deception": 4,
+   "Intimidation": 4,
+   "Perception": 5,
+   "Stealth": 4
+  },
+  "resist": [
+   "cold",
+   "fire",
+   "lightning",
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks"
+  ],
+  "immune": [
+   "acid",
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "senses": "Blindsight 60 ft., Darkvision 60 ft., Passive Perception 15",
+  "languages": "Abyssal, Common, Goblin, Infernal, telepathy 60 ft.",
+  "cr": "4",
+  "xp": 1100,
+  "traits": [
+   {
+    "name": "Shapechanger"
+   },
+   {
+    "name": "Fire Banishment",
+    "save": "CHA",
+    "dc": 15
+   },
+   {
+    "name": "Innate Spellcasting"
+   },
+   {
+    "name": "Keen Smell"
+   },
+   {
+    "name": "Soul Feeding"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "2d8+4",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Claws",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d8+4",
+      "slashing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Death Kiss",
+  "family": "Beholders",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Large",
+  "type": "Aberration",
+  "tags": "",
+  "ac": 16,
+  "hp": 161,
+  "hp_dice": "17d10+68",
+  "speed": {
+   "walk": 0,
+   "fly": 30
+  },
+  "hover": true,
+  "init": 2,
+  "scores": [
+   18,
+   14,
+   18,
+   10,
+   12,
+   10
+  ],
+  "saves": {
+   "CON": 8,
+   "WIS": 5
+  },
+  "skills": {
+   "Perception": 5
+  },
+  "immune": [
+   "lightning"
+  ],
+  "cond_immune": [
+   "prone"
+  ],
+  "senses": "Darkvision 120 ft., Passive Perception 15",
+  "languages": "Deep Speech, Undercommon",
+  "cr": "10",
+  "xp": 5900,
+  "traits": [
+   {
+    "name": "Lightning Blood",
+    "damage": [
+     [
+      "1d10",
+      "lightning"
+     ]
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Tentacle",
+    "attack": "melee",
+    "bonus": 8,
+    "damage": [
+     [
+      "3d6+4",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Blood Drain",
+    "save": "CON",
+    "dc": 16,
+    "damage": [
+     [
+      "4d10",
+      "lightning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Gauth",
+  "family": "Beholders",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Medium",
+  "type": "Aberration",
+  "tags": "",
+  "ac": 15,
+  "hp": 67,
+  "hp_dice": "9d8+27",
+  "speed": {
+   "walk": 0,
+   "fly": 20
+  },
+  "hover": true,
+  "init": 2,
+  "scores": [
+   10,
+   14,
+   16,
+   15,
+   15,
+   13
+  ],
+  "saves": {
+   "INT": 5,
+   "WIS": 5,
+   "CHA": 4
+  },
+  "skills": {
+   "Perception": 5
+  },
+  "immune": [],
+  "cond_immune": [
+   "prone"
+  ],
+  "senses": "Darkvision 120 ft., Passive Perception 15",
+  "languages": "Deep Speech, Undercommon",
+  "cr": "6",
+  "xp": 2300,
+  "traits": [
+   {
+    "name": "Death Throes",
+    "save": "DEX",
+    "dc": 14,
+    "damage": [
+     [
+      "3d8",
+      "force"
+     ]
+    ]
+   },
+   {
+    "name": "Stunning Gaze",
+    "save": "WIS",
+    "dc": 14
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 8,
+    "damage": [
+     [
+      "2d8",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Eye Rays",
+    "save": "DEX",
+    "dc": 14,
+    "damage": [
+     [
+      "4d8",
+      "necrotic"
+     ],
+     [
+      "4d10",
+      "fire"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Gazer",
+  "family": "Beholders",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Tiny",
+  "type": "Aberration",
+  "tags": "",
+  "ac": 13,
+  "hp": 13,
+  "hp_dice": "3d4+6",
+  "speed": {
+   "walk": 0,
+   "fly": 30
+  },
+  "hover": true,
+  "init": 3,
+  "scores": [
+   3,
+   17,
+   14,
+   3,
+   10,
+   7
+  ],
+  "saves": {
+   "WIS": 2
+  },
+  "skills": {
+   "Perception": 4,
+   "Stealth": 5
+  },
+  "immune": [],
+  "cond_immune": [
+   "prone"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 14",
+  "languages": "—",
+  "cr": "1/2",
+  "xp": 100,
+  "traits": [
+   {
+    "name": "Aggressive"
+   },
+   {
+    "name": "Mimicry"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 5
+   },
+   {
+    "name": "Eye Rays",
+    "save": "WIS",
+    "dc": 12,
+    "damage": [
+     [
+      "3d6",
+      "cold"
+     ]
+    ]
+   },
+   {
+    "name": "Familiar"
+   }
+  ]
+ },
+ {
+  "name": "Bodak",
+  "family": "Bodak",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Undead",
+  "tags": "",
+  "ac": 15,
+  "hp": 58,
+  "hp_dice": "9d8+18",
+  "speed": {
+   "walk": 30
+  },
+  "init": 3,
+  "scores": [
+   15,
+   16,
+   15,
+   7,
+   12,
+   12
+  ],
+  "skills": {
+   "Perception": 4,
+   "Stealth": 6
+  },
+  "resist": [
+   "cold",
+   "fire",
+   "necrotic",
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks"
+  ],
+  "immune": [
+   "lightning",
+   "poison"
+  ],
+  "cond_immune": [
+   "charmed",
+   "frightened",
+   "poisoned"
+  ],
+  "senses": "Darkvision 120 ft., Passive Perception 14",
+  "languages": "Abyssal, the languages it knew in life",
+  "cr": "6",
+  "xp": 2300,
+  "traits": [
+   {
+    "name": "Aura of Annihilation"
+   },
+   {
+    "name": "Death Gaze",
+    "save": "CON",
+    "dc": 13,
+    "damage": [
+     [
+      "3d10",
+      "psychic"
+     ]
+    ]
+   },
+   {
+    "name": "Sunlight Hypersensitivity"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Fist",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d4+2",
+      "bludgeoning"
+     ],
+     [
+      "2d8",
+      "necrotic"
+     ]
+    ]
+   },
+   {
+    "name": "Withering Gaze",
+    "save": "CON",
+    "dc": 13,
+    "damage": [
+     [
+      "4d10",
+      "necrotic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Boggle",
+  "family": "Boggle",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "typically Chaotic Neutral",
+  "size": "Small",
+  "type": "Fey",
+  "tags": "",
+  "ac": 14,
+  "hp": 18,
+  "hp_dice": "4d6+4",
+  "speed": {
+   "walk": 30,
+   "climb": 30
+  },
+  "init": 4,
+  "scores": [
+   8,
+   18,
+   13,
+   6,
+   12,
+   7
+  ],
+  "skills": {
+   "Perception": 3,
+   "Sleight of Hand": 6,
+   "Stealth": 6
+  },
+  "resist": [
+   "fire"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 13",
+  "languages": "Sylvan",
+  "cr": "1/8",
+  "xp": 25,
+  "traits": [
+   {
+    "name": "Boggle Oil"
+   },
+   {
+    "name": "Dimensional Rift"
+   },
+   {
+    "name": "Uncanny Smell"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Pummel",
+    "attack": "melee",
+    "bonus": 1,
+    "damage": [
+     [
+      "1d6-1",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Oil Puddle",
+    "save": "DEX",
+    "dc": 11
+   }
+  ]
+ },
+ {
+  "name": "Catoblepas",
+  "family": "Catoblepas",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Large",
+  "type": "Monstrosity",
+  "tags": "",
+  "ac": 14,
+  "hp": 84,
+  "hp_dice": "8d10+40",
+  "speed": {
+   "walk": 30
+  },
+  "init": 1,
+  "scores": [
+   19,
+   12,
+   21,
+   3,
+   14,
+   8
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "—",
+  "cr": "5",
+  "xp": 1800,
+  "traits": [
+   {
+    "name": "Keen Smell"
+   },
+   {
+    "name": "Stench",
+    "save": "CON",
+    "dc": 16
+   }
+  ],
+  "actions": [
+   {
+    "name": "Tail",
+    "attack": "melee",
+    "bonus": 7,
+    "save": "CON",
+    "dc": 16,
+    "damage": [
+     [
+      "5d6+4",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Death Ray",
+    "uses": "Recharge 5–6",
+    "save": "CON",
+    "dc": 16,
+    "damage": [
+     [
+      "8d8",
+      "necrotic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Cave Fisher",
+  "family": "Cave Fisher",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Medium",
+  "type": "Monstrosity",
+  "tags": "",
+  "ac": 16,
+  "hp": 58,
+  "hp_dice": "9d8+18",
+  "speed": {
+   "walk": 20,
+   "climb": 20
+  },
+  "init": 1,
+  "scores": [
+   16,
+   13,
+   14,
+   3,
+   10,
+   3
+  ],
+  "skills": {
+   "Perception": 2,
+   "Stealth": 5
+  },
+  "senses": "Blindsight 60 ft., Passive Perception 12",
+  "languages": "—",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Adhesive Filament"
+   },
+   {
+    "name": "Flammable Blood"
+   },
+   {
+    "name": "Spider Climb"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Claw",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "2d6+3",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Filament",
+    "save": "STR",
+    "dc": 13
+   }
+  ]
+ },
+ {
+  "name": "Chitine",
+  "family": "Chitines",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Small",
+  "type": "Monstrosity",
+  "tags": "",
+  "ac": 14,
+  "hp": 18,
+  "hp_dice": "4d6+4",
+  "speed": {
+   "walk": 30,
+   "climb": 30
+  },
+  "init": 2,
+  "scores": [
+   10,
+   14,
+   12,
+   10,
+   10,
+   7
+  ],
+  "skills": {
+   "Athletics": 4,
+   "Stealth": 4
+  },
+  "gear": [
+   "Dagger"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 10",
+  "languages": "Undercommon",
+  "cr": "1/2",
+  "xp": 100,
+  "traits": [
+   {
+    "name": "Fey Ancestry"
+   },
+   {
+    "name": "Sunlight Sensitivity"
+   },
+   {
+    "name": "Web Sense"
+   },
+   {
+    "name": "Web Walker"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Choldrith",
+  "family": "Chitines",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Monstrosity",
+  "tags": "",
+  "ac": 15,
+  "hp": 66,
+  "hp_dice": "12d8+12",
+  "speed": {
+   "walk": 30,
+   "climb": 30
+  },
+  "init": 3,
+  "scores": [
+   12,
+   16,
+   12,
+   11,
+   14,
+   10
+  ],
+  "skills": {
+   "Athletics": 5,
+   "Religion": 2,
+   "Stealth": 5
+  },
+  "gear": [
+   "Dagger"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Undercommon",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Fey Ancestry"
+   },
+   {
+    "name": "Spellcasting"
+   },
+   {
+    "name": "Spider Climb"
+   },
+   {
+    "name": "Sunlight Sensitivity"
+   },
+   {
+    "name": "Web Sense"
+   },
+   {
+    "name": "Web Walker"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d4+3",
+      "piercing"
+     ],
+     [
+      "3d6",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Web",
+    "uses": "Recharge 5–6",
+    "attack": "ranged",
+    "bonus": 5
+   }
+  ]
+ },
+ {
+  "name": "Cranium Rat",
+  "family": "Cranium Rats",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Tiny",
+  "type": "Beast",
+  "tags": "",
+  "ac": 12,
+  "hp": 2,
+  "hp_dice": "1d4",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   2,
+   14,
+   10,
+   4,
+   11,
+   8
+  ],
+  "senses": "Darkvision 30 ft., Passive Perception 10",
+  "languages": "Telepathy 30 ft.",
+  "cr": "0",
+  "xp": 10,
+  "traits": [
+   {
+    "name": "Illumination"
+   },
+   {
+    "name": "Telepathic Shroud"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 4
+   }
+  ]
+ },
+ {
+  "name": "Swarm of Cranium Rats",
+  "family": "Cranium Rats",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Medium",
+  "type": "swarm of Tiny Beasts",
+  "tags": "",
+  "ac": 12,
+  "hp": 36,
+  "hp_dice": "8d8",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   9,
+   14,
+   10,
+   15,
+   11,
+   14
+  ],
+  "resist": [
+   "bludgeoning",
+   "piercing",
+   "slashing"
+  ],
+  "immune": [],
+  "cond_immune": [
+   "charmed",
+   "frightened",
+   "grappled",
+   "paralyzed",
+   "petrified",
+   "prone",
+   "restrained",
+   "stunned"
+  ],
+  "senses": "Darkvision 30 ft., Passive Perception 10",
+  "languages": "Telepathy 30 ft.",
+  "cr": "5",
+  "xp": 1800,
+  "traits": [
+   {
+    "name": "Illumination"
+   },
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Psionics"
+   },
+   {
+    "name": "Swarm"
+   },
+   {
+    "name": "Telepathic Shroud"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bites",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "4d6",
+      "piercing"
+     ],
+     [
+      "2d6",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Darkling",
+  "family": "Darklings",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Neutral",
+  "size": "Small",
+  "type": "Fey",
+  "tags": "",
+  "ac": 14,
+  "hp": 13,
+  "hp_dice": "3d6+3",
+  "speed": {
+   "walk": 30
+  },
+  "init": 3,
+  "scores": [
+   9,
+   16,
+   12,
+   10,
+   12,
+   10
+  ],
+  "skills": {
+   "Acrobatics": 5,
+   "Deception": 2,
+   "Perception": 5,
+   "Stealth": 7
+  },
+  "gear": [
+   "Dagger"
+  ],
+  "senses": "Blindsight 30 ft., Darkvision 120 ft., Passive Perception 15",
+  "languages": "Elvish, Sylvan",
+  "cr": "1/2",
+  "xp": 100,
+  "traits": [
+   {
+    "name": "Death Flash",
+    "save": "CON",
+    "dc": 10
+   },
+   {
+    "name": "Light Sensitivity"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d4+3",
+      "piercing"
+     ],
+     [
+      "2d6",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Darkling Elder",
+  "family": "Darklings",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Neutral",
+  "size": "Medium",
+  "type": "Fey",
+  "tags": "",
+  "ac": 15,
+  "hp": 27,
+  "hp_dice": "5d8+5",
+  "speed": {
+   "walk": 30
+  },
+  "init": 3,
+  "scores": [
+   13,
+   17,
+   12,
+   10,
+   14,
+   13
+  ],
+  "skills": {
+   "Acrobatics": 5,
+   "Deception": 3,
+   "Perception": 6,
+   "Stealth": 7
+  },
+  "gear": [
+   "Shortsword"
+  ],
+  "senses": "Blindsight 30 ft., Darkvision 120 ft., Passive Perception 16",
+  "languages": "Elvish, Sylvan",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Death Burn",
+    "save": "CON",
+    "dc": 11,
+    "damage": [
+     [
+      "2d6",
+      "radiant"
+     ]
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Shortsword",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d6+3",
+      "piercing"
+     ],
+     [
+      "3d6",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Darkness",
+    "uses": "Recharges after a Short or Long Rest"
+   }
+  ]
+ },
+ {
+  "name": "Deep Scion",
+  "family": "Deep Scion",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Shapechanger",
+  "ac": 11,
+  "hp": 67,
+  "hp_dice": "9d8+27",
+  "speed": {
+   "walk": 30
+  },
+  "init": 1,
+  "scores": [
+   18,
+   13,
+   16,
+   10,
+   12,
+   14
+  ],
+  "saves": {
+   "WIS": 3,
+   "CHA": 4
+  },
+  "skills": {
+   "Deception": 6,
+   "Insight": 3,
+   "Sleight of Hand": 3,
+   "Stealth": 3
+  },
+  "gear": [
+   "Battleaxe"
+  ],
+  "senses": "Darkvision 120 ft., Passive Perception 11",
+  "languages": "Aquan, Common, Thieves' cant",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Shapechanger"
+   },
+   {
+    "name": "Amphibious",
+    "uses": "Hybrid Form Only"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Battleaxe",
+    "uses": "Humanoid Form Only",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d8+4",
+      "slashing"
+     ],
+     [
+      "1d10+4",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Bite",
+    "uses": "Hybrid Form Only",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d4+4",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Claw",
+    "uses": "Hybrid Form Only",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+4",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Psychic Screech",
+    "uses": "Hybrid Form Only; Recharges after a Short or Long Rest",
+    "save": "WIS",
+    "dc": 13
+   }
+  ]
+ },
+ {
+  "name": "Babau",
+  "family": "Demons",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Fiend",
+  "tags": "Demon",
+  "ac": 16,
+  "hp": 82,
+  "hp_dice": "11d8+33",
+  "speed": {
+   "walk": 40
+  },
+  "init": 3,
+  "scores": [
+   19,
+   16,
+   16,
+   11,
+   12,
+   13
+  ],
+  "skills": {
+   "Perception": 5,
+   "Stealth": 5
+  },
+  "resist": [
+   "cold",
+   "fire",
+   "lightning",
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks"
+  ],
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "gear": [
+   "Spear"
+  ],
+  "senses": "Darkvision 120 ft., Passive Perception 15",
+  "languages": "Abyssal",
+  "cr": "4",
+  "xp": 1100,
+  "traits": [
+   {
+    "name": "Innate Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Claw",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d8+4",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Spear",
+    "attack": "melee or ranged",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+4",
+      "piercing"
+     ],
+     [
+      "1d8+4",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Weakening Gaze",
+    "save": "CON",
+    "dc": 13
+   }
+  ]
+ },
+ {
+  "name": "Maw Demon",
+  "family": "Demons",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Fiend",
+  "tags": "Demon",
+  "ac": 13,
+  "hp": 33,
+  "hp_dice": "6d8+6",
+  "speed": {
+   "walk": 30
+  },
+  "init": -1,
+  "scores": [
+   14,
+   8,
+   13,
+   5,
+   8,
+   5
+  ],
+  "resist": [
+   "cold",
+   "fire",
+   "lightning"
+  ],
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "charmed",
+   "frightened",
+   "poisoned"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 9",
+  "languages": "Understands Abyssal but can't speak",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Rampage"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "2d8+2",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Shoosuva",
+  "family": "Demons",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Large",
+  "type": "Fiend",
+  "tags": "Demon",
+  "ac": 14,
+  "hp": 110,
+  "hp_dice": "13d10+39",
+  "speed": {
+   "walk": 40
+  },
+  "init": 1,
+  "scores": [
+   18,
+   13,
+   17,
+   7,
+   14,
+   9
+  ],
+  "saves": {
+   "DEX": 4,
+   "CON": 6,
+   "WIS": 5
+  },
+  "resist": [
+   "cold",
+   "fire",
+   "lightning",
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks"
+  ],
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "charmed",
+   "frightened",
+   "poisoned"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Abyssal, Gnoll, telepathy 120 ft.",
+  "cr": "8",
+  "xp": 3900,
+  "traits": [
+   {
+    "name": "Rampage"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 7,
+    "damage": [
+     [
+      "4d10+4",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Tail Stinger",
+    "attack": "melee",
+    "bonus": 7,
+    "save": "CON",
+    "dc": 14,
+    "damage": [
+     [
+      "2d8+4",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Devourer",
+  "family": "Devourer",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Large",
+  "type": "Fiend",
+  "tags": "",
+  "ac": 16,
+  "hp": 178,
+  "hp_dice": "17d10+85",
+  "speed": {
+   "walk": 30
+  },
+  "init": 1,
+  "scores": [
+   20,
+   12,
+   20,
+   13,
+   10,
+   16
+  ],
+  "resist": [
+   "cold",
+   "fire",
+   "lightning"
+  ],
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "senses": "Darkvision 120 ft., Passive Perception 10",
+  "languages": "Abyssal, telepathy 120 ft.",
+  "cr": "13",
+  "xp": 10000,
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Claw",
+    "attack": "melee",
+    "bonus": 10,
+    "damage": [
+     [
+      "2d6+5",
+      "slashing"
+     ],
+     [
+      "6d6",
+      "necrotic"
+     ]
+    ]
+   },
+   {
+    "name": "Imprison Soul"
+   },
+   {
+    "name": "Soul Rend",
+    "uses": "Recharge 6",
+    "save": "CON",
+    "dc": 18,
+    "damage": [
+     [
+      "8d10",
+      "necrotic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Brontosaurus",
+  "family": "Dinosaurs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Gargantuan",
+  "type": "Beast",
+  "tags": "",
+  "ac": 15,
+  "hp": 121,
+  "hp_dice": "9d20+27",
+  "speed": {
+   "walk": 30
+  },
+  "init": -1,
+  "scores": [
+   21,
+   9,
+   17,
+   2,
+   10,
+   7
+  ],
+  "saves": {
+   "CON": 6
+  },
+  "senses": "Passive Perception 10",
+  "languages": "—",
+  "cr": "5",
+  "xp": 1800,
+  "actions": [
+   {
+    "name": "Stomp",
+    "attack": "melee",
+    "bonus": 8,
+    "save": "STR",
+    "dc": 14,
+    "damage": [
+     [
+      "5d8+5",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Tail",
+    "attack": "melee",
+    "bonus": 8,
+    "damage": [
+     [
+      "6d8+5",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Deinonychus",
+  "family": "Dinosaurs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Medium",
+  "type": "Beast",
+  "tags": "",
+  "ac": 13,
+  "hp": 26,
+  "hp_dice": "4d8+8",
+  "speed": {
+   "walk": 40
+  },
+  "init": 2,
+  "scores": [
+   15,
+   15,
+   14,
+   4,
+   12,
+   6
+  ],
+  "skills": {
+   "Perception": 3
+  },
+  "senses": "Passive Perception 13",
+  "languages": "—",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Pounce",
+    "save": "STR",
+    "dc": 12
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d8+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Claw",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d8+2",
+      "slashing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Dimetrodon",
+  "family": "Dinosaurs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Medium",
+  "type": "Beast",
+  "tags": "",
+  "ac": 12,
+  "hp": 19,
+  "hp_dice": "3d8+6",
+  "speed": {
+   "walk": 30,
+   "swim": 20
+  },
+  "init": 0,
+  "scores": [
+   14,
+   10,
+   15,
+   2,
+   10,
+   5
+  ],
+  "skills": {
+   "Perception": 2
+  },
+  "senses": "Passive Perception 12",
+  "languages": "—",
+  "cr": "1/4",
+  "xp": 50,
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "2d6+2",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Hadrosaurus",
+  "family": "Dinosaurs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Large",
+  "type": "Beast",
+  "tags": "",
+  "ac": 11,
+  "hp": 19,
+  "hp_dice": "3d10+3",
+  "speed": {
+   "walk": 40
+  },
+  "init": 0,
+  "scores": [
+   15,
+   10,
+   13,
+   2,
+   10,
+   5
+  ],
+  "skills": {
+   "Perception": 2
+  },
+  "senses": "Passive Perception 12",
+  "languages": "—",
+  "cr": "1/4",
+  "xp": 50,
+  "actions": [
+   {
+    "name": "Tail",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d10+2",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Quetzalcoatlus",
+  "family": "Dinosaurs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Huge",
+  "type": "Beast",
+  "tags": "",
+  "ac": 13,
+  "hp": 30,
+  "hp_dice": "4d12+4",
+  "speed": {
+   "walk": 10,
+   "fly": 80
+  },
+  "init": 1,
+  "scores": [
+   15,
+   13,
+   13,
+   2,
+   10,
+   5
+  ],
+  "skills": {
+   "Perception": 2
+  },
+  "senses": "Passive Perception 12",
+  "languages": "—",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Dive Attack"
+   },
+   {
+    "name": "Flyby"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "3d6+2",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Stegosaurus",
+  "family": "Dinosaurs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Huge",
+  "type": "Beast",
+  "tags": "",
+  "ac": 13,
+  "hp": 76,
+  "hp_dice": "8d12+24",
+  "speed": {
+   "walk": 40
+  },
+  "init": -1,
+  "scores": [
+   20,
+   9,
+   17,
+   2,
+   11,
+   5
+  ],
+  "senses": "Passive Perception 10",
+  "languages": "—",
+  "cr": "4",
+  "xp": 1100,
+  "actions": [
+   {
+    "name": "Tail",
+    "attack": "melee",
+    "bonus": 7,
+    "damage": [
+     [
+      "6d6+5",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Velociraptor",
+  "family": "Dinosaurs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Tiny",
+  "type": "Beast",
+  "tags": "",
+  "ac": 13,
+  "hp": 10,
+  "hp_dice": "3d4+3",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   6,
+   14,
+   13,
+   4,
+   12,
+   6
+  ],
+  "skills": {
+   "Perception": 3
+  },
+  "senses": "Passive Perception 13",
+  "languages": "—",
+  "cr": "1/4",
+  "xp": 50,
+  "traits": [
+   {
+    "name": "Pack Tactics"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Claws",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "slashing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Draegloth",
+  "family": "Draegloth",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Large",
+  "type": "Fiend",
+  "tags": "Demon",
+  "ac": 15,
+  "hp": 123,
+  "hp_dice": "13d10+52",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   20,
+   15,
+   18,
+   13,
+   11,
+   11
+  ],
+  "skills": {
+   "Perception": 3,
+   "Stealth": 5
+  },
+  "resist": [
+   "cold",
+   "fire",
+   "lightning"
+  ],
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "senses": "Darkvision 120 ft., Passive Perception 13",
+  "languages": "Abyssal, Elvish, Undercommon",
+  "cr": "7",
+  "xp": 2900,
+  "traits": [
+   {
+    "name": "Fey Ancestry"
+   },
+   {
+    "name": "Innate Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 8,
+    "damage": [
+     [
+      "2d10+5",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Claws",
+    "attack": "melee",
+    "bonus": 8,
+    "damage": [
+     [
+      "2d10+5",
+      "slashing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Elder Brain",
+  "family": "Elder Brain",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Large",
+  "type": "Aberration",
+  "tags": "",
+  "ac": 10,
+  "hp": 210,
+  "hp_dice": "20d10+100",
+  "speed": {
+   "walk": 5,
+   "swim": 10
+  },
+  "init": 0,
+  "scores": [
+   15,
+   10,
+   20,
+   21,
+   19,
+   24
+  ],
+  "saves": {
+   "INT": 10,
+   "WIS": 9,
+   "CHA": 12
+  },
+  "skills": {
+   "Arcana": 10,
+   "Deception": 12,
+   "Insight": 14,
+   "Intimidation": 12,
+   "Persuasion": 12
+  },
+  "senses": "Blindsight 120 ft., Passive Perception 14",
+  "languages": "Understands Common, Deep Speech, and Undercommon but can't speak, telepathy 5 miles",
+  "cr": "14",
+  "xp": 11500,
+  "traits": [
+   {
+    "name": "Creature Sense"
+   },
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Psionics"
+   },
+   {
+    "name": "Legendary Resistance",
+    "uses": "3/Day"
+   },
+   {
+    "name": "Magic Resistance"
+   },
+   {
+    "name": "Telepathic Hub"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Tentacle",
+    "attack": "melee",
+    "bonus": 7,
+    "damage": [
+     [
+      "4d8+2",
+      "bludgeoning"
+     ],
+     [
+      "1d8+5",
+      "psychic"
+     ]
+    ]
+   },
+   {
+    "name": "Mind Blast",
+    "uses": "Recharge 5–6",
+    "save": "INT",
+    "dc": 18,
+    "damage": [
+     [
+      "5d10+5",
+      "psychic"
+     ]
+    ]
+   },
+   {
+    "name": "Psychic Link",
+    "save": "CHA",
+    "dc": 18,
+    "damage": [
+     [
+      "3d6",
+      "psychic"
+     ]
+    ]
+   },
+   {
+    "name": "Sense Thoughts"
+   }
+  ]
+ },
+ {
+  "name": "Ulitharid",
+  "family": "Elder Brain",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Large",
+  "type": "Aberration",
+  "tags": "",
+  "ac": 15,
+  "hp": 127,
+  "hp_dice": "17d10+14",
+  "speed": {
+   "walk": 30
+  },
+  "init": 1,
+  "scores": [
+   15,
+   12,
+   15,
+   21,
+   19,
+   21
+  ],
+  "saves": {
+   "INT": 9,
+   "WIS": 8,
+   "CHA": 9
+  },
+  "skills": {
+   "Arcana": 9,
+   "Insight": 8,
+   "Perception": 8,
+   "Stealth": 5
+  },
+  "senses": "Darkvision 120 ft., Passive Perception 18",
+  "languages": "Deep Speech, Undercommon, telepathy 2 miles",
+  "cr": "9",
+  "xp": 5000,
+  "traits": [
+   {
+    "name": "Creature Sense"
+   },
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Psionics"
+   },
+   {
+    "name": "Magic Resistance"
+   },
+   {
+    "name": "Psionic Hub"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Tentacles",
+    "attack": "melee",
+    "bonus": 9,
+    "save": "INT",
+    "dc": 17,
+    "damage": [
+     [
+      "4d10+5",
+      "psychic"
+     ]
+    ]
+   },
+   {
+    "name": "Extract Brain",
+    "attack": "melee",
+    "bonus": 9,
+    "damage": [
+     [
+      "10d10",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Mind Blast",
+    "uses": "Recharge 5–6",
+    "save": "INT",
+    "dc": 17,
+    "damage": [
+     [
+      "4d12+5",
+      "psychic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Firenewt Warrior",
+  "family": "Firenewts",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Firenewt",
+  "ac": 16,
+  "hp": 22,
+  "hp_dice": "4d8+4",
+  "speed": {
+   "walk": 30
+  },
+  "init": 1,
+  "scores": [
+   10,
+   13,
+   12,
+   7,
+   11,
+   8
+  ],
+  "immune": [
+   "fire"
+  ],
+  "cond_immune": [],
+  "gear": [
+   "Scimitar"
+  ],
+  "senses": "Passive Perception 10",
+  "languages": "Draconic, Ignan",
+  "cr": "1/2",
+  "xp": 100,
+  "traits": [
+   {
+    "name": "Amphibious"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Scimitar",
+    "attack": "melee",
+    "bonus": 3,
+    "damage": [
+     [
+      "1d6+1",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Spit Fire",
+    "uses": "Recharges after a Short or Long Rest",
+    "save": "DEX",
+    "dc": 11,
+    "damage": [
+     [
+      "2d8",
+      "fire"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Giant Strider",
+  "family": "Firenewts",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Large",
+  "type": "Monstrosity",
+  "tags": "",
+  "ac": 14,
+  "hp": 22,
+  "hp_dice": "3d10+6",
+  "speed": {
+   "walk": 50
+  },
+  "init": 1,
+  "scores": [
+   18,
+   13,
+   14,
+   4,
+   12,
+   6
+  ],
+  "immune": [
+   "fire"
+  ],
+  "cond_immune": [],
+  "senses": "Passive Perception 11",
+  "languages": "—",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Fire Absorption"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d8+4",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Fire Burst",
+    "uses": "Recharge 5–6",
+    "save": "DEX",
+    "dc": 12,
+    "damage": [
+     [
+      "4d6",
+      "fire"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Firenewt Warlock of Imix",
+  "family": "Firenewts",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Firenewt",
+  "ac": 10,
+  "hp": 33,
+  "hp_dice": "6d8+6",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   13,
+   11,
+   12,
+   9,
+   11,
+   14
+  ],
+  "immune": [
+   "fire"
+  ],
+  "cond_immune": [],
+  "gear": [
+   "Morningstar"
+  ],
+  "senses": "Darkvision 120 ft. (penetrates magical darkness), Passive Perception 10",
+  "languages": "Draconic, Ignan",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Amphibious"
+   },
+   {
+    "name": "Imix's Blessing"
+   },
+   {
+    "name": "Innate Spellcasting"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Morningstar",
+    "attack": "melee",
+    "bonus": 3,
+    "damage": [
+     [
+      "1d8+1",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Flail Snail",
+  "family": "Flail Snail",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Large",
+  "type": "Elemental",
+  "tags": "",
+  "ac": 16,
+  "hp": 52,
+  "hp_dice": "5d10+25",
+  "speed": {
+   "walk": 10
+  },
+  "init": -3,
+  "scores": [
+   17,
+   5,
+   20,
+   3,
+   10,
+   5
+  ],
+  "immune": [
+   "fire",
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "senses": "Darkvision 60 ft., Tremorsense 60 ft., Passive Perception 10",
+  "languages": "—",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Antimagic Shell",
+    "save": "CON",
+    "dc": 15
+   },
+   {
+    "name": "Flail Tentacles"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Flail Tentacle",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d6+3",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Scintillating Shell",
+    "uses": "Recharges after a Short or Long Rest",
+    "save": "WIS",
+    "dc": 15
+   },
+   {
+    "name": "Shell Defense"
+   }
+  ]
+ },
+ {
+  "name": "Froghemoth",
+  "family": "Froghemoth",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Huge",
+  "type": "Monstrosity",
+  "tags": "",
+  "ac": 14,
+  "hp": 184,
+  "hp_dice": "16d12+80",
+  "speed": {
+   "walk": 30,
+   "swim": 30
+  },
+  "init": 1,
+  "scores": [
+   23,
+   13,
+   20,
+   2,
+   12,
+   5
+  ],
+  "saves": {
+   "CON": 9,
+   "WIS": 5
+  },
+  "skills": {
+   "Perception": 9,
+   "Stealth": 5
+  },
+  "resist": [
+   "fire",
+   "lightning"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 19",
+  "languages": "—",
+  "cr": "10",
+  "xp": 5900,
+  "traits": [
+   {
+    "name": "Amphibious"
+   },
+   {
+    "name": "Shock Susceptibility"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Tentacle",
+    "attack": "melee",
+    "bonus": 10,
+    "damage": [
+     [
+      "3d8+6",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 10,
+    "save": "CON",
+    "dc": 20,
+    "damage": [
+     [
+      "3d10+6",
+      "piercing"
+     ],
+     [
+      "3d6",
+      "acid"
+     ]
+    ]
+   },
+   {
+    "name": "Tongue",
+    "save": "STR",
+    "dc": 18
+   }
+  ]
+ },
+ {
+  "name": "Cloud Giant Smiling One",
+  "family": "Giants",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Neutral",
+  "size": "Huge",
+  "type": "Giant",
+  "tags": "Cloud Giant",
+  "ac": 15,
+  "hp": 262,
+  "hp_dice": "21d12+128",
+  "speed": {
+   "walk": 40
+  },
+  "init": 1,
+  "scores": [
+   26,
+   12,
+   22,
+   15,
+   16,
+   17
+  ],
+  "saves": {
+   "CON": 10,
+   "INT": 6,
+   "WIS": 7
+  },
+  "skills": {
+   "Deception": 11,
+   "Insight": 7,
+   "Perception": 7,
+   "Sleight of Hand": 9
+  },
+  "gear": [
+   "Morningstar"
+  ],
+  "senses": "Passive Perception 17",
+  "languages": "Common, Giant",
+  "cr": "11",
+  "xp": 7200,
+  "traits": [
+   {
+    "name": "Innate Spellcasting"
+   },
+   {
+    "name": "Keen Smell"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Morningstar",
+    "attack": "melee",
+    "bonus": 12,
+    "damage": [
+     [
+      "3d8+8",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Rock",
+    "attack": "ranged",
+    "bonus": 12,
+    "damage": [
+     [
+      "4d10+8",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Change Shape"
+   }
+  ]
+ },
+ {
+  "name": "Fire Giant Dreadnought",
+  "family": "Giants",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Huge",
+  "type": "Giant",
+  "tags": "Fire Giant",
+  "ac": 21,
+  "hp": 187,
+  "hp_dice": "15d12+90",
+  "speed": {
+   "walk": 30
+  },
+  "init": -1,
+  "scores": [
+   27,
+   9,
+   23,
+   8,
+   10,
+   11
+  ],
+  "saves": {
+   "DEX": 4,
+   "CON": 11,
+   "CHA": 5
+  },
+  "skills": {
+   "Athletics": 13,
+   "Perception": 5
+  },
+  "immune": [
+   "fire"
+  ],
+  "cond_immune": [],
+  "senses": "Passive Perception 15",
+  "languages": "Giant",
+  "cr": "14",
+  "xp": 11500,
+  "traits": [
+   {
+    "name": "Dual Shields"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Fireshield",
+    "attack": "melee",
+    "bonus": 13,
+    "damage": [
+     [
+      "4d6+8",
+      "bludgeoning"
+     ],
+     [
+      "2d6",
+      "fire"
+     ],
+     [
+      "2d6",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Rock",
+    "attack": "ranged",
+    "bonus": 13,
+    "damage": [
+     [
+      "4d10+8",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Shield Charge",
+    "save": "STR",
+    "dc": 21,
+    "damage": [
+     [
+      "3d6+8",
+      "bludgeoning"
+     ],
+     [
+      "6d6+8",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Frost Giant Everlasting One",
+  "family": "Giants",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Huge",
+  "type": "Giant",
+  "tags": "Frost Giant",
+  "ac": 15,
+  "hp": 189,
+  "hp_dice": "14d12+98",
+  "speed": {
+   "walk": 40
+  },
+  "init": -1,
+  "scores": [
+   25,
+   9,
+   24,
+   9,
+   10,
+   12
+  ],
+  "saves": {
+   "STR": 11,
+   "CON": 11,
+   "WIS": 4
+  },
+  "skills": {
+   "Athletics": 11,
+   "Perception": 4
+  },
+  "immune": [
+   "cold"
+  ],
+  "cond_immune": [],
+  "gear": [
+   "Greataxe"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 14",
+  "languages": "Giant",
+  "cr": "12",
+  "xp": 8400,
+  "traits": [
+   {
+    "name": "Extra Heads"
+   },
+   {
+    "name": "Regeneration"
+   },
+   {
+    "name": "Vaprak's Rage",
+    "uses": "Recharges after a Short or Long Rest"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Greataxe",
+    "attack": "melee",
+    "bonus": 11,
+    "damage": [
+     [
+      "3d12+7",
+      "slashing"
+     ],
+     [
+      "3d12+11",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Rock",
+    "attack": "ranged",
+    "bonus": 11,
+    "damage": [
+     [
+      "4d10+7",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Mouth of Grolantor",
+  "family": "Giants",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Huge",
+  "type": "Giant",
+  "tags": "Hill Giant",
+  "ac": 14,
+  "hp": 105,
+  "hp_dice": "10d12+40",
+  "speed": {
+   "walk": 50
+  },
+  "init": 0,
+  "scores": [
+   21,
+   10,
+   18,
+   5,
+   7,
+   5
+  ],
+  "skills": {
+   "Perception": 1
+  },
+  "immune": [],
+  "cond_immune": [
+   "frightened"
+  ],
+  "senses": "Passive Perception 11",
+  "languages": "Giant",
+  "cr": "6",
+  "xp": 2300,
+  "traits": [
+   {
+    "name": "Mouth of Madness"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 8,
+    "damage": [
+     [
+      "3d6+5",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Fist",
+    "attack": "melee",
+    "bonus": 8,
+    "damage": [
+     [
+      "3d8+5",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Stone Giant Dreamwalker",
+  "family": "Giants",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Neutral",
+  "size": "Huge",
+  "type": "Giant",
+  "tags": "Stone Giant",
+  "ac": 18,
+  "hp": 161,
+  "hp_dice": "14d12+70",
+  "speed": {
+   "walk": 40
+  },
+  "init": 2,
+  "scores": [
+   23,
+   14,
+   21,
+   10,
+   8,
+   12
+  ],
+  "saves": {
+   "DEX": 6,
+   "CON": 9,
+   "WIS": 3
+  },
+  "skills": {
+   "Athletics": 14,
+   "Perception": 3
+  },
+  "immune": [],
+  "cond_immune": [
+   "charmed",
+   "frightened"
+  ],
+  "gear": [
+   "Greatclub"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 13",
+  "languages": "Common, Giant",
+  "cr": "10",
+  "xp": 5900,
+  "traits": [
+   {
+    "name": "Dreamwalker's Charm",
+    "save": "CHA",
+    "dc": 13
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Greatclub",
+    "attack": "melee",
+    "bonus": 10,
+    "damage": [
+     [
+      "3d8+6",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Petrifying Touch",
+    "save": "CON",
+    "dc": 17
+   },
+   {
+    "name": "Rock",
+    "attack": "ranged",
+    "bonus": 10,
+    "save": "STR",
+    "dc": 17,
+    "damage": [
+     [
+      "4d10+6",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Storm Giant Quintessent",
+  "family": "Giants",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Good",
+  "size": "Huge",
+  "type": "Giant",
+  "tags": "Storm Giant",
+  "ac": 12,
+  "hp": 230,
+  "hp_dice": "20d12+100",
+  "speed": {
+   "walk": 50,
+   "fly": 50,
+   "swim": 50
+  },
+  "hover": true,
+  "init": 2,
+  "scores": [
+   29,
+   14,
+   20,
+   17,
+   20,
+   19
+  ],
+  "saves": {
+   "STR": 14,
+   "CON": 10,
+   "WIS": 10,
+   "CHA": 9
+  },
+  "skills": {
+   "Arcana": 8,
+   "History": 8
+  },
+  "resist": [
+   "cold",
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks"
+  ],
+  "immune": [
+   "lightning",
+   "thunder"
+  ],
+  "cond_immune": [],
+  "senses": "Truesight 60 ft., Passive Perception 20",
+  "languages": "Common, Giant",
+  "cr": "16",
+  "xp": 15000,
+  "traits": [
+   {
+    "name": "Amphibious"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": [
+     [
+      "two",
+      "Lightning Sword"
+     ]
+    ]
+   },
+   {
+    "name": "Lightning Sword",
+    "attack": "melee",
+    "bonus": 14,
+    "damage": [
+     [
+      "9d6+9",
+      "lightning"
+     ]
+    ]
+   },
+   {
+    "name": "Windjavelin",
+    "damage": [
+     [
+      "3d6+9",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Girallon",
+  "family": "Girallon",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Large",
+  "type": "Monstrosity",
+  "tags": "",
+  "ac": 13,
+  "hp": 59,
+  "hp_dice": "7d10+21",
+  "speed": {
+   "walk": 40,
+   "climb": 40
+  },
+  "init": 3,
+  "scores": [
+   18,
+   16,
+   16,
+   5,
+   12,
+   7
+  ],
+  "skills": {
+   "Perception": 3,
+   "Stealth": 5
+  },
+  "senses": "Darkvision 60 ft., Passive Perception 13",
+  "languages": "—",
+  "cr": "4",
+  "xp": 1100,
+  "traits": [
+   {
+    "name": "Aggressive"
+   },
+   {
+    "name": "Keen Smell"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+4",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Claw",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+4",
+      "slashing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Flind",
+  "family": "Gnolls",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Gnoll",
+  "ac": 16,
+  "hp": 127,
+  "hp_dice": "15d8+60",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   20,
+   10,
+   19,
+   11,
+   13,
+   12
+  ],
+  "saves": {
+   "CON": 8,
+   "WIS": 5
+  },
+  "skills": {
+   "Intimidation": 5,
+   "Perception": 5
+  },
+  "gear": [
+   "Longbow"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 15",
+  "languages": "Abyssal, Gnoll",
+  "cr": "9",
+  "xp": 5000,
+  "traits": [
+   {
+    "name": "Aura of Blood Thirst"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Flail of Madness",
+    "attack": "melee",
+    "bonus": 9,
+    "save": "WIS",
+    "dc": 16,
+    "damage": [
+     [
+      "1d10+5",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Flail of Pain",
+    "attack": "melee",
+    "bonus": 9,
+    "damage": [
+     [
+      "1d10+5",
+      "bludgeoning"
+     ],
+     [
+      "4d10",
+      "psychic"
+     ]
+    ]
+   },
+   {
+    "name": "Flail of Paralysis",
+    "attack": "melee",
+    "bonus": 9,
+    "save": "CON",
+    "dc": 16,
+    "damage": [
+     [
+      "1d10+5",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Longbow",
+    "attack": "ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d8",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Gnoll Flesh Gnawer",
+  "family": "Gnolls",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Gnoll",
+  "ac": 14,
+  "hp": 22,
+  "hp_dice": "4d8+4",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   12,
+   14,
+   12,
+   8,
+   10,
+   8
+  ],
+  "saves": {
+   "DEX": 4
+  },
+  "gear": [
+   "Shortsword"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 10",
+  "languages": "Gnoll",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Rampage"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Shortsword",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Sudden Rush"
+   }
+  ]
+ },
+ {
+  "name": "Gnoll Hunter",
+  "family": "Gnolls",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Gnoll",
+  "ac": 13,
+  "hp": 22,
+  "hp_dice": "4d8+4",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   14,
+   14,
+   12,
+   8,
+   12,
+   8
+  ],
+  "skills": {
+   "Perception": 3,
+   "Stealth": 4
+  },
+  "gear": [
+   "Longbow",
+   "Spear"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 13",
+  "languages": "Gnoll",
+  "cr": "1/2",
+  "xp": 100,
+  "traits": [
+   {
+    "name": "Rampage"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Spear",
+    "attack": "melee or ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "piercing"
+     ],
+     [
+      "1d8+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Longbow",
+    "attack": "ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d8+2",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Gnoll Witherling",
+  "family": "Gnolls",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Undead",
+  "tags": "",
+  "ac": 12,
+  "hp": 11,
+  "hp_dice": "2d8+2",
+  "speed": {
+   "walk": 30
+  },
+  "init": -1,
+  "scores": [
+   14,
+   8,
+   12,
+   5,
+   5,
+   5
+  ],
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "exhaustion",
+   "poisoned"
+  ],
+  "gear": [
+   "Club"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 7",
+  "languages": "Understands Gnoll but can't speak",
+  "cr": "1/4",
+  "xp": 50,
+  "traits": [
+   {
+    "name": "Rampage"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Club",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ],
+  "reactions": [
+   {
+    "name": "Vengeful Strike"
+   }
+  ]
+ },
+ {
+  "name": "Grung",
+  "family": "Grungs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Small",
+  "type": "Humanoid",
+  "tags": "Grung",
+  "ac": 12,
+  "hp": 11,
+  "hp_dice": "2d6+4",
+  "speed": {
+   "walk": 25,
+   "climb": 25
+  },
+  "init": 2,
+  "scores": [
+   7,
+   14,
+   15,
+   10,
+   11,
+   10
+  ],
+  "saves": {
+   "DEX": 4
+  },
+  "skills": {
+   "Athletics": 2,
+   "Perception": 2,
+   "Stealth": 4,
+   "Survival": 2
+  },
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "gear": [
+   "Dagger"
+  ],
+  "senses": "Passive Perception 12",
+  "languages": "Grung",
+  "cr": "1/4",
+  "xp": 50,
+  "traits": [
+   {
+    "name": "Amphibious"
+   },
+   {
+    "name": "Poisonous Skin",
+    "save": "CON",
+    "dc": 12
+   },
+   {
+    "name": "Standing Leap"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 4,
+    "save": "CON",
+    "dc": 12,
+    "damage": [
+     [
+      "1d4+2",
+      "piercing"
+     ],
+     [
+      "2d4",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Green"
+   },
+   {
+    "name": "Blue"
+   },
+   {
+    "name": "Purple"
+   },
+   {
+    "name": "Red"
+   },
+   {
+    "name": "Orange"
+   },
+   {
+    "name": "Gold"
+   }
+  ]
+ },
+ {
+  "name": "Grung Elite Warrior",
+  "family": "Grungs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Small",
+  "type": "Humanoid",
+  "tags": "Grung",
+  "ac": 13,
+  "hp": 49,
+  "hp_dice": "9d6+18",
+  "speed": {
+   "walk": 25,
+   "climb": 25
+  },
+  "init": 3,
+  "scores": [
+   7,
+   16,
+   15,
+   10,
+   11,
+   12
+  ],
+  "saves": {
+   "DEX": 5
+  },
+  "skills": {
+   "Athletics": 2,
+   "Perception": 2,
+   "Stealth": 5,
+   "Survival": 2
+  },
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "gear": [
+   "Dagger",
+   "Shortbow"
+  ],
+  "senses": "Passive Perception 12",
+  "languages": "Grung",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Amphibious"
+   },
+   {
+    "name": "Poisonous Skin",
+    "save": "CON",
+    "dc": 12
+   },
+   {
+    "name": "Standing Leap"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 5,
+    "save": "CON",
+    "dc": 12,
+    "damage": [
+     [
+      "1d4+3",
+      "piercing"
+     ],
+     [
+      "2d4",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Shortbow",
+    "attack": "ranged",
+    "bonus": 5,
+    "save": "CON",
+    "dc": 12,
+    "damage": [
+     [
+      "1d6+3",
+      "piercing"
+     ],
+     [
+      "2d4",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Mesmerizing Chirr",
+    "uses": "Recharge 6",
+    "save": "WIS",
+    "dc": 12
+   },
+   {
+    "name": "Green"
+   },
+   {
+    "name": "Blue"
+   },
+   {
+    "name": "Purple"
+   },
+   {
+    "name": "Red"
+   },
+   {
+    "name": "Orange"
+   },
+   {
+    "name": "Gold"
+   }
+  ]
+ },
+ {
+  "name": "Grung Wildling",
+  "family": "Grungs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Small",
+  "type": "Humanoid",
+  "tags": "Grung",
+  "ac": 13,
+  "hp": 27,
+  "hp_dice": "5d6+10",
+  "speed": {
+   "walk": 25,
+   "climb": 25
+  },
+  "init": 3,
+  "scores": [
+   7,
+   16,
+   15,
+   10,
+   15,
+   11
+  ],
+  "saves": {
+   "DEX": 5
+  },
+  "skills": {
+   "Athletics": 2,
+   "Perception": 4,
+   "Stealth": 5,
+   "Survival": 4
+  },
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "gear": [
+   "Dagger",
+   "Shortbow"
+  ],
+  "senses": "Passive Perception 14",
+  "languages": "Grung",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Amphibious"
+   },
+   {
+    "name": "Poisonous Skin",
+    "save": "CON",
+    "dc": 12
+   },
+   {
+    "name": "Spellcasting"
+   },
+   {
+    "name": "Standing Leap"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 5,
+    "save": "CON",
+    "dc": 12,
+    "damage": [
+     [
+      "1d4+3",
+      "piercing"
+     ],
+     [
+      "2d4",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Shortbow",
+    "attack": "ranged",
+    "bonus": 5,
+    "save": "CON",
+    "dc": 12,
+    "damage": [
+     [
+      "1d6+3",
+      "piercing"
+     ],
+     [
+      "2d4",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Green"
+   },
+   {
+    "name": "Blue"
+   },
+   {
+    "name": "Purple"
+   },
+   {
+    "name": "Red"
+   },
+   {
+    "name": "Orange"
+   },
+   {
+    "name": "Gold"
+   }
+  ]
+ },
+ {
+  "name": "Black Guard Drake",
+  "family": "Guard Drake",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Medium",
+  "type": "Dragon",
+  "tags": "",
+  "ac": 14,
+  "hp": 52,
+  "hp_dice": "7d8+21",
+  "speed": {
+   "walk": 30,
+   "swim": 30
+  },
+  "init": 0,
+  "scores": [
+   16,
+   11,
+   16,
+   4,
+   10,
+   7
+  ],
+  "skills": {
+   "Perception": 2
+  },
+  "resist": [
+   "acid"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Understands Draconic but can't speak it",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Amphibious"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d8+3",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Tail",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d6+3",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Blue Guard Drake",
+  "family": "Guard Drake",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Medium",
+  "type": "Dragon",
+  "tags": "",
+  "ac": 14,
+  "hp": 52,
+  "hp_dice": "7d8+21",
+  "speed": {
+   "walk": 30,
+   "burrow": 20
+  },
+  "init": 0,
+  "scores": [
+   16,
+   11,
+   16,
+   4,
+   10,
+   7
+  ],
+  "skills": {
+   "Perception": 2
+  },
+  "resist": [
+   "lightning"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Understands Draconic but can't speak it",
+  "cr": "2",
+  "xp": 450,
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d8+3",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Tail",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d6+3",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Green Guard Drake",
+  "family": "Guard Drake",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Medium",
+  "type": "Dragon",
+  "tags": "",
+  "ac": 14,
+  "hp": 52,
+  "hp_dice": "7d8+21",
+  "speed": {
+   "walk": 30,
+   "swim": 30
+  },
+  "init": 0,
+  "scores": [
+   16,
+   11,
+   16,
+   4,
+   10,
+   7
+  ],
+  "skills": {
+   "Perception": 2
+  },
+  "resist": [
+   "poison"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Understands Draconic but can't speak it",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Amphibious"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d8+3",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Tail",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d6+3",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Red Guard Drake",
+  "family": "Guard Drake",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Medium",
+  "type": "Dragon",
+  "tags": "",
+  "ac": 14,
+  "hp": 52,
+  "hp_dice": "7d8+21",
+  "speed": {
+   "walk": 30,
+   "climb": 30
+  },
+  "init": 0,
+  "scores": [
+   16,
+   11,
+   16,
+   4,
+   10,
+   7
+  ],
+  "skills": {
+   "Perception": 2
+  },
+  "resist": [
+   "fire"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Understands Draconic but can't speak it",
+  "cr": "2",
+  "xp": 450,
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d8+3",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Tail",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d6+3",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "White Guard Drake",
+  "family": "Guard Drake",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Medium",
+  "type": "Dragon",
+  "tags": "",
+  "ac": 14,
+  "hp": 52,
+  "hp_dice": "7d8+21",
+  "speed": {
+   "walk": 30,
+   "burrow": 20,
+   "climb": 30
+  },
+  "init": 0,
+  "scores": [
+   16,
+   11,
+   16,
+   4,
+   10,
+   7
+  ],
+  "skills": {
+   "Perception": 2
+  },
+  "resist": [
+   "cold"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Understands Draconic but can't speak it",
+  "cr": "2",
+  "xp": 450,
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d8+3",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Tail",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d6+3",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Annis Hag",
+  "family": "Hags",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Large",
+  "type": "Fey",
+  "tags": "",
+  "ac": 17,
+  "hp": 75,
+  "hp_dice": "10d10+20",
+  "speed": {
+   "walk": 40
+  },
+  "init": 1,
+  "scores": [
+   21,
+   12,
+   14,
+   13,
+   14,
+   15
+  ],
+  "saves": {
+   "CON": 5
+  },
+  "skills": {
+   "Deception": 5,
+   "Perception": 5
+  },
+  "resist": [
+   "cold",
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 15",
+  "languages": "Common, Giant, Sylvan",
+  "cr": "6",
+  "xp": 2300,
+  "traits": [
+   {
+    "name": "Innate Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 8,
+    "damage": [
+     [
+      "3d6+5",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Claw",
+    "attack": "melee",
+    "bonus": 8,
+    "damage": [
+     [
+      "3d6+5",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Crushing Hug",
+    "attack": "melee",
+    "bonus": 8,
+    "damage": [
+     [
+      "9d6+5",
+      "bludgeoning"
+     ],
+     [
+      "9d6+5",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ],
+  "regional effects": [
+   {
+    "name": "Shared Spellcasting",
+    "uses": "Coven Only"
+   },
+   {
+    "name": "Hag Eye"
+   },
+   {
+    "name": "Shared Spellcasting",
+    "uses": "Coven Only"
+   },
+   {
+    "name": "Shared Spellcasting",
+    "uses": "Coven Only"
+   },
+   {
+    "name": "Shared Spellcasting",
+    "uses": "Coven Only"
+   }
+  ]
+ },
+ {
+  "name": "Bheur Hag",
+  "family": "Hags",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Fey",
+  "tags": "",
+  "ac": 17,
+  "hp": 91,
+  "hp_dice": "14d8+28",
+  "speed": {
+   "walk": 30
+  },
+  "init": 3,
+  "scores": [
+   13,
+   16,
+   14,
+   12,
+   13,
+   16
+  ],
+  "saves": {
+   "WIS": 4
+  },
+  "skills": {
+   "Nature": 4,
+   "Perception": 4,
+   "Stealth": 6,
+   "Survival": 4
+  },
+  "immune": [
+   "cold"
+  ],
+  "cond_immune": [],
+  "senses": "Darkvision 60 ft., Passive Perception 14",
+  "languages": "Auran, Common, Giant",
+  "cr": "7",
+  "xp": 2900,
+  "traits": [
+   {
+    "name": "Graystaff Magic"
+   },
+   {
+    "name": "Ice Walk"
+   },
+   {
+    "name": "Innate Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Slam",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "2d8+1",
+      "bludgeoning"
+     ],
+     [
+      "1d6",
+      "cold"
+     ]
+    ]
+   },
+   {
+    "name": "Maddening Feast",
+    "save": "WIS",
+    "dc": 15
+   }
+  ],
+  "regional effects": [
+   {
+    "name": "Shared Spellcasting",
+    "uses": "Coven Only"
+   },
+   {
+    "name": "Hag Eye"
+   },
+   {
+    "name": "Shared Spellcasting",
+    "uses": "Coven Only"
+   },
+   {
+    "name": "Shared Spellcasting",
+    "uses": "Coven Only"
+   },
+   {
+    "name": "Shared Spellcasting",
+    "uses": "Coven Only"
+   }
+  ]
+ },
+ {
+  "name": "Hobgoblin Devastator",
+  "family": "Hobgoblins",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Goblinoid",
+  "ac": 13,
+  "hp": 45,
+  "hp_dice": "7d8+14",
+  "speed": {
+   "walk": 30
+  },
+  "init": 1,
+  "scores": [
+   13,
+   12,
+   14,
+   16,
+   13,
+   11
+  ],
+  "skills": {
+   "Arcana": 5
+  },
+  "gear": [
+   "Quarterstaff"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 11",
+  "languages": "Common, Goblin",
+  "cr": "4",
+  "xp": 1100,
+  "traits": [
+   {
+    "name": "Arcane Advantage"
+   },
+   {
+    "name": "Army Arcana"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Quarterstaff",
+    "attack": "melee",
+    "bonus": 3,
+    "damage": [
+     [
+      "1d6+1",
+      "bludgeoning"
+     ],
+     [
+      "1d8+1",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Hobgoblin Iron Shadow",
+  "family": "Hobgoblins",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Goblinoid",
+  "ac": 15,
+  "hp": 32,
+  "hp_dice": "5d8+10",
+  "speed": {
+   "walk": 40
+  },
+  "init": 3,
+  "scores": [
+   14,
+   16,
+   15,
+   14,
+   15,
+   11
+  ],
+  "skills": {
+   "Acrobatics": 5,
+   "Athletics": 4,
+   "Stealth": 5
+  },
+  "gear": [
+   "Dart"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Common, Goblin",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Spellcasting"
+   },
+   {
+    "name": "Unarmored Defense"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Unarmed Strike",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d4+3",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Dart",
+    "attack": "ranged",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d4+3",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Shadow Jaunt"
+   }
+  ]
+ },
+ {
+  "name": "Ki-rin",
+  "family": "Ki-rin",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Good",
+  "size": "Huge",
+  "type": "Celestial",
+  "tags": "",
+  "ac": 20,
+  "hp": 152,
+  "hp_dice": "16d12+48",
+  "speed": {
+   "walk": 60,
+   "fly": 120
+  },
+  "hover": true,
+  "init": 3,
+  "scores": [
+   21,
+   16,
+   16,
+   19,
+   20,
+   20
+  ],
+  "skills": {
+   "Insight": 9,
+   "Perception": 9,
+   "Religion": 8
+  },
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "senses": "Blindsight 30 ft., Darkvision 120 ft., Passive Perception 19",
+  "languages": "All, telepathy 120 ft.",
+  "cr": "12",
+  "xp": 8400,
+  "traits": [
+   {
+    "name": "Innate Spellcasting"
+   },
+   {
+    "name": "Legendary Resistance",
+    "uses": "3/Day"
+   },
+   {
+    "name": "Magic Resistance"
+   },
+   {
+    "name": "Magic Weapons"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Hoof",
+    "attack": "melee",
+    "bonus": 9,
+    "damage": [
+     [
+      "2d4+5",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Horn",
+    "attack": "melee",
+    "bonus": 9,
+    "damage": [
+     [
+      "2d8+5",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Kobold Dragonshield",
+  "family": "Kobolds",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Small",
+  "type": "Humanoid",
+  "tags": "Kobold",
+  "ac": 15,
+  "hp": 44,
+  "hp_dice": "8d6+16",
+  "speed": {
+   "walk": 20
+  },
+  "init": 2,
+  "scores": [
+   12,
+   15,
+   14,
+   8,
+   9,
+   10
+  ],
+  "skills": {
+   "Perception": 1
+  },
+  "gear": [
+   "Spear"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 11",
+  "languages": "Common, Draconic",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Dragon's Resistance"
+   },
+   {
+    "name": "Heart of the Dragon"
+   },
+   {
+    "name": "Pack Tactics"
+   },
+   {
+    "name": "Sunlight Sensitivity"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Spear",
+    "attack": "melee or ranged",
+    "bonus": 3,
+    "damage": [
+     [
+      "1d6+1",
+      "piercing"
+     ],
+     [
+      "1d8+1",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Kobold Inventor",
+  "family": "Kobolds",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Small",
+  "type": "Humanoid",
+  "tags": "Kobold",
+  "ac": 12,
+  "hp": 13,
+  "hp_dice": "3d6+3",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   7,
+   15,
+   12,
+   8,
+   7,
+   8
+  ],
+  "skills": {
+   "Perception": 0
+  },
+  "gear": [
+   "Dagger",
+   "Sling"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 10",
+  "languages": "Common, Draconic",
+  "cr": "1/4",
+  "xp": 50,
+  "traits": [
+   {
+    "name": "Pack Tactics"
+   },
+   {
+    "name": "Sunlight Sensitivity"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Sling",
+    "attack": "ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Weapon Invention",
+    "attack": "ranged",
+    "bonus": 4,
+    "save": "CON",
+    "dc": 9,
+    "damage": [
+     [
+      "2d6",
+      "acid"
+     ],
+     [
+      "1d4",
+      "fire"
+     ],
+     [
+      "1d8",
+      "poison"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Kobold Scale Sorcerer",
+  "family": "Kobolds",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Small",
+  "type": "Humanoid",
+  "tags": "Kobold",
+  "ac": 15,
+  "hp": 27,
+  "hp_dice": "5d6+10",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   7,
+   15,
+   14,
+   10,
+   9,
+   14
+  ],
+  "skills": {
+   "Arcana": 2,
+   "Medicine": 1
+  },
+  "gear": [
+   "Dagger"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 9",
+  "languages": "Common, Draconic",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Pack Tactics"
+   },
+   {
+    "name": "Sorcery Points"
+   },
+   {
+    "name": "Spellcasting"
+   },
+   {
+    "name": "Sunlight Sensitivity"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Korred",
+  "family": "Korred",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Neutral",
+  "size": "Small",
+  "type": "Fey",
+  "tags": "",
+  "ac": 17,
+  "hp": 102,
+  "hp_dice": "12d6+60",
+  "speed": {
+   "walk": 30,
+   "burrow": 30
+  },
+  "init": 2,
+  "scores": [
+   23,
+   14,
+   20,
+   10,
+   15,
+   9
+  ],
+  "skills": {
+   "Athletics": 9,
+   "Perception": 5,
+   "Stealth": 5
+  },
+  "resist": [
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks"
+  ],
+  "gear": [
+   "Greatclub"
+  ],
+  "senses": "Darkvision 120 ft., Tremorsense 120 ft., Passive Perception 15",
+  "languages": "Dwarvish, Gnomish, Sylvan, Terran, Undercommon",
+  "cr": "7",
+  "xp": 2900,
+  "traits": [
+   {
+    "name": "Command Hair",
+    "save": "DEX",
+    "dc": 13
+   },
+   {
+    "name": "Innate Spellcasting"
+   },
+   {
+    "name": "Stone Camouflage"
+   },
+   {
+    "name": "Stone's Strength"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Greatclub",
+    "attack": "melee",
+    "bonus": 9,
+    "damage": [
+     [
+      "1d8+6",
+      "bludgeoning"
+     ],
+     [
+      "3d8+6",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Rock",
+    "attack": "ranged",
+    "bonus": 9,
+    "damage": [
+     [
+      "2d8+6",
+      "bludgeoning"
+     ],
+     [
+      "4d8+6",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Leucrotta",
+  "family": "Leucrotta",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Large",
+  "type": "Monstrosity",
+  "tags": "",
+  "ac": 14,
+  "hp": 67,
+  "hp_dice": "9d10+18",
+  "speed": {
+   "walk": 50
+  },
+  "init": 2,
+  "scores": [
+   18,
+   14,
+   15,
+   9,
+   12,
+   6
+  ],
+  "skills": {
+   "Deception": 2,
+   "Perception": 3
+  },
+  "senses": "Darkvision 60 ft., Passive Perception 13",
+  "languages": "Abyssal, Gnoll",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Keen Smell"
+   },
+   {
+    "name": "Kicking Retreat"
+   },
+   {
+    "name": "Mimicry"
+   },
+   {
+    "name": "Rampage"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d8+4",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Hooves",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "2d6+4",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Meenlock",
+  "family": "Meenlock",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Small",
+  "type": "Fey",
+  "tags": "",
+  "ac": 15,
+  "hp": 31,
+  "hp_dice": "7d6+7",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   7,
+   15,
+   12,
+   11,
+   10,
+   8
+  ],
+  "skills": {
+   "Perception": 4,
+   "Stealth": 6,
+   "Survival": 2
+  },
+  "immune": [],
+  "cond_immune": [
+   "frightened"
+  ],
+  "senses": "Darkvision 120 ft., Passive Perception 14",
+  "languages": "Telepathy 120 ft.",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Fear Aura",
+    "save": "WIS",
+    "dc": 11
+   },
+   {
+    "name": "Light Sensitivity"
+   },
+   {
+    "name": "Shadow Teleport",
+    "uses": "Recharge 5–6"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Claws",
+    "attack": "melee",
+    "bonus": 4,
+    "save": "CON",
+    "dc": 11,
+    "damage": [
+     [
+      "2d4+2",
+      "slashing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Mind Flayer Psion",
+  "family": "Mind Flayer",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Medium",
+  "type": "Aberration",
+  "tags": "",
+  "ac": 15,
+  "hp": 71,
+  "hp_dice": "13d8+13",
+  "speed": {
+   "walk": 30
+  },
+  "init": 1,
+  "scores": [
+   11,
+   12,
+   12,
+   19,
+   17,
+   17
+  ],
+  "saves": {
+   "INT": 7,
+   "WIS": 6,
+   "CHA": 6
+  },
+  "skills": {
+   "Arcana": 7,
+   "Deception": 6,
+   "Insight": 6,
+   "Perception": 6,
+   "Persuasion": 6,
+   "Stealth": 4
+  },
+  "senses": "Darkvision 120 ft., Passive Perception 16",
+  "languages": "Deep Speech, Undercommon, telepathy 120 ft.",
+  "cr": "8",
+  "xp": 3900,
+  "traits": [
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Psionics"
+   },
+   {
+    "name": "Magic Resistance"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Tentacles",
+    "attack": "melee",
+    "bonus": 7,
+    "save": "INT",
+    "dc": 15,
+    "damage": [
+     [
+      "2d10+4",
+      "psychic"
+     ]
+    ]
+   },
+   {
+    "name": "Extract Brain",
+    "attack": "melee",
+    "bonus": 7,
+    "damage": [
+     [
+      "10d10",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Mind Blast",
+    "uses": "Recharge 5–6",
+    "save": "INT",
+    "dc": 15,
+    "damage": [
+     [
+      "4d8+4",
+      "psychic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Alhoon",
+  "family": "Mind Flayer",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Evil Alignment",
+  "size": "Medium",
+  "type": "Undead",
+  "tags": "",
+  "ac": 15,
+  "hp": 120,
+  "hp_dice": "16d8+48",
+  "speed": {
+   "walk": 30
+  },
+  "init": 1,
+  "scores": [
+   11,
+   12,
+   16,
+   19,
+   17,
+   17
+  ],
+  "saves": {
+   "CON": 7,
+   "INT": 8,
+   "WIS": 7,
+   "CHA": 7
+  },
+  "skills": {
+   "Arcana": 8,
+   "Deception": 7,
+   "History": 8,
+   "Insight": 7,
+   "Perception": 7,
+   "Stealth": 5
+  },
+  "resist": [
+   "cold",
+   "lightning",
+   "necrotic"
+  ],
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks<span class=\"ve-italic\">",
+   "</span> charmed",
+   "exhaustion",
+   "frightened",
+   "paralyzed",
+   "poisoned"
+  ],
+  "senses": "Truesight 120 ft., Passive Perception 17",
+  "languages": "Deep Speech, Undercommon, telepathy 120 ft.",
+  "cr": "10",
+  "xp": 5900,
+  "traits": [
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Psionics"
+   },
+   {
+    "name": "Magic Resistance"
+   },
+   {
+    "name": "Spellcasting"
+   },
+   {
+    "name": "Turn Resistance"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Chilling Grasp",
+    "attack": "melee",
+    "bonus": 8,
+    "damage": [
+     [
+      "3d6",
+      "cold"
+     ]
+    ]
+   },
+   {
+    "name": "Mind Blast",
+    "uses": "Recharge 5–6",
+    "save": "INT",
+    "dc": 16,
+    "damage": [
+     [
+      "4d8+4",
+      "psychic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Illithilich",
+  "family": "Mind Flayer",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Evil Alignment",
+  "size": "Medium",
+  "type": "Undead",
+  "tags": "",
+  "ac": 17,
+  "hp": 135,
+  "hp_dice": "18d8+54",
+  "speed": {
+   "walk": 30
+  },
+  "init": 3,
+  "scores": [
+   11,
+   16,
+   16,
+   20,
+   14,
+   16
+  ],
+  "saves": {
+   "CON": 10,
+   "INT": 12,
+   "WIS": 9
+  },
+  "skills": {
+   "Arcana": 19,
+   "History": 12,
+   "Insight": 9,
+   "Perception": 9
+  },
+  "resist": [
+   "cold",
+   "lightning",
+   "necrotic"
+  ],
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks<span class=\"ve-italic\">",
+   "</span> charmed",
+   "exhaustion",
+   "frightened",
+   "paralyzed",
+   "poisoned"
+  ],
+  "senses": "Truesight 120 ft., Passive Perception 19",
+  "languages": "Deep Speech, Undercommon, telepathy 120 ft.",
+  "cr": "22",
+  "xp": 41000,
+  "traits": [
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Psionics"
+   },
+   {
+    "name": "Legendary Resistance",
+    "uses": "3/Day"
+   },
+   {
+    "name": "Magic Resistance"
+   },
+   {
+    "name": "Rejuvenation"
+   },
+   {
+    "name": "Spellcasting"
+   },
+   {
+    "name": "Turn Resistance"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Paralyzing Touch",
+    "attack": "melee",
+    "bonus": 12,
+    "save": "CON",
+    "dc": 18,
+    "damage": [
+     [
+      "3d6",
+      "cold"
+     ]
+    ]
+   },
+   {
+    "name": "Tentacles",
+    "attack": "melee",
+    "bonus": 12,
+    "save": "INT",
+    "dc": 20,
+    "damage": [
+     [
+      "3d10+5",
+      "psychic"
+     ]
+    ]
+   },
+   {
+    "name": "Extract Brain",
+    "attack": "melee",
+    "bonus": 12,
+    "damage": [
+     [
+      "10d10",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Mind Blast",
+    "uses": "Recharge 5–6",
+    "save": "INT",
+    "dc": 18,
+    "damage": [
+     [
+      "5d8+5",
+      "psychic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Mindwitness",
+  "family": "Mindwitness",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Large",
+  "type": "Aberration",
+  "tags": "",
+  "ac": 15,
+  "hp": 75,
+  "hp_dice": "10d10+20",
+  "speed": {
+   "walk": 0,
+   "fly": 20
+  },
+  "hover": true,
+  "init": 2,
+  "scores": [
+   10,
+   14,
+   14,
+   15,
+   15,
+   10
+  ],
+  "saves": {
+   "INT": 5,
+   "WIS": 5
+  },
+  "skills": {
+   "Perception": 8
+  },
+  "immune": [],
+  "cond_immune": [
+   "prone"
+  ],
+  "senses": "Darkvision 120 ft., Passive Perception 18",
+  "languages": "Deep Speech, Undercommon, telepathy 600 ft.",
+  "cr": "5",
+  "xp": 1800,
+  "traits": [
+   {
+    "name": "Telepathic Hub"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "4d6+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Tentacles",
+    "attack": "melee",
+    "bonus": 5,
+    "save": "INT",
+    "dc": 13,
+    "damage": [
+     [
+      "4d8+2",
+      "psychic"
+     ]
+    ]
+   },
+   {
+    "name": "Eye Rays",
+    "save": "CHA",
+    "dc": 13,
+    "damage": [
+     [
+      "6d8",
+      "psychic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Morkoth",
+  "family": "Morkoth",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Aberration",
+  "tags": "",
+  "ac": 17,
+  "hp": 130,
+  "hp_dice": "20d8+40",
+  "speed": {
+   "walk": 25,
+   "swim": 50
+  },
+  "init": 2,
+  "scores": [
+   14,
+   14,
+   14,
+   20,
+   15,
+   13
+  ],
+  "saves": {
+   "DEX": 6,
+   "INT": 9,
+   "WIS": 6
+  },
+  "skills": {
+   "Arcana": 9,
+   "History": 9,
+   "Perception": 10,
+   "Stealth": 6
+  },
+  "resist": [
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks"
+  ],
+  "senses": "Blindsight 30 ft., Darkvision 120 ft., Passive Perception 20",
+  "languages": "Telepathy 120 ft.",
+  "cr": "11",
+  "xp": 7200,
+  "lair": true,
+  "traits": [
+   {
+    "name": "Amphibious"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "2d6+2",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Tentacles",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "3d8+2",
+      "bludgeoning"
+     ],
+     [
+      "3d8+2",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Hypnosis",
+    "save": "WIS",
+    "dc": 17
+   }
+  ],
+  "reactions": [
+   {
+    "name": "Spell Reflection"
+   }
+  ]
+ },
+ {
+  "name": "Neogi",
+  "family": "Neogi",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Small",
+  "type": "Aberration",
+  "tags": "",
+  "ac": 15,
+  "hp": 33,
+  "hp_dice": "6d6+12",
+  "speed": {
+   "walk": 30,
+   "climb": 30
+  },
+  "init": 3,
+  "scores": [
+   6,
+   16,
+   14,
+   13,
+   12,
+   15
+  ],
+  "skills": {
+   "Intimidation": 4,
+   "Perception": 3
+  },
+  "senses": "Darkvision 60 ft., Passive Perception 13",
+  "languages": "Common, Deep Speech, Undercommon",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Mental Fortitude"
+   },
+   {
+    "name": "Spider Climb"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 5,
+    "save": "CON",
+    "dc": 12,
+    "damage": [
+     [
+      "1d6+3",
+      "piercing"
+     ],
+     [
+      "4d6",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Claws",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "2d4+3",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Enslave",
+    "uses": "Recharges after a Short or Long Rest",
+    "save": "WIS",
+    "dc": 14
+   }
+  ]
+ },
+ {
+  "name": "Neogi Hatchling",
+  "family": "Neogi",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Tiny",
+  "type": "Aberration",
+  "tags": "",
+  "ac": 11,
+  "hp": 7,
+  "hp_dice": "3d4",
+  "speed": {
+   "walk": 20,
+   "climb": 20
+  },
+  "init": 1,
+  "scores": [
+   3,
+   13,
+   10,
+   6,
+   10,
+   9
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 10",
+  "languages": "—",
+  "cr": "1/8",
+  "xp": 25,
+  "traits": [
+   {
+    "name": "Mental Fortitude"
+   },
+   {
+    "name": "Spider Climb"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 3,
+    "save": "CON",
+    "dc": 10,
+    "damage": [
+     [
+      "1d4+1",
+      "piercing"
+     ],
+     [
+      "2d6",
+      "poison"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Neogi Master",
+  "family": "Neogi",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Evil",
+  "size": "Medium",
+  "type": "Aberration",
+  "tags": "",
+  "ac": 15,
+  "hp": 71,
+  "hp_dice": "11d8+22",
+  "speed": {
+   "walk": 30,
+   "climb": 30
+  },
+  "init": 3,
+  "scores": [
+   6,
+   16,
+   14,
+   16,
+   12,
+   18
+  ],
+  "saves": {
+   "WIS": 3
+  },
+  "skills": {
+   "Arcana": 5,
+   "Deception": 6,
+   "Intimidation": 6,
+   "Perception": 3,
+   "Persuasion": 6
+  },
+  "senses": "Darkvision 120 ft. (penetrates magical darkness), Passive Perception 13",
+  "languages": "Common, Deep Speech, Undercommon, telepathy 30 ft.",
+  "cr": "4",
+  "xp": 1100,
+  "traits": [
+   {
+    "name": "Mental Fortitude"
+   },
+   {
+    "name": "Spellcasting"
+   },
+   {
+    "name": "Spider Climb"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 5,
+    "save": "CON",
+    "dc": 12,
+    "damage": [
+     [
+      "1d6+3",
+      "piercing"
+     ],
+     [
+      "4d6",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Claws",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "2d4+3",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Enslave",
+    "uses": "Recharges after a Short or Long Rest",
+    "save": "WIS",
+    "dc": 14
+   }
+  ]
+ },
+ {
+  "name": "Neothelid",
+  "family": "Neothelid",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Gargantuan",
+  "type": "Aberration",
+  "tags": "",
+  "ac": 16,
+  "hp": 325,
+  "hp_dice": "21d20+105",
+  "speed": {
+   "walk": 30
+  },
+  "init": -2,
+  "scores": [
+   27,
+   7,
+   21,
+   3,
+   16,
+   12
+  ],
+  "saves": {
+   "INT": 1,
+   "WIS": 8,
+   "CHA": 6
+  },
+  "senses": "Blindsight 120 ft., Passive Perception 13",
+  "languages": "—",
+  "cr": "13",
+  "xp": 10000,
+  "traits": [
+   {
+    "name": "Creature Sense"
+   },
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Psionics"
+   },
+   {
+    "name": "Magic Resistance"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Tentacles",
+    "attack": "melee",
+    "bonus": 13,
+    "save": "STR",
+    "dc": 18,
+    "damage": [
+     [
+      "3d8+8",
+      "bludgeoning"
+     ],
+     [
+      "3d8",
+      "psychic"
+     ],
+     [
+      "10d6",
+      "acid"
+     ]
+    ]
+   },
+   {
+    "name": "Acid Breath",
+    "uses": "Recharge 5–6",
+    "save": "DEX",
+    "dc": 18,
+    "damage": [
+     [
+      "10d6",
+      "acid"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Nilbog",
+  "family": "Nilbog",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Small",
+  "type": "Humanoid",
+  "tags": "Goblinoid",
+  "ac": 13,
+  "hp": 7,
+  "hp_dice": "2d6",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   8,
+   14,
+   10,
+   10,
+   8,
+   15
+  ],
+  "skills": {
+   "Stealth": 6
+  },
+  "gear": [
+   "Shortbow"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 9",
+  "languages": "Common, Goblin",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Innate Spellcasting"
+   },
+   {
+    "name": "Nilbogism",
+    "save": "CHA",
+    "dc": 12
+   },
+   {
+    "name": "Nimble Escape"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Fool's Scepter",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Shortbow",
+    "attack": "ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "piercing"
+     ]
+    ]
+   }
+  ],
+  "reactions": [
+   {
+    "name": "Reversal of Fortune"
+   }
+  ]
+ },
+ {
+  "name": "Orc Blade of Ilneval",
+  "family": "Orcs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Orc",
+  "ac": 18,
+  "hp": 60,
+  "hp_dice": "8d8+24",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   17,
+   11,
+   17,
+   10,
+   12,
+   14
+  ],
+  "saves": {
+   "WIS": 3
+  },
+  "skills": {
+   "Insight": 3,
+   "Intimidation": 4,
+   "Perception": 3
+  },
+  "gear": [
+   "Javelin",
+   "Longsword"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 13",
+  "languages": "Common, Orc",
+  "cr": "4",
+  "xp": 1100,
+  "traits": [
+   {
+    "name": "Aggressive"
+   },
+   {
+    "name": "Foe Smiter of Ilneval"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Longsword",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "2d8+3",
+      "slashing"
+     ],
+     [
+      "2d10+3",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Javelin",
+    "attack": "melee or ranged",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d6+3",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Ilneval's Command",
+    "uses": "Recharge 4–6"
+   }
+  ]
+ },
+ {
+  "name": "Orc Claw of Luthic",
+  "family": "Orcs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Orc",
+  "ac": 14,
+  "hp": 45,
+  "hp_dice": "6d8+18",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   14,
+   15,
+   16,
+   10,
+   15,
+   11
+  ],
+  "skills": {
+   "Intimidation": 2,
+   "Medicine": 4,
+   "Survival": 4
+  },
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Common, Orc",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Aggressive"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Claw",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d8+2",
+      "slashing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Orc Hand of Yurtrus",
+  "family": "Orcs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Orc",
+  "ac": 12,
+  "hp": 30,
+  "hp_dice": "4d8+12",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   12,
+   11,
+   16,
+   11,
+   14,
+   9
+  ],
+  "skills": {
+   "Arcana": 2,
+   "Intimidation": 1,
+   "Medicine": 4,
+   "Religion": 2
+  },
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Understands Common and Orc but can't speak",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Aggressive"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Touch of the White Hand",
+    "attack": "melee",
+    "bonus": 3,
+    "damage": [
+     [
+      "2d8",
+      "necrotic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Orc Nurtured One of Yurtrus",
+  "family": "Orcs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Orc",
+  "ac": 9,
+  "hp": 30,
+  "hp_dice": "4d8+12",
+  "speed": {
+   "walk": 30
+  },
+  "init": -1,
+  "scores": [
+   15,
+   8,
+   16,
+   7,
+   11,
+   7
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 10",
+  "languages": "Common, Orc",
+  "cr": "1/2",
+  "xp": 100,
+  "traits": [
+   {
+    "name": "Aggressive"
+   },
+   {
+    "name": "Corrupted Carrier",
+    "save": "CON",
+    "dc": 13,
+    "damage": [
+     [
+      "4d6",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Nurtured One of Yurtrus"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Claws",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "slashing"
+     ],
+     [
+      "1d4",
+      "necrotic"
+     ]
+    ]
+   },
+   {
+    "name": "Corrupted Vengeance"
+   }
+  ]
+ },
+ {
+  "name": "Orc Red Fang of Shargaas",
+  "family": "Orcs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Orc",
+  "ac": 15,
+  "hp": 52,
+  "hp_dice": "8d8+16",
+  "speed": {
+   "walk": 30
+  },
+  "init": 3,
+  "scores": [
+   11,
+   16,
+   15,
+   9,
+   11,
+   9
+  ],
+  "skills": {
+   "Intimidation": 1,
+   "Perception": 2,
+   "Stealth": 5
+  },
+  "gear": [
+   "Dart",
+   "Scimitar"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Common, Orc",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Cunning Action"
+   },
+   {
+    "name": "Hand of Shargaas"
+   },
+   {
+    "name": "Shargaas's Sight"
+   },
+   {
+    "name": "Slayer"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Scimitar",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "3d6+3",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Dart",
+    "attack": "ranged",
+    "bonus": 5,
+    "damage": [
+     [
+      "3d4+3",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Veil of Shargaas",
+    "uses": "Recharges after a Short or Long Rest"
+   }
+  ]
+ },
+ {
+  "name": "Tanarukk",
+  "family": "Orcs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Fiend",
+  "tags": "Demon, Orc",
+  "ac": 14,
+  "hp": 95,
+  "hp_dice": "10d8+50",
+  "speed": {
+   "walk": 30
+  },
+  "init": 1,
+  "scores": [
+   18,
+   13,
+   20,
+   9,
+   9,
+   9
+  ],
+  "skills": {
+   "Intimidation": 2,
+   "Perception": 2
+  },
+  "resist": [
+   "fire",
+   "poison"
+  ],
+  "gear": [
+   "Greatsword"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Abyssal, Common, Orc",
+  "cr": "5",
+  "xp": 1800,
+  "traits": [
+   {
+    "name": "Aggressive"
+   },
+   {
+    "name": "Magic Resistance"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 7,
+    "damage": [
+     [
+      "1d8+4",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Greatsword",
+    "attack": "melee",
+    "bonus": 7,
+    "damage": [
+     [
+      "2d6+4",
+      "slashing"
+     ]
+    ]
+   }
+  ],
+  "reactions": [
+   {
+    "name": "Unbridled Fury"
+   }
+  ]
+ },
+ {
+  "name": "Quickling",
+  "family": "Quickling",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Tiny",
+  "type": "Fey",
+  "tags": "",
+  "ac": 16,
+  "hp": 10,
+  "hp_dice": "3d4+3",
+  "speed": {
+   "walk": 120
+  },
+  "init": 6,
+  "scores": [
+   4,
+   23,
+   13,
+   10,
+   12,
+   7
+  ],
+  "skills": {
+   "Acrobatics": 8,
+   "Perception": 5,
+   "Sleight of Hand": 8,
+   "Stealth": 8
+  },
+  "gear": [
+   "Dagger"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 15",
+  "languages": "Common, Sylvan",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Blurred Movement"
+   },
+   {
+    "name": "Evasion"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 8,
+    "damage": [
+     [
+      "1d4+6",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Redcap",
+  "family": "Redcap",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Small",
+  "type": "Fey",
+  "tags": "",
+  "ac": 13,
+  "hp": 45,
+  "hp_dice": "6d6+24",
+  "speed": {
+   "walk": 25
+  },
+  "init": 1,
+  "scores": [
+   18,
+   13,
+   18,
+   10,
+   12,
+   9
+  ],
+  "skills": {
+   "Athletics": 6,
+   "Perception": 3
+  },
+  "senses": "Darkvision 60 ft., Passive Perception 13",
+  "languages": "Common, Sylvan",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Iron Boots"
+   },
+   {
+    "name": "Outsize Strength"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Wicked Sickle",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "2d4+4",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Ironbound Pursuit",
+    "save": "DEX",
+    "dc": 14,
+    "damage": [
+     [
+      "3d10+4",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Sea Spawn",
+  "family": "Sea Spawn",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "",
+  "ac": 11,
+  "hp": 32,
+  "hp_dice": "5d8+10",
+  "speed": {
+   "walk": 20,
+   "swim": 30
+  },
+  "init": -1,
+  "scores": [
+   15,
+   8,
+   15,
+   6,
+   10,
+   8
+  ],
+  "senses": "Darkvision 120 ft., Passive Perception 10",
+  "languages": "Understands Aquan and Common but can't speak",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Limited Amphibiousness"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Unarmed Strike",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Piscine Anatomy"
+   }
+  ]
+ },
+ {
+  "name": "Shadow Mastiff",
+  "family": "Shadow Mastiff",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Medium",
+  "type": "Monstrosity",
+  "tags": "",
+  "ac": 12,
+  "hp": 33,
+  "hp_dice": "6d8+6",
+  "speed": {
+   "walk": 40
+  },
+  "init": 2,
+  "scores": [
+   16,
+   14,
+   13,
+   5,
+   12,
+   5
+  ],
+  "skills": {
+   "Perception": 3,
+   "Stealth": 6
+  },
+  "resist": [
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks while in dim light or darkness"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 13",
+  "languages": "—",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Ethereal Awareness"
+   },
+   {
+    "name": "Keen Hearing and Smell"
+   },
+   {
+    "name": "Shadow Blend"
+   },
+   {
+    "name": "Sunlight Weakness"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 5,
+    "save": "STR",
+    "dc": 13,
+    "damage": [
+     [
+      "2d6+3",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Terrifying Howl",
+    "save": "WIS",
+    "dc": 11
+   }
+  ]
+ },
+ {
+  "name": "Slithering Tracker",
+  "family": "Slithering Tracker",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Ooze",
+  "tags": "",
+  "ac": 14,
+  "hp": 32,
+  "hp_dice": "5d8+10",
+  "speed": {
+   "walk": 30,
+   "climb": 30,
+   "swim": 30
+  },
+  "init": 4,
+  "scores": [
+   16,
+   19,
+   15,
+   10,
+   14,
+   11
+  ],
+  "skills": {
+   "Stealth": 8
+  },
+  "vuln": [
+   "cold",
+   "fire"
+  ],
+  "resist": [
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks"
+  ],
+  "immune": [],
+  "cond_immune": [
+   "blinded",
+   "deafened",
+   "exhaustion",
+   "grappled",
+   "paralyzed",
+   "petrified",
+   "prone",
+   "restrained",
+   "unconscious"
+  ],
+  "senses": "Blindsight 120 ft., Passive Perception 12",
+  "languages": "Understands languages it knew in its previous form but can't speak",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Ambusher"
+   },
+   {
+    "name": "Damage Transfer"
+   },
+   {
+    "name": "False Appearance"
+   },
+   {
+    "name": "Keen Tracker"
+   },
+   {
+    "name": "Liquid Form"
+   },
+   {
+    "name": "Spider Climb"
+   },
+   {
+    "name": "Watery Stealth"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Slam",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d10+3",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Life Leech",
+    "save": "DEX",
+    "dc": 13,
+    "damage": [
+     [
+      "3d10",
+      "necrotic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Spawn of Kyuss",
+  "family": "Spawn of Kyuss",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Medium",
+  "type": "Undead",
+  "tags": "",
+  "ac": 10,
+  "hp": 76,
+  "hp_dice": "9d8+36",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   16,
+   11,
+   18,
+   5,
+   7,
+   3
+  ],
+  "saves": {
+   "WIS": 1
+  },
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "exhaustion",
+   "poisoned"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 8",
+  "languages": "Understands the languages it knew in life but can't speak",
+  "cr": "5",
+  "xp": 1800,
+  "traits": [
+   {
+    "name": "Regeneration"
+   },
+   {
+    "name": "Worms"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Burrowing Worm",
+    "save": "DEX",
+    "dc": 11,
+    "damage": [
+     [
+      "2d6",
+      "necrotic"
+     ]
+    ]
+   },
+   {
+    "name": "Claw",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+3",
+      "slashing"
+     ],
+     [
+      "2d6",
+      "necrotic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Tlincalli",
+  "family": "Tlincalli",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Large",
+  "type": "Monstrosity",
+  "tags": "",
+  "ac": 15,
+  "hp": 85,
+  "hp_dice": "10d10+30",
+  "speed": {
+   "walk": 40
+  },
+  "init": 1,
+  "scores": [
+   16,
+   13,
+   16,
+   8,
+   12,
+   8
+  ],
+  "skills": {
+   "Perception": 4,
+   "Stealth": 4,
+   "Survival": 4
+  },
+  "gear": [
+   "Longsword"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 14",
+  "languages": "Tlincalli",
+  "cr": "5",
+  "xp": 1800,
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Longsword",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d8+3",
+      "slashing"
+     ],
+     [
+      "1d10+3",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Spiked Chain",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+3",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Sting",
+    "attack": "melee",
+    "bonus": 6,
+    "save": "CON",
+    "dc": 14,
+    "damage": [
+     [
+      "1d6+3",
+      "piercing"
+     ],
+     [
+      "4d6",
+      "poison"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Trapper",
+  "family": "Trapper",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Large",
+  "type": "Monstrosity",
+  "tags": "",
+  "ac": 13,
+  "hp": 85,
+  "hp_dice": "10d10+30",
+  "speed": {
+   "walk": 10,
+   "climb": 10
+  },
+  "init": 0,
+  "scores": [
+   17,
+   10,
+   17,
+   2,
+   13,
+   4
+  ],
+  "skills": {
+   "Stealth": 2
+  },
+  "senses": "Blindsight 30 ft., Darkvision 60 ft., Passive Perception 11",
+  "languages": "—",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "False Appearance"
+   },
+   {
+    "name": "Spider Climb"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Smother",
+    "save": "DEX",
+    "dc": 14,
+    "damage": [
+     [
+      "4d6+3",
+      "bludgeoning"
+     ],
+     [
+      "1d6",
+      "acid"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Vargouille",
+  "family": "Vargouille",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Tiny",
+  "type": "Fiend",
+  "tags": "",
+  "ac": 12,
+  "hp": 13,
+  "hp_dice": "3d4+6",
+  "speed": {
+   "walk": 5,
+   "fly": 40
+  },
+  "init": 2,
+  "scores": [
+   6,
+   14,
+   14,
+   4,
+   7,
+   2
+  ],
+  "resist": [
+   "cold",
+   "fire",
+   "lightning"
+  ],
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 8",
+  "languages": "Understands Abyssal, Infernal, and any languages it knew before becoming a vargouille but can't speak",
+  "cr": "1",
+  "xp": 200,
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "piercing"
+     ],
+     [
+      "3d6",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Kiss",
+    "save": "CHA",
+    "dc": 12
+   },
+   {
+    "name": "Stunning Shriek",
+    "save": "WIS",
+    "dc": 12
+   }
+  ]
+ },
+ {
+  "name": "Vegepygmy",
+  "family": "Vegepygmies",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral",
+  "size": "Small",
+  "type": "Plant",
+  "tags": "",
+  "ac": 13,
+  "hp": 9,
+  "hp_dice": "2d6+2",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   7,
+   14,
+   13,
+   6,
+   11,
+   7
+  ],
+  "skills": {
+   "Perception": 2,
+   "Stealth": 4
+  },
+  "resist": [
+   "lightning",
+   "piercing"
+  ],
+  "gear": [
+   "Sling"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Vegepygmy",
+  "cr": "1/4",
+  "xp": 50,
+  "traits": [
+   {
+    "name": "Plant Camouflage"
+   },
+   {
+    "name": "Regeneration"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Claws",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Sling",
+    "attack": "ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Thorny",
+  "family": "Vegepygmies",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral",
+  "size": "Medium",
+  "type": "Plant",
+  "tags": "",
+  "ac": 14,
+  "hp": 27,
+  "hp_dice": "5d8+5",
+  "speed": {
+   "walk": 30
+  },
+  "init": 1,
+  "scores": [
+   13,
+   12,
+   13,
+   2,
+   10,
+   6
+  ],
+  "skills": {
+   "Perception": 4,
+   "Stealth": 3
+  },
+  "resist": [
+   "lightning",
+   "piercing"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 14",
+  "languages": "—",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Plant Camouflage"
+   },
+   {
+    "name": "Regeneration"
+   },
+   {
+    "name": "Thorny Body",
+    "damage": [
+     [
+      "1d4",
+      "piercing"
+     ]
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 3,
+    "damage": [
+     [
+      "2d6+1",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Vegepygmy Chief",
+  "family": "Vegepygmies",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral",
+  "size": "Small",
+  "type": "Plant",
+  "tags": "",
+  "ac": 14,
+  "hp": 33,
+  "hp_dice": "6d6+12",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   14,
+   14,
+   14,
+   7,
+   12,
+   9
+  ],
+  "skills": {
+   "Perception": 3,
+   "Stealth": 4
+  },
+  "resist": [
+   "lightning",
+   "piercing"
+  ],
+  "gear": [
+   "Spear"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 13",
+  "languages": "Vegepygmy",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Plant Camouflage"
+   },
+   {
+    "name": "Regeneration"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Claws",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Spear",
+    "attack": "melee or ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "piercing"
+     ],
+     [
+      "1d8+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Spores",
+    "uses": "1/Day",
+    "save": "CON",
+    "dc": 12,
+    "damage": [
+     [
+      "2d8",
+      "poison"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Wood Woad",
+  "family": "Wood Woad",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Lawful Neutral",
+  "size": "Medium",
+  "type": "Plant",
+  "tags": "",
+  "ac": 18,
+  "hp": 75,
+  "hp_dice": "10d8+30",
+  "speed": {
+   "walk": 30,
+   "climb": 30
+  },
+  "init": 1,
+  "scores": [
+   18,
+   12,
+   16,
+   10,
+   13,
+   8
+  ],
+  "skills": {
+   "Athletics": 7,
+   "Perception": 4,
+   "Stealth": 4
+  },
+  "vuln": [
+   "fire"
+  ],
+  "resist": [
+   "bludgeoning",
+   "piercing"
+  ],
+  "immune": [],
+  "cond_immune": [
+   "charmed",
+   "frightened"
+  ],
+  "gear": [
+   "Club"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 14",
+  "languages": "Sylvan",
+  "cr": "5",
+  "xp": 1800,
+  "traits": [
+   {
+    "name": "Magic Club",
+    "damage": [
+     [
+      "3d4",
+      "extra"
+     ]
+    ]
+   },
+   {
+    "name": "Plant Camouflage"
+   },
+   {
+    "name": "Regeneration"
+   },
+   {
+    "name": "Tree Stride"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Club",
+    "attack": "melee",
+    "bonus": 7,
+    "damage": [
+     [
+      "4d4+4",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Xvart",
+  "family": "Xvarts",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Small",
+  "type": "Humanoid",
+  "tags": "Xvart",
+  "ac": 13,
+  "hp": 7,
+  "hp_dice": "2d6",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   8,
+   14,
+   10,
+   8,
+   7,
+   7
+  ],
+  "skills": {
+   "Stealth": 4
+  },
+  "gear": [
+   "Shortsword",
+   "Sling"
+  ],
+  "senses": "Darkvision 30 ft., Passive Perception 8",
+  "languages": "Abyssal",
+  "cr": "1/8",
+  "xp": 25,
+  "traits": [
+   {
+    "name": "Low Cunning"
+   },
+   {
+    "name": "Overbearing Pack"
+   },
+   {
+    "name": "Raxivort's Tongue"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Shortsword",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Sling",
+    "attack": "ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Xvart Speaker",
+  "family": "Xvarts",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Small",
+  "type": "Humanoid",
+  "tags": "Xvart",
+  "ac": 13,
+  "hp": 7,
+  "hp_dice": "2d6",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   8,
+   14,
+   10,
+   13,
+   7,
+   7
+  ],
+  "skills": {
+   "Stealth": 4
+  },
+  "gear": [
+   "Shortsword",
+   "Sling"
+  ],
+  "senses": "Darkvision 30 ft., Passive Perception 8",
+  "languages": "Abyssal and one additional language (usually Common or Goblin)",
+  "cr": "1/8",
+  "xp": 25,
+  "traits": [
+   {
+    "name": "Low Cunning"
+   },
+   {
+    "name": "Overbearing Pack"
+   },
+   {
+    "name": "Raxivort's Tongue"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Shortsword",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Sling",
+    "attack": "ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d4+2",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Xvart Warlock of Raxivort",
+  "family": "Xvarts",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Chaotic Evil",
+  "size": "Small",
+  "type": "Humanoid",
+  "tags": "Xvart",
+  "ac": 12,
+  "hp": 22,
+  "hp_dice": "5d6+5",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   8,
+   14,
+   12,
+   8,
+   11,
+   12
+  ],
+  "skills": {
+   "Stealth": 4
+  },
+  "gear": [
+   "Scimitar"
+  ],
+  "senses": "Darkvision 30 ft., Passive Perception 10",
+  "languages": "Abyssal",
+  "cr": "1",
+  "xp": 200,
+  "traits": [
+   {
+    "name": "Innate Spellcasting"
+   },
+   {
+    "name": "Low Cunning"
+   },
+   {
+    "name": "Overbearing Pack"
+   },
+   {
+    "name": "Raxivort's Tongue"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Scimitar",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "slashing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Yeth Hound",
+  "family": "Yeth Hound",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Large",
+  "type": "Fey",
+  "tags": "",
+  "ac": 14,
+  "hp": 51,
+  "hp_dice": "6d10+18",
+  "speed": {
+   "walk": 40,
+   "fly": 40
+  },
+  "hover": true,
+  "init": 3,
+  "scores": [
+   18,
+   17,
+   16,
+   5,
+   12,
+   7
+  ],
+  "immune": [
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks not made with silvered weapons"
+  ],
+  "cond_immune": [
+   "charmed",
+   "exhaustion",
+   "frightened"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 11",
+  "languages": "Understands Common, Elvish, and Sylvan but can't speak",
+  "cr": "4",
+  "xp": 1100,
+  "traits": [
+   {
+    "name": "Keen Hearing and Smell"
+   },
+   {
+    "name": "Sunlight Banishment"
+   },
+   {
+    "name": "Telepathic Bond"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "2d6+4",
+      "piercing"
+     ],
+     [
+      "4d6",
+      "psychic"
+     ]
+    ]
+   },
+   {
+    "name": "Baleful Baying",
+    "save": "WIS",
+    "dc": 13
+   }
+  ]
+ },
+ {
+  "name": "Yuan-ti Anathema",
+  "family": "Yuan-ti",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Huge",
+  "type": "Monstrosity",
+  "tags": "Shapechanger, Yuan-Ti",
+  "ac": 16,
+  "hp": 189,
+  "hp_dice": "18d12+72",
+  "speed": {
+   "walk": 40,
+   "climb": 30,
+   "swim": 30
+  },
+  "init": 1,
+  "scores": [
+   23,
+   13,
+   19,
+   19,
+   17,
+   20
+  ],
+  "skills": {
+   "Perception": 7,
+   "Stealth": 5
+  },
+  "resist": [
+   "acid",
+   "fire",
+   "lightning"
+  ],
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "senses": "Darkvision 60 ft., Blindsight 30 ft., Passive Perception 17",
+  "languages": "Abyssal, Common, Draconic",
+  "cr": "12",
+  "xp": 8400,
+  "traits": [
+   {
+    "name": "Shapechanger"
+   },
+   {
+    "name": "Magic Resistance"
+   },
+   {
+    "name": "Ophidiophobia Aura",
+    "save": "WIS",
+    "dc": 17
+   },
+   {
+    "name": "Six Heads"
+   },
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Anathema Form Only"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "uses": "Anathema Form Only",
+    "multi": [
+     [
+      "one",
+      "Flurry of Bites"
+     ]
+    ]
+   },
+   {
+    "name": "Claw",
+    "uses": "Anathema Form Only",
+    "attack": "melee",
+    "bonus": 10,
+    "damage": [
+     [
+      "2d6+6",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Constrict",
+    "attack": "melee",
+    "bonus": 10,
+    "damage": [
+     [
+      "3d6+6",
+      "bludgeoning"
+     ],
+     [
+      "2d6",
+      "acid"
+     ],
+     [
+      "3d6+6",
+      "bludgeoning"
+     ],
+     [
+      "2d6",
+      "acid"
+     ]
+    ]
+   },
+   {
+    "name": "Flurry of Bites",
+    "attack": "melee",
+    "bonus": 10,
+    "damage": [
+     [
+      "6d6+6",
+      "piercing"
+     ],
+     [
+      "4d6",
+      "poison"
+     ],
+     [
+      "1d10",
+      "acid"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Yuan-ti Broodguard",
+  "family": "Yuan-ti",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Yuan-Ti",
+  "ac": 14,
+  "hp": 45,
+  "hp_dice": "7d8+14",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   15,
+   14,
+   14,
+   6,
+   11,
+   4
+  ],
+  "saves": {
+   "STR": 4,
+   "DEX": 4,
+   "WIS": 2
+  },
+  "skills": {
+   "Perception": 2
+  },
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 12",
+  "languages": "Abyssal, Common, Draconic",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Mental Resistance"
+   },
+   {
+    "name": "Reckless"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d8+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Claws",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "slashing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Yuan-ti Malison (Type 4)",
+  "family": "Yuan-ti",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Medium",
+  "type": "Monstrosity",
+  "tags": "Shapechanger, Yuan-Ti",
+  "ac": 12,
+  "hp": 66,
+  "hp_dice": "12d8+12",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   16,
+   14,
+   13,
+   14,
+   12,
+   16
+  ],
+  "skills": {
+   "Deception": 5,
+   "Stealth": 4
+  },
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "gear": [
+   "Longbow",
+   "Scimitar"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 11",
+  "languages": "Abyssal, Common, Draconic",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Shapechanger"
+   },
+   {
+    "name": "Magic Resistance"
+   },
+   {
+    "name": "Malison Type"
+   },
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Yuan-ti Form Only"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "uses": "Yuan-ti Form Only",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "uses": "Snake Form Only",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d4+3",
+      "piercing"
+     ],
+     [
+      "2d6",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Scimitar",
+    "uses": "Yuan-ti Form Only",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d6+3",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Longbow",
+    "uses": "Yuan-ti Form Only",
+    "attack": "ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d8+2",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Yuan-ti Malison (Type 5)",
+  "family": "Yuan-ti",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Medium",
+  "type": "Monstrosity",
+  "tags": "Shapechanger, Yuan-Ti",
+  "ac": 12,
+  "hp": 66,
+  "hp_dice": "12d8+12",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   16,
+   14,
+   13,
+   14,
+   12,
+   16
+  ],
+  "skills": {
+   "Deception": 5,
+   "Stealth": 4
+  },
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "gear": [
+   "Longbow",
+   "Scimitar"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 11",
+  "languages": "Abyssal, Common, Draconic",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Shapechanger"
+   },
+   {
+    "name": "Magic Resistance"
+   },
+   {
+    "name": "Malison Type"
+   },
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Yuan-ti Form Only"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "uses": "Yuan-ti Form Only",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "uses": "Snake Form Only",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d4+3",
+      "piercing"
+     ],
+     [
+      "2d6",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Scimitar",
+    "uses": "Yuan-ti Form Only",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d6+3",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Longbow",
+    "uses": "Yuan-ti Form Only",
+    "attack": "ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d8+2",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Yuan-ti Mind Whisperer",
+  "family": "Yuan-ti",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Medium",
+  "type": "Monstrosity",
+  "tags": "Shapechanger, Yuan-Ti",
+  "ac": 14,
+  "hp": 71,
+  "hp_dice": "13d8+13",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   16,
+   14,
+   13,
+   14,
+   14,
+   16
+  ],
+  "saves": {
+   "WIS": 4,
+   "CHA": 5
+  },
+  "skills": {
+   "Deception": 5,
+   "Stealth": 4
+  },
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "gear": [
+   "Scimitar"
+  ],
+  "senses": "Darkvision 120 ft. (penetrates magical darkness), Passive Perception 12",
+  "languages": "Abyssal, Common, Draconic",
+  "cr": "4",
+  "xp": 1100,
+  "traits": [
+   {
+    "name": "Shapechanger"
+   },
+   {
+    "name": "Magic Resistance"
+   },
+   {
+    "name": "Mind Fangs",
+    "uses": "2/Day",
+    "damage": [
+     [
+      "3d10",
+      "psychic"
+     ]
+    ]
+   },
+   {
+    "name": "Sseth's Blessing"
+   },
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Yuan-ti Form Only"
+   },
+   {
+    "name": "Spellcasting",
+    "uses": "Yuan-ti Form Only"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "uses": "Yuan-ti Form Only",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d4+3",
+      "piercing"
+     ],
+     [
+      "2d6",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Scimitar",
+    "uses": "Yuan-ti Form Only",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d6+3",
+      "slashing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Yuan-ti Nightmare Speaker",
+  "family": "Yuan-ti",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Medium",
+  "type": "Monstrosity",
+  "tags": "Shapechanger, Yuan-Ti",
+  "ac": 14,
+  "hp": 71,
+  "hp_dice": "13d8+13",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   16,
+   14,
+   13,
+   14,
+   12,
+   16
+  ],
+  "saves": {
+   "WIS": 3,
+   "CHA": 5
+  },
+  "skills": {
+   "Deception": 5,
+   "Stealth": 4
+  },
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "gear": [
+   "Scimitar"
+  ],
+  "senses": "Darkvision 120 ft. (penetrates magical darkness), Passive Perception 11",
+  "languages": "Abyssal, Common, Draconic",
+  "cr": "4",
+  "xp": 1100,
+  "traits": [
+   {
+    "name": "Shapechanger"
+   },
+   {
+    "name": "Death Fangs",
+    "uses": "2/Day",
+    "damage": [
+     [
+      "3d10",
+      "necrotic"
+     ]
+    ]
+   },
+   {
+    "name": "Magic Resistance"
+   },
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Yuan-ti Form Only"
+   },
+   {
+    "name": "Spellcasting",
+    "uses": "Yuan-ti Form Only"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "uses": "Yuan-ti Form Only",
+    "multi": []
+   },
+   {
+    "name": "Constrict",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "2d6+3",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Scimitar",
+    "uses": "Yuan-ti Form Only",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d6+3",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Invoke Nightmare",
+    "uses": "Recharges after a Short or Long Rest",
+    "save": "INT",
+    "dc": 13,
+    "damage": [
+     [
+      "2d10",
+      "psychic"
+     ],
+     [
+      "2d10",
+      "psychic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Yuan-ti Pit Master",
+  "family": "Yuan-ti",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Neutral Evil",
+  "size": "Medium",
+  "type": "Monstrosity",
+  "tags": "Shapechanger, Yuan-Ti",
+  "ac": 14,
+  "hp": 88,
+  "hp_dice": "16d8+16",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   16,
+   14,
+   13,
+   14,
+   12,
+   16
+  ],
+  "saves": {
+   "WIS": 4,
+   "CHA": 6
+  },
+  "skills": {
+   "Deception": 6,
+   "Stealth": 5
+  },
+  "immune": [
+   "poison"
+  ],
+  "cond_immune": [
+   "poisoned"
+  ],
+  "senses": "Darkvision 120 ft. (penetrates magical darkness), Passive Perception 11",
+  "languages": "Abyssal, Common, Draconic",
+  "cr": "5",
+  "xp": 1800,
+  "traits": [
+   {
+    "name": "Shapechanger"
+   },
+   {
+    "name": "Magic Resistance"
+   },
+   {
+    "name": "Poison's Disciple",
+    "uses": "2/Day",
+    "damage": [
+     [
+      "3d10",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Innate Spellcasting",
+    "uses": "Yuan-ti Form Only"
+   },
+   {
+    "name": "Spellcasting",
+    "uses": "Yuan-ti Form Only"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "uses": "Yuan-ti Form Only",
+    "multi": []
+   },
+   {
+    "name": "Bite",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d4+3",
+      "piercing"
+     ],
+     [
+      "2d6",
+      "poison"
+     ]
+    ]
+   },
+   {
+    "name": "Merrshaulk's Slumber",
+    "uses": "1/Day",
+    "save": "CON",
+    "dc": 13
+   }
+  ]
+ },
+ {
+  "name": "Aurochs",
+  "family": "Assorted Beasts",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Large",
+  "type": "Beast",
+  "tags": "",
+  "ac": 11,
+  "hp": 38,
+  "hp_dice": "4d10+16",
+  "speed": {
+   "walk": 50
+  },
+  "init": 0,
+  "scores": [
+   20,
+   10,
+   19,
+   2,
+   12,
+   5
+  ],
+  "senses": "Passive Perception 11",
+  "languages": "—",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Charge",
+    "save": "STR",
+    "dc": 15,
+    "damage": [
+     [
+      "2d8",
+      "piercing"
+     ]
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "name": "Gore",
+    "attack": "melee",
+    "bonus": 7,
+    "damage": [
+     [
+      "2d8+5",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Cow",
+  "family": "Cattle",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Large",
+  "type": "Beast",
+  "tags": "",
+  "ac": 10,
+  "hp": 15,
+  "hp_dice": "2d10+4",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   18,
+   10,
+   14,
+   2,
+   10,
+   4
+  ],
+  "senses": "Passive Perception 10",
+  "languages": "—",
+  "cr": "1/4",
+  "xp": 50,
+  "traits": [
+   {
+    "name": "Charge",
+    "damage": [
+     [
+      "2d6",
+      "piercing"
+     ]
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "name": "Gore",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+4",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Ox",
+  "family": "Cattle",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Large",
+  "type": "Beast",
+  "tags": "",
+  "ac": 10,
+  "hp": 15,
+  "hp_dice": "2d10+4",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   18,
+   10,
+   14,
+   2,
+   10,
+   4
+  ],
+  "senses": "Passive Perception 10",
+  "languages": "—",
+  "cr": "1/4",
+  "xp": 50,
+  "traits": [
+   {
+    "name": "Beast of Burden"
+   },
+   {
+    "name": "Charge",
+    "damage": [
+     [
+      "2d6",
+      "piercing"
+     ]
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "name": "Gore",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+4",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Rothé",
+  "family": "Cattle",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Large",
+  "type": "Beast",
+  "tags": "",
+  "ac": 10,
+  "hp": 15,
+  "hp_dice": "2d10+4",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   18,
+   10,
+   14,
+   2,
+   10,
+   4
+  ],
+  "senses": "Darkvision 30 ft., Passive Perception 10",
+  "languages": "—",
+  "cr": "1/4",
+  "xp": 50,
+  "traits": [
+   {
+    "name": "Charge",
+    "damage": [
+     [
+      "2d6",
+      "piercing"
+     ]
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "name": "Gore",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+4",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Deep Rothé",
+  "family": "Cattle",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Medium",
+  "type": "Beast",
+  "tags": "",
+  "ac": 10,
+  "hp": 13,
+  "hp_dice": "2d8+4",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   18,
+   10,
+   14,
+   2,
+   10,
+   4
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 10",
+  "languages": "—",
+  "cr": "1/4",
+  "xp": 50,
+  "traits": [
+   {
+    "name": "Charge",
+    "damage": [
+     [
+      "2d6",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Innate Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Gore",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+4",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Stench Kow",
+  "family": "Cattle",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Large",
+  "type": "Beast",
+  "tags": "",
+  "ac": 10,
+  "hp": 15,
+  "hp_dice": "2d10+4",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   18,
+   10,
+   14,
+   2,
+   10,
+   4
+  ],
+  "resist": [
+   "cold",
+   "fire",
+   "poison"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 10",
+  "languages": "—",
+  "cr": "1/4",
+  "xp": 50,
+  "traits": [
+   {
+    "name": "Charge",
+    "damage": [
+     [
+      "2d6",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Stench",
+    "save": "CON",
+    "dc": 12
+   }
+  ],
+  "actions": [
+   {
+    "name": "Gore",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+4",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Dolphin",
+  "family": "Dolphin",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Medium",
+  "type": "Beast",
+  "tags": "",
+  "ac": 12,
+  "hp": 11,
+  "hp_dice": "2d8+2",
+  "speed": {
+   "walk": 0,
+   "swim": 60
+  },
+  "init": 1,
+  "scores": [
+   14,
+   13,
+   13,
+   6,
+   12,
+   7
+  ],
+  "skills": {
+   "Perception": 3
+  },
+  "senses": "Blindsight 60 ft., Passive Perception 13",
+  "languages": "—",
+  "cr": "1/8",
+  "xp": 25,
+  "traits": [
+   {
+    "name": "Charge",
+    "damage": [
+     [
+      "1d6",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Hold Breath"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Slam",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Swarm of Rot Grubs",
+  "family": "Swarm of Rot Grubs",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Unaligned",
+  "size": "Medium",
+  "type": "swarm of Tiny Beasts",
+  "tags": "",
+  "ac": 8,
+  "hp": 22,
+  "hp_dice": "5d8",
+  "speed": {
+   "walk": 5,
+   "climb": 5
+  },
+  "init": -2,
+  "scores": [
+   2,
+   7,
+   10,
+   1,
+   2,
+   1
+  ],
+  "resist": [
+   "piercing",
+   "slashing"
+  ],
+  "immune": [],
+  "cond_immune": [
+   "charmed",
+   "frightened",
+   "grappled",
+   "paralyzed",
+   "petrified",
+   "prone",
+   "restrained"
+  ],
+  "senses": "Blindsight 10 ft., Passive Perception 6",
+  "languages": "—",
+  "cr": "1/2",
+  "xp": 100,
+  "traits": [
+   {
+    "name": "Swarm"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Bites",
+    "attack": "melee",
+    "bonus": 0
+   }
+  ]
+ },
+ {
+  "name": "Abjurer",
+  "family": "Nonplayer Characters",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 12,
+  "hp": 84,
+  "hp_dice": "13d8+26",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   9,
+   14,
+   14,
+   18,
+   12,
+   11
+  ],
+  "saves": {
+   "INT": 8,
+   "WIS": 5
+  },
+  "skills": {
+   "Arcana": 8,
+   "History": 8
+  },
+  "gear": [
+   "Quarterstaff"
+  ],
+  "senses": "Passive Perception 11",
+  "languages": "Any four languages",
+  "cr": "9",
+  "xp": 5000,
+  "traits": [
+   {
+    "name": "Arcane Ward"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Quarterstaff",
+    "attack": "melee",
+    "bonus": 3,
+    "damage": [
+     [
+      "1d6-1",
+      "bludgeoning"
+     ],
+     [
+      "1d8-1",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Apprentice Wizard",
+  "family": "Apprentice Wizard",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 10,
+  "hp": 9,
+  "hp_dice": "2d8",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   10,
+   10,
+   10,
+   14,
+   10,
+   11
+  ],
+  "skills": {
+   "Arcana": 4,
+   "History": 4
+  },
+  "gear": [
+   "Dagger"
+  ],
+  "senses": "Passive Perception 10",
+  "languages": "Any one language (usually Common)",
+  "cr": "1/4",
+  "xp": 50,
+  "traits": [
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 2,
+    "damage": [
+     [
+      "1d4",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Archdruid",
+  "family": "Archdruid",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 16,
+  "hp": 132,
+  "hp_dice": "24d8+24",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   10,
+   14,
+   12,
+   12,
+   20,
+   11
+  ],
+  "saves": {
+   "INT": 5,
+   "WIS": 9
+  },
+  "skills": {
+   "Medicine": 9,
+   "Nature": 5,
+   "Perception": 9
+  },
+  "gear": [
+   "Scimitar"
+  ],
+  "senses": "Passive Perception 19",
+  "languages": "Druidic plus any two languages",
+  "cr": "12",
+  "xp": 8400,
+  "traits": [
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Scimitar",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+2",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Change Shape",
+    "uses": "2/Day"
+   }
+  ]
+ },
+ {
+  "name": "Archer",
+  "family": "Archer",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 16,
+  "hp": 75,
+  "hp_dice": "10d8+30",
+  "speed": {
+   "walk": 30
+  },
+  "init": 4,
+  "scores": [
+   11,
+   18,
+   16,
+   11,
+   13,
+   10
+  ],
+  "skills": {
+   "Acrobatics": 6,
+   "Perception": 5
+  },
+  "gear": [
+   "Longbow",
+   "Shortsword"
+  ],
+  "senses": "Passive Perception 15",
+  "languages": "Any one language (usually Common)",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Archer's Eye",
+    "uses": "3/Day"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Shortsword",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+4",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Longbow",
+    "attack": "ranged",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d8+4",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Bard",
+  "family": "Bard",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 15,
+  "hp": 44,
+  "hp_dice": "8d8+8",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   11,
+   14,
+   12,
+   10,
+   13,
+   14
+  ],
+  "saves": {
+   "DEX": 4,
+   "WIS": 3
+  },
+  "skills": {
+   "Acrobatics": 4,
+   "Perception": 5,
+   "Performance": 6
+  },
+  "gear": [
+   "Shortbow",
+   "Shortsword"
+  ],
+  "senses": "Passive Perception 15",
+  "languages": "Any two languages",
+  "cr": "2",
+  "xp": 450,
+  "traits": [
+   {
+    "name": "Song of Rest"
+   },
+   {
+    "name": "Spellcasting"
+   },
+   {
+    "name": "Taunt",
+    "uses": "2/Day",
+    "save": "CHA",
+    "dc": 12
+   }
+  ],
+  "actions": [
+   {
+    "name": "Shortsword",
+    "attack": "melee",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Shortbow",
+    "attack": "ranged",
+    "bonus": 4,
+    "damage": [
+     [
+      "1d6+2",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Blackguard",
+  "family": "Blackguard",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Non-Good Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 18,
+  "hp": 153,
+  "hp_dice": "18d8+72",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   18,
+   11,
+   18,
+   11,
+   14,
+   15
+  ],
+  "saves": {
+   "WIS": 5,
+   "CHA": 5
+  },
+  "skills": {
+   "Athletics": 7,
+   "Deception": 5,
+   "Intimidation": 5
+  },
+  "gear": [
+   "Glaive",
+   "Shortbow"
+  ],
+  "senses": "Passive Perception 12",
+  "languages": "Any one language (usually Common)",
+  "cr": "8",
+  "xp": 3900,
+  "traits": [
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Glaive",
+    "attack": "melee",
+    "bonus": 7,
+    "damage": [
+     [
+      "1d10+4",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Shortbow",
+    "attack": "ranged",
+    "bonus": 3,
+    "damage": [
+     [
+      "1d6+2",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Dreadful Aspect",
+    "uses": "Recharges after a Short or Long Rest",
+    "save": "WIS",
+    "dc": 13
+   }
+  ]
+ },
+ {
+  "name": "Champion",
+  "family": "Champion",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 18,
+  "hp": 143,
+  "hp_dice": "22d8+44",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   20,
+   15,
+   14,
+   10,
+   14,
+   12
+  ],
+  "saves": {
+   "STR": 9,
+   "CON": 6
+  },
+  "skills": {
+   "Athletics": 9,
+   "Intimidation": 5,
+   "Perception": 6
+  },
+  "gear": [
+   "Greatsword",
+   "Shortbow"
+  ],
+  "senses": "Passive Perception 16",
+  "languages": "Any one language (usually Common)",
+  "cr": "9",
+  "xp": 5000,
+  "traits": [
+   {
+    "name": "Indomitable",
+    "uses": "2/Day"
+   },
+   {
+    "name": "Second Wind",
+    "uses": "Recharges after a Short or Long Rest"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Greatsword",
+    "attack": "melee",
+    "bonus": 9,
+    "damage": [
+     [
+      "2d6+5",
+      "slashing"
+     ],
+     [
+      "2d6",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Shortbow",
+    "attack": "ranged",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d6+2",
+      "piercing"
+     ],
+     [
+      "2d6",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Conjurer",
+  "family": "Conjurer",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 12,
+  "hp": 40,
+  "hp_dice": "9d8",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   9,
+   14,
+   11,
+   17,
+   12,
+   11
+  ],
+  "saves": {
+   "INT": 6,
+   "WIS": 4
+  },
+  "skills": {
+   "Arcana": 6,
+   "History": 6
+  },
+  "gear": [
+   "Dagger"
+  ],
+  "senses": "Passive Perception 11",
+  "languages": "Any four languages",
+  "cr": "6",
+  "xp": 2300,
+  "traits": [
+   {
+    "name": "Benign Transportation",
+    "uses": "Recharges after the Conjurer Casts a Conjuration Spell of 1st Level or Higher"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d4+2",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Diviner",
+  "family": "Diviner",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 12,
+  "hp": 67,
+  "hp_dice": "15d8",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   9,
+   14,
+   11,
+   18,
+   12,
+   11
+  ],
+  "saves": {
+   "INT": 7,
+   "WIS": 4
+  },
+  "skills": {
+   "Arcana": 7,
+   "History": 7
+  },
+  "gear": [
+   "Quarterstaff"
+  ],
+  "senses": "Passive Perception 11",
+  "languages": "Any four languages",
+  "cr": "8",
+  "xp": 3900,
+  "traits": [
+   {
+    "name": "Portent",
+    "uses": "Recharges after the Diviner Casts a Divination Spell of 1st Level or Higher"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Quarterstaff",
+    "attack": "melee",
+    "bonus": 2,
+    "damage": [
+     [
+      "1d6-1",
+      "bludgeoning"
+     ],
+     [
+      "1d8-1",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Enchanter",
+  "family": "Enchanter",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 12,
+  "hp": 40,
+  "hp_dice": "9d8",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   9,
+   14,
+   11,
+   17,
+   12,
+   11
+  ],
+  "saves": {
+   "INT": 6,
+   "WIS": 4
+  },
+  "skills": {
+   "Arcana": 6,
+   "History": 6
+  },
+  "gear": [
+   "Quarterstaff"
+  ],
+  "senses": "Passive Perception 11",
+  "languages": "Any four languages",
+  "cr": "5",
+  "xp": 1800,
+  "traits": [
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Quarterstaff",
+    "attack": "melee",
+    "bonus": 2,
+    "damage": [
+     [
+      "1d6-1",
+      "bludgeoning"
+     ],
+     [
+      "1d8-1",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ],
+  "reactions": [
+   {
+    "name": "Instinctive Charm",
+    "uses": "Recharges after the Enchanter Casts an Enchantment Spell of 1st level or Higher",
+    "save": "WIS",
+    "dc": 14
+   }
+  ]
+ },
+ {
+  "name": "Evoker",
+  "family": "Evoker",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 12,
+  "hp": 66,
+  "hp_dice": "12d8+12",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   9,
+   14,
+   12,
+   17,
+   12,
+   11
+  ],
+  "saves": {
+   "INT": 7,
+   "WIS": 5
+  },
+  "skills": {
+   "Arcana": 7,
+   "History": 7
+  },
+  "gear": [
+   "Quarterstaff"
+  ],
+  "senses": "Passive Perception 11",
+  "languages": "Any four languages",
+  "cr": "9",
+  "xp": 5000,
+  "traits": [
+   {
+    "name": "Sculpt Spells"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Quarterstaff",
+    "attack": "melee",
+    "bonus": 3,
+    "damage": [
+     [
+      "1d6-1",
+      "bludgeoning"
+     ],
+     [
+      "1d8-1",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Illusionist",
+  "family": "Illusionist",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 12,
+  "hp": 38,
+  "hp_dice": "7d8+7",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   9,
+   14,
+   13,
+   16,
+   11,
+   12
+  ],
+  "saves": {
+   "INT": 5,
+   "WIS": 2
+  },
+  "skills": {
+   "Arcana": 5,
+   "History": 5
+  },
+  "gear": [
+   "Quarterstaff"
+  ],
+  "senses": "Passive Perception 10",
+  "languages": "Any four languages",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Displacement",
+    "uses": "Recharges after the Illusionist Casts an Illusion Spell of 1st Level or Higher"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Quarterstaff",
+    "attack": "melee",
+    "bonus": 1,
+    "damage": [
+     [
+      "1d6-1",
+      "bludgeoning"
+     ],
+     [
+      "1d8-1",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Kraken Priest",
+  "family": "Kraken Priest",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Evil Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 10,
+  "hp": 75,
+  "hp_dice": "10d8+30",
+  "speed": {
+   "walk": 30,
+   "swim": 30
+  },
+  "init": 0,
+  "scores": [
+   12,
+   10,
+   16,
+   10,
+   15,
+   14
+  ],
+  "skills": {
+   "Perception": 5
+  },
+  "resist": [
+   "bludgeoning",
+   "piercing",
+   "and slashing from nonmagical attacks"
+  ],
+  "senses": "Passive Perception 15",
+  "languages": "Any two languages",
+  "cr": "5",
+  "xp": 1800,
+  "traits": [
+   {
+    "name": "Amphibious"
+   },
+   {
+    "name": "Innate Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Thunderous Touch",
+    "attack": "melee",
+    "bonus": 5,
+    "damage": [
+     [
+      "5d10",
+      "thunder"
+     ]
+    ]
+   },
+   {
+    "name": "Voice of the Kraken",
+    "uses": "Recharges after a Short or Long Rest",
+    "save": "CHA",
+    "dc": 14
+   }
+  ]
+ },
+ {
+  "name": "Martial Arts Adept",
+  "family": "Martial Arts Adept",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 16,
+  "hp": 60,
+  "hp_dice": "11d8+11",
+  "speed": {
+   "walk": 40
+  },
+  "init": 3,
+  "scores": [
+   11,
+   17,
+   13,
+   11,
+   16,
+   10
+  ],
+  "skills": {
+   "Acrobatics": 5,
+   "Insight": 5,
+   "Stealth": 5
+  },
+  "gear": [
+   "Dart"
+  ],
+  "senses": "Passive Perception 13",
+  "languages": "Any one language (usually Common)",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Unarmored Defense"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Unarmed Strike",
+    "attack": "melee",
+    "bonus": 5,
+    "save": "STR",
+    "dc": 13,
+    "damage": [
+     [
+      "1d8+3",
+      "bludgeoning"
+     ]
+    ]
+   },
+   {
+    "name": "Dart",
+    "attack": "ranged",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d4+3",
+      "piercing"
+     ]
+    ]
+   }
+  ],
+  "reactions": [
+   {
+    "name": "Deflect Missile"
+   }
+  ]
+ },
+ {
+  "name": "Master Thief",
+  "family": "Master Thief",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 16,
+  "hp": 83,
+  "hp_dice": "13d8+26",
+  "speed": {
+   "walk": 30
+  },
+  "init": 4,
+  "scores": [
+   11,
+   18,
+   14,
+   11,
+   11,
+   12
+  ],
+  "saves": {
+   "DEX": 7,
+   "INT": 3
+  },
+  "skills": {
+   "Acrobatics": 7,
+   "Athletics": 3,
+   "Perception": 3,
+   "Sleight of Hand": 7,
+   "Stealth": 7
+  },
+  "gear": [
+   "Light Crossbow",
+   "Shortsword"
+  ],
+  "senses": "Passive Perception 13",
+  "languages": "Any one language (usually Common) plus Thieves' cant",
+  "cr": "5",
+  "xp": 1800,
+  "traits": [
+   {
+    "name": "Cunning Action"
+   },
+   {
+    "name": "Evasion"
+   },
+   {
+    "name": "Sneak Attack",
+    "uses": "1/Turn"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Shortsword",
+    "attack": "melee",
+    "bonus": 7,
+    "damage": [
+     [
+      "1d6+4",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Light Crossbow",
+    "attack": "ranged",
+    "bonus": 7,
+    "damage": [
+     [
+      "1d8+4",
+      "piercing"
+     ]
+    ]
+   }
+  ],
+  "reactions": [
+   {
+    "name": "Uncanny Dodge"
+   }
+  ]
+ },
+ {
+  "name": "Necromancer",
+  "family": "Necromancer",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 12,
+  "hp": 66,
+  "hp_dice": "12d8+12",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   9,
+   14,
+   12,
+   17,
+   12,
+   11
+  ],
+  "saves": {
+   "INT": 7,
+   "WIS": 5
+  },
+  "skills": {
+   "Arcana": 7,
+   "History": 7
+  },
+  "resist": [
+   "necrotic"
+  ],
+  "senses": "Passive Perception 11",
+  "languages": "Any four languages",
+  "cr": "9",
+  "xp": 5000,
+  "traits": [
+   {
+    "name": "Grim Harvest",
+    "uses": "1/Turn"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Withering Touch",
+    "attack": "melee",
+    "bonus": 7,
+    "damage": [
+     [
+      "2d4",
+      "necrotic"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Swashbuckler",
+  "family": "Swashbuckler",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Non-Lawful Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 17,
+  "hp": 66,
+  "hp_dice": "12d8+12",
+  "speed": {
+   "walk": 30
+  },
+  "init": 4,
+  "scores": [
+   12,
+   18,
+   12,
+   14,
+   11,
+   15
+  ],
+  "skills": {
+   "Acrobatics": 8,
+   "Athletics": 5,
+   "Persuasion": 6
+  },
+  "gear": [
+   "Dagger",
+   "Rapier"
+  ],
+  "senses": "Passive Perception 10",
+  "languages": "Any one language (usually Common)",
+  "cr": "3",
+  "xp": 700,
+  "traits": [
+   {
+    "name": "Lightfooted"
+   },
+   {
+    "name": "Suave Defense"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d4+4",
+      "piercing"
+     ]
+    ]
+   },
+   {
+    "name": "Rapier",
+    "attack": "melee",
+    "bonus": 6,
+    "damage": [
+     [
+      "1d8+4",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Transmuter",
+  "family": "Transmuter",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 12,
+  "hp": 40,
+  "hp_dice": "9d8",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   9,
+   14,
+   11,
+   17,
+   12,
+   11
+  ],
+  "saves": {
+   "INT": 6,
+   "WIS": 4
+  },
+  "skills": {
+   "Arcana": 6,
+   "History": 6
+  },
+  "gear": [
+   "Quarterstaff"
+  ],
+  "senses": "Passive Perception 11",
+  "languages": "Any four languages",
+  "cr": "5",
+  "xp": 1800,
+  "traits": [
+   {
+    "name": "Spellcasting"
+   },
+   {
+    "name": "Transmuter's Stone"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Quarterstaff",
+    "attack": "melee",
+    "bonus": 2,
+    "damage": [
+     [
+      "1d6-1",
+      "bludgeoning"
+     ],
+     [
+      "1d8-1",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "War Priest",
+  "family": "War Priest",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 18,
+  "hp": 117,
+  "hp_dice": "18d8+36",
+  "speed": {
+   "walk": 30
+  },
+  "init": 0,
+  "scores": [
+   16,
+   10,
+   14,
+   11,
+   17,
+   13
+  ],
+  "saves": {
+   "CON": 6,
+   "WIS": 7
+  },
+  "skills": {
+   "Intimidation": 5,
+   "Religion": 4
+  },
+  "gear": [
+   "Maul"
+  ],
+  "senses": "Passive Perception 13",
+  "languages": "Any two languages",
+  "cr": "9",
+  "xp": 5000,
+  "traits": [
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Maul",
+    "attack": "melee",
+    "bonus": 7,
+    "damage": [
+     [
+      "2d6+3",
+      "bludgeoning"
+     ]
+    ]
+   }
+  ],
+  "reactions": [
+   {
+    "name": "Guided Strike",
+    "uses": "Recharges after a Short or Long Rest"
+   }
+  ]
+ },
+ {
+  "name": "Warlock of the Archfey",
+  "family": "Warlock of the Archfey",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 11,
+  "hp": 49,
+  "hp_dice": "11d8",
+  "speed": {
+   "walk": 30
+  },
+  "init": 1,
+  "scores": [
+   9,
+   13,
+   11,
+   11,
+   12,
+   18
+  ],
+  "saves": {
+   "WIS": 3,
+   "CHA": 6
+  },
+  "skills": {
+   "Arcana": 2,
+   "Deception": 6,
+   "Nature": 2,
+   "Persuasion": 6
+  },
+  "immune": [],
+  "cond_immune": [
+   "charmed"
+  ],
+  "gear": [
+   "Dagger"
+  ],
+  "senses": "Passive Perception 11",
+  "languages": "Any two languages (usually Sylvan)",
+  "cr": "4",
+  "xp": 1100,
+  "traits": [
+   {
+    "name": "Innate Spellcasting"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 3,
+    "damage": [
+     [
+      "1d4+2",
+      "piercing"
+     ]
+    ]
+   }
+  ],
+  "reactions": [
+   {
+    "name": "Misty Escape",
+    "uses": "Recharges after a Short or Long Rest"
+   }
+  ]
+ },
+ {
+  "name": "Warlock of the Fiend",
+  "family": "Warlock of the Fiend",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 12,
+  "hp": 78,
+  "hp_dice": "12d8+24",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   10,
+   14,
+   15,
+   12,
+   12,
+   18
+  ],
+  "saves": {
+   "WIS": 4,
+   "CHA": 7
+  },
+  "skills": {
+   "Arcana": 4,
+   "Deception": 7,
+   "Persuasion": 7,
+   "Religion": 4
+  },
+  "resist": [
+   "slashing from nonmagical attacks not made with silvered weapons"
+  ],
+  "gear": [
+   "Mace"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 11",
+  "languages": "Any two languages (usually Abyssal or Infernal)",
+  "cr": "7",
+  "xp": 2900,
+  "traits": [
+   {
+    "name": "Dark One's Own Luck",
+    "uses": "Recharges after a Short or Long Rest"
+   },
+   {
+    "name": "Innate Spellcasting"
+   },
+   {
+    "name": "Spellcasting"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Mace",
+    "attack": "melee",
+    "bonus": 3,
+    "damage": [
+     [
+      "1d6",
+      "bludgeoning"
+     ],
+     [
+      "3d6",
+      "fire"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Warlock of the Great Old One",
+  "family": "Warlock of the Great Old One",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 12,
+  "hp": 91,
+  "hp_dice": "14d8+28",
+  "speed": {
+   "walk": 30
+  },
+  "init": 2,
+  "scores": [
+   9,
+   14,
+   15,
+   12,
+   12,
+   18
+  ],
+  "saves": {
+   "WIS": 4,
+   "CHA": 7
+  },
+  "skills": {
+   "Arcana": 4,
+   "History": 4
+  },
+  "resist": [
+   "psychic"
+  ],
+  "gear": [
+   "Dagger"
+  ],
+  "senses": "Darkvision 60 ft., Passive Perception 11",
+  "languages": "Any two languages, telepathy 30 ft.",
+  "cr": "6",
+  "xp": 2300,
+  "traits": [
+   {
+    "name": "Innate Spellcasting"
+   },
+   {
+    "name": "Spellcasting"
+   },
+   {
+    "name": "Whispering Aura",
+    "save": "WIS",
+    "dc": 15,
+    "damage": [
+     [
+      "3d6",
+      "psychic"
+     ]
+    ]
+   }
+  ],
+  "actions": [
+   {
+    "name": "Dagger",
+    "attack": "melee or ranged",
+    "bonus": 5,
+    "damage": [
+     [
+      "1d4+2",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Warlord",
+  "family": "Warlord",
+  "habitat": [],
+  "treasure": [],
+  "alignment": "Any Alignment",
+  "size": "Medium",
+  "type": "Humanoid",
+  "tags": "Any Race",
+  "ac": 18,
+  "hp": 229,
+  "hp_dice": "27d8+108",
+  "speed": {
+   "walk": 30
+  },
+  "init": 3,
+  "scores": [
+   20,
+   16,
+   18,
+   12,
+   12,
+   18
+  ],
+  "saves": {
+   "STR": 9,
+   "DEX": 7,
+   "CON": 8
+  },
+  "skills": {
+   "Athletics": 9,
+   "Intimidation": 8,
+   "Perception": 5,
+   "Persuasion": 8
+  },
+  "gear": [
+   "Greatsword",
+   "Shortbow"
+  ],
+  "senses": "Passive Perception 15",
+  "languages": "Any two languages",
+  "cr": "12",
+  "xp": 8400,
+  "traits": [
+   {
+    "name": "Indomitable",
+    "uses": "3/Day"
+   },
+   {
+    "name": "Survivor"
+   }
+  ],
+  "actions": [
+   {
+    "name": "Multiattack",
+    "multi": []
+   },
+   {
+    "name": "Greatsword",
+    "attack": "melee",
+    "bonus": 9,
+    "damage": [
+     [
+      "2d6+5",
+      "slashing"
+     ]
+    ]
+   },
+   {
+    "name": "Shortbow",
+    "attack": "ranged",
+    "bonus": 7,
+    "damage": [
+     [
+      "1d6+3",
+      "piercing"
+     ]
+    ]
+   }
+  ]
+ }
+]

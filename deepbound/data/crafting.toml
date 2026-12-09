@@ -2,7 +2,8 @@
 #
 # essences   one per creature type. Beaten monsters sometimes drop their type's essence; a guardian drops
 #            two. ctype is the creature type (the part before any brackets: "Fiend (Devil)" is Fiend).
-# infusions  permanent bonuses Ione the Grafter works into a monster from essences. A monster has 1 slot,
+# infusions  permanent bonuses Ione the Grafter works into a monster from essences (each one small, some
+#            with a cost). A monster has 1 slot,
 #            and a second from level 10. tier 1 (minor): 4 essences and 100 gold; tier 2 (major):
 #            8 essences and 300 gold, level 8 or higher. Effects use the same fields as traits
 #            (ac, hit, dmg, saves, init, hp_pct, mods, resist, rider...). Kept small on purpose: an
@@ -88,82 +89,83 @@ resist = ["psychic"]
 essence = "aberration"
 tier = 2
 name = "Alien Insight"
-desc = "+1 to every saving throw, and +1 Wisdom."
+desc = "+1 to every saving throw."
 saves = 1
-mods = {WIS = 1}
 
 [infusions.wild_vigor]
 essence = "beast"
 tier = 1
 name = "Wild Vigour"
-desc = "+8% max HP."
-hp_pct = 8
+desc = "+5% max HP."
+hp_pct = 5
 
 [infusions.predators_instinct]
 essence = "beast"
 tier = 2
 name = "Predator's Instinct"
-desc = "+2 initiative and +1 damage on its hits."
-init = 2
+desc = "+1 damage on its hits."
 dmg = 1
 
 [infusions.iron_plating]
 essence = "construct"
 tier = 1
 name = "Iron Plating"
-desc = "+1 AC."
+desc = "+1 AC, but -1 initiative (the plates are heavy)."
 ac = 1
+init = -1
 
 [infusions.clockwork_precision]
 essence = "construct"
 tier = 2
 name = "Clockwork Precision"
-desc = "+1 to hit."
+desc = "+1 to hit, but -1 initiative (it takes its time)."
 hit = 1
+init = -1
 
 [infusions.dragons_blood]
 essence = "dragon"
 tier = 1
 name = "Dragon's Blood"
-desc = "+1 Constitution and +1 Charisma."
-mods = {CON = 1, CHA = 1}
+desc = "+1 Constitution."
+mods = {CON = 1}
 
 [infusions.dragonhide]
 essence = "dragon"
 tier = 2
 name = "Dragonhide"
-desc = "+1 AC and resists fire."
-ac = 1
+desc = "Resists fire, and +4% max HP."
 resist = ["fire"]
+hp_pct = 4
 
 [infusions.storm_sheath]
 essence = "elemental"
 tier = 1
 name = "Storm Sheath"
-desc = "Resists lightning and thunder damage."
-resist = ["lightning", "thunder"]
+desc = "Resists lightning damage."
+resist = ["lightning"]
 
 [infusions.crackling_blows]
 essence = "elemental"
 tier = 2
 name = "Crackling Blows"
-desc = "Its hits add 1d4 lightning damage."
+desc = "Its hits add 1d4 lightning damage, but -1 initiative (the power is hard to hold)."
 rider = "lightning"
+init = -1
 
 [infusions.fey_step]
 essence = "fey"
 tier = 1
 name = "Fey Step"
-desc = "+2 initiative and +1 Dexterity."
+desc = "+2 initiative."
 init = 2
-mods = {DEX = 1}
 
 [infusions.fey_fortune]
 essence = "fey"
 tier = 2
 name = "Fey Fortune"
-desc = "Scores a critical hit on a roll of 19 or 20."
+desc = "Scores a critical hit on a roll of 19 or 20, but -1 AC (it gets careless)."
 crit = 1
+ac = -1
 
 [infusions.hellfire_veins]
 essence = "fiend"
@@ -176,52 +178,52 @@ resist = ["fire"]
 essence = "fiend"
 tier = 2
 name = "Infernal Brand"
-desc = "Its hits add 1d4 fire damage."
+desc = "Its hits add 1d4 fire damage, but -1 initiative (the power is hard to hold)."
 rider = "fire"
+init = -1
 
 [infusions.giants_strength]
 essence = "giant"
 tier = 1
 name = "Giant's Strength"
-desc = "+2 Strength."
-mods = {STR = 2}
+desc = "+1 Strength."
+mods = {STR = 1}
 
 [infusions.titans_frame]
 essence = "giant"
 tier = 2
 name = "Titan's Frame"
-desc = "+12% max HP."
-hp_pct = 12
+desc = "+8% max HP."
+hp_pct = 8
 
 [infusions.drilled]
 essence = "humanoid"
 tier = 1
 name = "Drilled"
-desc = "15% more experience from battles."
-xp = 1.15
+desc = "10% more experience from battles."
+xp = 1.1
 
 [infusions.battle_hardened]
 essence = "humanoid"
 tier = 2
 name = "Battle-Hardened"
-desc = "+1 to every saving throw and +1 initiative."
+desc = "+1 to every saving throw."
 saves = 1
-init = 1
 
 [infusions.thick_hide]
 essence = "monstrosity"
 tier = 1
 name = "Thick Hide"
-desc = "+1 Constitution and +5% max HP."
-mods = {CON = 1}
-hp_pct = 5
+desc = "+3% max HP."
+hp_pct = 3
 
 [infusions.venom_gland]
 essence = "monstrosity"
 tier = 2
 name = "Venom Gland"
-desc = "Its hits add 1d4 poison damage."
+desc = "Its hits add 1d4 poison damage, but -1 initiative (the power is hard to hold)."
 rider = "poison"
+init = -1
 
 [infusions.acid_skin]
 essence = "ooze"
@@ -234,8 +236,9 @@ resist = ["acid"]
 essence = "ooze"
 tier = 2
 name = "Corrosive Touch"
-desc = "Its hits add 1d4 acid damage."
+desc = "Its hits add 1d4 acid damage, but -1 initiative (the power is hard to hold)."
 rider = "acid"
+init = -1
 
 [infusions.barkskin]
 essence = "plant"
@@ -248,22 +251,23 @@ resist = ["poison"]
 essence = "plant"
 tier = 2
 name = "Deep Roots"
-desc = "+1 max HP every level."
-hp_per_level = 1
+desc = "+1 max HP every two levels."
+hp_per_level = 0.5
 
 [infusions.grave_chill]
 essence = "undead"
 tier = 1
 name = "Grave Chill"
-desc = "Resists necrotic and cold damage."
-resist = ["necrotic", "cold"]
+desc = "Resists necrotic damage."
+resist = ["necrotic"]
 
 [infusions.deathly_touch]
 essence = "undead"
 tier = 2
 name = "Deathly Touch"
-desc = "Its hits add 1d4 necrotic damage."
+desc = "Its hits add 1d4 necrotic damage, but -1 initiative (the power is hard to hold)."
 rider = "necrotic"
+init = -1
 
 # ---------------------------------------------------------------- boons (one trip)
 [boons.whetted]

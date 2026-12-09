@@ -1,6 +1,7 @@
-"""Turn a Monster Manual (2025) markdown export into compact stat facts for building Deepbound's roster.
+"""Turn a monster book's markdown export into compact stat facts for building Deepbound's roster.
 
-    python3 tools/mmextract.py BOOK.md tools/data/creatures.json
+    python3 tools/mmextract.py BOOK.md tools/data/creatures.json        # the Monster Manual (2025)
+    python3 tools/mmextract.py VOLO.md tools/data/creatures_volo.json   # older books' stat blocks work too
 
 Keeps numbers and names only: scores, AC, HP, CR, speeds, saves, resistances, gear, and for each action
 its kind, attack bonus, damage dice and types, saving throw, uses, and the conditions it mentions. No
@@ -29,14 +30,20 @@ def parse_entry(name, text):
     m = re.match(r"(.+?) \((.+)\)$", name)
     if m:
         e["name"], e["uses"] = m.group(1), m.group(2)
-    m = re.search(r"\*(Melee|Ranged|Melee +or Ranged) Attack Roll:\* +([+-]\d+)", text)
-    if m:
+    m = re.search(r"\*(Melee|Ranged|Melee +or Ranged) Attack Roll:\* +([+-]\d+)", text) or \
+        re.search(r"\*(Melee|Ranged|Melee +or Ranged) (?:Weapon|Spell) Attack:\* +([+-]\d+) to hit", text)
+    if m:                                   # (2025 "Attack Roll: +5", or older "Weapon Attack: +5 to hit")
         e["attack"] = re.sub(r"\s+", " ", m.group(1)).lower()
         e["bonus"] = int(m.group(2))
     m = re.search(r"\*(\w+) Saving Throw:\*:? *DC (\d+)", text)
     if m:
         e["save"] = m.group(1)[:3].upper()
         e["dc"] = int(m.group(2))
+    else:
+        m = re.search(r"DC (\d+) (Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw", text)
+        if m:                               # (older books: "must succeed on a DC 15 Wisdom saving throw")
+            e["save"] = m.group(2)[:3].upper()
+            e["dc"] = int(m.group(1))
     dmg = [(d.replace(" ", ""), t.lower()) for d, t in DMG_RE.findall(text)]
     if dmg:
         e["damage"] = dmg
@@ -100,9 +107,9 @@ def extract(path):
             cur = None
             continue
         body = line[1:].strip()
-        m = re.match(r"^\*(.+?) (\w+(?: \(.+?\))?|swarm of .+?), (.+)\*$", body)
+        m = re.match(r"^\*(.+?) (\w+(?: \(.+?\))?|swarm of .+?)[,;] (.+)\*$", body)
         if m and "size" not in cur:
-            size_type = body.strip("*").rsplit(", ", 1)
+            size_type = re.split(r"[,;] (?=[^,;]*$)", body.strip("*"), maxsplit=1)
             st = size_type[0]
             cur["alignment"] = size_type[1]
             sm = re.match(r"^((?:Tiny|Small|Medium|Large|Huge|Gargantuan)(?: or (?:Tiny|Small|Medium|Large|Huge|Gargantuan))?) (.+)$", st)
@@ -152,7 +159,8 @@ def extract(path):
             elif k == "Languages":
                 cur["languages"] = v
             elif k == "Challenge":
-                cur["cr"] = re.match(r"[\d/]+", v).group()
+                cm = re.match(r"[\d/]+", v)
+                cur["cr"] = cm.group() if cm else "0"          # ("None": a summoned shape, not a creature)
                 xm = re.search(r"XP ([\d,]+)", v)
                 cur["xp"] = int(xm.group(1).replace(",", "")) if xm else 0
                 if "in lair" in v:

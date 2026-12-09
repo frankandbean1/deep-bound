@@ -324,7 +324,8 @@ Last Lantern, or from the menu (`Esc`) in town:
 - *Essences.* Beaten monsters sometimes leave their creature type's essence (Beast Sinew, Dragon Scale,
   Grave Dust... one for each of the 13 types); a guardian always leaves two.
 - *Infusions.* **Ione the Grafter** (in the square) works essences into a monster for a small permanent
-  bonus: +1 AC, a resistance, more HP, +2 to a score, or hits that add 1d4 fire, poison, necrotic... Minor
+  bonus: +1 AC, a resistance, a little more HP, +1 to a score, or hits that add 1d4 fire, poison,
+  necrotic... (the stronger ones carry a small cost, such as -1 initiative) Minor
   ones take 4 essences and 100 gold; major ones 8 essences and 300 gold, from level 8. A monster has one slot,
   and a second from level 10. Ione can also take one out (the essences are lost).
 - *The tutor.* **Master Kel** (in the square) teaches a technique beyond a monster's own list: one that

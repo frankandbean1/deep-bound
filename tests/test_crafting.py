@@ -37,7 +37,7 @@ def test_infusions_cost_essences_and_slots(game):
 def test_riders_and_resists_from_infusions():
     m = generate("ogre", 10)
     m.infusions = ["infernal_brand", "grave_chill"]
-    assert "fire" in m.riders() and {"necrotic", "cold"} <= m.resists
+    assert "fire" in m.riders() and "necrotic" in m.resists
 
 
 def test_the_tutor_teaches_common_moves_a_little_late():

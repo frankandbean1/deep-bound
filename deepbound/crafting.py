@@ -37,7 +37,7 @@ INFUSIONS = {}
 for _id, _d in _DATA.get("infusions", {}).items():
     check("crafting.toml", "infusions." + _id, _d, ("essence", "tier", "name", "desc"), _EFFECTS,
           dict(essence=str, tier=int, name=str, desc=str, ac=int, hit=int, dmg=int, saves=int, init=int,
-               hp_pct=int, hp_per_level=int, mods=dict, resist=list, rider=str, crit=int, xp=(int, float)))
+               hp_pct=int, hp_per_level=(int, float), mods=dict, resist=list, rider=str, crit=int, xp=(int, float)))
     if _d["essence"] not in ESSENCES:
         from .datafiles import DataError
         raise DataError("%s: unknown essence %r" % (where("crafting.toml", "infusions." + _id), _d["essence"]))
