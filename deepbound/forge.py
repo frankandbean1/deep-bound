@@ -117,6 +117,8 @@ def register(d):
     top = 0
     for iid, it in (d or {}).items():
         FORGED[iid] = it
+        if it.get("rarity") in ("Very Rare", "Legendary", "Artifact") and "attunement" not in it.get("desc", ""):
+            it["desc"] = describe(it)           # (made before attunement)
         try:
             top = max(top, int(iid[1:], 16))
         except ValueError:
@@ -235,6 +237,8 @@ def describe(it):
         lines.append("%s: %s." % (PROPS[p]["adj"] or PROPS[p]["suffix"].replace("of ", "").title(), PROPS[p]["text"](t)))
     if it.get("owner"):
         lines.append("Once %s." % _possessive(it["owner"]))
+    if it["rarity"] in IT.ATTUNE_RARITIES:
+        lines.append("Needs attunement: a monster attunes to one such piece at a time.")
     text = " ".join(lines)
     return ("Gear: " if it["kind"] == "gear" else "") + text
 
@@ -338,3 +342,4 @@ def kit_out(m, depth, guardian=False):
         else:
             continue
         setattr(m, slot, forge(base=iid, rarity=rarity, owner=owner, depth=depth))
+    m.attune_best()                             # (a foe attunes to its best piece, as yours do)

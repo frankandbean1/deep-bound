@@ -272,9 +272,30 @@ class BattlesMixin:
             p.add_item(m.offhand)
             note += " (it needs both hands, so the %s goes in your pack)" % IT.name(m.offhand)
             m.offhand = ""
-        m.hp = min(m.hp, m.max_hp)
         verb = {"armor": "now wears", "offhand": "now carries"}.get(slot, "now holds")
         self.ui.log("%s %s the {cyan}%s{/}%s." % (m.label(), verb, IT.name(iid), note))
+        if IT.needs_attunement(iid):
+            self.attune(m, iid)
+        m.hp = min(m.hp, m.max_hp)
+        return True
+
+    def attune(self, m, iid, ask=True):
+        """Attune m to iid, a Very Rare or better piece it wears. A monster attunes to one piece at a time:
+        if it is attuned to another it still wears, ask first. True if it is now attuned to iid."""
+        if m.attuned == iid:
+            return True
+        old = m.attuned if m.attuned in [i for _, i in m.worn()] else ""
+        if old and ask and not self.ui.confirm(
+                "%s is attuned to its %s. Attune to the %s instead? (The %s would work as a plain %s.)" % (
+                    m.name, IT.name(old), IT.name(iid), IT.name(old), IT.plain_name(old).lower())):
+            self.ui.log("{gray}The %s works as a plain %s until %s attunes to it.{/}" % (
+                IT.name(iid), IT.plain_name(iid).lower(), m.name))
+            return False
+        m.attuned = iid
+        m.hp = min(m.hp, m.max_hp)
+        self.ui.log("{magenta}%s attunes to the %s.{/}%s" % (
+            m.label(), IT.name(iid), (" {gray}(Its %s now works as a plain %s.){/}" % (
+                IT.name(old), IT.plain_name(old).lower())) if old else ""))
         return True
 
     def unequip(self, m, slot="gear"):
@@ -284,6 +305,9 @@ class BattlesMixin:
         self.player.add_item(iid)
         self.ui.log("You take the %s from %s." % (IT.name(iid), m.label()))
         setattr(m, slot, "")
+        if m.attuned == iid:
+            m.attuned = ""
+            m.attune_best()                     # (another piece it wears can take the bond)
         m.hp = min(m.hp, m.max_hp)
         return True
 

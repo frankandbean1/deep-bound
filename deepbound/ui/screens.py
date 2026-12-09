@@ -204,7 +204,7 @@ class ScreensMixin:
             out.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[m.field])
         out.append(self.section("Gear and bond"))
         worn = m.worn()
-        out.append(", ".join(IT.label(i) for _, i in worn) if worn else "{gray}Wearing no gear{/}")
+        out.append(", ".join(self.worn_label(m, i) for _, i in worn) if worn else "{gray}Wearing no gear{/}")
         out.append("Bond: {magenta}%s{/}  %s" % (m.bond_name, self.bond_bar(m)))
         if HR.status_line(m):
             out.append(HR.status_line(m))
@@ -367,6 +367,15 @@ class ScreensMixin:
     SLOT_NAMES = dict(weapon="Weapon", offhand="Shield", armor="Armour", gear="Trinket")
 
     @staticmethod
+    def worn_label(m, iid):
+        """A worn piece's name, marked attuned, or working as plain arms until it is."""
+        if not IT.needs_attunement(iid):
+            return IT.label(iid)
+        if iid == m.attuned:
+            return IT.label(iid) + " {magenta}(attuned){/}"
+        return IT.label(iid) + " {gray}(not attuned: works as a plain %s){/}" % IT.plain_name(iid).lower()
+
+    @staticmethod
     def gear_stats(m):
         """The numbers a piece of gear can change: AC, to hit and damage with its main attack, HP, saves."""
         from ..core import ABILS as AB_
@@ -392,6 +401,8 @@ class ScreensMixin:
         setattr(twin, IT.slot_of(iid), iid)
         if IT.slot_of(iid) == "weapon" and "two_handed" in IT.get(iid).get("props", []) and twin.offhand:
             twin.offhand = ""
+        if IT.needs_attunement(iid):
+            twin.attuned = iid                  # (as it would be once attuned)
         a, b = self.gear_stats(m), self.gear_stats(twin)
         parts = []
         for k in ("AC", "hit", "HP", "Init", "Saves", "STR", "DEX", "CON", "INT", "WIS", "CHA"):
@@ -400,7 +411,13 @@ class ScreensMixin:
                 parts.append("{%s}%+d %s{/}" % ("green" if d > 0 else "red", d, "to hit" if k == "hit" else k))
         if a.get("damage") != b.get("damage") and "damage" in b:
             parts.append("{cyan}damage %s -> %s{/}" % (a.get("damage", "-"), b["damage"]))
-        return ", ".join(parts) or "{gray}no change to its numbers{/}"
+        out = ", ".join(parts) or "{gray}no change to its numbers{/}"
+        if IT.needs_attunement(iid):
+            kept = m.attuned if m.attuned in [i for s, i in m.worn() if s != IT.slot_of(iid)] else ""
+            out += ("\n{magenta}Needs attunement.{/} " + (
+                "{gray}(Once attuned; its %s would then work as a plain %s.){/}" % (
+                    IT.name(kept), IT.plain_name(kept).lower()) if kept else "{gray}It attunes as it puts it on.{/}"))
+        return out
 
     def gear_for(self, m):
         """Fit, swap or remove one monster's gear: its trinket, and arms if it has hands."""
@@ -410,10 +427,12 @@ class ScreensMixin:
             pack = sorted([i for i in p.inv if m.can_wear(i)], key=lambda i: (m.slots().index(IT.slot_of(i)),
                                                                               IT.name(i)))
             worn = m.worn()
+            attune = [i for _, i in m.unattuned()]
             opts = ["%s: %s" % (self.SLOT_NAMES[IT.slot_of(i)], IT.label(i)) for i in pack]
             opts += ["Take off %s" % IT.label(i) for _, i in worn]
+            opts += ["Attune to %s" % IT.label(i) for i in attune]
             opts.append("Done")
-            now = "\n".join("%s: %s" % (self.SLOT_NAMES[s], IT.label(i)) for s, i in worn) \
+            now = "\n".join("%s: %s" % (self.SLOT_NAMES[s], self.worn_label(m, i)) for s, i in worn) \
                 or "{gray}Wearing nothing.{/}"
             if len(m.slots()) == 1:
                 now += "\n{gray}(No hands for weapons or armour: a trinket only.){/}"
@@ -425,14 +444,19 @@ class ScreensMixin:
                         IT.get(pack[k])["desc"], IT.name(cur) if cur else "nothing", self.gear_compare(m, pack[k]), now)
                 if k < len(pack) + len(worn):
                     return IT.get(worn[k - len(pack)][1])["desc"]
+                if k < len(pack) + len(worn) + len(attune):
+                    i = attune[k - len(pack) - len(worn)]
+                    return "%s\n\n{yellow}Attuning:{/} %s\n\n%s" % (IT.get(i)["desc"], self.gear_compare(m, i), now)
                 return now
             k = self.choose("%s's gear" % m.name, opts, desc=desc)
             if k is None or opts[k] == "Done":
                 return
             if k < len(pack):
                 g.equip(m, pack[k])
-            else:
+            elif k < len(pack) + len(worn):
                 g.unequip(m, worn[k - len(pack)][0])
+            else:
+                g.attune(m, attune[k - len(pack) - len(worn)], ask=False)
 
     def gear_menu(self):
         """Pick any monster you own and change its gear."""
@@ -705,7 +729,7 @@ class ScreensMixin:
                     lines.append(self.section("Gear"))
                 for slot, iid in m.worn():
                     desc = IT.get(iid)["desc"].split(": ", 1)[-1]
-                    lines.append("%s %s: %s" % (self.SLOT_NAMES[slot], IT.label(iid), desc))
+                    lines.append("%s %s: %s" % (self.SLOT_NAMES[slot], self.worn_label(m, iid), desc))
                 if m.armor and m.slowed_by_armor:
                     lines.append("{red}Too weak for its armour: -2 initiative.{/}")
                 if m.legres:

@@ -227,6 +227,21 @@ LOOT_GEAR = [i for i in GEAR if ITEMS[i].get("loot") or ITEMS[i].get("unlock", 0
 ARMS = [i for i, d in ITEMS.items() if d["kind"] in ARMS_KINDS]
 
 
+ATTUNE_RARITIES = ("Very Rare", "Legendary", "Artifact")
+ATTUNE_RANK = {"Very Rare": 1, "Legendary": 2, "Artifact": 3}
+
+
+def needs_attunement(iid):
+    """Very Rare and better gear works only for the one monster attuned to it (see Monster.item)."""
+    return bool(iid) and get(iid).get("rarity") in ATTUNE_RARITIES
+
+
+def plain_name(iid):
+    """What an unattuned piece works as: its plain arms ("longsword"), or "a trinket with no magic"."""
+    it = get(iid)
+    return ITEMS[it["base"]]["name"] if it.get("base") in ITEMS else "plain trinket"
+
+
 def slot_of(iid):
     """Which slot an item goes in: weapon, offhand, armor or gear (a trinket); None if not wearable."""
     return {"weapon": "weapon", "shield": "offhand", "armor": "armor", "gear": "gear"}.get(get(iid)["kind"])

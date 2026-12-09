@@ -44,6 +44,7 @@ class Player:
         return sum(1 for m in self.party if m.hp > 0)
 
     def add_monster(self, m):
+        m.attune_best()
         if len(self.party) < PARTY_MAX:
             self.party.append(m)
             return "party"

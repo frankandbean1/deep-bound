@@ -85,6 +85,7 @@ class Monster:
         self.weapon = ""        # creatures with hands (see KITS in species.py): weapon or focus,
         self.offhand = ""       # shield,
         self.armor = ""         # and armour
+        self.attuned = ""       # the one Very Rare or better piece it is attuned to (others work as plain arms)
         self.bond = 0           # bond points with the binder (see BOND_LEVELS)
         self.breakthrough = 0   # extra Potential stars earned by breaking through its peak
         self.feats = []         # feats it chose (see FEATS in traits.py)
@@ -197,7 +198,7 @@ class Monster:
     def perks(self):
         """The modifier tables from its traits and feats."""
         out = [TRAITS[t] for t in self.traits] + [FEATS[f] for f in self.feats]
-        out += [IT.get(i) for s, i in self.worn() if s != "gear"]     # (magic arms; the trinket is gear_data)
+        out += [self.item(s) for s, i in self.worn() if s != "gear"]  # (magic arms; the trinket is gear_data)
         if self.people:
             out.append(PEOPLES[self.people])
         return out
@@ -316,9 +317,33 @@ class Monster:
         """(slot, item id) for everything it wears."""
         return [(s, getattr(self, s)) for s in ("weapon", "offhand", "armor", "gear") if getattr(self, s)]
 
+    def item(self, slot):
+        """What it wears in slot, as it works for it. A Very Rare or better piece needs attunement, and a
+        creature attunes to one piece at a time: the others work as their plain arms (no bonus, no magic),
+        and an unattuned trinket does nothing."""
+        iid = getattr(self, slot)
+        if not iid:
+            return {}
+        it = IT.get(iid)
+        if iid == self.attuned or not IT.needs_attunement(iid):
+            return it
+        return IT.ITEMS[it["base"]] if it.get("base") in IT.ITEMS else {}
+
+    def unattuned(self):
+        """Worn pieces that need attunement but aren't attuned (working as plain arms)."""
+        return [(s, i) for s, i in self.worn() if IT.needs_attunement(i) and i != self.attuned]
+
+    def attune_best(self):
+        """If it isn't attuned to anything it wears, attune to its best Very Rare or better piece."""
+        worn = [i for _, i in self.worn()]
+        if self.attuned in worn and IT.needs_attunement(self.attuned):
+            return
+        cands = [i for i in worn if IT.needs_attunement(i)]
+        self.attuned = max(cands, key=lambda i: IT.ATTUNE_RANK[IT.get(i)["rarity"]]) if cands else ""
+
     @property
     def weapon_data(self):
-        return IT.get(self.weapon) if self.weapon else {}
+        return self.item("weapon")
 
     @property
     def two_handed(self):
@@ -350,12 +375,11 @@ class Monster:
 
     @property
     def slowed_by_armor(self):
-        a = IT.get(self.armor) if self.armor else {}
-        return a.get("str", 0) > self.score("STR")
+        return self.item("armor").get("str", 0) > self.score("STR")
 
     @property
     def gear_data(self):
-        return IT.get(self.gear) if self.gear else {}
+        return self.item("gear")
 
     def trait_sum(self, key):
         """Total of a numeric modifier over its traits, gear and bond."""
@@ -396,13 +420,13 @@ class Monster:
     @property
     def ac(self):
         if self.armor:
-            a = IT.get(self.armor)
+            a = self.item("armor")
             dex = {"light": self.mod("DEX"), "medium": min(2, self.mod("DEX")), "heavy": 0}[a["cat"]]
             ac = max(a["armor_ac"] + a.get("plus", 0) + dex, self.natural_ac())
         else:
             ac = self.natural_ac()
         if self.offhand and not self.two_handed:
-            sh = IT.get(self.offhand)
+            sh = self.item("offhand")
             ac += sh["shield"] + sh.get("plus", 0)
         ac += self.trait_sum("ac")
         ac += AB.of(self).ac
@@ -720,7 +744,7 @@ class Monster:
                     caught_floor=self.caught_floor, kills=self.kills, gear=self.gear, bond=self.bond,
                     breakthrough=self.breakthrough, feats=self.feats, pending_feat=self.pending_feat,
                     people=self.people, given=self.given, surname=self.surname, weapon=self.weapon,
-                    offhand=self.offhand, armor=self.armor, wage=self.wage, morale=self.morale,
+                    offhand=self.offhand, armor=self.armor, attuned=self.attuned, wage=self.wage, morale=self.morale,
                     sworn=self.sworn, warned=self.warned, own_arms=self.own_arms, resentful=self.resentful,
                     escape_warned=self.escape_warned, geas=self.geas, school=self.school, hd_spent=self.hd_spent,
                     death_succ=self.death_succ, death_fail=self.death_fail, stable=self.stable, dead=self.dead, faction=self.faction)
@@ -730,6 +754,8 @@ class Monster:
         m = cls(d["sid"], d["level"])
         for k, v in d.items():
             setattr(m, k, v)
+        if "attuned" not in d:                  # (saved before attunement: keep its best piece working)
+            m.attune_best()
         return m
 
 

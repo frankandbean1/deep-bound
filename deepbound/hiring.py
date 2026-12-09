@@ -104,6 +104,7 @@ def hire(game, idx):
         return "You can't afford the %d gold signing fee." % fee
     m.wage, m.morale = wage_for(m), MORALE_START
     m.own_arms = [i for s, i in m.worn() if s != "gear"]
+    m.attune_best()
     (p.party if len(p.party) < 6 else p.vault).append(m)
     p.dex(m.sid).update(seen=True, bound=True)
     del p.flags["hire_board"][idx]
@@ -235,6 +236,7 @@ def band_offer(game, b):
     m.restore()
     m.wage, m.morale = wage_for(m), MORALE_START
     m.own_arms = [i for s, i in m.worn() if s != "gear"]
+    m.attune_best()
     (p.party if len(p.party) < 6 else p.vault).append(m)
     p.dex(m.sid).update(seen=True, bound=True)
     game.ui.log("%s joins you as a hired sword." % m.label())

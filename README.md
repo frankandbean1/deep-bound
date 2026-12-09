@@ -305,6 +305,13 @@ Magic arms come in D&D rarities, Uncommon to Legendary, with a bonus and propert
 rarity; the rarer ones get proper names ("Grimbite, Trident +3"). Arms a foe drops carry its name
 ("Jimmy's Halberd").
 
+**Attunement.** As in D&D, the strongest pieces (Very Rare, Legendary) need attunement, and a monster
+attunes to one at a time. A piece it isn't attuned to works as plain arms (a Very Rare longsword is
+just a longsword) or, for a trinket, does nothing. Putting one on attunes to it; if the monster is
+already attuned to another piece, you're asked which to keep. The gear screen marks each piece
+*(attuned)* or *(not attuned)*, offers *Attune to...*, and shows what changes. Foes follow the same
+rule, and a monster bound or hired with a great weapon stays attuned to it.
+
 **Gear.** Each monster can also hold one trinket. There are 30 pieces: collars and charms
 that add AC, accuracy or saves, bracers and amulets that raise an ability score, mantles that
 resist an element, and brands whose hits add elemental damage. The rarest pieces only come

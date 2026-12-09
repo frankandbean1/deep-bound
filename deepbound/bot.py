@@ -43,6 +43,8 @@ class BotUI:
             p = self.game.player
             hired = sum(1 for m in p.party + p.vault if m.wage)
             return hired < 2 and p.gold > 800 and RNG.random() < 0.5
+        if "Attune to the" in text:
+            return False                        # (keeps the piece it's attuned to)
         if text.startswith("Your party is full"):
             return False                        # (it sorts its party at the Menagerie instead)
         if text.startswith(("Climb back up", "Return to Lanternfall through the waystone")):
@@ -200,6 +202,8 @@ def bot_town(game):
     # fit any arms in the pack onto party members with an empty slot for them
     for iid in [i for i in list(p.inv) if IT.slot_of(i) in ("weapon", "offhand", "armor")]:
         free = [m for m in p.party if m.can_wear(iid) and not getattr(m, IT.slot_of(iid))]
+        if IT.needs_attunement(iid):            # (to one that can still attune to it)
+            free.sort(key=lambda m: bool(m.attuned))
         if free:
             game.equip(free[0], iid)
     # have Garrick reinforce worn gear when rich
