@@ -3,7 +3,7 @@ import os
 
 from .. import replay as RP, species as SP
 from .base import LOGO
-from .text import INTRO_TEXT, HELP_TEXT
+from .text import INTRO_TEXT, HELP_TEXT, CREDITS_TEXT
 
 
 class TitleMixin:
@@ -37,6 +37,7 @@ class TitleMixin:
             if Game.has_save():
                 opts.insert(-1, "Delete a saved game")
             opts.insert(-1, "Back up or import saves")
+            opts.insert(-1, "Credits")
             self.battle = None
             i = self.choose("Main menu", opts, cancel=False)
             choice = opts[i]
@@ -44,6 +45,9 @@ class TitleMixin:
                 return None
             if choice == "How to play":
                 self.dialog("How to play", HELP_TEXT)
+                continue
+            if choice == "Credits":
+                self.dialog("Credits", CREDITS_TEXT)
                 continue
             if choice == "Watch a replay":
                 j = self.choose("Watch which run? (newest first)", [lbl for _, lbl in replays],

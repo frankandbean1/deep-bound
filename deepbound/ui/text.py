@@ -70,3 +70,19 @@ HELP_TEXT = (
     "At the well you can also set {magenta}challenges{/} (harder rules for more gold) or take the {cyan}Daily "
     "Delve{/}: the same floors and loaned monsters for everyone that day, scored. Difficulty is in Options (O)."
 )
+
+CREDITS_TEXT = (
+    "{yellow}THE RULES AND THE CREATURES{/}\n"
+    "Deepbound's monsters are creatures from Dungeons & Dragons: the System Reference Document 5.2 and the "
+    "Monster Manual (2025), adapted to a monster-binding game. Their ability scores, armour, saves, resistances "
+    "and challenge ratings come from their stat blocks; the levels, techniques, abilities and Potential are "
+    "Deepbound's own.\n\n"
+    "This work includes material from the System Reference Document 5.2 (\"SRD 5.2\") by Wizards of the Coast "
+    "LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons "
+    "Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.\n\n"
+    "Creatures that aren't in the SRD come from the Monster Manual (2025). Deepbound is unofficial Fan Content "
+    "permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used "
+    "are property of Wizards of the Coast. ©Wizards of the Coast LLC. Dungeons & Dragons and D&D are "
+    "trademarks of Wizards of the Coast LLC.\n\n"
+    "{gray}CREDITS.md, next to the game, lists every creature and which book it comes from.{/}"
+)

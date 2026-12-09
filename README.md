@@ -452,3 +452,14 @@ fight, an ambush, a wild pair and a double rival battle. If `test_golden` fails 
 `tools/golden.py diff`, check the changes are the ones you expected, then run `tools/golden.py update`.
 
 Every push to GitHub runs the tests on Windows, Mac and Linux and builds the Windows and Mac apps (`.github/workflows/build.yml`). Publishing a release on GitHub (Releases, then Draft a new release, with a new tag such as v1.1) attaches the freshly built apps to it a few minutes later; pushing a `v*` tag does the same.
+
+## Credits
+
+Deepbound's monsters are Dungeons & Dragons creatures from the System Reference Document 5.2 and the
+Monster Manual (2025). This work includes material from the System Reference Document 5.2 ("SRD 5.2") by
+Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the
+Creative Commons Attribution 4.0 International License, available at
+https://creativecommons.org/licenses/by/4.0/legalcode. Deepbound is unofficial Fan Content permitted under
+the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of
+Wizards of the Coast. ©Wizards of the Coast LLC. [CREDITS.md](CREDITS.md) lists every creature and which
+book it comes from; the game shows the same notice under Credits on the title screen.

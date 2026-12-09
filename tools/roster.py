@@ -5,7 +5,9 @@
 
 Hand-written choices come from tools/roster_spec.py; numbers from tools/data/creatures.json (made by
 tools/mmextract.py from the Monster Manual). Only the block between the GENERATED markers in
-species.toml is replaced, so the original bestiary above it is left alone.
+species.toml is replaced, so anything written by hand above it (or a mod's species) is left alone. It also
+rewrites the creature lists in CREDITS.md: which creatures come from the free SRD 5.2 and which only from
+the Monster Manual (tools/data/srd.json says which is which).
 """
 import json
 import math
@@ -21,6 +23,10 @@ sys.path.insert(0, HERE)
 from roster_spec import ROSTER          # noqa: E402
 
 SPECIES_TOML = os.path.join(ROOT, "deepbound", "data", "species.toml")
+CREDITS_MD = os.path.join(ROOT, "CREDITS.md")
+SRD_JSON = os.path.join(HERE, "data", "srd.json")
+CREDITS_BEGIN = "<!-- BEGIN CREATURE LIST (tools/roster.py) -->\n"
+CREDITS_END = "<!-- END CREATURE LIST -->\n"
 BEGIN = "# ============================================== BEGIN GENERATED BESTIARY (tools/roster.py)\n"
 END = "# ============================================== END GENERATED BESTIARY\n"
 
@@ -220,8 +226,25 @@ def render(entries):
     return "".join(lines)
 
 
+def credits_block():
+    """The creature lists for CREDITS.md, and the Monster Manual names the SRD list doesn't cover."""
+    srd = json.load(open(SRD_JSON, encoding="utf-8"))
+    known = set(srd["in_srd"]) | set(srd["monster_manual_only"])
+    names = sorted({r["mm"] for r in ROSTER})
+    free = [n for n in names if n in srd["in_srd"]]
+    mm = [n for n in names if n in srd["monster_manual_only"]]
+    out = [CREDITS_BEGIN,
+           "### From the System Reference Document 5.2 (%d)\n\n" % len(free), ", ".join(free) + ".\n\n",
+           "### From the Monster Manual (2025) only, not in the SRD (%d)\n\n" % len(mm), ", ".join(mm) + ".\n",
+           CREDITS_END]
+    return "".join(out), [n for n in names if n not in known]
+
+
 def main():
     entries, problems = build()
+    cblock, unknown = credits_block()
+    for n in unknown:
+        problems.append("%s: say in tools/data/srd.json whether it is in the SRD" % n)
     for p in problems:
         print("PROBLEM:", p)
     text = open(SPECIES_TOML, encoding="utf-8").read()
@@ -237,6 +260,11 @@ def main():
         return 1 if problems else 0
     with open(SPECIES_TOML, "w", encoding="utf-8") as f:
         f.write(new)
+    credits = open(CREDITS_MD, encoding="utf-8").read()
+    if CREDITS_BEGIN in credits:
+        a, b = credits.index(CREDITS_BEGIN), credits.index(CREDITS_END) + len(CREDITS_END)
+        with open(CREDITS_MD, "w", encoding="utf-8") as f:
+            f.write(credits[:a] + cblock + credits[b:])
     print("%d creatures written" % len(entries))
     return 1 if problems else 0
 

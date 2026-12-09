@@ -81,6 +81,7 @@ def package(exe):
             z.writestr(info, fh.read())
         note = PLAYER_NOTE.format(exe=name)
         z.writestr("Deepbound/START HERE.txt", note.replace("\n", "\r\n") if os.name == "nt" else note)
+        z.write(os.path.join(ROOT, "CREDITS.md"), "Deepbound/CREDITS.md")      # (the open-rules attribution)
     return out
 
 
