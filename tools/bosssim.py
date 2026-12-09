@@ -7,7 +7,8 @@ The party is played by the auto-player (heals, switches, never binds).
 
     python3 tools/bosssim.py [battles_per_guardian] [floor ...]
 
-Guardians fight beside their minions, as in the game; NO_MINIONS=1 pits the guardian alone.
+Guardians fight beside their minions, as in the game; NO_MINIONS=1 pits the guardian alone. A floor past 25
+(e.g. 30) runs every deep guardian in the rotation, as it would meet you there.
 """
 import os
 import sys
@@ -92,7 +93,7 @@ def trial(boss_sid, depth):
     caught.sort(key=lambda m: -(m.power() + m.max_hp))
     p.party = caught[:4]            # a player brings the best four of what they've bound
     p.inv.clear()
-    for iid, n in DRAUGHTS[depth]:
+    for iid, n in DRAUGHTS[min(depth, 25)]:
         p.add_item(iid, n)
     g.start_run(depth)
     g.floor_no = depth
@@ -109,7 +110,7 @@ def main():
     floors = [int(x) for x in sys.argv[2:]] or sorted(SP.BOSSES)
     RNG.seed(1234)
     for fl in floors:
-        for sid in SP.BOSSES[fl]:
+        for sid in (SP.BOSSES[fl] if fl in SP.BOSSES else SP.DEEP_BOSSES):
             wins, rounds = 0, []
             for _ in range(n):
                 res, rd = trial(sid, fl)

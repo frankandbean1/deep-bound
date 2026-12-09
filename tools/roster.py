@@ -78,14 +78,16 @@ def mod(score):
 
 
 def arms_ac(arms, dex):
-    """The AC these arms give a creature with this DEX modifier (None without armour)."""
-    import deepbound.items as IT
+    """The AC these arms give a creature with this DEX modifier (None without armour). Reads arms.toml
+    directly, so a broken species.toml can't stop this tool from rewriting it."""
+    import tomllib
+    table = tomllib.load(open(os.path.join(ROOT, "deepbound", "data", "arms.toml"), "rb"))
     ac = None
     for a in arms:
-        d = IT.get(a)
+        d = table[a]
         if d["kind"] == "armor":
             ac = d["armor_ac"] + {"light": dex, "medium": min(2, dex), "heavy": 0}[d["cat"]]
-    shield = sum(IT.get(a)["shield"] for a in arms if IT.get(a)["kind"] == "shield")
+    shield = sum(table[a]["shield"] for a in arms if table[a]["kind"] == "shield")
     return ac, shield
 
 

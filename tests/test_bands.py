@@ -26,7 +26,7 @@ def band_kinds():
 
 
 def test_real_bands_roam_their_floors():
-    assert DG.band_table(5) and not DG.band_table(30)
+    assert DG.band_table(5) and DG.band_table(30) and not DG.band_table(1)
     for bid, b in DG.BANDS.items():
         assert not any(SP_get(s)["boss"] for s in b["leaders"] + b["followers"] + b["pets"]), bid
 

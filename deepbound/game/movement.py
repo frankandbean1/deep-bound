@@ -119,6 +119,8 @@ class MovementMixin:
                 if self.ui.confirm("Climb back up to Lanternfall? (Your run gold is banked.)"):
                     self.return_to_town("safe")
                     return
+        from .. import events
+        events.ritual_tick(self)
         if (x, y) == f.stairs:
             self.ui.log("Stairs lead down. Press {yellow}>{/} to descend.")
 

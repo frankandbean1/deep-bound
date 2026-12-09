@@ -515,7 +515,16 @@ class FieldMixin:
                 out.append({"peddler": "A wandering peddler.", "hermit": "An old hermit.",
                             "wounded": "A wounded delver.", "sphinx": "A sphinx, watching you.",
                             "lost": "%s, lost down here." % str(e.data.get("who", "Someone")).capitalize(),
-                            "rival": "%s, a rival binder." % e.data.get("name", "Someone")}.get(kind, "Someone."))
+                            "rival": "%s, a rival binder." % e.data.get("name", "Someone"),
+                            "adventurer": "%s, a delving %s. Trade, hire or duel?" % (
+                                e.mon.full_name, e.mon.kind_name) if e.mon is not None else "A delver.",
+                            "prisoners": "%s holds a prisoner (%s)." % (
+                                e.data.get("band_name", "A war band"), e.data["captive"].kind_name)
+                            if e.data.get("captive") is not None else "Prisoners.",
+                            "ritual": "{red}A cult at its altar, chanting. Break it before it ends.{/}",
+                            "lair": "{yellow}A dragon asleep on a hoard of gold.{/}",
+                            "trader": "%s, a duergar trader with arms for sale." % e.data.get("name", "Someone"),
+                            }.get(kind, "Someone."))
             else:
                 out.append({"fountain": "A fountain.", "shrine": "A shrine.", "waystone": "A waystone.",
                             "cage": "A caged monster.", "exit": "The way back up to Lanternfall."}.get(e.kind, e.kind))

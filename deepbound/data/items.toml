@@ -660,3 +660,11 @@ price = 120
 desc = "Binds a creature's will: it can never leave or slip away, but its bond grows half as fast."
 use = "field"
 unlock = 5
+
+[phylactery]
+name = "Phylactery"
+kind = "catalyst"
+price = 3000
+desc = "A sealed vessel for a soul. An Archmage who binds its life to one rises as a Lich."
+use = "field"
+unlock = 25

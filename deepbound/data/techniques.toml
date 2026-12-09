@@ -1794,3 +1794,17 @@ cond = "poisoned"
 chance = 0.4
 save = "CON"
 desc = "A blow laced with the venom of the Abyss."
+
+# ---------------------------------------------------------------- the new bestiary (floors 21+)
+[stunning_screech]
+name = "Stunning Screech"
+kind = "save"
+stat = "CON"
+dice = "2d6"
+dtype = "thunder"
+save = "CON"
+cond = "stunned"
+dur = 1
+recharge = 5
+flags = ["area"]
+desc = "A shriek that rattles bone. CON save or stunned for a turn; it reaches both foes. Recharge 5-6."

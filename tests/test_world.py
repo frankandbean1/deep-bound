@@ -1,6 +1,6 @@
 """Floors, auto-explore, field skills, sigils, saving."""
 from collections import deque
-from deepbound import species as SP, travel as TR
+from deepbound import items as IT, species as SP, travel as TR
 from deepbound.core import RNG
 from deepbound.game import Game
 from deepbound.monster import generate
@@ -46,18 +46,19 @@ def test_both_guardians_appear(game):
 
 
 def test_sigil_calls_legendary_and_survives_save(game):
-    game.player.add_item("sigil_vael")
+    sigil, lo = IT.SIGIL_STOCK[0]
+    sid = IT.get(sigil)["summons"]
+    game.player.add_item(sigil)
     game.start_run(5)
-    lo = SP.get("vael")["floors"][0]
     game.go_to_floor(lo - 1)
-    assert not game.use_field_item("sigil_vael")         # too shallow
+    assert not game.use_field_item(sigil)                # too shallow
     game.go_to_floor(lo + 1)
-    assert game.use_field_item("sigil_vael")
+    assert game.use_field_item(sigil)
     game.save()
     g2 = Game(game.ui)
     g2.load()
     called = [e for e in g2.floor.entities if e.kind == "monster" and e.data.get("called")]
-    assert [e.mon.sid for e in called] == ["vael"]
+    assert [e.mon.sid for e in called] == [sid]
 
 
 def test_loadouts_swap_and_persist(game):

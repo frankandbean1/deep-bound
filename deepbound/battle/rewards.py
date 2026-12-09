@@ -61,6 +61,10 @@ class RewardsMixin:
                 self.player.add_item(iid)
                 self.msg("From %s you take {%s}%s{/}." % (
                     f.name, RARITY_COLOR.get(IT.get(iid).get("rarity", "Common"), "cyan"), IT.name(iid)))
+        if f.sid == "gelatinous_cube" and self.kind == "wild" and chance(0.5):     # things stuck inside it
+            loot = FG.forge(rarity=FG.roll_rarity(self.game.floor_no, magic=True), depth=self.game.floor_no)
+            self.player.add_item(loot)
+            self.msg("Something was stuck inside the cube: {cyan}%s{/}." % IT.name(loot))
         if self.is_chief(f):
             self.scatter()
         nxt = self.reserve()

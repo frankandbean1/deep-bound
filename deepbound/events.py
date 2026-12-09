@@ -9,7 +9,8 @@ from .battle import Battle
 def npc(game, e):
     kind = e.data["npc"]
     {"peddler": peddler, "hermit": hermit, "wounded": wounded, "sphinx": sphinx,
-     "rival": rival, "lost": lost}[kind](game, e)
+     "rival": rival, "lost": lost, "adventurer": adventurer, "prisoners": prisoners, "ritual": ritual,
+     "lair": lair, "trader": trader}[kind](game, e)
 
 
 def peddler(game, e):
@@ -60,6 +61,10 @@ def wounded(game, e):
             extra = ""
         ui.dialog("Wounded Delver", "Bless you! Here, take this. I found it deeper down. ({cyan}%s{/}%s)" % (
             IT.name(reward), extra))
+        m = e.data.get("mon")
+        if m is not None and ui.confirm("%s, a %s, is back on its feet. \"I owe you my life. Let me fight beside "
+                                        "you, no pay asked.\" Accept?" % (m.full_name, m.kind_name)):
+            join(game, m, grateful=True)
 
 
 RIDDLES = [
@@ -211,3 +216,172 @@ def cage(game, e):
     else:
         ui.dialog("Freed!", "The cage springs open, and the %s lunges! {gray}[%d vs DC %d]{/}" % (m.name, tot, dc))
         game.fight(Battle(game, [m], kind="wild"), None)
+
+
+# ---------------------------------------------------------------- the new encounters
+def join(game, m, grateful=False):
+    """Someone joins you of their own free will: no resentment, and (grateful) already Familiar."""
+    p = game.player
+    m.restore()
+    m.resentful = False
+    if grateful:
+        m.bond = max(m.bond, 15)
+    (p.party if len(p.party) < 6 else p.vault).append(m)
+    p.dex(m.sid).update(seen=True, bound=True)
+    game.ui.log("{green}%s joins you%s.{/}" % (m.label(), " (in the Menagerie)" if m in p.vault else ""))
+
+
+def adventurer(game, e):
+    """A fellow delver: trade, hire, duel, or swap news."""
+    from . import hiring as HR
+    from .town import shop
+    ui = game.ui
+    p = game.player
+    m = e.data["mon"]
+    game.see(m)
+    while e in game.floor.entities:
+        opts = ["Trade", "Ask %s to join you (%dg, then %dg a trip)" % (m.name, HR.fee_for(m), HR.wage_for(m)),
+                "Challenge %s to a duel" % m.name, "Swap news" if not e.data.get("news") else "{gray}Swap news{/}",
+                "Leave"]
+        k = ui.choose("%s, a delving %s (Lv %d)" % (m.full_name, m.kind_name, m.level), opts)
+        if k is None or k == 4:
+            return
+        if k == 0:
+            stock = [(i, int(IT.get(i)["price"] * 1.2) or 50) for i in e.data["goods"] if p.count(i) == 0]
+            shop(game, "%s's pack" % m.name, stock, sell=True)
+            e.data["goods"] = [i for i in e.data["goods"] if p.count(i) == 0]
+        elif k == 1:
+            fee = HR.fee_for(m)
+            if game.spend(fee):
+                m.wage, m.morale = HR.wage_for(m), HR.MORALE_START
+                m.own_arms = [i for s_, i in m.worn() if s_ != "gear"]
+                join(game, m)
+                game.floor.entities.remove(e)
+                ui.dialog(m.name, "\"Coin's coin. Lead on.\"")
+            else:
+                ui.dialog(m.name, "\"That's not enough, friend.\"")
+        elif k == 2:
+            res = game.fight(Battle(game, [m], kind="trainer", trainer=dict(
+                name=m.full_name, reward=40 + 20 * game.floor_no,
+                quote_lose="Well fought. The dark is yours, then.")), e)
+            if res == "win" and e in game.floor.entities:
+                game.floor.entities.remove(e)
+            return
+        elif k == 3 and not e.data.get("news"):
+            e.data["news"] = True
+            game.floor.reveal_all()
+            ui.dialog(m.name, "\"Stairs are that way. Watch for the band in the east halls.\" "
+                              "{cyan}Your map fills in.{/}")
+            game.update_fov()
+
+
+def prisoners(game, e):
+    """Captives held by a war band: win them free, and one of them joins you."""
+    ui = game.ui
+    d = e.data
+    captive = d["captive"]
+    lead, band = d["leader"], [m for m in d["band"] if m.hp > 0]
+    if not ui.confirm("%s's band (%s) is guarding a bound prisoner: %s, a %s. Fight them to free the prisoner?" % (
+            lead.name, d.get("band_name", "a war band"), captive.full_name, captive.kind_name)):
+        return
+    b = Battle(game, [lead] + band, kind="wild", double=True, band=True)
+    b.band_name = d.get("band_name", "")
+    res = game.fight(b, None)
+    if res in ("win", "bound", "foe_fled") and e in game.floor.entities:
+        game.floor.entities.remove(e)
+        ui.dialog(captive.name, "\"You came for me! I'm %s. I'll follow you anywhere.\"" % captive.full_name)
+        join(game, captive, grateful=True)
+
+
+RITUAL_TURNS = 70
+
+
+def ritual(game, e):
+    """A cult at its altar. Reach it before the chant ends and fight the cult; arrive late and fight what
+    it called."""
+    ui = game.ui
+    d = e.data
+    lead, band = d["leader"], [m for m in d["band"] if m.hp > 0]
+    if not ui.confirm("%s's %s chants around a blood-red altar. Break the ritual?" % (
+            lead.name, d.get("band_name", "cult"))):
+        return
+    b = Battle(game, [lead] + band, kind="wild", double=True, band=True)
+    b.band_name = d.get("band_name", "")
+    res = game.fight(b, None)
+    if res in ("win", "bound", "foe_fled") and e in game.floor.entities:
+        game.floor.entities.remove(e)
+        from . import forge as FG
+        relic = FG.forge(rarity=FG.roll_rarity(game.floor_no + 4, magic=True), depth=game.floor_no)
+        game.player.add_item(relic)
+        ui.dialog("The Altar", "The chant breaks. On the altar lies {cyan}%s{/}." % IT.name(relic))
+
+
+def ritual_tick(game):
+    """Each step, the chanting goes on; when it ends, what the cult called arrives at the altar."""
+    f = game.floor
+    if f is None or game.mode != "dungeon":
+        return
+    for e in [x for x in f.entities if x.kind == "npc" and x.data.get("npc") == "ritual"]:
+        e.data["turns"] -= 1
+        if e.data["turns"] == 15:
+            game.ui.log("{red}The chanting rises to a howl. Something is coming.{/}")
+        if e.data["turns"] <= 0:
+            fiend = e.data["fiend"]
+            f.entities.remove(e)
+            ne = DG.monster_entity(fiend, e.x, e.y)
+            ne.color = "red"
+            f.entities.append(ne)
+            game.ui.dialog("The Ritual", "{red}The chanting stops. Something answered.{/}\n\n%s (Lv %d) stands "
+                                         "where the altar was, and the cultists are gone." % (fiend.full_label(),
+                                                                                              fiend.level))
+
+
+def lair(game, e):
+    """A dragon asleep on its hoard: creep in for some of it, or wake it for all of it."""
+    ui = game.ui
+    p = game.player
+    d = e.data
+    m = d["dragon"]
+    game.see(m)
+    k = ui.choose("%s (Lv %d) sleeps on a hoard of gold." % (m.full_label(), m.level),
+                  ["Creep in and take what you can (stealth)", "Wake it and fight for the whole hoard", "Leave"])
+    if k is None or k == 2:
+        return
+    if k == 0:
+        sneak = max(x.mod("DEX") for x in p.party if x.hp > 0)
+        dc = 12 + game.floor_no // 2
+        r = d20()[0]
+        if r + sneak >= dc:
+            p.run_gold += d["gold"] // 2
+            game.floor.entities.remove(e)
+            ui.dialog("The Lair", "You slip in and out with {yellow}%d gold{/}. The dragon snores on. "
+                                  "{gray}[stealth %d+%d vs DC %d]{/}" % (d["gold"] // 2, r, sneak, dc))
+            return
+        ui.dialog("The Lair", "A coin slides and rings on the stone. One great eye opens. {gray}[stealth %d+%d vs "
+                              "DC %d]{/}" % (r, sneak, dc))
+        ambush = True
+    else:
+        ambush = False
+    res = game.fight(Battle(game, [m], kind="wild", ambush=ambush), None)
+    if res in ("win", "bound") and e in game.floor.entities:
+        game.floor.entities.remove(e)
+        from . import forge as FG
+        relic = FG.forge(rarity=FG.roll_rarity(game.floor_no + 6, magic=True), owner=m.name, depth=game.floor_no)
+        p.run_gold += d["gold"]
+        p.add_item(relic)
+        ui.dialog("The Hoard", "The hoard is yours: {yellow}%d gold{/} and {cyan}%s{/}." % (d["gold"], IT.name(relic)))
+
+
+def trader(game, e):
+    """A duergar trader with fine arms for sale."""
+    from .town import shop
+    ui = game.ui
+    ui.dialog(e.data["name"], RNG.choice([
+        "\"Steel from the deep forges. Fair weight, unfair prices.\"",
+        "\"You look like someone who breaks things. Buy something that breaks back.\"",
+    ]))
+    p = game.player
+    stock = [(i, int(IT.get(i)["price"] * 1.4) or 60) for i in e.data["goods"] if p.count(i) == 0]
+    stock += [("greater_draught", 100), ("superior_draught", 230)]
+    shop(game, "%s's wares" % e.data["name"], stock, sell=True)
+    e.data["goods"] = [i for i in e.data["goods"] if p.count(i) == 0]

@@ -26,7 +26,7 @@ class Entity:
 
     def to_dict(self):
         d = dict(self.data)
-        for k in ("mon", "pack"):
+        for k in MON_KEYS:
             if isinstance(d.get(k), Monster):
                 d[k] = d[k].to_dict()
         for k in ("team", "band"):
@@ -38,7 +38,7 @@ class Entity:
     @classmethod
     def from_dict(cls, d):
         data = dict(d["data"])
-        for k in ("mon", "pack"):
+        for k in MON_KEYS:
             if isinstance(data.get(k), dict):
                 data[k] = Monster.from_dict(data[k])
         for k in ("team", "band"):
@@ -46,6 +46,8 @@ class Entity:
                 data[k] = [Monster.from_dict(m) if isinstance(m, dict) else m for m in data[k]]
         return cls(d["kind"], d["x"], d["y"], d["glyph"], d["color"], data, d["hidden"], d["blocks"])
 
+
+MON_KEYS = ("mon", "pack", "captive", "leader", "dragon", "fiend")   # entity data that holds a monster
 
 FIXTURES = ("npc", "chest", "fountain", "shrine", "cage", "waystone")    # blocking things that never move
 
@@ -212,7 +214,7 @@ GENTLE_FLOORS = 2   # on floors up to this, wild monsters skip the random extra 
 
 # wild monsters this many levels above the base curve from these floors on (less again from floor 18,
 # where the curve has caught up with the teams that get there)
-WILD_LIFT = ((8, 1), (11, 1), (18, 1), (21, -1))   # (21: eased while floors 21-25 still hold the original bestiary)
+WILD_LIFT = ((8, 1), (11, 1), (18, 1))
 
 
 def wild_lift(depth):
@@ -255,8 +257,8 @@ def has_guardian(depth):
 def deep_guardian_sid(depth, cycle=0):
     """Who guards a deep floor: one of the Undervault's guardians, in a rotation that moves on each time you
     come home after beating a deep guardian (cycle)."""
-    pool = sorted({sid for v in SP.BOSSES.values() for sid in v})
-    return pool[(depth // DEEP_EVERY + cycle) % len(pool)]
+    pool = SP.DEEP_BOSSES
+    return pool[(depth // DEEP_EVERY - MAX_FLOOR // DEEP_EVERY - 1 + cycle) % len(pool)]
 
 
 def guardian_hp(depth):
@@ -463,11 +465,11 @@ def band_name(b, leader):
     return "The %s %s" % (RNG.choice(["Black", "Red", "Grey", "Iron", "Bone", "Ash", "Hollow", "Ninth", "Last"]), noun)
 
 
-def roll_band(depth, gleam_odds=160, bonus=0):
+def roll_band(depth, gleam_odds=160, bonus=0, faction=None):
     """(leader, followers, name) for a war band on this floor, or None if no faction roams here. The band
     is put together fresh: the strongest leaders already roaming here are likeliest, followers lean the
     same way, and a faction of one people makes everyone that people."""
-    table = band_table(depth)
+    table = [t for t in band_table(depth) if faction is None or t[0] == faction]
     if not table:
         return None
     b = BANDS[weighted_choice(table)]
@@ -672,6 +674,10 @@ def populate(f, depth, game, start_room, stairs_room):
         feats.append("sphinx")
     if chance(0.25) or depth in (3, 8, 13, 18, 23):
         feats.append("rival")
+    for ft, odds, lo in (("adventurer", 0.15, 2), ("prisoners", 0.10, 3), ("ritual", 0.08, 4), ("lair", 0.07, 4),
+                         ("trader", 0.10, 6)):
+        if depth >= lo and chance(odds):
+            feats.append(ft)
     for q in p.quests:
         if q["type"] == "rescue" and q["floor"] == depth and not q.get("found"):
             feats.append("lost")
@@ -689,7 +695,12 @@ def populate(f, depth, game, start_room, stairs_room):
         elif ft == "hermit":
             f.entities.append(Entity("npc", x, y, "@", "green", dict(npc="hermit", used=False)))
         elif ft == "wounded":
-            f.entities.append(Entity("npc", x, y, "@", "red", dict(npc="wounded", used=False)))
+            f.entities.append(Entity("npc", x, y, "@", "red", dict(npc="wounded", used=False,
+                                                                   mon=roll_person(depth, -1))))
+        elif ft in EVENT_MAKERS:
+            ent = EVENT_MAKERS[ft](depth, x, y)
+            if ent is not None:
+                f.entities.append(ent)
         elif ft == "sphinx":
             f.entities.append(Entity("npc", x, y, "@", "magenta", dict(npc="sphinx", used=False)))
         elif ft == "cage":
@@ -700,6 +711,73 @@ def populate(f, depth, game, start_room, stairs_room):
         elif ft == "lost":
             q = [q for q in p.quests if q["type"] == "rescue" and q["floor"] == depth][0]
             f.entities.append(Entity("npc", x, y, "@", "cyan", dict(npc="lost", who=q["who"], qid=q["id"])))
+
+
+# ---------------------------------------------------------------- the new encounters
+def roll_person(depth, dl=0):
+    """A named humanoid (or goblinoid...) of a kind already met by this floor."""
+    from .hiring import hireable_sid
+    pool = [s for s, d in SP.SPECIES.items() if hireable_sid(s) and d["floors"] and d["floors"][0] <= depth]
+    if not pool:
+        return None
+    sid = weighted_choice([(s, SP.get(s)["floors"][0] + 1) for s in pool])
+    m = generate(sid, max(1, min(20, wild_level(depth, "Common") + dl)), gleaming=False, floor=depth)
+    FG.kit_out(m, depth)
+    return m
+
+
+def make_adventurer(depth, x, y):
+    m = roll_person(depth, 1)
+    if m is None:
+        return None
+    goods = [FG.forge(rarity=FG.roll_rarity(depth + 2, magic=True), depth=depth) for _ in range(RNG.randint(1, 2))]
+    return Entity("npc", x, y, "@", "cyan", dict(npc="adventurer", mon=m, goods=goods))
+
+
+def make_prisoners(depth, x, y):
+    band = roll_band(depth)
+    captive = roll_person(depth, -2)
+    if not band or captive is None:
+        return None
+    return Entity("npc", x, y, "@", "white", dict(npc="prisoners", leader=band[0], band=band[1],
+                                                  band_name=band[2], captive=captive))
+
+
+def make_ritual(depth, x, y):
+    from .events import RITUAL_TURNS
+    band = roll_band(depth, faction="cult")
+    fiends = [s for s, d in SP.SPECIES.items() if d["ctype"] == "Fiend" and d["floors"] and not d["boss"]
+              and d["floors"][0] <= depth + 4 and d.get("cr") is not None]
+    if not band or not fiends:
+        return None
+    sid = weighted_choice([(s, SP.get(s)["floors"][0] + 1) for s in fiends])
+    fiend = generate(sid, min(20, wild_level(depth, "Common") + 2), elite=True, floor=depth)
+    fiend.boss_hp = 1.5
+    FG.kit_out(fiend, depth, guardian=True)
+    fiend.restore()
+    return Entity("npc", x, y, "_", "red", dict(npc="ritual", leader=band[0], band=band[1], band_name=band[2],
+                                                fiend=fiend, turns=RITUAL_TURNS))
+
+
+def make_lair(depth, x, y):
+    dragons = [s for s, d in SP.SPECIES.items() if d["ctype"] == "Dragon" and d["floors"] and not d["boss"]
+               and d.get("names") == "dragon" and d["floors"][0] <= depth + 3]
+    if not dragons:
+        return None
+    sid = weighted_choice([(s, SP.get(s)["floors"][0] + 1) for s in dragons])
+    m = generate(sid, min(20, wild_level(depth, "Common") + 1), floor=depth)
+    return Entity("npc", x, y, "D", "yellow", dict(npc="lair", dragon=m, gold=40 * depth + RNG.randint(0, 20 * depth)))
+
+
+def make_trader(depth, x, y):
+    from .names import name_for
+    goods = [FG.forge(kind=RNG.choice(["weapon", "armor", "shield"]), rarity=RNG.choice(["Uncommon", "Uncommon", "Rare"]),
+                      depth=depth) for _ in range(3)]
+    return Entity("npc", x, y, "@", "white", dict(npc="trader", goods=goods, name=name_for("duergar")[0]))
+
+
+EVENT_MAKERS = {"adventurer": make_adventurer, "prisoners": make_prisoners, "ritual": make_ritual,
+                "lair": make_lair, "trader": make_trader}
 
 
 RIVAL_NAMES = ["Hesk the Chalkthief", "Marigold Venn", "Brother Ozric", "Tilda Two-Circles", "Fenwick Drabb",

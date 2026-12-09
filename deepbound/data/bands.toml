@@ -31,26 +31,25 @@ weight = 8
 
 [outlaws]
 name = "outlaws"
-leaders = ["bandit", "tough", "bandit_captain", "tough_boss", "bandit_deceiver"]
+leaders = ["bandit", "tough", "bandit_captain", "tough_boss", "bandit_deceiver", "bandit_crime_lord", "spy_master"]
 followers = ["bandit", "tough", "scout", "spy"]
 pets = ["mastiff"]
-floors = [3, 15]
+floors = [3, 99]
 nouns = ["Cutthroats", "Gang", "Crew", "Outlaws", "Knives"]
 
 [cult]
 name = "cult"
-leaders = ["cultist", "cultist_fanatic", "death_cultist", "fiend_cultist", "elemental_cultist", "aberrant_cultist"]
+leaders = ["cultist", "cultist_fanatic", "death_cultist", "fiend_cultist", "elemental_cultist", "aberrant_cultist", "cultist_hierophant"]
 followers = ["cultist", "cultist", "priest_acolyte", "cultist_fanatic"]
 pets = ["lemure", "manes", "dretch", "imp", "quasit", "spined_devil", "shadow_demon"]
-floors = [3, 20]
+floors = [3, 99]
 nouns = ["Circle", "Coven", "Brotherhood", "Faithful", "Chosen"]
 
 [necromancer]
 name = "necromancer's dead"
-leaders = ["cultist_fanatic", "wight", "mage", "death_cultist", "ghast_gravecaller"]
-followers = ["skeleton", "zombie", "warhorse_skeleton", "ghoul", "minotaur_skeleton", "ogre_zombie", "specter",
-             "flaming_skeleton", "wraith"]
-floors = [7, 20]
+leaders = ["cultist_fanatic", "wight", "mage", "death_cultist", "ghast_gravecaller", "death_knight_aspirant", "archmage"]
+followers = ["skeleton", "zombie", "warhorse_skeleton", "ghoul", "minotaur_skeleton", "ogre_zombie", "specter", "flaming_skeleton", "wraith", "ghost", "wight"]
+floors = [7, 99]
 nouns = ["Host", "Dead", "Procession", "Legion", "Harvest"]
 
 [ghoul_pack]
@@ -71,10 +70,10 @@ nouns = ["Pack", "Howlers", "Fangs", "Laughers"]
 
 [sellswords]
 name = "sellsword company"
-leaders = ["warrior_veteran", "knight", "guard_captain", "gladiator", "scout_captain"]
-followers = ["warrior_infantry", "guard", "scout", "priest", "mage_apprentice", "warrior_veteran", "scout_captain"]
+leaders = ["warrior_veteran", "knight", "guard_captain", "gladiator", "scout_captain", "warrior_commander", "questing_knight"]
+followers = ["warrior_infantry", "guard", "scout", "priest", "mage_apprentice", "warrior_veteran", "scout_captain", "knight", "mage"]
 pets = ["mastiff"]
-floors = [13, 20]
+floors = [13, 99]
 nouns = ["Company", "Free Swords", "Blades", "Banner", "Shields"]
 
 [duergar]
@@ -88,10 +87,10 @@ nouns = ["Delvers", "Miners", "Clan", "Diggers"]
 
 [drow]
 name = "drow patrol"
-leaders = ["gladiator", "fiend_cultist", "mage", "assassin"]
+leaders = ["gladiator", "fiend_cultist", "mage", "assassin", "archmage", "spy_master"]
 followers = ["warrior_veteran", "scout_captain", "priest", "spy", "guard_captain"]
 pets = ["giant_spider", "phase_spider", "drider"]
-floors = [17, 20]
+floors = [17, 99]
 people = "drow"
 nouns = ["Patrol", "House Guard", "Raiders", "Hunters"]
 weight = 16
@@ -123,9 +122,44 @@ nouns = ["Tribe", "Nest", "Hunt"]
 
 [vampire_brood]
 name = "vampire's brood"
-leaders = ["vampire_spawn"]
-followers = ["vampire_familiar", "vampire_familiar"]
+leaders = ["vampire_spawn", "vampire_nightbringer", "vampire"]
+followers = ["vampire_familiar", "vampire_familiar", "vampire_spawn"]
 pets = ["swarm_of_bats"]
-floors = [17, 20]
+floors = [17, 99]
 nouns = ["Brood", "Court", "Thralls"]
 weight = 6
+
+[devil_legion]
+name = "devil legion"
+leaders = ["barbed_devil", "kyton", "bone_devil", "horned_devil", "erinyes", "ice_devil"]
+followers = ["bearded_devil", "barbed_devil", "kyton", "spined_devil", "bone_devil"]
+pets = ["imp", "lemure", "hell_hound"]
+floors = [21, 99]
+nouns = ["Legion", "Cohort", "Phalanx", "Tithe"]
+weight = 14
+
+[demon_horde]
+name = "demon horde"
+leaders = ["vrock", "hezrou", "glabrezu", "nalfeshnee", "marilith"]
+followers = ["barlgura", "dretch", "chasme", "vrock", "shadow_demon"]
+pets = ["manes", "quasit"]
+floors = [21, 99]
+nouns = ["Horde", "Rabble", "Swarm", "Ruin"]
+weight = 14
+
+[yugoloths]
+name = "yugoloth mercenaries"
+leaders = ["mezzoloth", "nycaloth", "arcanaloth", "ultroloth"]
+followers = ["mezzoloth", "mezzoloth", "nycaloth"]
+pets = ["hell_hound"]
+floors = [21, 99]
+nouns = ["Company", "Contract", "Blades"]
+
+[tempters_court]
+name = "tempter's court"
+leaders = ["succubus", "incubus", "oni", "rakshasa"]
+followers = ["cultist_fanatic", "succubus", "incubus", "fiend_cultist", "cambion"]
+pets = ["imp", "quasit"]
+floors = [21, 99]
+nouns = ["Court", "Admirers", "Revel", "Masque"]
+weight = 8

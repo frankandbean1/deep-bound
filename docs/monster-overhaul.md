@@ -642,7 +642,15 @@ Each stage ends with a playable game, balance-checked and tested:
   guardians on floors 15 and 20 and fourteen more war bands; promotions can branch. The Broken Shield:
   Brask in the town square hires out sellswords (fee, wage each trip, morale, warned desertion, oaths at
   Loyal); humanoids bound by force start Resentful and may slip away from the party in town; Geas scrolls.
-- Stage 4 next: floors 21-25 and the deep, new events and lairs.
+- **Stage 4 (done):** floors 21-25 (devils, demons, yugoloths, aboleths, vampires, golems) and the deep
+  (adult and ancient dragons, balors, pit fiends, liches) are D&D creatures; the original bestiary no
+  longer roams. Floor 25 is guarded by a Lich, a Vampire or a Mummy Lord; past it twelve deep guardians
+  rotate (`SP.DEEP_BOSSES`). Four new war bands (devil legion, demon horde, yugoloths, tempters' court).
+  New floor events: a delving adventurer who may join, prisoners to free, cult rituals to stop before
+  they finish, dragon lairs, and a wandering trader. New promotions up to the ancient red dragon and the
+  lich (via a phylactery).
+- Stage 5 next: full balance pass, portraits and art, open-rules credits, save fresh start, retire the
+  old bestiary files.
 
 ## 15. Decisions made
 
