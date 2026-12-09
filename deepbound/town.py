@@ -135,7 +135,7 @@ class Town:
         while True:
             cids = [c for c in p.flags.get("challenges", []) if c in MD.CHALLENGES]
             date = MD.today()
-            opts, acts = ["Floor 1 - The Mossy Cellars"], [("floor", 1)]
+            opts, acts = ["Floor 1 - %s" % SP.biome_for(1)[0]], [("floor", 1)]
             for w in sorted(p.waystones):
                 if w + 1 <= MAX_FLOOR + 100:
                     name, _ = SP.biome_for(w + 1)
