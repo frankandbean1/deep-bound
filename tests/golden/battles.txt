@@ -1,793 +1,793 @@
 # Seeded battle log digests. Regenerate with: python3 tools/golden.py update
-acidic_body 0 0 4b308f81986e6035
-acidic_body 0 1 847b446fb8d6870c
-acidic_body 0 2 cedad040b876c2d1
-acidic_body 0 3 695f5f6a86967f51
-acidic_body 1 0 9e7aeec2f83909fa
-acidic_body 1 1 d57d7a5035b9eb0f
-acidic_body 1 2 9cd75de53cbfe122
-acidic_body 1 3 2e1b05fab507ba51
-adaptive 0 0 51dd23d572e84d37
-adaptive 0 1 167911162372f728
-adaptive 0 2 0d6143e070800337
-adaptive 0 3 ca10c3ba80e55f64
-adaptive 1 0 8082fe698a3f7fef
-adaptive 1 1 4f3a89877e4b48e0
-adaptive 1 2 965f3b296ea517a6
-adaptive 1 3 0b89439f81a27565
-adhesive 0 0 a1812ecf5ffd49fa
-adhesive 0 1 160d4f3db4f646cb
-adhesive 0 2 f4c0f340ec8bdcad
-adhesive 0 3 e9c52db876bcd3dd
-adhesive 1 0 3be214633ab5a718
-adhesive 1 1 05382f81480f8fa6
-adhesive 1 2 c66b7022442508d6
-adhesive 1 3 e6defaa2a6c491a8
-all_seeing 0 0 2f9c9b00c7d1f586
-all_seeing 0 1 1deebb24031e3778
-all_seeing 0 2 6eb687223209be8d
-all_seeing 0 3 e4a439bef603f7da
-all_seeing 1 0 045e1848be82cb26
-all_seeing 1 1 94e83a17938cea9d
-all_seeing 1 2 d0ce4e708839bb70
-all_seeing 1 3 fa302623375e457a
-amorphous 0 0 34417fc4e8e0db30
-amorphous 0 1 3041882b763550cf
-amorphous 0 2 dc1c42b8a214d581
-amorphous 0 3 62b2616941d8942c
-amorphous 1 0 3e4e79036721ccc0
-amorphous 1 1 0cba5f20849d6191
-amorphous 1 2 5ca1b248c25d5575
-amorphous 1 3 9d62e2a39c218977
-binding_aura 0 0 2e942111dd1087a0
-binding_aura 0 1 4984b8a0c47d1bba
-binding_aura 0 2 3f57270c8f22c1bb
-binding_aura 0 3 2e16e9cc7dcbf3d7
-binding_aura 1 0 2ca8a7fa38f72f4e
-binding_aura 1 1 effc098ac8bd7550
-binding_aura 1 2 59f773d7765f2f39
-binding_aura 1 3 1d8a824d4af01aa4
-blinding_dust 0 0 29c8428a1bf32a50
-blinding_dust 0 1 8f93bddcb998081f
-blinding_dust 0 2 d4fbe1715b78dc6a
-blinding_dust 0 3 d6435041cfa404ac
-blinding_dust 1 0 1e2f93149b5b1f9f
-blinding_dust 1 1 a5b6d2245169fd95
-blinding_dust 1 2 7122326a546fe3c1
-blinding_dust 1 3 12de1a499379180f
-blink 0 0 08fcfc41ea4703dd
-blink 0 1 e00b1327d0d71750
-blink 0 2 93edd27d159bd702
-blink 0 3 11aaac4afc5bcd05
-blink 1 0 449108ee7bcbdc8c
-blink 1 1 699d9e5834c13b96
-blink 1 2 cd2d74555b32c93f
-blink 1 3 5ca3dda3607ec8b4
-blood_frenzy 0 0 c90fae017c038fb0
-blood_frenzy 0 1 db02a45717884c5f
-blood_frenzy 0 2 63b2f7d3374afa81
-blood_frenzy 0 3 f2c2525c50cdb2f5
-blood_frenzy 1 0 216c1cb322264f9a
-blood_frenzy 1 1 5ab408182a666c2c
-blood_frenzy 1 2 5453d3af6fc40626
-blood_frenzy 1 3 9dadd79838b1fec1
-brute 0 0 0b0793c9aeeec1f7
-brute 0 1 8acabfb477942ec0
-brute 0 2 643fd19758f7f976
-brute 0 3 38c856d7485f19c4
-brute 1 0 ba43a58d1a5de172
-brute 1 1 d17fcd1b7f91ef00
-brute 1 2 bbfd863694c32c2f
-brute 1 3 c9bb484cad220ba0
-charge 0 0 49ac0dfc09c57d03
-charge 0 1 c39f95c1cbbb394d
-charge 0 2 f52bd172d6d1e447
-charge 0 3 413fc320e94ea173
-charge 1 0 bde5b4cc0b31f533
-charge 1 1 44044abf68a09b4e
-charge 1 2 0b316ada05258b7c
-charge 1 3 51340a8b4298a2d1
-chilling_aura 0 0 ba51c5dc76b25c5c
-chilling_aura 0 1 fa8782e6c66078d2
-chilling_aura 0 2 b127efe4d3a15a45
-chilling_aura 0 3 2e1caf3a506ba0a8
-chilling_aura 1 0 78bea7c9d2df50ee
-chilling_aura 1 1 f3f15e9493db92e3
-chilling_aura 1 2 66d6dfb1649a2558
-chilling_aura 1 3 dba09e429aa90c68
-consume_life 0 0 0c0b4f721fe4ce83
-consume_life 0 1 ee12752d404381ad
-consume_life 0 2 d4b1a3c7312c9039
-consume_life 0 3 f7095065cb398477
-consume_life 1 0 fd4864987a6f4b59
-consume_life 1 1 211249102424913c
-consume_life 1 2 554718347dabfec4
-consume_life 1 3 298f6c618ac03992
-death_burst 0 0 4b62e18c199ac40e
-death_burst 0 1 4328394e361f4026
-death_burst 0 2 916472ee014064d7
-death_burst 0 3 ba9ac8317238b6de
-death_burst 1 0 98cb0575b4ac8fff
-death_burst 1 1 a1735308974d0131
-death_burst 1 2 8797c7b5ebbc6c4b
-death_burst 1 3 fe24c3fc6e1d9772
-devils_sight 0 0 df3edb6c9af49bba
-devils_sight 0 1 74dd01946df6b4cc
-devils_sight 0 2 52369502a16f895f
-devils_sight 0 3 0a6e310924bad641
-devils_sight 1 0 02f6e181764faca0
-devils_sight 1 1 95ba06ac832aa281
-devils_sight 1 2 c8551ea2234c7598
-devils_sight 1 3 3d77823be1dc7075
-double acidic_body 0 0 e28b3689179d3194
-double acidic_body 0 1 0009d672493844da
-double acidic_body 1 0 bc859c5a7c134e9e
-double acidic_body 1 1 df75947070ac571c
-double adaptive 0 0 248ef69c87cd9c36
-double adaptive 0 1 12072a466d001938
-double adaptive 1 0 da9875d9f471ba36
-double adaptive 1 1 57ace86d0d8edd88
-double adhesive 0 0 4f42b4b3b6169cc9
-double adhesive 0 1 347fec23c7a601a2
-double adhesive 1 0 33d5f3d2aa1a25b7
-double adhesive 1 1 9f49990cf54bdefc
-double all_seeing 0 0 9176b40c8c3c77cf
-double all_seeing 0 1 78ed8e054593454f
-double all_seeing 1 0 e723ae14c4eff873
-double all_seeing 1 1 05189d5ea828a190
-double amorphous 0 0 556e4a87e0cfb36a
-double amorphous 0 1 49d053e7088aa4e8
-double amorphous 1 0 70021ea6b674b5ed
-double amorphous 1 1 634361bfe7c9f441
-double binding_aura 0 0 5c0f26fb29cbed58
-double binding_aura 0 1 15febcddd7231e38
-double binding_aura 1 0 82947ec4ef5a067f
-double binding_aura 1 1 e201bc79f6c3a95e
-double blinding_dust 0 0 ddf947b7924f2499
-double blinding_dust 0 1 4def3af2f5de0509
-double blinding_dust 1 0 3efe11757aebe1ad
-double blinding_dust 1 1 9c032e3d4e28b521
-double blink 0 0 e5a56692af5e45bb
-double blink 0 1 8f649683cf724c36
-double blink 1 0 327022952cbec828
-double blink 1 1 ec971ee6f644a6af
-double blood_frenzy 0 0 ca14b21d41b5e6eb
-double blood_frenzy 0 1 9078fc19c293653a
-double blood_frenzy 1 0 1169864b46ae1ddb
-double blood_frenzy 1 1 bb3c6251ed85587c
-double brute 0 0 1739ad2129ea51e0
-double brute 0 1 1acb85993df0dcde
-double brute 1 0 0aa23654ccae7236
-double brute 1 1 65023d146b126be5
-double charge 0 0 64fd105a30215333
-double charge 0 1 79e3a642a785c55a
-double charge 1 0 4b95e5be577b4a41
-double charge 1 1 d403365c8cb88912
-double chilling_aura 0 0 38de29a1ec91c587
-double chilling_aura 0 1 7e5a10ebacc6be1d
-double chilling_aura 1 0 74d28c81898f05e9
-double chilling_aura 1 1 8923c592be58d088
-double consume_life 0 0 0de6adda5ab13bd8
-double consume_life 0 1 8d6186e7733124b8
-double consume_life 1 0 37b36069dc119941
-double consume_life 1 1 cc879d50ebebb4fc
-double death_burst 0 0 594f807b3e7d6fbc
-double death_burst 0 1 320e250919a2d685
-double death_burst 1 0 ab50506398ba959c
-double death_burst 1 1 05edfa2b43ddf5d7
-double devils_sight 0 0 4243f592696dc4d3
-double devils_sight 0 1 e15a93e6d337f6bb
-double devils_sight 1 0 ad5d164876699161
-double devils_sight 1 1 c5cc5b13d84ab8cc
-double dragons_hoard 0 0 3fd2732860309bfc
-double dragons_hoard 0 1 880fb38def3518e2
-double dragons_hoard 1 0 daa4b141da4be20c
-double dragons_hoard 1 1 ff4aa510b6e320a0
-double echolocation 0 0 d1c3b63497bf97de
-double echolocation 0 1 ac05e3aed988cb7b
-double echolocation 1 0 bf93a1b3445dbc95
-double echolocation 1 1 1069e56d5d097e19
-double false_appearance 0 0 f9ec974dcbff8a7c
-double false_appearance 0 1 49215a79e3d5c9e4
-double false_appearance 1 0 ce74d38b96a50d87
-double false_appearance 1 1 4c062479dc96ed80
-double fey_ancestry 0 0 16fe536589580461
-double fey_ancestry 0 1 2e8ae720049122ff
-double fey_ancestry 1 0 5e607e9b192755a3
-double fey_ancestry 1 1 f7acb56f44b1580d
-double flyby 0 0 1df4107921c159f5
-double flyby 0 1 e20fa166a9d42f7e
-double flyby 1 0 38160eb86c6f5749
-double flyby 1 1 04c824376727182f
-double gibbering 0 0 5e9646cf7df1b2f5
-double gibbering 0 1 68cb990071b85aa5
-double gibbering 1 0 d4db752fd09e3d54
-double gibbering 1 1 a6eb23250343c330
-double heated_body 0 0 28f519baa99f9d25
-double heated_body 0 1 cf42e7a38696ab57
-double heated_body 1 0 c060763913e5dab6
-double heated_body 1 1 55b2fb28c232b6c1
-double incorporeal 0 0 ca1426bae942039b
-double incorporeal 0 1 11f12fe2218440f7
-double incorporeal 1 0 44493affcb260c5f
-double incorporeal 1 1 7a30317078c0628e
-double jinx 0 0 4626124d54dbf602
-double jinx 0 1 a92385527df3dd27
-double jinx 1 0 a79521d8be31be66
-double jinx 1 1 03a378e0d1c25097
-double keen_senses 0 0 8f29c02a0b3accf1
-double keen_senses 0 1 a3790bb6a596efe6
-double keen_senses 1 0 54897acc32ac0bc1
-double keen_senses 1 1 571e5a1b91b88c74
-double lucky 0 0 17bbbf1f4d12b2b2
-double lucky 0 1 81124bf8a62efaf2
-double lucky 1 0 c10939b067fa2705
-double lucky 1 1 b1d57c5e1cb663dd
-double luminous 0 0 9ef5f609cade24bc
-double luminous 0 1 f594d5aef16585aa
-double luminous 1 0 42a4710318fe1475
-double luminous 1 1 bf53c82d19c538df
-double magic_resistance 0 0 a4ad2855e0880cad
-double magic_resistance 0 1 33feb1cb84e502ab
-double magic_resistance 1 0 89a645c26d209a2d
-double magic_resistance 1 1 5cd2c5be56403aa4
-double martyr 0 0 90fe2190cbac4631
-double martyr 0 1 8938e23abcd2377b
-double martyr 1 0 9c2c2937a3a25a5d
-double martyr 1 1 c33f4974d68fb70b
-double menacing 0 0 3aabebaa7bba5911
-double menacing 0 1 220c1f601ece2f35
-double menacing 1 0 6cf8dddeaac7897d
-double menacing 1 1 8ae55c1ba6483233
-double metal_eater 0 0 79988026cabe2212
-double metal_eater 0 1 aeead6bfe1b0f936
-double metal_eater 1 0 0a2e391c032bb628
-double metal_eater 1 1 9699a2b02d25f466
-double nimble_escape 0 0 3cb3e673035079e1
-double nimble_escape 0 1 1bbcf9abb9b5c8f9
-double nimble_escape 1 0 68c20857142d9bdf
-double nimble_escape 1 1 647175bc74711feb
-double opportunist 0 0 2492591af6133771
-double opportunist 0 1 9624b93e8738a24e
-double opportunist 1 0 791cb3841b4c770d
-double opportunist 1 1 35f72e5e2bcc9495
-double overclock 0 0 8a111c10fa3cfbb7
-double overclock 0 1 5962a1e9c4d92deb
-double overclock 1 0 8a4ff975ace43561
-double overclock 1 1 37a4e09505020b13
-double pack_tactics 0 0 f25e53f56f91bafd
-double pack_tactics 0 1 fd6774b8b7b3f346
-double pack_tactics 1 0 34dbe864b16f7226
-double pack_tactics 1 1 57c8f1569f1b9651
-double photosynth 0 0 f82af3eb98fb4371
-double photosynth 0 1 3c2c9c215f710d41
-double photosynth 1 0 59a5256775f44bac
-double photosynth 1 1 47883b3b959e2947
-double poison_skin 0 0 ef606816d9d6116a
-double poison_skin 0 1 3d2f5d0e8a4438df
-double poison_skin 1 0 fe506411c2239e2b
-double poison_skin 1 1 5501b20c06ea50f1
-double radiant_aura 0 0 65c0243ab36e1399
-double radiant_aura 0 1 05a7857c5d319a52
-double radiant_aura 1 0 4bc316e62d3e627f
-double radiant_aura 1 1 98c00807c0b62c4a
-double rampage 0 0 41f08434dfd9660a
-double rampage 0 1 226a0300623b70f2
-double rampage 1 0 0ffa6edf232c9cec
-double rampage 1 1 e922fca05948cbd9
-double reassemble 0 0 c3ffa4be09939eb5
-double reassemble 0 1 d1165a258c6f185d
-double reassemble 1 0 ad062a3e4efac8f7
-double reassemble 1 1 2ddacca9ca45dcbb
-double rebirth 0 0 0602802b14c41607
-double rebirth 0 1 a8d49cb2f82a37db
-double rebirth 1 0 901ecf0af791f061
-double rebirth 1 1 11750fc5c725a97f
-double regeneration 0 0 f59d427445987702
-double regeneration 0 1 d4b01a253128e1d4
-double regeneration 1 0 93eaf0109cf2b944
-double regeneration 1 1 cfa43ca53035e78a
-double salvager 0 0 e4a492046853c90a
-double salvager 0 1 06084260f714ee22
-double salvager 1 0 d8ac4c0c56d51f38
-double salvager 1 1 ec3546b49a4fd9c8
-double savage 0 0 03f6d664cd6ebc79
-double savage 0 1 d4cccbf94bb1e57e
-double savage 1 0 c21b33fa9e0a1c50
-double savage 1 1 3be63aea5fd24f7b
-double shadowmeld 0 0 f3c45f210771c3c4
-double shadowmeld 0 1 91e31654c8302352
-double shadowmeld 1 0 d8540f199d4c52ab
-double shadowmeld 1 1 1355c645cbbb77f3
-double siege_monster 0 0 f5d7da1d17e54bc5
-double siege_monster 0 1 518ba56179a1fdb1
-double siege_monster 1 0 51a03d600ca2d206
-double siege_monster 1 1 a6e497e92bd45fba
-double skittish 0 0 9cdddd91b8c8598d
-double skittish 0 1 0a2410405d3f2c75
-double skittish 1 0 c21503c0fccf65e3
-double skittish 1 1 9c5f050468d57c58
-double sovereign 0 0 610d970644f4b301
-double sovereign 0 1 17aa169b198cce2c
-double sovereign 1 0 2f12e5610806563a
-double sovereign 1 1 ee1583489f4c9283
-double spell_mirror 0 0 d53e9f236ae75a1f
-double spell_mirror 0 1 5af7d2230f2cae6e
-double spell_mirror 1 0 44616db7c290e38c
-double spell_mirror 1 1 ae13aae711ddf58c
-double spellsurge 0 0 6c08ed41baf5c2aa
-double spellsurge 0 1 782971f400e9591e
-double spellsurge 1 0 fecef04305d76006
-double spellsurge 1 1 9034786a6b37f9a7
-double stalwart 0 0 96db505ee1d4c6ff
-double stalwart 0 1 3ab41ed7809ba366
-double stalwart 1 0 a08d274d67cc5a22
-double stalwart 1 1 72601fcc6129bd64
-double static_body 0 0 a065fba7e8f173ac
-double static_body 0 1 9d2c9243e8fee601
-double static_body 1 0 364aa2ccba9607fb
-double static_body 1 1 1892f6faa9f43f53
-double stench 0 0 cb0e8a6399d80d72
-double stench 0 1 98ef5b9b6a2b67af
-double stench 1 0 814f22b7b91558bb
-double stench 1 1 253f9a739b8ae0b6
-double sticky_fingers 0 0 cd86529c9101ce49
-double sticky_fingers 0 1 2767317667b3f20c
-double sticky_fingers 1 0 f5df0d6e4879ae5b
-double sticky_fingers 1 1 adf2110d1d6c709b
-double stone_skin 0 0 985c38b5344f6363
-double stone_skin 0 1 a48c0122e505902d
-double stone_skin 1 0 126e1ea208343af8
-double stone_skin 1 1 2bed5b75c98b9993
-double sure_footed 0 0 e026bce0839f53fb
-double sure_footed 0 1 9ba37849ea98c189
-double sure_footed 1 0 4a106cc2a23e18ee
-double sure_footed 1 1 f47096d2c1104901
-double swarm 0 0 60efb1d3f8c97307
-double swarm 0 1 e0ee99662d189fb3
-double swarm 1 0 df0625ff02f3aa9f
-double swarm 1 1 7e0f29399e873aa5
-double swift 0 0 ea6fc41fa024d816
-double swift 0 1 8389966cc2f845bf
-double swift 1 0 203486fc989edc39
-double swift 1 1 9e820bbe31e8209b
-double telepathic 0 0 10219601c0162c81
-double telepathic 0 1 77d40ca118d377ff
-double telepathic 1 0 868afe409a917ad9
-double telepathic 1 1 a56f5ce4d3a774d6
-double thick_hide 0 0 a935e16656fd0287
-double thick_hide 0 1 bcf7f8add15f0c14
-double thick_hide 1 0 d3affcbd9140f696
-double thick_hide 1 1 188ed9fee8a22e5d
-double thorny_body 0 0 6422174f744ad435
-double thorny_body 0 1 10e744305cab62df
-double thorny_body 1 0 74cc9a3db42cfdba
-double thorny_body 1 1 6dab714697625523
-double undead_fortitude 0 0 749043d8b635ca5f
-double undead_fortitude 0 1 22ca28401437e92a
-double undead_fortitude 1 0 db715b916d8a2560
-double undead_fortitude 1 1 7a7d473338dd409f
-double vampiric 0 0 89df3d65fba61963
-double vampiric 0 1 e40fc368e3f911e6
-double vampiric 1 0 338cfcfb22b7fc93
-double vampiric 1 1 405423ce2fdb254f
-double verdant_mend 0 0 259c547ceaa6db1c
-double verdant_mend 0 1 c71a7d57e055925a
-double verdant_mend 1 0 cd159755f77bf292
-double verdant_mend 1 1 c624a02e417d9c0f
-double web_walker 0 0 dbf4871e53bdd756
-double web_walker 0 1 7fffcb2c02e22fa1
-double web_walker 1 0 9603c4fc57a8b215
-double web_walker 1 1 ae490e2cdf41267f
-double wellspring 0 0 65c98f9cfb174bf9
-double wellspring 0 1 75c78a59f8045a93
-double wellspring 1 0 2e70c483b2a825ca
-double wellspring 1 1 fa63be06cae19f8c
-dragons_hoard 0 0 045517bcf7b2b39b
-dragons_hoard 0 1 7dd433a939b3987a
-dragons_hoard 0 2 bb1838c978f3b35d
-dragons_hoard 0 3 aa706abb0b0c981d
-dragons_hoard 1 0 373fd0c0ebf7aecc
-dragons_hoard 1 1 fca545c88e0fb02c
-dragons_hoard 1 2 6b0dd4aa47696303
-dragons_hoard 1 3 6ee34f09cf6bee4f
-echolocation 0 0 ba1778b9a70fd01a
-echolocation 0 1 f5ec3320e400251e
-echolocation 0 2 322ed0512b38a71b
-echolocation 0 3 9ec8266a2b338745
-echolocation 1 0 5b975296c26d87cd
-echolocation 1 1 3eba3fcfa5a2bee7
-echolocation 1 2 322c1a0237303d11
-echolocation 1 3 2f4d3dea47253e3a
-false_appearance 0 0 44f417bf9c80f843
-false_appearance 0 1 4fb374a7daa80db0
-false_appearance 0 2 5392c436351148e7
-false_appearance 0 3 0f55439028b1cdb0
-false_appearance 1 0 b95b0a6594268f8e
-false_appearance 1 1 ae2b428a5089d88a
-false_appearance 1 2 1285f0f5352a085a
-false_appearance 1 3 ebc880c8e3d0d9ef
-fey_ancestry 0 0 faf5ac00972ae66a
-fey_ancestry 0 1 85b8cc5a6b4ae034
-fey_ancestry 0 2 e8a3181476555ac7
-fey_ancestry 0 3 8ec271fc7b9f2287
-fey_ancestry 1 0 2f4808e967d95014
-fey_ancestry 1 1 6fd9b04462cc1794
-fey_ancestry 1 2 80fef61fd7b96839
-fey_ancestry 1 3 4ddb88a18820f45a
-flyby 0 0 0681cca3d3b3aa7e
-flyby 0 1 f77e10104183ef56
-flyby 0 2 1e92a97d4cf38a06
-flyby 0 3 571e91bcd409010c
-flyby 1 0 9386151e8004a73a
-flyby 1 1 a3deb916ea9886f6
-flyby 1 2 b898311f05427386
-flyby 1 3 6c16baf75fe6aff2
-gibbering 0 0 85d392c67fa86e01
-gibbering 0 1 d2889df000f5a8ef
-gibbering 0 2 a14f7c340a31b1d4
-gibbering 0 3 ea30ced7264659c9
-gibbering 1 0 0bc7df6c3513cfc9
-gibbering 1 1 a9f10370aa974d26
-gibbering 1 2 85ee23d8ee21294e
-gibbering 1 3 a7d0fc30855afdd8
-heated_body 0 0 20238e501e5901f3
-heated_body 0 1 ac5713a512795ff9
-heated_body 0 2 a68f4f967e126b86
-heated_body 0 3 80bce54923f23779
-heated_body 1 0 6e88099fb3e5ac1e
-heated_body 1 1 c70dbce2ab70a243
-heated_body 1 2 227c1a8cc8f47622
-heated_body 1 3 90a4f26c480613c8
-incorporeal 0 0 226f6625d5ab32e6
-incorporeal 0 1 5bd46de02257cbbf
-incorporeal 0 2 1f9b46f3dbe58b12
-incorporeal 0 3 d52a9725f923ad5b
-incorporeal 1 0 a4d382d36e1bfd11
-incorporeal 1 1 560076d46853c770
-incorporeal 1 2 8666ff77e0fd28af
-incorporeal 1 3 83d1e6ca173e218c
-jinx 0 0 e6e74ed7fe6eebb4
-jinx 0 1 951d0f45b457822c
-jinx 0 2 ddc1cceacc056d65
-jinx 0 3 85a828fcb114eea6
-jinx 1 0 022e7988c1137827
-jinx 1 1 2d847fd988451fbe
-jinx 1 2 aae3153c79b10698
-jinx 1 3 6a3abf748cbd7c02
-keen_senses 0 0 9a0cd962f0ff919f
-keen_senses 0 1 f994b2d12ed2e1cd
-keen_senses 0 2 353a2f3dcbe7428b
-keen_senses 0 3 bcdbeb8cfbc43e10
-keen_senses 1 0 7ebf3699b64b27c7
-keen_senses 1 1 ebdf91ccb37c5175
-keen_senses 1 2 e6b962356be270cd
-keen_senses 1 3 dc9f30a7bcd0eb0a
-lucky 0 0 c52225bc864e8f21
-lucky 0 1 498f14ef7a84b5e8
-lucky 0 2 727a54ad13a29a76
-lucky 0 3 634766e33ede6ff4
-lucky 1 0 515593acc4195b16
-lucky 1 1 d553af617414392c
-lucky 1 2 7b96946b49d17ed3
-lucky 1 3 110bf2065c56bd5a
-luminous 0 0 187c25031b8130e4
-luminous 0 1 baf3c6422ad32144
-luminous 0 2 071486458d719eeb
-luminous 0 3 72221f66ebe7e7f7
-luminous 1 0 0779a8aa04af9e1f
-luminous 1 1 cf354082d9c2bb0d
-luminous 1 2 0a51b1612f7e0b0d
-luminous 1 3 28de81381bbe5d4f
-magic_resistance 0 0 3691e788a208845e
-magic_resistance 0 1 f8faa3cf4dec3419
-magic_resistance 0 2 43b9933b275c9194
-magic_resistance 0 3 3c4979c94be213df
-magic_resistance 1 0 ec556344803ff18f
-magic_resistance 1 1 141144a68d95bda2
-magic_resistance 1 2 68de205cb181f433
-magic_resistance 1 3 e3a09e1a1109a201
-martyr 0 0 3e5c03bf969c5626
-martyr 0 1 8b1fe9a72d892ba5
-martyr 0 2 b75a5e364d54d8cd
-martyr 0 3 f43d5e7599e6c6f0
-martyr 1 0 05ef129e6588e1f8
-martyr 1 1 e8cf1e4bb8070076
-martyr 1 2 0fdfd619e7bfe279
-martyr 1 3 b4a242594712ef10
-menacing 0 0 938cf4e5cf09e416
-menacing 0 1 2619055e05d3655b
-menacing 0 2 4608eea37774b1ac
-menacing 0 3 b10dd57d942733b6
-menacing 1 0 a6fb9c75de7d2a53
-menacing 1 1 eed89e8d97fdf968
-menacing 1 2 c8afefb3c2bedd42
-menacing 1 3 a3ad32cac21fa4a2
-metal_eater 0 0 11e213c31707a849
-metal_eater 0 1 76669ca042fc5483
-metal_eater 0 2 877ed4d84217fb12
-metal_eater 0 3 833ec6ed0da6d89e
-metal_eater 1 0 84d4aa96d5b0f1e4
-metal_eater 1 1 45e88cae31d58038
-metal_eater 1 2 55ea821ccdf0eafb
-metal_eater 1 3 f6b61b6017f6f22a
-nimble_escape 0 0 57d961ff161bf5ec
-nimble_escape 0 1 4dfb18628a798404
-nimble_escape 0 2 cbbd509dbd2693f4
-nimble_escape 0 3 c8f17cc7c2d1808e
-nimble_escape 1 0 ed26bcaf46c4d6a9
-nimble_escape 1 1 876de8b49b78dab1
-nimble_escape 1 2 fbfca7b8702360a4
-nimble_escape 1 3 b3dbbe2c970ba8a2
-opportunist 0 0 fe31ea0ce9e855fe
-opportunist 0 1 4593a58242d88b61
-opportunist 0 2 75d40b08c001fc5b
-opportunist 0 3 5f6a50193d859069
-opportunist 1 0 c54c6152dbba9d43
-opportunist 1 1 1b5a0f82ff997657
-opportunist 1 2 631136792afe85df
-opportunist 1 3 1953bbc2ffa7de1c
-overclock 0 0 ed6da2b2410c2e16
-overclock 0 1 1b4004ccb9f1ec59
-overclock 0 2 6bd905737be9e88b
-overclock 0 3 1daef1ed0b92ba43
-overclock 1 0 8dcf56bd3e1aa6a5
-overclock 1 1 aa157b61d4c386fe
-overclock 1 2 c6dc121434efe0d9
-overclock 1 3 3de8d9b0f3929c09
-pack_tactics 0 0 a939356b0cf1435c
-pack_tactics 0 1 294d5cf5193a009e
-pack_tactics 0 2 cd3894757f7f560c
-pack_tactics 0 3 39a0444c97e58d1d
-pack_tactics 1 0 e97a75f8a92ca332
-pack_tactics 1 1 3dd743b5575d38b9
-pack_tactics 1 2 4cdf5a8327888e85
-pack_tactics 1 3 36aa9781972a4af8
-photosynth 0 0 094d5df8858fb397
-photosynth 0 1 6d7e7e6ffee820a8
-photosynth 0 2 7ce2edd0356b16e5
-photosynth 0 3 98752eb1d36d7341
-photosynth 1 0 dbc984f2bb237fb5
-photosynth 1 1 4045301ed88eed3c
-photosynth 1 2 a7015435d3ccc2cb
-photosynth 1 3 493d2727e6108786
-poison_skin 0 0 f79d4a82dc84edf4
-poison_skin 0 1 0d0bea01c1a2c34c
-poison_skin 0 2 84675874f0f52db9
-poison_skin 0 3 d2342339185b2494
-poison_skin 1 0 548ed04c035b664e
-poison_skin 1 1 bbddf71bc5c53fb9
-poison_skin 1 2 9a1b4f63f1d3a5f5
-poison_skin 1 3 07ae8d61ff95b7fc
-radiant_aura 0 0 06bc40b84175fe74
-radiant_aura 0 1 ee389be3f92074a9
-radiant_aura 0 2 fbd61b45f6b304f7
-radiant_aura 0 3 7adcc1e2d9791082
-radiant_aura 1 0 678f9243e517076f
-radiant_aura 1 1 9e91838d889925ff
-radiant_aura 1 2 f4f6da05886b9b81
-radiant_aura 1 3 611dee86e572bc71
-rampage 0 0 1fdad2000357fa2d
-rampage 0 1 181f6ad04c5f0566
-rampage 0 2 9ecbb9b51d47eccc
-rampage 0 3 ff701aa5e579ad1e
-rampage 1 0 a67136d7cfa63103
-rampage 1 1 25e4fd2b5a6f792b
-rampage 1 2 386e09ed03abdf4c
-rampage 1 3 e4e20d8231ab0c30
-reassemble 0 0 77b46de12c46b8b5
-reassemble 0 1 da78b10bdbcc9cb7
-reassemble 0 2 ddb7cea8531ff060
-reassemble 0 3 1792bd69bcb2cfda
-reassemble 1 0 fda435ad7b173969
-reassemble 1 1 29e36df4e053ca30
-reassemble 1 2 c1c3689c56078e26
-reassemble 1 3 a96267231fd6d4bd
-rebirth 0 0 7465e42665e72a12
-rebirth 0 1 6ea0751fa7c9b500
-rebirth 0 2 fa8bb2bdef636332
-rebirth 0 3 503253fcf9eca503
-rebirth 1 0 fcda9512745eada9
-rebirth 1 1 c4b258c28e87b585
-rebirth 1 2 84d826ebd6f29e19
-rebirth 1 3 2d41325f5f7398fc
-regeneration 0 0 2de99bb922d8eec3
-regeneration 0 1 f21812d461b1fa83
-regeneration 0 2 d75565867ccad1b5
-regeneration 0 3 146fd05b53944b82
-regeneration 1 0 e4b0483a6bbb91e7
-regeneration 1 1 e964f99689c7984b
-regeneration 1 2 f5a0a397ee781d2b
-regeneration 1 3 99e7458c8ae9795d
-salvager 0 0 483d63d51dd76886
-salvager 0 1 7af445b63f4472ae
-salvager 0 2 2a9f7adf85d8f31d
-salvager 0 3 2d22db3233f3edf3
-salvager 1 0 3680838deacc0d54
-salvager 1 1 4a5c737296bb8ff0
-salvager 1 2 179374bce15f6999
-salvager 1 3 20b82d71ad2d2c29
-savage 0 0 b65fbde10a9d5120
-savage 0 1 54e0a199cf22a3e2
-savage 0 2 d57c21551425482c
-savage 0 3 5a768fc2e78e834f
-savage 1 0 741841d3008a6e0f
-savage 1 1 036a16690e9df3d9
-savage 1 2 72c5c296869e5edd
-savage 1 3 1a8f627ea7cbf75c
-shadowmeld 0 0 4ec93fa85d15266d
-shadowmeld 0 1 d0c2a0bfffc8e22d
-shadowmeld 0 2 1b830a86c43cc3ae
-shadowmeld 0 3 2d21f7c073a262c3
-shadowmeld 1 0 1ac1589bd39a29a3
-shadowmeld 1 1 58acfd2e8308fa8e
-shadowmeld 1 2 79042b2b520e03a6
-shadowmeld 1 3 2e8d57f3ee39dfa4
-siege_monster 0 0 d8f96c2ce3e361d9
-siege_monster 0 1 6c3b1dfa86e87a3d
-siege_monster 0 2 0f823c3cd352010a
-siege_monster 0 3 19d400891474c8d3
-siege_monster 1 0 3ab8e258fa829e16
-siege_monster 1 1 b163f2e671c55771
-siege_monster 1 2 c11e94d90595a350
-siege_monster 1 3 d43db94b8c27d003
-skittish 0 0 3d5252057237587f
-skittish 0 1 36bd32f6b4403d06
-skittish 0 2 5da5ae9f822a5eb4
-skittish 0 3 26a23acd08e79cb4
-skittish 1 0 3fb5c91f391f1f63
-skittish 1 1 fa0d764007b1a683
-skittish 1 2 2e0a550013669e25
-skittish 1 3 d010531924277d1a
-sovereign 0 0 95baef72b25baba1
-sovereign 0 1 42364531b103800b
-sovereign 0 2 38d387fddad68c6c
-sovereign 0 3 ded8e82ca6557123
-sovereign 1 0 fd2dcb4a8f5fcca9
-sovereign 1 1 a10cf439d508758e
-sovereign 1 2 f86ca4c18ca21c5f
-sovereign 1 3 ac418df958cdb7e5
-spell_mirror 0 0 e92f08869d6442ea
-spell_mirror 0 1 f68e344bb775472c
-spell_mirror 0 2 b79b7e5f4e770c06
-spell_mirror 0 3 aeafd46389619850
-spell_mirror 1 0 e8f301427015300e
-spell_mirror 1 1 c5720a1bba26d6fe
-spell_mirror 1 2 a15a79c4a7c8cc36
-spell_mirror 1 3 3ae03ea2dda3e218
-spellsurge 0 0 aaee092bce16bb51
-spellsurge 0 1 b43787b268a444e4
-spellsurge 0 2 49c8f6c4d1222a4e
-spellsurge 0 3 cea115ed72ffd7a3
-spellsurge 1 0 f5c9eb061733c7b2
-spellsurge 1 1 31c05c8fe11c993a
-spellsurge 1 2 01012c3c6f5c1585
-spellsurge 1 3 bdb28b7d7a40a40d
-stalwart 0 0 53c92df8de764572
-stalwart 0 1 de80a736e9a12e80
-stalwart 0 2 c43d07b07685be0a
-stalwart 0 3 8fab285ddad3603c
-stalwart 1 0 1f1470a0ba8285ac
-stalwart 1 1 8b55e40d7d6064f2
-stalwart 1 2 3b56202ac75a5be9
-stalwart 1 3 b4336350d465c7da
-static_body 0 0 af747be95c3e0d56
-static_body 0 1 cddfc41fe0a3fc86
-static_body 0 2 9ed79cd914e11c9f
-static_body 0 3 675b11a6859f7ce7
-static_body 1 0 50416d8f925f2860
-static_body 1 1 672fcfce691d71d4
-static_body 1 2 ee1e5507582b2600
-static_body 1 3 dcc5cf30b51685d8
-stench 0 0 2effd44cef67b898
-stench 0 1 9950f357c6aea046
-stench 0 2 77340b5628916138
-stench 0 3 dcf729cad497dbb0
-stench 1 0 9dcb2cfe49ee970b
-stench 1 1 7cf150aaad8a8818
-stench 1 2 eb802109a97c6f65
-stench 1 3 e44984a4f6cf833f
-sticky_fingers 0 0 926f55cc8dce21f1
-sticky_fingers 0 1 d9bd6f146e72d98b
-sticky_fingers 0 2 b7ea9850773c24ab
-sticky_fingers 0 3 8b837933f8fc9be4
-sticky_fingers 1 0 b9fa4f2d74f311f0
-sticky_fingers 1 1 94a36db300bb90f2
-sticky_fingers 1 2 4743e15fe097626b
-sticky_fingers 1 3 bd86ad34a7a4dbb3
-stone_skin 0 0 0366a993b4e9246a
-stone_skin 0 1 1ffae9af1de66fbb
-stone_skin 0 2 49e8e24dd48e9102
-stone_skin 0 3 1787284716ac4e16
-stone_skin 1 0 2ece9d88d723337c
-stone_skin 1 1 da710ae33d732dea
-stone_skin 1 2 3da984ee1927000e
-stone_skin 1 3 942a873248b63e71
-sure_footed 0 0 f98c26fca2c5fab5
-sure_footed 0 1 dd50bf1bc38a9ace
-sure_footed 0 2 e142ea32e65ca873
-sure_footed 0 3 0e552f1a769f9879
-sure_footed 1 0 833ea9bc96c68861
-sure_footed 1 1 8ee91b6770701885
-sure_footed 1 2 58f8397e8eb17c0f
-sure_footed 1 3 d021b23548158613
-swarm 0 0 62915c34e069af71
-swarm 0 1 24d82789d1db23fe
-swarm 0 2 f9046c36d4a34523
-swarm 0 3 7a99d343bee4e2ac
-swarm 1 0 c1c74e0ed98a8912
-swarm 1 1 82dc14b7e7d8b052
-swarm 1 2 4ffe626c7931fbd6
-swarm 1 3 a52c5ade2461cbdb
-swift 0 0 5a92871de4b27e4b
-swift 0 1 81be583d637e1154
-swift 0 2 a3804143bdf677ee
-swift 0 3 7b9aa6a6af1bed15
-swift 1 0 4b47b2ad800dfb05
-swift 1 1 5985a20f16ee4c8e
-swift 1 2 6b881b1693ead0c3
-swift 1 3 294998c5063ef8e4
-telepathic 0 0 96033e05dda833ce
-telepathic 0 1 d21860685b977b76
-telepathic 0 2 07ef56cd38b62b04
-telepathic 0 3 9baa5fcb95201773
-telepathic 1 0 20f8342c23b22319
-telepathic 1 1 f5f403c3a401a9cf
-telepathic 1 2 0def55b5bea637fa
-telepathic 1 3 c985b769a9325040
-thick_hide 0 0 61a57274ff2414e0
-thick_hide 0 1 8d63155341ca522c
-thick_hide 0 2 390ffac80f7df2ed
-thick_hide 0 3 4cebd510c371b951
-thick_hide 1 0 092c47a069471d4a
-thick_hide 1 1 81faed2db053b0b6
-thick_hide 1 2 3792d827ef2a4c15
-thick_hide 1 3 f8f11b65e8bdae44
-thorny_body 0 0 c8b16e692c888714
-thorny_body 0 1 b3e7cc7aa1fa2eb2
-thorny_body 0 2 fc4337520a1e4f05
-thorny_body 0 3 cb5a9bbfc15f04b5
-thorny_body 1 0 b33d48328fe11505
-thorny_body 1 1 33ffeabe5063c7d7
-thorny_body 1 2 d30a1126ae4083fe
-thorny_body 1 3 7521edc265fffa29
-undead_fortitude 0 0 471ba2437b0fc308
-undead_fortitude 0 1 7fe724f751467c87
-undead_fortitude 0 2 3671aeefad801904
-undead_fortitude 0 3 35456cbc2d4b9261
-undead_fortitude 1 0 b5a0d6e75e6988fa
-undead_fortitude 1 1 ee664b5d60469297
-undead_fortitude 1 2 c0ea9627230f96ec
-undead_fortitude 1 3 dbc3f4fdab43c333
-vampiric 0 0 6a2dc3e740025a6c
-vampiric 0 1 d353714ec3121c28
-vampiric 0 2 4490bdb736781a4a
-vampiric 0 3 3b372b4c4169a103
-vampiric 1 0 3289c86d307d6946
-vampiric 1 1 01afe9908ffcdcdb
-vampiric 1 2 a2b1e98e8a35cc12
-vampiric 1 3 bcc7d83d8edb9848
-verdant_mend 0 0 b7b74b036934bebc
-verdant_mend 0 1 eefa342e9883545f
-verdant_mend 0 2 e9eb8c4f9e90b817
-verdant_mend 0 3 78aedd1229fc60c8
-verdant_mend 1 0 39a648bbd00ec976
-verdant_mend 1 1 c33333c8f876e25e
-verdant_mend 1 2 f688d10469351722
-verdant_mend 1 3 cc12e2e66077822b
-web_walker 0 0 880ce6e9b4496f8e
-web_walker 0 1 9a1e67012f1278ec
-web_walker 0 2 5f4e6824617f2319
-web_walker 0 3 83e34ded6a8099c2
-web_walker 1 0 d38a93f79375bf12
-web_walker 1 1 8d44340eabbe0779
-web_walker 1 2 748b179a1992c11b
-web_walker 1 3 b8674c7f709d968e
-wellspring 0 0 e3b8d0878c6c1ab6
-wellspring 0 1 6b3e54439b2809ba
-wellspring 0 2 9d06eb1fa350a3f5
-wellspring 0 3 a3bb7149c8be170b
-wellspring 1 0 ee44f9c6ccd83968
-wellspring 1 1 cf50764ce729782c
-wellspring 1 2 43df0f78d8608244
-wellspring 1 3 93fa9f12b429efdf
+acidic_body 0 0 9f9833437aba538a
+acidic_body 0 1 41f137e323dd20b7
+acidic_body 0 2 88bca6a02fd020dd
+acidic_body 0 3 ac2230cc10407a14
+acidic_body 1 0 4e35f8e3f3fec435
+acidic_body 1 1 383b1b00d653c19d
+acidic_body 1 2 0a5c4a702b9a8985
+acidic_body 1 3 c708687abee54ea1
+adaptive 0 0 4e1757cfb9f06f11
+adaptive 0 1 2c3300624c1fee71
+adaptive 0 2 4f1c78d60ca939fe
+adaptive 0 3 08ce5cb8749b391a
+adaptive 1 0 f4e13eeff6905169
+adaptive 1 1 08a4bf8bd387b243
+adaptive 1 2 e40d7462dd2bbfee
+adaptive 1 3 77d10edee8e5d577
+adhesive 0 0 e4cf51d576eb7159
+adhesive 0 1 75aaef4bb2a6c214
+adhesive 0 2 156489d3fb7164dc
+adhesive 0 3 4e04db57ddb8efdc
+adhesive 1 0 4d3d3bb9826b3607
+adhesive 1 1 0daa6bdb37b9f5d8
+adhesive 1 2 50d59b95a38a8401
+adhesive 1 3 ed715cfcfa231a3e
+all_seeing 0 0 1c573e994be2fa4e
+all_seeing 0 1 cb54a6c44bafc25d
+all_seeing 0 2 d92bd3a3826b8857
+all_seeing 0 3 c761be4b53f62bb4
+all_seeing 1 0 ea3e56b81a942ff7
+all_seeing 1 1 b6b702344c54ef19
+all_seeing 1 2 87507868776e0858
+all_seeing 1 3 929721ba7125a770
+amorphous 0 0 893257ed39e6ae5f
+amorphous 0 1 e1c3ec5118096e67
+amorphous 0 2 b5463f96afc742d5
+amorphous 0 3 e45c64e6baf909ed
+amorphous 1 0 9ade630644d4b0bf
+amorphous 1 1 c9aa7def29855d96
+amorphous 1 2 11f2667a140c16a5
+amorphous 1 3 172f6d7ac5f37c42
+binding_aura 0 0 ec11503404281d8e
+binding_aura 0 1 257721464420927f
+binding_aura 0 2 e0b8fca6eb1aa17e
+binding_aura 0 3 a8c47a24486c2eca
+binding_aura 1 0 8ac5d330fa77c028
+binding_aura 1 1 dcfde2c3703b1c85
+binding_aura 1 2 4781009e59fd1500
+binding_aura 1 3 8441d103445ad091
+blinding_dust 0 0 555519397e3d4565
+blinding_dust 0 1 c62547f4df9e9dd0
+blinding_dust 0 2 a2e9de4b4fd866d3
+blinding_dust 0 3 e59c83e7ec880c71
+blinding_dust 1 0 1c31db1a784ab673
+blinding_dust 1 1 ba6f42fb360b088b
+blinding_dust 1 2 dfe275be54ec6af9
+blinding_dust 1 3 47540c2659398f01
+blink 0 0 2f970e25fba120e1
+blink 0 1 5bcc1b7d9f9155ae
+blink 0 2 aa2660b86ce03657
+blink 0 3 c57cc4a239af8358
+blink 1 0 76a5c09b789f98ba
+blink 1 1 8d8733f18fe5c531
+blink 1 2 86901b11b7c08d68
+blink 1 3 b2cd79b0297d3b74
+blood_frenzy 0 0 8b03d55ea4e648dc
+blood_frenzy 0 1 8749baab4fc47fe8
+blood_frenzy 0 2 e94a2335223edff9
+blood_frenzy 0 3 60bc9b23cbb5c125
+blood_frenzy 1 0 478fe9f3150b7609
+blood_frenzy 1 1 ccab494bdd10c134
+blood_frenzy 1 2 190c69ff367d3392
+blood_frenzy 1 3 f1adcf2d44c55c21
+brute 0 0 b2775c043a6e205e
+brute 0 1 d3390d0f8c30ac66
+brute 0 2 cb2fd451e5cf1d98
+brute 0 3 645a62eb53ce807f
+brute 1 0 546c0c27ba0f9a7b
+brute 1 1 82d28bfaed640dbc
+brute 1 2 943b02c3a269a539
+brute 1 3 280ec6464c2a61e7
+charge 0 0 3aad04fae35174db
+charge 0 1 a1c928849cd96eb9
+charge 0 2 7463f530f90541e3
+charge 0 3 2a43c068b53763bb
+charge 1 0 703d73d5e03d7f5a
+charge 1 1 ed255963d9ed6021
+charge 1 2 ed885cd5e8f6508d
+charge 1 3 554c30c3687c21ca
+chilling_aura 0 0 cccc2d8801564f88
+chilling_aura 0 1 7824e58d88202dd4
+chilling_aura 0 2 bf9a91b2dd749134
+chilling_aura 0 3 35a9cd4c68c9e54e
+chilling_aura 1 0 352298959d0a80b7
+chilling_aura 1 1 7d5e034c25ef4b5f
+chilling_aura 1 2 3473dd514141b112
+chilling_aura 1 3 f93d3dcb912a4794
+consume_life 0 0 e11cd7278dcda6db
+consume_life 0 1 69dcd89d8844ad4b
+consume_life 0 2 f067638e024be54a
+consume_life 0 3 fc1bbaf0ca09f35c
+consume_life 1 0 2ca2442331879eee
+consume_life 1 1 d175dc4a84418312
+consume_life 1 2 615feef2b6ca654b
+consume_life 1 3 6df5d485c485a37c
+death_burst 0 0 2bc627edc0eae247
+death_burst 0 1 f8de2b800abba9dc
+death_burst 0 2 5c658ec08cc5801d
+death_burst 0 3 df982b5b344d7b6b
+death_burst 1 0 5a8ead968603d4c7
+death_burst 1 1 a215b39f6132e31b
+death_burst 1 2 e2a02520b43c247e
+death_burst 1 3 27fe438834f947b1
+devils_sight 0 0 a50c9be8f1a3247a
+devils_sight 0 1 3eb764f339c3004c
+devils_sight 0 2 c71a9bff69b24314
+devils_sight 0 3 b471f176a16c0695
+devils_sight 1 0 780b2f63c2d131b4
+devils_sight 1 1 f6631e951d45dbef
+devils_sight 1 2 6dd08fef92ce4e94
+devils_sight 1 3 50b140d7bf6310d5
+double acidic_body 0 0 a9161eaf30f51451
+double acidic_body 0 1 3aa2e54e9be7749c
+double acidic_body 1 0 f33949004fa61d94
+double acidic_body 1 1 0886cbcdb1005f63
+double adaptive 0 0 56f14f1b073b75a5
+double adaptive 0 1 36c089c3de45bb14
+double adaptive 1 0 56f882de8d649daf
+double adaptive 1 1 be14b60f5920299e
+double adhesive 0 0 239f8c895d609c52
+double adhesive 0 1 4a4b7000c92bd7b0
+double adhesive 1 0 fd1a2db3cef7ddbf
+double adhesive 1 1 9e3f790c9a6fe73d
+double all_seeing 0 0 dc0782ee0ffc0ba6
+double all_seeing 0 1 90755b64c549c1c2
+double all_seeing 1 0 39bdbfeeecca4d04
+double all_seeing 1 1 8225e403b4b6f8a7
+double amorphous 0 0 961bf5932b867951
+double amorphous 0 1 a0271a60bdaa64f0
+double amorphous 1 0 6ae6e69c1eab0c94
+double amorphous 1 1 2d8b7d0a1acf2ea5
+double binding_aura 0 0 8db3a25cbb27c688
+double binding_aura 0 1 d62df28027422ac4
+double binding_aura 1 0 555ace762ba23684
+double binding_aura 1 1 16745bf8531365a8
+double blinding_dust 0 0 8c301ab6be33d774
+double blinding_dust 0 1 3e77d0531ba7b5a9
+double blinding_dust 1 0 70bea4715d157cf0
+double blinding_dust 1 1 34b65d5fac4e462c
+double blink 0 0 9e822582da757e8a
+double blink 0 1 9cb0e151ceef30a5
+double blink 1 0 252fb35564e8169d
+double blink 1 1 e4ed14c37d3dd44f
+double blood_frenzy 0 0 3c1961a04c04c806
+double blood_frenzy 0 1 aa663c0c5a26868c
+double blood_frenzy 1 0 297e32fc12168f96
+double blood_frenzy 1 1 0409599a8e5dc4fe
+double brute 0 0 665d9d216ba48de9
+double brute 0 1 0c0b6f7843435ce2
+double brute 1 0 a0bbadfdc270257f
+double brute 1 1 4118f02302c50954
+double charge 0 0 48690894a515ef4e
+double charge 0 1 e0f2f8719b314d77
+double charge 1 0 559edca5d6039e51
+double charge 1 1 cc202dc19716e5d9
+double chilling_aura 0 0 289c7de26a2fac97
+double chilling_aura 0 1 26d2b3746c960304
+double chilling_aura 1 0 3675c87c974a3aa2
+double chilling_aura 1 1 1f583d7ef01fa0df
+double consume_life 0 0 0dd75b19e0ae484c
+double consume_life 0 1 1a28762b5d72b1ce
+double consume_life 1 0 95c77115b0711ad6
+double consume_life 1 1 c1eacb53f0a3cf1a
+double death_burst 0 0 39ba4cd52109ce79
+double death_burst 0 1 4cbf0c5d6420f66d
+double death_burst 1 0 3576ec5203891dfe
+double death_burst 1 1 fa08ca8cd5599437
+double devils_sight 0 0 33f4fbdce1d0dfc7
+double devils_sight 0 1 727f03660ac12578
+double devils_sight 1 0 0e096184db5f333d
+double devils_sight 1 1 36ca8439064a6aad
+double dragons_hoard 0 0 f8b6890538841b18
+double dragons_hoard 0 1 f6ee9b5bacce06a8
+double dragons_hoard 1 0 9f526b853cbefbaa
+double dragons_hoard 1 1 da4173f64201f6ad
+double echolocation 0 0 bfae8fa553774611
+double echolocation 0 1 1e237b74d9c7baa3
+double echolocation 1 0 151bfdf2d861b81c
+double echolocation 1 1 173537eb67f46401
+double false_appearance 0 0 141f98c0c010698d
+double false_appearance 0 1 5aa6fa1b3e428e96
+double false_appearance 1 0 432075e34a0d2efb
+double false_appearance 1 1 01d2bea636dac164
+double fey_ancestry 0 0 e930883c8a4b8b01
+double fey_ancestry 0 1 c52c18263fc07d0a
+double fey_ancestry 1 0 74b8cfe7ed21e551
+double fey_ancestry 1 1 ac1e130c3aa9ab66
+double flyby 0 0 3e48c13f4024e2ff
+double flyby 0 1 daa0b69564950cc8
+double flyby 1 0 307a9c838963d63a
+double flyby 1 1 0eb778143ee59d80
+double gibbering 0 0 da3954c99abd09dc
+double gibbering 0 1 64ac44b44aa4941c
+double gibbering 1 0 18991fb2ce4cfd7d
+double gibbering 1 1 f3ee13031e61b83a
+double heated_body 0 0 eae8e7b590051a9e
+double heated_body 0 1 36bfb6753bfbcde2
+double heated_body 1 0 cb530e60d643f0ef
+double heated_body 1 1 bdd680f0e59499ad
+double incorporeal 0 0 fb1f65fb8623e14e
+double incorporeal 0 1 3bb9b6fdf75fed80
+double incorporeal 1 0 400d7743bead6819
+double incorporeal 1 1 1775b1e718396e65
+double jinx 0 0 a93646775aa4c35b
+double jinx 0 1 8f5bb2ed1eac71a0
+double jinx 1 0 852988e4cd6d3a73
+double jinx 1 1 c153852a1225d7ae
+double keen_senses 0 0 736ecfb91e48190b
+double keen_senses 0 1 3915318648ba5592
+double keen_senses 1 0 8f616c7e32fef095
+double keen_senses 1 1 abf83a7395a31e42
+double lucky 0 0 d715520aa2566dd1
+double lucky 0 1 4e237363608da9df
+double lucky 1 0 9d41dbbaa4d26dc7
+double lucky 1 1 a1b0c434363ae180
+double luminous 0 0 4afee1591708cf6d
+double luminous 0 1 c96af0562572f855
+double luminous 1 0 1a57e7560f834a6a
+double luminous 1 1 0e663a92c3d6ca5c
+double magic_resistance 0 0 00a93554193c9eb3
+double magic_resistance 0 1 f6a22b3fb3c60dea
+double magic_resistance 1 0 88023cb67e19b82e
+double magic_resistance 1 1 5e33a32bcceb8e85
+double martyr 0 0 54a9373544a60502
+double martyr 0 1 9bdb19f357314b1b
+double martyr 1 0 6e41dfe07cb9e017
+double martyr 1 1 36cb321142bd0b57
+double menacing 0 0 44fe86caa07858d1
+double menacing 0 1 472a16db44ce6a89
+double menacing 1 0 12ee1d333514ef01
+double menacing 1 1 f3b1b3b4adbfa806
+double metal_eater 0 0 6b36ad568935b159
+double metal_eater 0 1 9a9fa5bf71c46ca6
+double metal_eater 1 0 eafe73038ce1bccc
+double metal_eater 1 1 51c57db89a63678d
+double nimble_escape 0 0 8c8104ce55bae4e8
+double nimble_escape 0 1 ee62f6e163b7ae94
+double nimble_escape 1 0 0ac97606e5882269
+double nimble_escape 1 1 147c559e51f3f3c2
+double opportunist 0 0 8b7ddc44daab1650
+double opportunist 0 1 004a1eaca585c669
+double opportunist 1 0 000817d5c6b3b7c6
+double opportunist 1 1 c9ca5a4ee8d21e95
+double overclock 0 0 ba10b3c265bf82f6
+double overclock 0 1 184d90960ef9d623
+double overclock 1 0 5dbb05688c4b3695
+double overclock 1 1 74ac3a8b46fee49f
+double pack_tactics 0 0 8ccd59d771489b61
+double pack_tactics 0 1 cebc88030571ddf6
+double pack_tactics 1 0 0f06e0ec8da6d7bb
+double pack_tactics 1 1 72993ee755e5c5c1
+double photosynth 0 0 f273566aac9b2f74
+double photosynth 0 1 a9a501f82985e438
+double photosynth 1 0 1c1bab18d0a3342e
+double photosynth 1 1 67f90fcfc6851b3f
+double poison_skin 0 0 7fbd6870f89e19ba
+double poison_skin 0 1 2320644f8f0dcfaa
+double poison_skin 1 0 adeec4e797d8e977
+double poison_skin 1 1 df1a7cb1e2795e37
+double radiant_aura 0 0 968e3a0039a639f9
+double radiant_aura 0 1 21d3fab09aa2db8b
+double radiant_aura 1 0 cbb85dc64908f879
+double radiant_aura 1 1 0918acceef3e455b
+double rampage 0 0 325c702c3186fc61
+double rampage 0 1 2c28cd905e229856
+double rampage 1 0 53db93133780cc52
+double rampage 1 1 09aa49b2201fef3d
+double reassemble 0 0 2546707fde649552
+double reassemble 0 1 041d7e139784a808
+double reassemble 1 0 67a4f878a031afc6
+double reassemble 1 1 9db043d678be48bb
+double rebirth 0 0 7d6dfa49ba346a42
+double rebirth 0 1 a7b1c6c80cdc6508
+double rebirth 1 0 6df0fe3f051e5859
+double rebirth 1 1 d3dd2b3691616895
+double regeneration 0 0 6f1840c4803b626f
+double regeneration 0 1 1ce100972b5fe120
+double regeneration 1 0 31332e7c30c84a27
+double regeneration 1 1 15d754e6ec62b198
+double salvager 0 0 c1b7d7fdc2295da8
+double salvager 0 1 5e96d1ab6576b266
+double salvager 1 0 01ea50045ac6b0cc
+double salvager 1 1 8275105969408864
+double savage 0 0 04dcfa3940ca606e
+double savage 0 1 a8d15e854dfa42d7
+double savage 1 0 7e7100358101c855
+double savage 1 1 4251effa0217ba62
+double shadowmeld 0 0 67d6c68961ce0196
+double shadowmeld 0 1 39d6b8b46b0c5cb1
+double shadowmeld 1 0 17e3f35485668ecc
+double shadowmeld 1 1 985da71981dfa6d3
+double siege_monster 0 0 49318105b92264cb
+double siege_monster 0 1 7b908705b066e304
+double siege_monster 1 0 3234bff421f023c3
+double siege_monster 1 1 5cf086408a285155
+double skittish 0 0 cb0699fceab93a05
+double skittish 0 1 b77f9f95098504c1
+double skittish 1 0 a8f24a11b824fd8a
+double skittish 1 1 3166b5c8ad46e4dd
+double sovereign 0 0 a9d48358f7db2c23
+double sovereign 0 1 a3d1915c9ccb5313
+double sovereign 1 0 ae71908f30a20286
+double sovereign 1 1 37de3ba7e8b5a3f9
+double spell_mirror 0 0 8c5cb73f7f0cf0a8
+double spell_mirror 0 1 98d7b22208e96855
+double spell_mirror 1 0 a1dec7eb706ae4ed
+double spell_mirror 1 1 ad1f088c227d7ffd
+double spellsurge 0 0 efbef49cfcca657c
+double spellsurge 0 1 ecbd9c62bcf9538c
+double spellsurge 1 0 c43b8a76049e69d1
+double spellsurge 1 1 0457e2ee507819ae
+double stalwart 0 0 ea920ebca982621b
+double stalwart 0 1 a869e5afbd1a94f2
+double stalwart 1 0 0045a7372d88f8a0
+double stalwart 1 1 8a90902126de815c
+double static_body 0 0 e9afea402f44203d
+double static_body 0 1 d9734f6674972ec5
+double static_body 1 0 fbf8ee0a9b859ed6
+double static_body 1 1 f6d0ed5ff34382ad
+double stench 0 0 c3b9b18f3638acba
+double stench 0 1 19991592332aa7de
+double stench 1 0 6b0fde585e45b20f
+double stench 1 1 1d8af1ee29bde4db
+double sticky_fingers 0 0 5d41f0c9207f06bc
+double sticky_fingers 0 1 361e857adb82ee9e
+double sticky_fingers 1 0 8885431f48acf7ef
+double sticky_fingers 1 1 54c06e0677f7d896
+double stone_skin 0 0 3a7be32d1a7de596
+double stone_skin 0 1 43aab9caca091742
+double stone_skin 1 0 b4345f05044d848a
+double stone_skin 1 1 bc127163bebc8732
+double sure_footed 0 0 fbbb3ec90ccafc9f
+double sure_footed 0 1 b2835e54701886df
+double sure_footed 1 0 97232fa5d017fb5e
+double sure_footed 1 1 32522a141436e160
+double swarm 0 0 431c1e4688cfd188
+double swarm 0 1 9ae08d61a3971b13
+double swarm 1 0 78676debcad0df70
+double swarm 1 1 abb0c55cf11cb3e8
+double swift 0 0 41eb16af8b0b7726
+double swift 0 1 b882879445feb5e1
+double swift 1 0 eed49e0eed6c71fe
+double swift 1 1 8f09e5524d77e382
+double telepathic 0 0 0a2858cc9d2a08d0
+double telepathic 0 1 7479132c7cdf9065
+double telepathic 1 0 0229d2dd2df3d164
+double telepathic 1 1 593ae971cd8e157f
+double thick_hide 0 0 072b879eaa720e3e
+double thick_hide 0 1 c446910fd3c1e823
+double thick_hide 1 0 0f637ee47bcfe2b6
+double thick_hide 1 1 cc09d4fe7909d84d
+double thorny_body 0 0 5baaae2320956933
+double thorny_body 0 1 62ae4981faa67276
+double thorny_body 1 0 5ffcea19e86e2227
+double thorny_body 1 1 2ea6a79db11337c8
+double undead_fortitude 0 0 3ea1d127829fe8a9
+double undead_fortitude 0 1 2d9f130dfd2897b9
+double undead_fortitude 1 0 8229afa03808dfe2
+double undead_fortitude 1 1 9bf943613678d564
+double vampiric 0 0 ef79b1a671c72267
+double vampiric 0 1 6b7b7378ff0602b4
+double vampiric 1 0 84bc881f73439247
+double vampiric 1 1 f323e262daf91f51
+double verdant_mend 0 0 5f052bea18b115a7
+double verdant_mend 0 1 dc311a68288e2161
+double verdant_mend 1 0 d44c7bdf49942900
+double verdant_mend 1 1 ad72f0cfeacf701f
+double web_walker 0 0 3e7eeed609458984
+double web_walker 0 1 75062402340e23ec
+double web_walker 1 0 8ae05c2530cbae15
+double web_walker 1 1 ca60cc928471f70d
+double wellspring 0 0 6d7869911d6c45cf
+double wellspring 0 1 d6c6639759807c39
+double wellspring 1 0 69f510c9deb3c180
+double wellspring 1 1 d98b293b0c7a6a02
+dragons_hoard 0 0 43468a6bcf138d89
+dragons_hoard 0 1 2c37dfc611d8ce5c
+dragons_hoard 0 2 0508156857e3ad55
+dragons_hoard 0 3 40f179180774af79
+dragons_hoard 1 0 6481f86db137312f
+dragons_hoard 1 1 0c6f1649095cd522
+dragons_hoard 1 2 0d4277e20664c736
+dragons_hoard 1 3 5172057dd4f258d6
+echolocation 0 0 df720bb433ee34e0
+echolocation 0 1 7b3cddb6fc24971f
+echolocation 0 2 7bf650df793c9408
+echolocation 0 3 c8d9a4d81c808bcd
+echolocation 1 0 99657e61ca2d9668
+echolocation 1 1 3590d6bcdf54caa5
+echolocation 1 2 6c33395822a9d7d7
+echolocation 1 3 b27c90ac7548ff82
+false_appearance 0 0 d7a72f5ecabd0ca1
+false_appearance 0 1 0f9edb1b6580d121
+false_appearance 0 2 8cde2fb3c2822382
+false_appearance 0 3 1f8336f4e6f41848
+false_appearance 1 0 0669fdfe79caec43
+false_appearance 1 1 b2e817228ef9fcb2
+false_appearance 1 2 7c819ab761d7d6aa
+false_appearance 1 3 7043fb05b8f81f07
+fey_ancestry 0 0 7e445e4819aee02f
+fey_ancestry 0 1 9a4860598f7747e1
+fey_ancestry 0 2 6f3bc9cf63dac807
+fey_ancestry 0 3 dd68a5a15aa2a0e3
+fey_ancestry 1 0 6607179bb477faa0
+fey_ancestry 1 1 b73d36f2d04a048e
+fey_ancestry 1 2 f0f537ffc3176443
+fey_ancestry 1 3 4e545315b3440cd4
+flyby 0 0 54aaa145fe348ff9
+flyby 0 1 bd278dcd103739ba
+flyby 0 2 291f8ab6f6895f23
+flyby 0 3 59abf1e4638d89c2
+flyby 1 0 b7cb964e26036902
+flyby 1 1 89644da510d8aebf
+flyby 1 2 a1e52b9ec53978bf
+flyby 1 3 5d11f66679ab952a
+gibbering 0 0 81a34db10bdf735e
+gibbering 0 1 0bb6120ca1bce7e9
+gibbering 0 2 cd20b574fb1790d5
+gibbering 0 3 6e2f20ab019e484d
+gibbering 1 0 3778f8011d90ccf2
+gibbering 1 1 c570bf2f718278c3
+gibbering 1 2 b194f238bd8db989
+gibbering 1 3 3a1604bcaef3cfef
+heated_body 0 0 8695efca579f35f4
+heated_body 0 1 45dfa08d52d371a1
+heated_body 0 2 4d131e4960129903
+heated_body 0 3 713ed88525184ae8
+heated_body 1 0 41cb9869e9cb2b84
+heated_body 1 1 087a5063fcc0ddcf
+heated_body 1 2 9e143d29143536c2
+heated_body 1 3 54004c0d119c7b3f
+incorporeal 0 0 4701591e9115ba83
+incorporeal 0 1 834fd8df3acd37e7
+incorporeal 0 2 41b3da003b01491f
+incorporeal 0 3 f8663669a3eeecf5
+incorporeal 1 0 d0303eceb006cc51
+incorporeal 1 1 6b4a7b3f0f3a6487
+incorporeal 1 2 8262dd14c22c9d63
+incorporeal 1 3 5f49e9d851de85e0
+jinx 0 0 ba64d4bf1790043e
+jinx 0 1 149c8ec45e9e1bc5
+jinx 0 2 c4be98695b0fac0e
+jinx 0 3 ddfcfed349925cbc
+jinx 1 0 0f445c19974de95b
+jinx 1 1 b5c95c9306bef2cd
+jinx 1 2 4e59346ca8a03327
+jinx 1 3 c0f14868921112cd
+keen_senses 0 0 4c4b51d70c4d01c0
+keen_senses 0 1 16b89a740e03315b
+keen_senses 0 2 035e604ac6c09e64
+keen_senses 0 3 a6959fc992f63f23
+keen_senses 1 0 ecfb98e6e920a9b4
+keen_senses 1 1 a610fe1df8f78960
+keen_senses 1 2 302b909983fb1cb5
+keen_senses 1 3 88f0c1e09344fa24
+lucky 0 0 017218c5b14bf241
+lucky 0 1 9b8636506737b965
+lucky 0 2 2fb1747b49fbb5ce
+lucky 0 3 4d9480891c51d73d
+lucky 1 0 ebf2ce57de1fe30b
+lucky 1 1 f5410cd0208f6db6
+lucky 1 2 23e67a6c954b8cfe
+lucky 1 3 c50f4158fb73b071
+luminous 0 0 914781b3e7d43943
+luminous 0 1 5d5077c421d6c283
+luminous 0 2 3284e52d6fe3d8f8
+luminous 0 3 64414b582e45cac4
+luminous 1 0 c7f6d17b03e5ac81
+luminous 1 1 1ef99d3037f9ab71
+luminous 1 2 614a20163294ba72
+luminous 1 3 ba911a32afd7c754
+magic_resistance 0 0 33ea61b8c8960a73
+magic_resistance 0 1 250cf41ac063ba22
+magic_resistance 0 2 8fc8b19d6e5d46ba
+magic_resistance 0 3 d440597b577a4819
+magic_resistance 1 0 dd23a9880cce927e
+magic_resistance 1 1 71b24eb01c0917c2
+magic_resistance 1 2 9a853a689b933f20
+magic_resistance 1 3 2f69a22176e97a3c
+martyr 0 0 b53fd4dfc9cac6c4
+martyr 0 1 600c3940863e06d5
+martyr 0 2 ae14d038e74fa33f
+martyr 0 3 19ce59444d36b14d
+martyr 1 0 a2c7d08b28332424
+martyr 1 1 1c4357bb94ea043d
+martyr 1 2 2b2daa7dbe662f52
+martyr 1 3 b3ca11e994f9302a
+menacing 0 0 9dd42b933118edd1
+menacing 0 1 8f47d7a7f384a424
+menacing 0 2 29920b259b485c70
+menacing 0 3 0910107535bd9f30
+menacing 1 0 2cde74cf817861be
+menacing 1 1 7e728c1911cc9e94
+menacing 1 2 8a458d090908ac02
+menacing 1 3 19e0e2907ae85c12
+metal_eater 0 0 eb1697c55cc312c1
+metal_eater 0 1 5d54daddfbba5b6b
+metal_eater 0 2 64f1d171b188aab3
+metal_eater 0 3 4b2f18c43aa316e1
+metal_eater 1 0 1f0d8ddfc895caf6
+metal_eater 1 1 90571ef848813186
+metal_eater 1 2 3c9a20ef7af6587e
+metal_eater 1 3 535a4ddc89ae18f6
+nimble_escape 0 0 6a15130cd645555a
+nimble_escape 0 1 fcfc6fd1a1af3ff0
+nimble_escape 0 2 63e12a0908c27300
+nimble_escape 0 3 ed8ab39642fd4859
+nimble_escape 1 0 c0c760f74d1a9796
+nimble_escape 1 1 c5ec0361e1d32891
+nimble_escape 1 2 414060e7d0fc6272
+nimble_escape 1 3 5b8faf1a47793689
+opportunist 0 0 6659e0bcf5464ed5
+opportunist 0 1 821956ea0d0dc605
+opportunist 0 2 f55cf9e0ead40d26
+opportunist 0 3 a095568073fd9306
+opportunist 1 0 e1ff9845dfca12c9
+opportunist 1 1 daa9f74d2d5179ac
+opportunist 1 2 2682e252f8704e12
+opportunist 1 3 060a8a6795335c3d
+overclock 0 0 7f517e2597f71fd9
+overclock 0 1 6ebeb4b1a807fc3c
+overclock 0 2 757d838915eba888
+overclock 0 3 5beffd1d4d0459dc
+overclock 1 0 9a8cf5056ba28a41
+overclock 1 1 1c7233b4e235009a
+overclock 1 2 e2f26ab8ada7e472
+overclock 1 3 35923c374e042aca
+pack_tactics 0 0 aeaf50682dfe1bba
+pack_tactics 0 1 5719a21fb599d9e2
+pack_tactics 0 2 c632cec4c3967b40
+pack_tactics 0 3 ced55885223c61f1
+pack_tactics 1 0 5202400ea4b1cddf
+pack_tactics 1 1 5eb067055832d4bb
+pack_tactics 1 2 66310a32fe6a8eef
+pack_tactics 1 3 6f3711b94bd095f9
+photosynth 0 0 b223c6313b9fc812
+photosynth 0 1 4aab018328355101
+photosynth 0 2 1b9026c5494f452d
+photosynth 0 3 ce97ecbc562fd657
+photosynth 1 0 610997da1798fd20
+photosynth 1 1 ccfc017f64c3c148
+photosynth 1 2 e1989096f92bcad4
+photosynth 1 3 fbfcb4fc4339b07f
+poison_skin 0 0 2c65b59cccc0bde4
+poison_skin 0 1 1cc9659bcdb54061
+poison_skin 0 2 fdc776bee77f548e
+poison_skin 0 3 403353122190f625
+poison_skin 1 0 4a73c657dfddd901
+poison_skin 1 1 1f8425e265ba7a64
+poison_skin 1 2 91f4eb1834467352
+poison_skin 1 3 d2c367ca970be612
+radiant_aura 0 0 9e70874c81b0aeb7
+radiant_aura 0 1 ded670f0e613252b
+radiant_aura 0 2 ef6688e696fedf72
+radiant_aura 0 3 35df39c3c55d7f7e
+radiant_aura 1 0 b47f76285004a503
+radiant_aura 1 1 02aafd2da753b572
+radiant_aura 1 2 816f1475c633c8ca
+radiant_aura 1 3 ae2d4bc649bb848d
+rampage 0 0 c7d8db571700a211
+rampage 0 1 e38a241bea36fea1
+rampage 0 2 bdbe1f77071db3b3
+rampage 0 3 94de745aa2b5adb0
+rampage 1 0 eaa4728402220976
+rampage 1 1 b96f890e2b0f2ba3
+rampage 1 2 16b32bb32533494a
+rampage 1 3 46a0ed68ad032d7d
+reassemble 0 0 311a0ad45d12422f
+reassemble 0 1 83416cee4d51d518
+reassemble 0 2 b0b6a7a84e7cbc63
+reassemble 0 3 f1fed817f93fd6a8
+reassemble 1 0 118fc90d7b48fa50
+reassemble 1 1 b1d24b8288629bf5
+reassemble 1 2 2149fcd4c3f962ff
+reassemble 1 3 cc61b2e83ec94ebf
+rebirth 0 0 ccbc7501f032f6ac
+rebirth 0 1 9d86303669ff0dfb
+rebirth 0 2 0a1544ef9aef5c2e
+rebirth 0 3 75d791c048911f61
+rebirth 1 0 737743efca74315e
+rebirth 1 1 c28a7b40f7d0805c
+rebirth 1 2 cb219845015e3d74
+rebirth 1 3 1e1ee1c3c91ac629
+regeneration 0 0 66bbab2017f8ad62
+regeneration 0 1 d6857f052aac1d5e
+regeneration 0 2 1f7c7240a73537d4
+regeneration 0 3 adeef902b6460869
+regeneration 1 0 d30dc68be4b55e37
+regeneration 1 1 46cb5daa8081fbc5
+regeneration 1 2 6a82c3952e8f5338
+regeneration 1 3 ff49a79d9363f59b
+salvager 0 0 624c6ea2e5aa7ce3
+salvager 0 1 ec3370ca8826dc67
+salvager 0 2 073ddb8a69c730c1
+salvager 0 3 b73e8fa3c637dfa9
+salvager 1 0 ee9ee71646f37620
+salvager 1 1 629138245ee3903f
+salvager 1 2 b48d2b56dfd12da0
+salvager 1 3 1deefe0d22ebe640
+savage 0 0 fa4bb6a7c2935e7f
+savage 0 1 ac191a973bb8a2be
+savage 0 2 5e74a93d02190015
+savage 0 3 2db90ef1bb222db9
+savage 1 0 306ae9bccf283f35
+savage 1 1 d1590885c5434de8
+savage 1 2 c69f6e8fd51037dc
+savage 1 3 94fbc1a73948b34e
+shadowmeld 0 0 167419e816a4b8fb
+shadowmeld 0 1 f905354e9be3b674
+shadowmeld 0 2 cd544deda2794341
+shadowmeld 0 3 0ee308bd768ade1a
+shadowmeld 1 0 d639c17bbc55794b
+shadowmeld 1 1 00efa4df0edd5d9a
+shadowmeld 1 2 278399fd7cc23dfe
+shadowmeld 1 3 e61c3bc318632882
+siege_monster 0 0 fd4b47aedfbb5da2
+siege_monster 0 1 f693d5dd185d50aa
+siege_monster 0 2 4b8ed429d28063f1
+siege_monster 0 3 619377d853cda90e
+siege_monster 1 0 c8099962dc526f30
+siege_monster 1 1 e21e5519d2c3fbf7
+siege_monster 1 2 d3eec648fccc6a9a
+siege_monster 1 3 2199534a2774d5b9
+skittish 0 0 0568e14185e60e1c
+skittish 0 1 853c126a0244a5af
+skittish 0 2 c4fa4fa9f76a6e7d
+skittish 0 3 2e83bcbb26e567bd
+skittish 1 0 ea40f7eb48fa5a5c
+skittish 1 1 e7bff2f16702b295
+skittish 1 2 27ca26d152f764a0
+skittish 1 3 1f71f3a973d48421
+sovereign 0 0 f5cdfc011174fe3d
+sovereign 0 1 83fe6526ee79f988
+sovereign 0 2 0cecb120b900b713
+sovereign 0 3 717a4242da757491
+sovereign 1 0 5f4404c662b5bc0a
+sovereign 1 1 5e72071df019a747
+sovereign 1 2 5503335175c7dbeb
+sovereign 1 3 5c9d4cdc73d44615
+spell_mirror 0 0 da9c54c4bb546bc7
+spell_mirror 0 1 3c0f1ffed59265fc
+spell_mirror 0 2 c2f6e6936dd247ed
+spell_mirror 0 3 8ad8df3616cf6535
+spell_mirror 1 0 0b9e5801130e8c0d
+spell_mirror 1 1 8e6a4ca9ed1a5144
+spell_mirror 1 2 986e96b9b696c5b3
+spell_mirror 1 3 cbcf2f3ccc6e44c1
+spellsurge 0 0 841ee12530aeb685
+spellsurge 0 1 370c127f0fdc5317
+spellsurge 0 2 fbed65160948b067
+spellsurge 0 3 d3a3872e6be7f51d
+spellsurge 1 0 18cd77cdf902c433
+spellsurge 1 1 7782ac56c1b22896
+spellsurge 1 2 85d4856e59d90844
+spellsurge 1 3 e1517dae780b805e
+stalwart 0 0 e38a825b36b2d54f
+stalwart 0 1 3da0dff10ee0e42f
+stalwart 0 2 d493f42639f33755
+stalwart 0 3 bab20ff90fac4057
+stalwart 1 0 449aa1ed55c89c49
+stalwart 1 1 585cf70a439042c6
+stalwart 1 2 40324c3222c00fc6
+stalwart 1 3 61964fed55d06586
+static_body 0 0 1f42715f1ef1f74e
+static_body 0 1 5459500aff415fff
+static_body 0 2 d065194c112a9fa8
+static_body 0 3 a0aba7af11435067
+static_body 1 0 ed109f2892f17869
+static_body 1 1 a1ae7dc83d12f720
+static_body 1 2 a545b3ba37e7bfc1
+static_body 1 3 69b534e0dc37cad3
+stench 0 0 0648f9507ca4bd2f
+stench 0 1 63bf474df2ff719b
+stench 0 2 ef3104f32138d60e
+stench 0 3 1a45771951bad159
+stench 1 0 d72e101150fe1f3f
+stench 1 1 5ca34602877fc288
+stench 1 2 16877212c4360a6a
+stench 1 3 7d43cca3d46fc7a6
+sticky_fingers 0 0 d52016464b80d0cf
+sticky_fingers 0 1 39c146a09303525e
+sticky_fingers 0 2 bd44535cfb49b444
+sticky_fingers 0 3 4f436e3653eda8b2
+sticky_fingers 1 0 299eefaf6fb9dac3
+sticky_fingers 1 1 a223f45f4d18f97e
+sticky_fingers 1 2 e3e781d5df4580bf
+sticky_fingers 1 3 f34ac3d51a0faf28
+stone_skin 0 0 52b4f93eba7b12d5
+stone_skin 0 1 bb2a0991b98bdefb
+stone_skin 0 2 2ad0f7b602f82f8d
+stone_skin 0 3 87f42712b3025648
+stone_skin 1 0 728da8c2f322fb93
+stone_skin 1 1 787aa35632562b86
+stone_skin 1 2 e7c9b3f6e7d21ff7
+stone_skin 1 3 bab8243022825e88
+sure_footed 0 0 3e5aa4f37f023ea9
+sure_footed 0 1 6b5028d3f8a8bfe9
+sure_footed 0 2 66a92878af844cdb
+sure_footed 0 3 37380ce5073123ab
+sure_footed 1 0 41bf7ba7144ca75a
+sure_footed 1 1 8f844a1c8d7ded2e
+sure_footed 1 2 b2637866074e1182
+sure_footed 1 3 02bc9bc0f7bbd445
+swarm 0 0 b674f96039f39d2d
+swarm 0 1 14f34a956fb96117
+swarm 0 2 a8e074f1fc949e01
+swarm 0 3 754ccdf937a75372
+swarm 1 0 5fcc4845fd4cd336
+swarm 1 1 26b1849b107a89c8
+swarm 1 2 3446207ea01b5c02
+swarm 1 3 25b96091eb7ea310
+swift 0 0 d3f7dc42c85400e7
+swift 0 1 afd2f6efa7c901e3
+swift 0 2 7b81c6034fa774bb
+swift 0 3 ded3554c82890f28
+swift 1 0 31f9ec25ca5e3d5b
+swift 1 1 33a1634cf39792ce
+swift 1 2 c120c272ce5e5b0e
+swift 1 3 36bc3631d24f0429
+telepathic 0 0 d6102b91bace6ffc
+telepathic 0 1 9a465b18f879dc34
+telepathic 0 2 69a3e5dacc444742
+telepathic 0 3 eba2b962eae301bd
+telepathic 1 0 1e582c56326e1185
+telepathic 1 1 76ece8d94c80d897
+telepathic 1 2 61906ee7b1a92b07
+telepathic 1 3 25b605badb62e862
+thick_hide 0 0 728f69f8f2864243
+thick_hide 0 1 765029c67980171c
+thick_hide 0 2 f5fadc0f7a374426
+thick_hide 0 3 241847f76ab6e12f
+thick_hide 1 0 5224a95ab67646d2
+thick_hide 1 1 3ea1617092f979d1
+thick_hide 1 2 3669cffddcbc5109
+thick_hide 1 3 6923f915443ea7ba
+thorny_body 0 0 65ff50b773f94644
+thorny_body 0 1 7390faabe56edc6d
+thorny_body 0 2 9bf782b96db0b8bc
+thorny_body 0 3 2b6884e12614e939
+thorny_body 1 0 1caef2ab0b4ce5d4
+thorny_body 1 1 0e2fc2c021b501f4
+thorny_body 1 2 bfe5bcfab299f9c4
+thorny_body 1 3 ec3d1cf79638dd89
+undead_fortitude 0 0 541d4a0f515279bf
+undead_fortitude 0 1 14783d105ff975ff
+undead_fortitude 0 2 f73b59d83bca5b9a
+undead_fortitude 0 3 4ba73c6800320139
+undead_fortitude 1 0 4daa89c9fd5ac102
+undead_fortitude 1 1 fb23dae63d3e8217
+undead_fortitude 1 2 1e87900a0095b725
+undead_fortitude 1 3 59b4c35d1a357214
+vampiric 0 0 0557e5aa5cfafa1b
+vampiric 0 1 e2d80fe6b5264341
+vampiric 0 2 bf0b542eaee0cf19
+vampiric 0 3 d842305435fc2cc6
+vampiric 1 0 0ac74f31fb015a3f
+vampiric 1 1 b1ce20942fa390dd
+vampiric 1 2 9a09a50a233eaeec
+vampiric 1 3 5bfe111c12294eb0
+verdant_mend 0 0 e6612b93b19218dc
+verdant_mend 0 1 022ba704ad60e6dd
+verdant_mend 0 2 b1ad65bdd00d609a
+verdant_mend 0 3 bc6d77085c9ad7f4
+verdant_mend 1 0 739705934ea921e9
+verdant_mend 1 1 1113a3f9e54bd7bd
+verdant_mend 1 2 6db02005ef065e4c
+verdant_mend 1 3 486f6c569d887908
+web_walker 0 0 d774e83f81e56c61
+web_walker 0 1 383926875691f75c
+web_walker 0 2 771059d5515ab135
+web_walker 0 3 09eea9f5fc114f58
+web_walker 1 0 d47fa424b67adb3d
+web_walker 1 1 9a072dc35aeb6755
+web_walker 1 2 c8ff226e7f70d977
+web_walker 1 3 85cdfa3dcd983bb2
+wellspring 0 0 83db1d4bea3c359f
+wellspring 0 1 52caf9a46924c9fb
+wellspring 0 2 de7b3dbd6937949c
+wellspring 0 3 b2ba3afff09d1d4b
+wellspring 1 0 ffea6980e2b1a25a
+wellspring 1 1 a8957596d6ceed1c
+wellspring 1 2 7cb0f090d18d13c5
+wellspring 1 3 76ff05af623621ff

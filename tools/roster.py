@@ -21,6 +21,10 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
 
 from roster_spec import ROSTER          # noqa: E402
+from roster_spec_extra import EXTRA_ROSTER     # noqa: E402
+
+ROSTER = ROSTER + EXTRA_ROSTER
+BOOKS = [("creatures.json", "mm"), ("creatures_volo.json", "volo"), ("creatures_mtof.json", "mtof")]
 
 SPECIES_TOML = os.path.join(ROOT, "deepbound", "data", "species.toml")
 # Monster Manual reactions the game plays (battle/reactions.py): parry turns a melee blow, deflect any attack
@@ -124,8 +128,14 @@ def toml_val(v):
 
 
 def build():
-    creatures = json.load(open(os.path.join(HERE, "data", "creatures.json"), encoding="utf-8"))
-    by_name = {c["name"]: c for c in creatures}
+    creatures = []
+    for fname, book in BOOKS:
+        for c in json.load(open(os.path.join(HERE, "data", fname), encoding="utf-8")):
+            c["book"] = book
+            creatures.append(c)
+    by_name = {}
+    for c in creatures:
+        by_name.setdefault(c["name"], c)          # (the Monster Manual's version first)
     med = median_hp_by_cr(creatures)
     ids = {r["id"] for r in ROSTER}
     prevo = {}
@@ -146,7 +156,7 @@ def build():
         if c is None:
             problems.append("%s: no Monster Manual entry %r" % (r["id"], r["mm"]))
             continue
-        ct = ctype_of(c)
+        ct = r.get("ctype") or ctype_of(c)
         tags = c.get("tags", "")
         gear = [ARMS[g] for g in c.get("gear", []) if g in ARMS]
         arms = r.get("arms", gear)
@@ -202,11 +212,13 @@ def build():
             d["purse"] = 1.3                # it carries coin: more gold when beaten
         if r.get("peoples"):
             d["peoples"] = r["peoples"]
+        if r.get("event"):
+            d["event"] = r["event"]
         if kit != "trinket":
             d["kit"] = kit
             if arms:
                 d["arms"] = arms
-        if ct == "Humanoid" and "peoples" not in d:
+        if ct == "Humanoid" and "peoples" not in d and r.get("peoples") is not False:
             d["peoples"] = True
         if r.get("names"):
             d["names"] = r["names"]
@@ -226,8 +238,9 @@ def build():
 
 
 def render(entries):
-    lines = [BEGIN, "# The new bestiary: D&D creatures (Monster Manual 2025 / SRD 5.2). Don't edit by hand: change\n",
-             "# tools/roster_spec.py and run tools/roster.py.\n\n"]
+    lines = [BEGIN, "# The new bestiary: D&D creatures (Monster Manual 2025 / SRD 5.2, Volo's Guide to Monsters,\n",
+             "# Mordenkainen's Tome of Foes). Don't edit by hand: change tools/roster_spec.py (or\n",
+             "# tools/roster_spec_extra.py) and run tools/roster.py.\n\n"]
     for sid, d in entries:
         lines.append("[%s]\n" % sid)
         for k, v in d.items():
@@ -240,13 +253,22 @@ def render(entries):
 def credits_block():
     """The creature lists for CREDITS.md, and the Monster Manual names the SRD list doesn't cover."""
     srd = json.load(open(SRD_JSON, encoding="utf-8"))
-    known = set(srd["in_srd"]) | set(srd["monster_manual_only"])
+    extra = {r["mm"] for r in EXTRA_ROSTER}
+    books = {}
+    for fname, book in BOOKS[1:]:
+        for c in json.load(open(os.path.join(HERE, "data", fname), encoding="utf-8")):
+            books[c["name"]] = book
+    known = set(srd["in_srd"]) | set(srd["monster_manual_only"]) | extra
     names = sorted({r["mm"] for r in ROSTER})
     free = [n for n in names if n in srd["in_srd"]]
     mm = [n for n in names if n in srd["monster_manual_only"]]
+    volo = [n for n in names if n in extra and books.get(n) == "volo"]
+    mtof = [n for n in names if n in extra and books.get(n) == "mtof"]
     out = [CREDITS_BEGIN,
            "### From the System Reference Document 5.2 (%d)\n\n" % len(free), ", ".join(free) + ".\n\n",
-           "### From the Monster Manual (2025) only, not in the SRD (%d)\n\n" % len(mm), ", ".join(mm) + ".\n",
+           "### From the Monster Manual (2025) only, not in the SRD (%d)\n\n" % len(mm), ", ".join(mm) + ".\n\n",
+           "### From Volo's Guide to Monsters, not in the SRD (%d)\n\n" % len(volo), ", ".join(volo) + ".\n\n",
+           "### From Mordenkainen's Tome of Foes, not in the SRD (%d)\n\n" % len(mtof), ", ".join(mtof) + ".\n",
            CREDITS_END]
     return "".join(out), [n for n in names if n not in known]
 

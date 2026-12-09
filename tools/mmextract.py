@@ -52,7 +52,7 @@ def parse_entry(name, text):
         e["conditions"] = conds
     if name.startswith("Multiattack"):
         e["multi"] = re.findall(r"(one|two|three|four|five|six) ([A-Z][\w' ]+?) attacks?", text)
-    if name.startswith("Spellcasting") or "casts one of the following" in text:
+    if name.startswith(("Spellcasting", "Innate Spellcasting")) or "casts one of the following" in text:
         m = re.search(r"using (\w+) as the spellcasting ability \(spell save DC (\d+)", text)
         if m:
             e["cast_stat"], e["dc"] = m.group(1)[:3].upper(), int(m.group(2))
@@ -60,6 +60,12 @@ def parse_entry(name, text):
         parts = re.split(r"(At will|\d/[Dd]ay(?: each)?):", text)
         for freq, lst in zip(parts[1::2], parts[2::2]):
             spells[freq.lower()] = re.findall(r"\*([^*]+)\*", lst)
+        if not spells:                      # (older books: "Cantrips (at will): *fire bolt*", "1st level (2 slots): ...")
+            clean = re.sub(r"\*\*(?=[,\s]|$)", "*", text)          # (a footnote star after a spell: "*fireball**")
+            names = [x.strip() for x in re.findall(r"\*([^*]+)\*", clean)
+                     if not x.strip().endswith(":") and 2 < len(x.strip()) < 40 and "," not in x]
+            if names:
+                spells["prepared"] = names
         if spells:
             e["spells"] = spells
     if "regains" in text and "Hit Points" in text and "start of" in text:

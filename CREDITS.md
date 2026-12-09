@@ -2,8 +2,8 @@
 
 ## The rules and the creatures
 
-Deepbound's monsters are creatures from Dungeons & Dragons: the System Reference Document 5.2 and the
-Monster Manual (2025). Deepbound adapts them to a monster-binding game: their ability scores, armour,
+Deepbound's monsters are creatures from Dungeons & Dragons: the System Reference Document 5.2, the
+Monster Manual (2025), Volo's Guide to Monsters and Mordenkainen's Tome of Foes. Deepbound adapts them to a monster-binding game: their ability scores, armour,
 saves, resistances and challenge ratings come from their stat blocks, and the game turns those into its
 own levels, techniques, abilities and Potential. The descriptions in the bestiary are written for
 Deepbound.
@@ -12,7 +12,8 @@ This work includes material from the System Reference Document 5.2 ("SRD 5.2") b
 LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons
 Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
-The creatures listed below as "Monster Manual (2025) only" are not part of the SRD.
+The creatures listed below as "Monster Manual (2025) only", or as from *Volo's Guide to Monsters* or
+*Mordenkainen's Tome of Foes*, are not part of the SRD.
 
 Deepbound is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by
 Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
@@ -28,4 +29,12 @@ Aboleth, Adult Black Dragon, Adult Blue Dragon, Adult Green Dragon, Adult Red Dr
 ### From the Monster Manual (2025) only, not in the SRD (117)
 
 Aberrant Cultist, Animated Broom, Arcanaloth, Archpriest, Azer Pyromancer, Bandit Crime Lord, Bandit Deceiver, Banshee, Barlgura, Beholder, Beholder Zombie, Berserker Commander, Blob of Annihilation, Blue Slaad, Bone Naga, Brazen Gorgon, Bulette Pup, Cambion, Carrion Crawler, Chasme, Crawling Claw, Cultist Hierophant, Cyclops Sentry, Dao, Death Cultist, Death Knight, Death Knight Aspirant, Death Slaad, Death Tyrant, Demilich, Displacer Beast, Dracolich, Elemental Cultist, Fiend Cultist, Flameskull, Flaming Skeleton, Flumph, Fomorian, Galeb Duhr, Gas Spore Fungus, Ghast Gravecaller, Githyanki Dracomancer, Githyanki Knight, Githyanki Warrior, Githzerai Monk, Githzerai Psion, Githzerai Zerth, Gnoll Demoniac, Gnoll Fang of Yeenoghu, Gnoll Pack Lord, Goblin Hexer, Goristro, Graveyard Revenant, Gray Slaad, Green Slaad, Grell, Grick Ancient, Haunting Revenant, Helmed Horror, Hobgoblin Warlord, Hook Horror, Intellect Devourer, Juvenile Shadow Dragon, Kuo-toa, Kuo-toa Archpriest, Kuo-toa Monitor, Kuo-toa Whip, Lacedon Ghoul, Mage Apprentice, Manes, Mezzoloth, Mind Flayer, Mind Flayer Arcanist, Mud Mephit, Myconid Adult, Myconid Sovereign, Myconid Spore Servant, Myconid Sprout, Nothic, Nycaloth, Ogrillon Ogre, Piercer, Poltergeist, Quaggoth, Quaggoth Thonot, Questing Knight, Red Slaad, Revenant, Salamander Fire Snake, Salamander Inferno Master, Scout Captain, Shadow Demon, Shadow Dragon, Slaad Tadpole, Smoke Mephit, Spectator, Spined Devil, Spy Master, Swarm of Stirges, Troglodyte, Ultroloth, Umber Hulk, Vampire, Vampire Nightbringer, Vampire Umbral Lord, Violet Fungus Necrohulk, Warrior Commander, Water Weird, Wereboar, Wererat, Werewolf, Will-o'-Wisp, Winged Kobold, Yochlol, Yuan-ti Abomination, Yuan-ti Infiltrator, Yuan-ti Malison (Type 1).
+
+### From Volo's Guide to Monsters, not in the SRD (103)
+
+Abjurer, Alhoon, Annis Hag, Apprentice Wizard, Archdruid, Archer, Babau, Banderhobb, Bard, Barghest, Black Guard Drake, Blackguard, Blue Guard Drake, Bodak, Boggle, Cave Fisher, Champion, Chitine, Choldrith, Conjurer, Cranium Rat, Darkling, Darkling Elder, Death Kiss, Deep Rothé, Deinonychus, Devourer, Diviner, Draegloth, Elder Brain, Enchanter, Evoker, Fire Giant Dreadnought, Firenewt Warlock of Imix, Firenewt Warrior, Flail Snail, Flind, Gauth, Gazer, Giant Strider, Gnoll Flesh Gnawer, Gnoll Hunter, Gnoll Witherling, Green Guard Drake, Grung, Grung Elite Warrior, Grung Wildling, Hobgoblin Devastator, Hobgoblin Iron Shadow, Illusionist, Kobold Dragonshield, Kobold Inventor, Kobold Scale Sorcerer, Korred, Leucrotta, Martial Arts Adept, Master Thief, Maw Demon, Meenlock, Mind Flayer Psion, Mindwitness, Mouth of Grolantor, Necromancer, Neogi, Neogi Hatchling, Neogi Master, Neothelid, Nilbog, Orc Blade of Ilneval, Orc Claw of Luthic, Orc Hand of Yurtrus, Orc Nurtured One of Yurtrus, Orc Red Fang of Shargaas, Quickling, Red Guard Drake, Redcap, Shadow Mastiff, Shoosuva, Slithering Tracker, Spawn of Kyuss, Stone Giant Dreamwalker, Swarm of Cranium Rats, Swarm of Rot Grubs, Swashbuckler, Tanarukk, Transmuter, Trapper, Ulitharid, Vargouille, Vegepygmy, Vegepygmy Chief, Velociraptor, War Priest, Warlock of the Archfey, Warlock of the Fiend, Warlock of the Great Old One, Warlord, White Guard Drake, Wood Woad, Xvart, Xvart Speaker, Xvart Warlock of Raxivort, Yeth Hound.
+
+### From Mordenkainen's Tome of Foes, not in the SRD (101)
+
+Abyssal Wretch, Adult Kruthik, Adult Oblex, Air Elemental Myrmidon, Alkilith, Allip, Armanite, Autumn Eladrin, Balhannoth, Berbalang, Black Abishai, Boneclaw, Bronze Scout, Bulezau, Cadaver Collector, Canoloth, Choker, Corpse Flower, Deathlock, Deathlock Mastermind, Deathlock Wight, Derro, Derro Savant, Dhergoloth, Dire Troll, Drow Arachnomancer, Drow House Captain, Drow Inquisitor, Drow Shadowblade, Duergar Despot, Duergar Hammerer, Duergar Kavalrachni, Duergar Mind Master, Duergar Screamer, Duergar Soulblade, Duergar Stone Guard, Duergar Warlord, Duergar Xarrorn, Dybbuk, Earth Elemental Myrmidon, Elder Oblex, Female Steeder, Fire Elemental Myrmidon, Frost Salamander, Giff, Githyanki Gish, Githyanki Kith'rak, Githyanki Supreme Commander, Githzerai Enlightened, Gloom Weaver, Gray Render, Green Abishai, Howler, Hydroloth, Iron Cobra, Kruthik Hive Lord, Male Steeder, Maurezhi, Meazel, Merregon, Merrenoloth, Nabassu, Narzugon, Nupperibo, Oaken Bolter, Oblex Spawn, Ogre Battering Ram, Ogre Bolt Launcher, Ogre Chain Brute, Ogre Howdah, Oinoloth, Orthon, Retriever, Rot Troll, Rutterkin, Shadow Dancer, Skulk, Skull Lord, Soul Monger, Spirit Troll, Spring Eladrin, Star Spawn Grue, Star Spawn Hulk, Star Spawn Mangler, Star Spawn Seer, Steel Predator, Stone Cursed, Stone Defender, Summer Eladrin, Sword Wraith Commander, Sword Wraith Warrior, Tortle, Tortle Druid, Vampiric Mist, Venom Troll, Wastrilith, Water Elemental Myrmidon, White Abishai, Winter Eladrin, Yagnoloth, Young Kruthik.
 <!-- END CREATURE LIST -->

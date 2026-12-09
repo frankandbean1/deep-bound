@@ -329,7 +329,15 @@
   "xp": 450,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "speak with dead"
+     ],
+     "1/day": [
+      "plane shift"
+     ]
+    }
    },
    {
     "name": "Spectral Duplicate",
@@ -1046,10 +1054,30 @@
   "xp": 1100,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "detect magic",
+      "disguise self",
+      "mage armor"
+     ]
+    }
    },
    {
-    "name": "Spellcasting"
+    "name": "Spellcasting",
+    "spells": {
+     "prepared": [
+      "chill touch",
+      "eldritch blast",
+      "mage hand",
+      "arms of Hadar",
+      "dispel magic",
+      "hold person",
+      "hunger of Hadar",
+      "invisibility",
+      "spider climb"
+     ]
+    }
    },
    {
     "name": "Turn Resistance"
@@ -1121,10 +1149,35 @@
   "xp": 3900,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "detect magic",
+      "disguise self",
+      "mage armor"
+     ]
+    }
    },
    {
-    "name": "Spellcasting"
+    "name": "Spellcasting",
+    "spells": {
+     "prepared": [
+      "chill touch",
+      "mage hand",
+      "minor illusion",
+      "poison spray",
+      "arms of Hadar",
+      "blight",
+      "counterspell",
+      "crown of madness",
+      "darkness",
+      "dimension door",
+      "dispel magic",
+      "fly",
+      "hold monster",
+      "invisibility"
+     ]
+    }
    },
    {
     "name": "Turn Resistance"
@@ -1207,7 +1260,19 @@
   "xp": 700,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "detect magic",
+      "disguise self",
+      "mage armor"
+     ],
+     "1/day each": [
+      "fear",
+      "hold person",
+      "misty step"
+     ]
+    }
    },
    {
     "name": "Sunlight Sensitivity"
@@ -1569,7 +1634,16 @@
     ]
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "dimension door"
+     ],
+     "3/day each": [
+      "fear",
+      "phantasmal force"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
@@ -1747,7 +1821,21 @@
   "xp": 33000,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "dispel magic",
+      "polymorph",
+      "telekinesis",
+      "teleport"
+     ],
+     "3/day": [
+      "lightning bolt"
+     ],
+     "1/day": [
+      "imprisonment"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -2091,7 +2179,18 @@
     ]
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "charm person",
+      "command",
+      "dispel magic",
+      "hold monster"
+     ],
+     "3/day": [
+      "feeblemind"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -2330,7 +2429,22 @@
     ]
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "detect magic"
+     ],
+     "3/day each": [
+      "dispel magic",
+      "dominate beast",
+      "hunter's mark",
+      "maze",
+      "wall of stone"
+     ],
+     "1/day": [
+      "teleport"
+     ]
+    }
    },
    {
     "name": "Labyrinthine Recall"
@@ -2452,7 +2566,22 @@
   "xp": 90000,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "detect magic",
+      "major image"
+     ],
+     "3/day each": [
+      "dispel magic",
+      "fear",
+      "telekinesis"
+     ],
+     "1/day each": [
+      "feeblemind",
+      "project image"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -2553,7 +2682,27 @@
   "lair": true,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "alter self",
+      "detect magic",
+      "dispel magic",
+      "phantasmal force"
+     ],
+     "3/day each": [
+      "confusion",
+      "dream",
+      "mislead",
+      "programmed illusion",
+      "seeming"
+     ],
+     "1/day each": [
+      "mirage arcane",
+      "modify memory",
+      "project image"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -2659,7 +2808,28 @@
     "name": "Shapechanger"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "charm person",
+      "crown of madness",
+      "detect magic",
+      "dispel magic",
+      "dissonant whispers"
+     ],
+     "3/day each": [
+      "counterspell",
+      "darkness",
+      "dominate person",
+      "sanctuary",
+      "telekinesis",
+      "teleport"
+     ],
+     "1/day each": [
+      "dominate monster",
+      "greater invisibility"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -2767,7 +2937,18 @@
     "dc": 21
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "acid splash",
+      "detect magic"
+     ],
+     "3/day each": [
+      "blight",
+      "contagion",
+      "gaseous form"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -2874,7 +3055,20 @@
   "xp": 90000,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "chill touch",
+      "detect magic"
+     ],
+     "3/day each": [
+      "create undead",
+      "dispel magic"
+     ],
+     "1/day": [
+      "time stop"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -2994,7 +3188,20 @@
   "xp": 62000,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "detect magic"
+     ],
+     "3/day each": [
+      "dispel magic",
+      "fear",
+      "invisibility"
+     ],
+     "1/day": [
+      "teleport"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -3102,7 +3309,24 @@
   "xp": 50000,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "detect magic",
+      "locate animals or plants",
+      "ray of sickness"
+     ],
+     "3/day each": [
+      "dispel magic",
+      "ensnaring strike",
+      "entangle",
+      "plant growth"
+     ],
+     "1/day each": [
+      "etherealness",
+      "teleport"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -3260,7 +3484,22 @@
     "name": "Magic Resistance"
    },
    {
-    "name": "Spellcasting"
+    "name": "Spellcasting",
+    "spells": {
+     "prepared": [
+      "acid splash",
+      "mage hand",
+      "message",
+      "prestidigitation",
+      "ray of frost",
+      "burning hands",
+      "chromatic orb",
+      "sleep",
+      "invisibility",
+      "spider climb",
+      "lightning bolt"
+     ]
+    }
    },
    {
     "name": "Sunlight Sensitivity"
@@ -3449,7 +3688,35 @@
     "name": "Magic Weapons"
    },
    {
-    "name": "Spellcasting"
+    "name": "Spellcasting",
+    "spells": {
+     "prepared": [
+      "friends",
+      "mage hand",
+      "message",
+      "minor illusion",
+      "shocking grasp",
+      "chromatic orb",
+      "disguise self",
+      "expeditious retreat",
+      "magic missile",
+      "charm person",
+      "thunderwave",
+      "darkness",
+      "mirror image",
+      "misty step",
+      "dispel magic",
+      "fear",
+      "lightning bolt",
+      "dimension door",
+      "greater invisibility",
+      "ice storm",
+      "cone of cold",
+      "wall of force",
+      "chain lightning",
+      "teleport"
+     ]
+    }
    }
   ],
   "actions": [
@@ -3549,7 +3816,23 @@
     "name": "Devil's Sight"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "alter self",
+      "major image"
+     ],
+     "3/day each": [
+      "charm person",
+      "detect thoughts",
+      "fear"
+     ],
+     "1/day each": [
+      "confusion",
+      "dominate person",
+      "mass suggestion"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
@@ -3892,7 +4175,21 @@
     "name": "Devil's Sight"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "charm person",
+      "command"
+     ],
+     "3/day each": [
+      "dominate person",
+      "fireball"
+     ],
+     "1/day each": [
+      "dominate monster",
+      "feeblemind"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
@@ -4472,7 +4769,29 @@
     "dc": 22
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "alter self",
+      "animate dead",
+      "charm person",
+      "detect magic",
+      "inflict wounds",
+      "invisibility",
+      "major image"
+     ],
+     "3/day each": [
+      "counterspell",
+      "dispel magic",
+      "fly",
+      "suggestion",
+      "wall of fire"
+     ],
+     "1/day each": [
+      "dominate monster",
+      "symbol"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -4574,7 +4893,23 @@
   "xp": 41000,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "alter self",
+      "detect magic",
+      "geas",
+      "ice storm",
+      "invisibility",
+      "locate object",
+      "suggestion",
+      "wall of ice"
+     ],
+     "1/day each": [
+      "divine word",
+      "symbol"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -4700,7 +5035,26 @@
     "name": "Infernal Despair"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "alter self",
+      "animate dead",
+      "detect magic",
+      "hold monster",
+      "invisibility",
+      "lightning bolt",
+      "suggestion",
+      "wall of fire"
+     ],
+     "3/day": [
+      "dispel magic"
+     ],
+     "1/day each": [
+      "heal",
+      "symbol"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -4841,7 +5195,26 @@
   "xp": 33000,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "alter self",
+      "animate dead",
+      "burning hands",
+      "confusion",
+      "detect magic",
+      "fly",
+      "geas",
+      "major image",
+      "stinking cloud",
+      "suggestion",
+      "wall of fire"
+     ],
+     "1/day each": [
+      "flame strike",
+      "symbol"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -4977,7 +5350,28 @@
   "xp": 15000,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "alter self",
+      "animate dead",
+      "bestow curse",
+      "confusion",
+      "major image",
+      "modify memory",
+      "nondetection",
+      "sending",
+      "suggestion"
+     ],
+     "3/day each": [
+      "greater invisibility",
+      "mislead"
+     ],
+     "1/day each": [
+      "feeblemind",
+      "symbol"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -5104,7 +5498,21 @@
     "name": "Devil's Sight"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "alter self",
+      "detect evil and good",
+      "fireball",
+      "invisibility",
+      "wall of fire"
+     ],
+     "3/day each": [
+      "blade barrier",
+      "dispel evil and good",
+      "finger of death"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -5238,7 +5646,17 @@
     "name": "Fey Ancestry"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "dancing lights"
+     ],
+     "1/day each": [
+      "darkness",
+      "faerie fire",
+      "levitate"
+     ]
+    }
    },
    {
     "name": "Spellcasting",
@@ -5374,10 +5792,44 @@
     "name": "Fey Ancestry"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "dancing lights"
+     ],
+     "1/day each": [
+      "darkness",
+      "faerie fire",
+      "levitate"
+     ]
+    }
    },
    {
-    "name": "Spellcasting"
+    "name": "Spellcasting",
+    "spells": {
+     "prepared": [
+      "mage hand",
+      "message",
+      "poison spray",
+      "shocking grasp",
+      "ray of frost",
+      "burning hands",
+      "mage armor",
+      "magic missile",
+      "shield",
+      "gust of wind",
+      "invisibility",
+      "misty step",
+      "shatter",
+      "counterspell",
+      "fireball",
+      "haste",
+      "dimension door",
+      "Otiluke's resilient sphere",
+      "cone of cold",
+      "chain lightning"
+     ]
+    }
    },
    {
     "name": "Sunlight Sensitivity"
@@ -5471,7 +5923,17 @@
     "name": "Fey Ancestry"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "dancing lights"
+     ],
+     "1/day each": [
+      "darkness",
+      "faerie fire",
+      "levitate"
+     ]
+    }
    },
    {
     "name": "Sunlight Sensitivity"
@@ -5579,13 +6041,54 @@
     "name": "Fey Ancestry"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "dancing lights",
+      "detect magic"
+     ],
+     "1/day each": [
+      "clairvoyance",
+      "darkness",
+      "detect thoughts",
+      "dispel magic",
+      "faerie fire",
+      "levitate",
+      "suggestion"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
    },
    {
-    "name": "Spellcasting"
+    "name": "Spellcasting",
+    "spells": {
+     "prepared": [
+      "guidance",
+      "message",
+      "poison spray",
+      "resistance",
+      "thaumaturgy",
+      "bane",
+      "cure wounds",
+      "inflict wounds",
+      "blindness/deafness",
+      "silence",
+      "spiritual weapon",
+      "bestow curse",
+      "dispel magic",
+      "magic circle",
+      "banishment",
+      "divination",
+      "freedom of movement",
+      "contagion",
+      "dispel evil and good",
+      "insect plague",
+      "harm",
+      "true seeing"
+     ]
+    }
    },
    {
     "name": "Sunlight Sensitivity"
@@ -5673,7 +6176,22 @@
     "name": "Fey Ancestry"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "dancing lights",
+      "detect magic"
+     ],
+     "1/day each": [
+      "clairvoyance",
+      "darkness",
+      "detect thoughts",
+      "dispel magic",
+      "faerie fire",
+      "levitate",
+      "suggestion"
+     ]
+    }
    },
    {
     "name": "Lolth's Fickle Favor",
@@ -5688,7 +6206,41 @@
     "name": "Magic Resistance"
    },
    {
-    "name": "Spellcasting"
+    "name": "Spellcasting",
+    "spells": {
+     "prepared": [
+      "guidance",
+      "mending",
+      "resistance",
+      "sacred flame",
+      "thaumaturgy",
+      "bane",
+      "command",
+      "cure wounds",
+      "guiding bolt",
+      "hold person",
+      "silence",
+      "spiritual weapon",
+      "bestow curse",
+      "clairvoyance",
+      "dispel magic",
+      "spirit guardians",
+      "banishment",
+      "death ward",
+      "freedom of movement",
+      "guardian of faith",
+      "contagion",
+      "flame strike",
+      "geas",
+      "mass cure wounds",
+      "blade barrier",
+      "harm",
+      "divine word",
+      "plane shift",
+      "holy aura",
+      "gate"
+     ]
+    }
    },
    {
     "name": "Sunlight Sensitivity"
@@ -5782,7 +6334,17 @@
     "name": "Fey Ancestry"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "dancing lights"
+     ],
+     "1/day each": [
+      "darkness",
+      "faerie fire",
+      "levitate"
+     ]
+    }
    },
    {
     "name": "Shadow Step"
@@ -5891,7 +6453,18 @@
   "traits": [
    {
     "name": "Innate Spellcasting",
-    "uses": "Psionics"
+    "uses": "Psionics",
+    "spells": {
+     "at will": [
+      "mage hand",
+      "minor illusion"
+     ],
+     "1/day each": [
+      "counterspell",
+      "misty step",
+      "stinking cloud"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
@@ -6316,7 +6889,17 @@
    },
    {
     "name": "Innate Spellcasting",
-    "uses": "Psionics"
+    "uses": "Psionics",
+    "spells": {
+     "at will": [
+      "blade ward",
+      "true strike"
+     ],
+     "3/day each": [
+      "jump",
+      "hunter's mark"
+     ]
+    }
    },
    {
     "name": "Sunlight Sensitivity"
@@ -6864,7 +7447,22 @@
     "uses": "Recharge 4–6"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "calm emotions",
+      "sleep"
+     ],
+     "3/day each": [
+      "cure wounds",
+      "lesser restoration"
+     ],
+     "1/day each": [
+      "greater restoration",
+      "heal",
+      "raise dead"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
@@ -6963,7 +7561,22 @@
     "uses": "Recharge 4–6"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "charm person",
+      "Tasha's hideous laughter"
+     ],
+     "3/day each": [
+      "confusion",
+      "enthrall",
+      "suggestion"
+     ],
+     "1/day each": [
+      "hallucinatory terrain",
+      "Otto's irresistible dance"
+     ]
+    }
    },
    {
     "name": "Joyful Presence",
@@ -7168,7 +7781,17 @@
     "uses": "Recharge 4–6"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "fog cloud",
+      "gust of wind"
+     ],
+     "1/day each": [
+      "cone of cold",
+      "ice storm"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
@@ -8282,10 +8905,43 @@
   "traits": [
    {
     "name": "Innate Spellcasting",
-    "uses": "Psionics"
+    "uses": "Psionics",
+    "spells": {
+     "at will": [
+      "mage hand"
+     ],
+     "3/day each": [
+      "jump",
+      "misty step",
+      "nondetection"
+     ],
+     "1/day each": [
+      "plane shift",
+      "telekinesis"
+     ]
+    }
    },
    {
-    "name": "Spellcasting"
+    "name": "Spellcasting",
+    "spells": {
+     "prepared": [
+      "blade ward",
+      "light",
+      "message",
+      "true strike",
+      "expeditious retreat",
+      "magic missile",
+      "sleep",
+      "thunderwave",
+      "blur",
+      "invisibility",
+      "levitate",
+      "counterspell",
+      "fireball",
+      "haste",
+      "dimension door"
+     ]
+    }
    },
    {
     "name": "War Magic"
@@ -8364,7 +9020,22 @@
   "traits": [
    {
     "name": "Innate Spellcasting",
-    "uses": "Psionics"
+    "uses": "Psionics",
+    "spells": {
+     "at will": [
+      "mage hand"
+     ],
+     "3/day each": [
+      "blur",
+      "jump",
+      "misty step",
+      "nondetection"
+     ],
+     "1/day each": [
+      "plane shift",
+      "telekinesis"
+     ]
+    }
    },
    {
     "name": "Rally the Troops"
@@ -8438,7 +9109,24 @@
   "traits": [
    {
     "name": "Innate Spellcasting",
-    "uses": "Psionics"
+    "uses": "Psionics",
+    "spells": {
+     "at will": [
+      "mage hand"
+     ],
+     "3/day each": [
+      "jump",
+      "levitate",
+      "misty step",
+      "nondetection"
+     ],
+     "1/day each": [
+      "Bigby's hand",
+      "mass suggestion",
+      "plane shift",
+      "telekinesis"
+     ]
+    }
    }
   ],
   "actions": [
@@ -8512,7 +9200,25 @@
   "traits": [
    {
     "name": "Innate Spellcasting",
-    "uses": "Psionics"
+    "uses": "Psionics",
+    "spells": {
+     "at will": [
+      "mage hand"
+     ],
+     "3/day each": [
+      "feather fall",
+      "jump",
+      "see invisibility",
+      "shield",
+      "telekinesis"
+     ],
+     "1/day each": [
+      "globe of invulnerability",
+      "plane shift",
+      "teleportation circle",
+      "wall of force"
+     ]
+    }
    },
    {
     "name": "Psychic Defense"
@@ -8582,7 +9288,25 @@
   "traits": [
    {
     "name": "Innate Spellcasting",
-    "uses": "Psionics"
+    "uses": "Psionics",
+    "spells": {
+     "at will": [
+      "mage hand"
+     ],
+     "3/day each": [
+      "blur",
+      "expeditious retreat",
+      "feather fall",
+      "jump",
+      "see invisibility",
+      "shield"
+     ],
+     "1/day each": [
+      "haste",
+      "plane shift",
+      "teleport"
+     ]
+    }
    },
    {
     "name": "Psychic Defense"
@@ -9047,7 +9771,12 @@
     "name": "Immutable Form"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "plane shift"
+     ]
+    }
    },
    {
     "name": "Legendary Resistance",
@@ -9208,7 +9937,37 @@
     "dc": 20
    },
    {
-    "name": "Spellcasting"
+    "name": "Spellcasting",
+    "spells": {
+     "prepared": [
+      "chill touch",
+      "fire bolt",
+      "mage hand",
+      "message",
+      "minor illusion",
+      "charm person",
+      "detect magic",
+      "protection from evil and good",
+      "witch bolt",
+      "hold person",
+      "ray of enfeeblement",
+      "suggestion",
+      "counterspell",
+      "fireball",
+      "fly",
+      "confusion",
+      "hallucinatory terrain",
+      "wall of fire",
+      "dominate person",
+      "dream",
+      "geas",
+      "circle of death",
+      "disintegrate",
+      "etherealness",
+      "prismatic spray",
+      "feeblemind"
+     ]
+    }
    }
   ],
   "actions": [
@@ -9451,7 +10210,15 @@
     "name": "Aversion to Fire"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "3/day each": [
+      "charm person",
+      "color spray",
+      "detect thoughts",
+      "hold person"
+     ]
+    }
    },
    {
     "name": "Sulfurous Impersonation"
@@ -9546,7 +10313,24 @@
     "name": "Aversion to Fire"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "charm person",
+      "detect thoughts",
+      "hold person"
+     ],
+     "3/day each": [
+      "confusion",
+      "dimension door",
+      "dominate person",
+      "fear",
+      "hallucinatory terrain",
+      "hold monster",
+      "hypnotic pattern",
+      "telekinesis"
+     ]
+    }
    },
    {
     "name": "Sulfurous Impersonation"
@@ -9871,7 +10655,13 @@
     "name": "Faultless Tracker"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "3/day each": [
+      "plane shift",
+      "web"
+     ]
+    }
    }
   ],
   "actions": [
@@ -9956,10 +10746,43 @@
     "name": "Fey Ancestry"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "arcane eye",
+      "mage armor",
+      "speak with dead"
+     ],
+     "1/day each": [
+      "arcane gate",
+      "bane",
+      "compulsion",
+      "confusion",
+      "true seeing"
+     ]
+    }
    },
    {
-    "name": "Spellcasting"
+    "name": "Spellcasting",
+    "spells": {
+     "prepared": [
+      "minor illusion",
+      "prestidigitation",
+      "chill touch",
+      "eldritch blast",
+      "armor of Agathys",
+      "blight",
+      "darkness",
+      "dream",
+      "invisibility",
+      "fear",
+      "hypnotic pattern",
+      "major image",
+      "contact other plane",
+      "vampiric touch",
+      "witch bolt"
+     ]
+    }
    }
   ],
   "actions": [
@@ -10123,7 +10946,21 @@
     "name": "Fey Ancestry"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "chill touch",
+      "poison spray"
+     ],
+     "1/day each": [
+      "bestow curse",
+      "chain lightning",
+      "finger of death",
+      "gaseous form",
+      "phantasmal killer",
+      "seeming"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
@@ -10305,7 +11142,30 @@
     "name": "Master of the Grave"
    },
    {
-    "name": "Spellcasting"
+    "name": "Spellcasting",
+    "spells": {
+     "prepared": [
+      "chill touch",
+      "fire bolt",
+      "mage hand",
+      "poison spray",
+      "ray of frost",
+      "shocking grasp",
+      "magic missile",
+      "expeditious retreat",
+      "thunderwave",
+      "mirror image",
+      "scorching ray",
+      "fear",
+      "haste",
+      "dimension door",
+      "ice storm",
+      "cloudkill",
+      "cone of cold",
+      "eyebite",
+      "finger of death"
+     ]
+    }
    }
   ],
   "actions": [
@@ -10879,7 +11739,19 @@
   "xp": 15000,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "eldritch blast",
+      ", "
+     ],
+     "3/day": [
+      "dominate monster"
+     ],
+     "1/day": [
+      "circle of death"
+     ]
+    }
    },
    {
     "name": "Return to Worms"
@@ -11317,7 +12189,13 @@
   "xp": 15000,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "3/day each": [
+      "dimension door",
+      "plane shift"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
@@ -11743,7 +12621,20 @@
     "name": "Hold Breath"
    },
    {
-    "name": "Spellcasting"
+    "name": "Spellcasting",
+    "spells": {
+     "prepared": [
+      "druidcraft",
+      "guidance",
+      "produce flame",
+      "animal friendship",
+      "cure wounds",
+      "speak with animals",
+      "thunderwave",
+      "darkvision",
+      "hold person"
+     ]
+    }
    }
   ],
   "actions": [
@@ -12396,7 +13287,16 @@
   "xp": 2900,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "darkness",
+      "fear"
+     ],
+     "3/day": [
+      "sleep"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
@@ -12493,7 +13393,23 @@
     "name": "Amphibious"
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "darkness",
+      "detect magic",
+      "dispel magic",
+      "invisibility",
+      "water walk"
+     ],
+     "3/day each": [
+      "control water",
+      "crown of madness",
+      "fear",
+      "phantasmal killer",
+      "suggestion"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
@@ -12602,7 +13518,22 @@
   "xp": 700,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "charm person",
+      "darkness",
+      "detect magic",
+      "dispel magic",
+      "gust of wind"
+     ],
+     "3/day": [
+      "control water"
+     ],
+     "1/day": [
+      "control weather"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
@@ -12703,7 +13634,21 @@
     ]
    },
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "darkness",
+      "detect magic",
+      "dispel magic",
+      "invisibility"
+     ],
+     "1/day each": [
+      "feeblemind",
+      "globe of invulnerability",
+      "wall of fire",
+      "wall of ice"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
@@ -12803,7 +13748,19 @@
   "xp": 7200,
   "traits": [
    {
-    "name": "Innate Spellcasting"
+    "name": "Innate Spellcasting",
+    "spells": {
+     "at will": [
+      "darkness",
+      "detect magic",
+      "dispel magic",
+      "invisibility",
+      "suggestion"
+     ],
+     "3/day": [
+      "lightning bolt"
+     ]
+    }
    },
    {
     "name": "Magic Resistance"
