@@ -433,7 +433,8 @@ class Town:
                     e = s["evo"]
                     if not e or not p.dex(sid)["seen"]:
                         continue
-                    to = SP.get(e["to"])["name"] if p.dex(e["to"])["seen"] else "???"
+                    to = " or ".join(SP.get(t)["name"] if p.dex(t)["seen"] else "???"
+                                     for t in [e["to"]] + list(e.get("alt", [])))
                     how = "level %d" % e["level"] if e.get("level") else IT.name(e["item"])
                     lines.append("%s -> %s (%s)" % (s["name"], to, how))
                 ui.dialog("Ascension Lore", "\n".join(lines) if lines else

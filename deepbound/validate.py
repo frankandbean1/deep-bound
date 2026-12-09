@@ -45,11 +45,12 @@ def problems():
                 bad("species.toml", sid, "unknown damage type %r" % d)
         evo = s["evo"]
         if evo:
-            if evo["to"] not in SP.SPECIES:
-                bad("species.toml", sid, "ascends to unknown species %r" % evo["to"])
+            for to in [evo["to"]] + list(evo.get("alt", [])):
+                if to not in SP.SPECIES:
+                    bad("species.toml", sid, "ascends to unknown species %r" % to)
             if evo.get("item") and (evo["item"] not in IT.ITEMS or IT.ITEMS[evo["item"]]["kind"] != "catalyst"):
                 bad("species.toml", sid, "ascension item %r is not a catalyst" % evo["item"])
-    targets = [s["evo"]["to"] for s in SP.SPECIES.values() if s["evo"]]
+    targets = [t for s in SP.SPECIES.values() if s["evo"] for t in [s["evo"]["to"]] + list(s["evo"].get("alt", []))]
     for t in sorted({t for t in targets if targets.count(t) > 1}):
         bad("species.toml", t, "more than one species ascends into it")
     for t in TQ.TECHS.values():

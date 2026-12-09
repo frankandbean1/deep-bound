@@ -168,6 +168,10 @@ def build():
             d["evo"] = dict(to=e[0], **e[1]) if isinstance(e[1], dict) else dict(to=e[0], level=e[1])
             if len(e) > 2:
                 d["evo"]["bond"] = e[2]
+            for t in d["evo"].get("alt", []):
+                if t not in ids:
+                    problems.append("%s: promotes to unknown %r" % (r["id"], t))
+                prevo[t] = r["id"]
         if r.get("field"):
             d["field"] = r["field"]
         if r.get("wild"):
@@ -182,11 +186,15 @@ def build():
             d["minions"] = r["minions"]
             if r.get("guard_hp"):
                 d["guard_hp"] = r["guard_hp"]
+        if "Individual" in c.get("treasure", []):
+            d["purse"] = 1.3                # it carries coin: more gold when beaten
+        if r.get("peoples"):
+            d["peoples"] = r["peoples"]
         if kit != "trinket":
             d["kit"] = kit
             if arms:
                 d["arms"] = arms
-        if ct == "Humanoid":
+        if ct == "Humanoid" and "peoples" not in d:
             d["peoples"] = True
         if r.get("names"):
             d["names"] = r["names"]

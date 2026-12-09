@@ -125,6 +125,9 @@ class BotUI:
     def choose_forget(self, m, t):
         return RNG.choice(m.techs) if RNG.random() < 0.7 else None
 
+    def choose_evolve(self, m, opts):
+        return RNG.randrange(len(opts)) if RNG.random() < 0.9 else None
+
     def confirm_evolve(self, m, to):
         return RNG.random() < 0.9
 

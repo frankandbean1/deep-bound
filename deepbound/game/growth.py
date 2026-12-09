@@ -47,7 +47,13 @@ class GrowthMixin:
             return
         to = m.evo_ready()
         if to and not m.__dict__.get("_evo_declined_at") == m.level:
-            if ui.confirm_evolve(m, to):
+            opts = m.evo_options()
+            if len(opts) > 1:
+                k = ui.choose_evolve(m, opts)
+                to = opts[k] if k is not None else None
+            elif not ui.confirm_evolve(m, to):
+                to = None
+            if to:
                 self.do_evolve(m, to)
             else:
                 m.__dict__["_evo_declined_at"] = m.level

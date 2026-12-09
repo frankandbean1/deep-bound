@@ -45,7 +45,7 @@ R("giant_lizard", "Giant Lizard", "l", "green", "yellow", "Common", (2, 5), "liz
   "1:bite 4:harden 8:tail_sweep 12:rend", ["sure_footed", "thick_hide"], "regeneration",
   desc="Slow to anger and slower to let go. Duergar ride them up the cave walls.")
 R("giant_weasel", "Giant Weasel", "w", "white", "magenta", "Common", (1, 4), "ferret",
-  "1:bite,quick_strike 5:dodge 9:pilfer 13:rend", ["keen_senses", "skittish"], "sticky_fingers",
+  "1:bite,quick_strike 5:dodge 9:pilfer 13:rend", ["keen_senses", "nimble_escape"], "sticky_fingers",
   field="treasure_sense", desc="All teeth and curiosity. It steals anything that shines, and bolts with it.")
 R("venomous_snake", "Venomous Snake", "s", "green", "yellow", "Common", (1, 4), "serpent",
   "1:bite,venom_fang 6:dodge 10:barbed_sting", ["poison_skin", "keen_senses"], "swift",
@@ -93,7 +93,7 @@ R("zombie", "Zombie", "Z", "green", "white", "Common", (1, 5), "zombie",
   "1:slam 4:constrict 8:bite 12:twin_slam", ["undead_fortitude", "sure_footed"], "rampage",
   desc="It shambles, it moans, and it gets back up again.")
 R("crawling_claw", "Crawling Claw", "c", "white", "magenta", "Common", (1, 4), "bug",
-  "1:claw,wriggle 5:constrict 9:quick_strike", ["skittish", "sure_footed"], "jinx",
+  "1:claw,wriggle 5:constrict 9:quick_strike", ["sure_footed", "reassemble"], "jinx",
   desc="A severed hand that scuttles about on its fingertips, still looking for its owner's enemies.")
 R("shadow", "Shadow", "S", "blue", "magenta", "Uncommon", (3, 6), "ghost",
   "1:enervate,chill_touch 5:dodge 9:blur 13:umbral_strike", ["shadowmeld", "amorphous"], "consume_life",
@@ -103,7 +103,7 @@ R("shrieker_fungus", "Shrieker Fungus", "m", "magenta", "yellow", "Common", (1, 
   desc="A man-high mushroom that screams when anything comes near. Other things come to see why.")
 R("violet_fungus", "Violet Fungus", "m", "magenta", "green", "Common", (1, 5), "fungus",
   "1:rotting_touch,vine_lash 5:entangle 9:rot_spores 13:twin_slam", ["false_appearance", "verdant_mend"],
-  "thorny_body", desc="It waits among ordinary mushrooms, then lashes out with rotting tendrils.")
+  "thorny_body", evo=("violet_fungus_necrohulk", 14), desc="It waits among ordinary mushrooms, then lashes out with rotting tendrils.")
 R("gas_spore", "Gas Spore Fungus", "o", "white", "yellow", "Uncommon", (3, 6), "puff",
   "1:vile_slime,spore_puff 6:fetid_cloud 10:volatile_burst", ["death_burst", "false_appearance"], "flyby",
   name="Gas Spore", desc="A floating bladder of spores that looks like something far worse. Don't pop it.")
@@ -245,7 +245,7 @@ R("gibbering_mouther", "Gibbering Mouther", "G", "magenta", "green", "Rare", (7,
   desc="A mass of mouths and eyes that never stops babbling. Listening too long is dangerous.")
 R("grick", "Grick", "g", "white", "green", "Common", (6, 10), "worm",
   "1:bite,constrict 5:dodge 9:rend 13:gore", ["shadowmeld", "sure_footed"], "opportunist",
-  desc="A worm with a beak and four tentacles that lies in wait on cave ledges.")
+  evo=("grick_ancient", 14), desc="A worm with a beak and four tentacles that lies in wait on cave ledges.")
 R("nothic", "Nothic", "N", "cyan", "magenta", "Uncommon", (7, 10), "eye",
   "1:claw,rotting_gaze 5:psychic_needle 9:blindness 13:dream_eat", ["all_seeing", "telepathic"], "spell_mirror",
   field="cartographer", desc="A one-eyed wretch that was once a wizard. It sees your secrets and wants them.")
@@ -259,7 +259,7 @@ R("hobgoblin_warrior", "Hobgoblin Warrior", "h", "red", "yellow", "Common", (5, 
 R("hobgoblin_captain", "Hobgoblin Captain", "H", "red", "yellow", "Uncommon", (8, 10), "soldier",
   "1:weapon_attack,bless 5:extra_attack 9:inspiring_tune 13:goad", ["stalwart", "opportunist"], "binding_aura",
   names="hobgoblin", arms=["greatsword", "half_plate"],
-  desc="It leads from the front and expects its soldiers to keep up.")
+  evo=("hobgoblin_warlord", 16), desc="It leads from the front and expects its soldiers to keep up.")
 R("bugbear_warrior", "Bugbear Warrior", "B", "yellow", "red", "Common", (6, 10), "brute",
   "1:weapon_attack,constrict 4:pounce 8:extra_attack 12:reckless_attack", ["false_appearance", "brute"],
   "charge", names="bugbear", arms=["light_hammer", "hide"], evo=("bugbear_stalker", 10),
@@ -283,7 +283,7 @@ R("gnoll_warrior", "Gnoll Warrior", "n", "yellow", "red", "Common", (6, 10), "gn
 R("gnoll_pack_lord", "Gnoll Pack Lord", "n", "red", "yellow", "Uncommon", (8, 10), "gnoll",
   "1:bite,weapon_attack 5:howl 9:extra_attack 13:rage", ["rampage", "pack_tactics"], "blood_frenzy",
   names="gnoll", arms=["whip"],
-  desc="The leader of a gnoll pack, driving its kin into a killing frenzy.")
+  evo=("gnoll_fang", 14), desc="The leader of a gnoll pack, driving its kin into a killing frenzy.")
 R("hyena", "Hyena", "d", "yellow", "white", "Common", (6, 8), "dog",
   "1:bite,quick_strike 5:howl 9:rend", ["pack_tactics", "keen_senses"], "blood_frenzy", field="keen_nose",
   desc="A cackling scavenger that follows gnoll packs for the leftovers.")
@@ -321,7 +321,7 @@ R("death_dog", "Death Dog", "D", "red", "yellow", "Common", (7, 10), "dog",
   desc="A two-headed hound whose bite carries a wasting sickness.")
 R("animated_armor", "Animated Armor", "A", "cyan", "yellow", "Uncommon", (6, 10), "armor",
   "1:slam,twin_slam 5:harden 9:guard 13:stunning_strike", ["thick_hide", "stalwart"], "reassemble",
-  desc="An empty suit of plate that still stands its post, and still swings.")
+  evo=("helmed_horror", 16), desc="An empty suit of plate that still stands its post, and still swings.")
 R("rug_of_smothering", "Animated Rug of Smothering", "R", "magenta", "yellow", "Uncommon", (7, 10), "jelly",
   "1:constrict,slam 5:engulf 9:soot_cloud", ["false_appearance", "adhesive"], "charge",
   name="Rug of Smothering", desc="A fine carpet that rolls up whoever walks on it, and squeezes.")
@@ -352,11 +352,11 @@ R("wererat", "Wererat", "r", "magenta", "yellow", "Rare", (7, 10), "rat",
 R("cultist_fanatic", "Cultist Fanatic", "p", "magenta", "red", "Uncommon", (7, 10), "robed",
   "1:chill_touch,sacred_flame 4:hold 8:spiritual_weapon 12:inflict_wounds 16:cause_fear",
   ["stalwart", "consume_life"], "martyr", arms=["holy_symbol", "leather"],
-  desc="A cult's true believer. It wields a blade of its patron's power and bends wills with a word.")
+  evo=("death_cultist", {"level": 15, "alt": ["fiend_cultist", "elemental_cultist", "aberrant_cultist"]}), desc="A cult's true believer. It wields a blade of its patron's power and bends wills with a word.")
 R("bandit_captain", "Bandit Captain", "p", "yellow", "red", "Uncommon", (8, 10), "soldier",
   "1:weapon_attack 4:goad 7:extra_attack 11:blade_flurry 15:dodge", ["sticky_fingers", "nimble_escape"],
   "opportunist", arms=["scimitar", "studded_leather"],
-  desc="The one the bandits fear more than you. Quick with a blade and quicker with a lie.")
+  evo=("bandit_deceiver", 15), desc="The one the bandits fear more than you. Quick with a blade and quicker with a lie.")
 R("priest", "Priest", "p", "yellow", "white", "Uncommon", (8, 10), "robed",
   "1:weapon_attack,sacred_flame 4:cure_wounds 7:spiritual_weapon 10:guiding_bolt 13:turn_undead",
   ["radiant_aura", "stalwart"], "wellspring", field="healer", arms=["mace", "chain_shirt"],
@@ -371,36 +371,36 @@ R("spy", "Spy", "p", "white", "magenta", "Uncommon", (7, 10), "robed",
   desc="Nobody's quite sure who it works for. It strikes where you're weakest.")
 R("berserker", "Berserker", "p", "red", "yellow", "Uncommon", (8, 10), "brute",
   "1:weapon_attack 4:rage 8:reckless_attack 12:extra_attack", ["blood_frenzy", "brute"], "rampage",
-  arms=["greataxe", "hide"], desc="A warrior who fights harder the more it bleeds.")
+  arms=["greataxe", "hide"], evo=("berserker_commander", 14), desc="A warrior who fights harder the more it bleeds.")
 R("vampire_familiar", "Vampire Familiar", "p", "magenta", "red", "Rare", (9, 10), "robed",
   "1:weapon_attack,vampiric_bite 5:paralyzing_claw 9:extra_attack 13:dodge", ["vampiric", "nimble_escape"],
   "consume_life", arms=["dagger"], evo=("vampire_spawn", 13, 2),
   desc="A living servant of a vampire, half-turned and hoping for the rest.")
 
 # =========================================================== promotions (no wild floors yet)
-R("vampire_spawn", "Vampire Spawn", "V", "red", "magenta", "Rare", None, "vampire",
+R("vampire_spawn", "Vampire Spawn", "V", "red", "magenta", "Rare", (17, 20), "vampire",
   "1:vampiric_bite,claw 5:dodge 9:rend 13:umbral_strike", ["vampiric", "regeneration"], "consume_life",
-  names="dark", desc="A vampire's thrall, freshly turned and hungry.")
-R("guard_captain", "Guard Captain", "P", "cyan", "yellow", "Uncommon", None, "soldier",
+  names="dark", evo=("vampire_nightbringer", 16), desc="A vampire's thrall, freshly turned and hungry.")
+R("guard_captain", "Guard Captain", "P", "cyan", "yellow", "Uncommon", (12, 15), "soldier",
   "1:weapon_attack 4:extra_attack 8:guard 12:bless 16:valiant_strike", ["stalwart", "martyr"], "binding_aura",
   arms=["longsword", "breastplate", "shield"], desc="A veteran of the watch who has seen everything twice.")
-R("warrior_veteran", "Warrior Veteran", "P", "white", "yellow", "Uncommon", None, "soldier",
+R("warrior_veteran", "Warrior Veteran", "P", "white", "yellow", "Uncommon", (12, 15), "soldier",
   "1:weapon_attack 4:extra_attack 8:second_wind 12:stunning_strike 16:reckless_attack", ["stalwart", "savage"],
-  "charge", arms=["greatsword", "splint"], desc="A soldier who has survived a dozen wars by being better than the enemy.")
-R("scout_captain", "Scout Captain", "P", "green", "yellow", "Uncommon", None, "soldier",
+  "charge", arms=["greatsword", "splint"], evo=("warrior_commander", 17), desc="A soldier who has survived a dozen wars by being better than the enemy.")
+R("scout_captain", "Scout Captain", "P", "green", "yellow", "Uncommon", (12, 15), "soldier",
   "1:weapon_attack,hunters_mark 4:extra_attack 8:dodge 12:thorn_volley", ["keen_senses", "opportunist"], "swift",
   field="pathfinder", arms=["longbow", "studded_leather"], desc="A tracker who never misses twice.")
-R("tough_boss", "Tough Boss", "P", "red", "yellow", "Uncommon", None, "brute",
+R("tough_boss", "Tough Boss", "P", "red", "yellow", "Uncommon", (12, 15), "brute",
   "1:weapon_attack 4:extra_attack 8:goad 12:rage 16:earth_tremor", ["pack_tactics", "brute"], "rampage",
   arms=["warhammer", "chain_mail"], desc="The thug the other thugs answer to.")
-R("mage", "Mage", "P", "blue", "magenta", "Rare", None, "robed",
+R("mage", "Mage", "P", "blue", "magenta", "Rare", (14, 15), "robed",
   "1:fire_bolt,magic_missile 5:shield 9:fireball 13:lightning_bolt 17:chromatic_orb",
   ["spellsurge", "spell_mirror"], "wellspring", arms=["arcane_wand"],
-  desc="A full wizard, with a wand and a temper. Its fireballs end arguments.")
+  evo=("archmage", 17), desc="A full wizard, with a wand and a temper. Its fireballs end arguments.")
 R("dire_wolf", "Dire Wolf", "D", "white", "cyan", "Uncommon", None, "dog",
   "1:bite,pounce 5:howl 9:rend 13:devour", ["pack_tactics", "keen_senses"], "charge", field="keen_nose",
   desc="A wolf as big as a horse, from older and colder times.")
-R("ghast_gravecaller", "Ghast Gravecaller", "Z", "magenta", "red", "Rare", None, "lich",
+R("ghast_gravecaller", "Ghast Gravecaller", "Z", "magenta", "red", "Rare", (18, 20), "lich",
   "1:paralyzing_claw,rotting_touch 5:cause_fear 9:vampiric_touch 13:keening_wail", ["stench", "undead_fortitude"],
   "menacing", names="dark", desc="A ghast that learned to call the dead, and leads them to feast.")
 
@@ -422,3 +422,301 @@ R("g_minotaur", "Minotaur of Baphomet", "M", "red", "yellow", "Rare", None, "hor
   "1:gore,weapon_attack 5:reckless_attack 9:extra_attack 13:earth_tremor", ["charge", "keen_senses"], "brute",
   boss=True, guard_hp=0.95, kit="armed", names="giant", arms=["glaive"], minions=["minotaur_skeleton", "minotaur_skeleton"],
   name="Minotaur", desc="A bull-headed servant of the demon lord of beasts, lord of a labyrinth of crypts.")
+
+# =========================================================== III. THE FORGE HALLS (11-15)
+R("gargoyle", "Gargoyle", "G", "white", "magenta", "Common", (11, 14), "gargoyle",
+  "1:claw,rend 5:harden 9:wing_buffet 13:stone_toss", ["stone_skin", "false_appearance"], "flyby",
+  desc="A grinning stone statue that was never a statue. It waits on ledges for something to break.")
+R("magmin", "Magmin", "m", "red", "yellow", "Common", (11, 13), "flame",
+  "1:ignite,ember_spit 5:flame_fang 9:fire_bolt", ["death_burst", "heated_body"], "luminous", field="light",
+  desc="A giggling little lump of living magma that sets fire to everything it touches.")
+R("magma_mephit", "Magma Mephit", "e", "red", "yellow", "Common", (11, 13), "imp",
+  "1:claw,fire_breath 5:ignite 9:flame_fang", ["death_burst", "heated_body"], "flyby",
+  desc="A sulky imp of molten rock that dribbles lava and spits fire.")
+R("steam_mephit", "Steam Mephit", "e", "white", "cyan", "Common", (11, 13), "imp",
+  "1:claw,steam_breath 5:blur 9:dodge", ["death_burst", "flyby"], "blink",
+  desc="A hissing, self-pitying mephit wrapped in scalding vapour.")
+R("smoke_mephit", "Smoke Mephit", "e", "blue", "white", "Common", (11, 13), "imp",
+  "1:claw,soot_cloud 5:dodge 9:blur", ["death_burst", "flyby"], "shadowmeld",
+  desc="A lazy mephit of soot and ash that blinds you, then laughs about it.")
+R("dust_mephit", "Dust Mephit", "e", "yellow", "white", "Common", (11, 13), "imp",
+  "1:claw,soot_cloud 5:sleep 9:dodge", ["death_burst", "flyby"], "blinding_dust",
+  desc="A morbid little mephit of grit and dust that loves funerals.")
+R("mud_mephit", "Mud Mephit", "e", "green", "yellow", "Common", (11, 13), "imp",
+  "1:slam,mud_breath 5:harden 9:twin_slam", ["death_burst", "sure_footed"], "adhesive",
+  desc="A slimy, clingy mephit that wants friends and smothers them with mud.")
+R("salamander_fire_snake", "Salamander Fire Snake", "s", "red", "yellow", "Common", (11, 14), "serpent",
+  "1:bite,ember_spit 5:flame_fang 9:ignite", ["heated_body", "swift"], "luminous", name="Fire Snake",
+  evo=("salamander", 13), desc="A salamander hatchling: a serpent of living flame, already hot to the touch.")
+R("salamander", "Salamander", "S", "red", "magenta", "Uncommon", (13, 15), "serpent",
+  "1:weapon_attack,constrict 5:flame_fang 9:extra_attack 13:fire_breath", ["heated_body", "brute"], "luminous",
+  kit="armed", arms=["spear"], desc="A serpent-bodied fire elemental with a burning spear. Its coils sear.")
+R("azer_sentinel", "Azer Sentinel", "a", "yellow", "red", "Common", (11, 14), "soldier",
+  "1:weapon_attack,ember_spit 5:harden 9:extra_attack 13:flame_fang", ["heated_body", "stalwart"], "luminous",
+  kit="full", arms=["warhammer"], names="dwarf", evo=("azer_pyromancer", 14), field="light",
+  desc="A dwarf-like smith of the Plane of Fire with a beard of flame. Proud, honest and very hot.")
+R("azer_pyromancer", "Azer Pyromancer", "a", "red", "yellow", "Uncommon", (14, 15), "robed",
+  "1:fire_bolt,weapon_attack 5:burning_hands 9:scorching_ray 13:fireball", ["heated_body", "spellsurge"],
+  "luminous", kit="full", arms=["holy_symbol"], names="dwarf", field="light",
+  desc="An azer who has mastered the forge's deeper fires, and throws them.")
+R("hell_hound", "Hell Hound", "d", "red", "yellow", "Uncommon", (12, 15), "dog",
+  "1:bite,flame_fang 5:fire_breath 9:howl 13:rend", ["pack_tactics", "heated_body"], "keen_senses",
+  field="keen_nose", desc="A black hound from the Nine Hells that breathes fire and never loses a scent.")
+R("fire_elemental", "Fire Elemental", "E", "red", "yellow", "Uncommon", (13, 15), "flame",
+  "1:ignite,flame_fang 5:fire_bolt 9:scorching_ray 13:fireball", ["heated_body", "incorporeal"], "luminous",
+  field="light", desc="A roaring column of living fire, hungry for anything that burns.")
+R("earth_elemental", "Earth Elemental", "E", "yellow", "green", "Uncommon", (13, 15), "rock",
+  "1:slam,stone_toss 5:twin_slam 9:earth_tremor 13:boulder_crash", ["stone_skin", "siege_monster"], "stalwart",
+  desc="A walking hill of stone that swims through rock as a fish swims through water.")
+R("xorn", "Xorn", "X", "yellow", "red", "Uncommon", (13, 15), "rock",
+  "1:bite,claw 5:rend 9:devour 13:earth_tremor", ["stone_skin", "metal_eater"], "all_seeing",
+  field="treasure_sense", desc="A three-armed, three-eyed mouth that eats gold and gems. It can smell your purse.")
+R("galeb_duhr", "Galeb Duhr", "g", "white", "yellow", "Rare", (14, 15), "rock",
+  "1:slam,stone_toss 5:earth_tremor 9:boulder_crash 13:harden", ["stone_skin", "false_appearance"], "charge",
+  desc="A boulder with stubby limbs that sings slow songs and rolls down on trespassers.")
+R("flesh_golem", "Flesh Golem", "F", "yellow", "green", "Uncommon", (13, 15), "golem",
+  "1:slam,twin_slam 5:rage 9:stunning_strike 13:earth_tremor", ["magic_resistance", "brute"], "adaptive",
+  desc="A stitched-together giant of corpses, bound by a mad wizard. Lightning makes it stronger.")
+R("clay_golem", "Clay Golem", "F", "white", "yellow", "Rare", (15, 15), "golem",
+  "1:slam,twin_slam 5:haste 9:stunning_strike 13:earth_tremor", ["magic_resistance", "stone_skin"], "adaptive",
+  desc="A temple guardian of sacred clay. It drinks acid and never tires.")
+R("stone_golem", "Stone Golem", "F", "white", "magenta", "Very Rare", (15, 15), "golem",
+  "1:slam,crystal_lance 5:slow_spell 9:twin_slam 13:boulder_crash", ["magic_resistance", "stone_skin"], "stalwart",
+  desc="A carved giant of stone that slows time around it and crushes what it catches.")
+R("helmed_horror", "Helmed Horror", "A", "magenta", "yellow", "Uncommon", (13, 15), "armor",
+  "1:weapon_attack 4:extra_attack 8:shield 12:valiant_strike", ["magic_resistance", "spell_mirror"], "stalwart",
+  kit="full", arms=["longsword", "shield"],
+  desc="An empty suit of armour with a will of its own and a sword that cuts through spells.")
+R("shield_guardian", "Shield Guardian", "A", "cyan", "yellow", "Rare", (14, 15), "golem",
+  "1:slam,guard 5:shield 9:twin_slam 13:harden", ["regeneration", "martyr"], "binding_aura",
+  desc="A hulking construct bound to an amulet. It takes the blows meant for its master.")
+R("basilisk", "Basilisk", "l", "green", "yellow", "Uncommon", (12, 15), "lizard",
+  "1:bite,petrify_gaze 5:venom_fang 9:rend", ["thick_hide", "sure_footed"], "menacing",
+  desc="An eight-legged lizard whose gaze stiffens flesh into stone. Its lair is full of statues.")
+R("gorgon", "Gorgon", "B", "cyan", "yellow", "Rare", (13, 15), "horned",
+  "1:gore,pounce 5:petrifying_breath 9:reckless_attack 13:earth_tremor", ["charge", "thick_hide"], "stone_skin",
+  desc="An iron bull that breathes a green gas, turning whoever it tramples to stone.")
+R("brazen_gorgon", "Brazen Gorgon", "B", "red", "yellow", "Very Rare", (15, 15), "horned",
+  "1:gore,flame_fang 5:petrifying_breath 9:fire_breath 13:earth_tremor", ["charge", "heated_body"], "thick_hide",
+  desc="A gorgon of glowing brass, hot as a forge, that charges and melts what it hits.")
+R("minotaur", "Minotaur of Baphomet", "M", "red", "yellow", "Uncommon", (12, 15), "horned",
+  "1:gore,weapon_attack 5:reckless_attack 9:extra_attack 13:earth_tremor", ["charge", "keen_senses"], "brute",
+  kit="armed", names="giant", arms=["glaive"], name="Minotaur",
+  desc="A bull-headed servant of the demon lord of beasts. It never loses its way in a maze.")
+R("ettin", "Ettin", "O", "yellow", "red", "Uncommon", (12, 15), "brute",
+  "1:weapon_attack 5:extra_attack 9:reckless_attack 13:earth_tremor", ["all_seeing", "brute"], "stalwart",
+  names="giant", arms=["battleaxe"], desc="A two-headed giant whose heads argue about everything except smashing you.")
+R("troll", "Troll", "T", "green", "yellow", "Uncommon", (13, 15), "brute",
+  "1:claw,bite 5:rend 9:reckless_attack 13:devour", ["regeneration", "keen_senses"],
+  "rampage", kit="trinket", desc="A rubbery, ravenous giant that grows back whatever you cut off. Bring fire.")
+R("stone_giant", "Stone Giant", "O", "white", "cyan", "Rare", (14, 15), "brute",
+  "1:weapon_attack,stone_toss 5:extra_attack 9:boulder_crash 13:earth_tremor", ["stone_skin", "keen_senses"],
+  "stalwart", names="giant", arms=["greatclub"],
+  desc="A grey, solemn giant of the deep places who thinks the surface world is a dream.")
+R("fire_giant", "Fire Giant", "O", "red", "yellow", "Very Rare", (15, 15), "brute",
+  "1:weapon_attack,stone_toss 5:extra_attack 9:fire_breath 13:boulder_crash", ["heated_body", "brute"], "stalwart",
+  names="giant", arms=["greatsword"], desc="A master smith and soldier, soot-black and burning. It forges and it conquers.")
+R("cyclops_sentry", "Cyclops Sentry", "O", "yellow", "white", "Rare", (14, 15), "brute",
+  "1:weapon_attack,stone_toss 5:earth_tremor 9:extra_attack 13:boulder_crash", ["brute", "keen_senses"], "stalwart",
+  name="Cyclops", names="giant", arms=["greatclub"], desc="A one-eyed giant who glimpses a little of what's about to happen.")
+R("bulette_pup", "Bulette Pup", "w", "yellow", "white", "Common", (11, 14), "worm",
+  "1:bite,pounce 5:harden 9:rend", ["thick_hide", "charge"], "brute", evo=("bulette", 12),
+  desc="A young landshark, already all armour plate and appetite.")
+R("bulette", "Bulette", "W", "yellow", "red", "Uncommon", (13, 15), "worm",
+  "1:bite,pounce 5:boulder_crash 9:devour 13:earth_tremor", ["thick_hide", "charge"], "brute",
+  desc="The landshark: it bursts up through the floor and swallows whatever's standing on it.")
+R("red_dragon_wyrmling", "Red Dragon Wyrmling", "D", "red", "yellow", "Rare", (13, 15), "dragon",
+  "1:bite,fire_breath 3:rend 7:wing_buffet 11:frightful_presence", ["dragons_hoard", "heated_body"], "menacing",
+  names="dragon", evo=("young_red_dragon", 15), desc="A young red dragon, vain and vicious, already sleeping on a pile of coins.")
+R("half_dragon", "Half-Dragon", "D", "magenta", "yellow", "Rare", (13, 15), "dragon",
+  "1:claw,fire_breath 5:rend 9:extra_attack 13:frightful_presence", ["dragons_hoard", "stalwart"], "charge",
+  kit="full", names="dragon", desc="Born of a dragon and someone braver than wise. Scaled, proud and breathing fire.")
+R("gnoll_fang", "Gnoll Fang of Yeenoghu", "n", "magenta", "red", "Uncommon", (12, 15), "gnoll",
+  "1:bite,weapon_attack 5:venom_fang 9:extra_attack 13:rage", ["rampage", "blood_frenzy"], "pack_tactics",
+  name="Gnoll Fang", names="gnoll", arms=["flail"], evo=("gnoll_demoniac", 17),
+  desc="A gnoll chosen by the demon lord of gnolls, its bite dripping with abyssal venom.")
+R("hobgoblin_warlord", "Hobgoblin Warlord", "H", "magenta", "yellow", "Rare", (14, 15), "soldier",
+  "1:weapon_attack,bless 5:extra_attack 9:inspiring_tune 13:goad 17:valiant_strike", ["stalwart", "binding_aura"],
+  "martyr", names="hobgoblin", arms=["longsword", "plate", "shield"],
+  desc="A hobgoblin general in full plate who has never lost a battle it chose to fight.")
+R("werewolf", "Werewolf", "d", "yellow", "white", "Uncommon", (12, 15), "dog",
+  "1:bite,weapon_attack 5:pounce 9:howl 13:rend", ["pack_tactics", "regeneration"], "keen_senses",
+  kit="full", arms=["longbow"], desc="A cursed hunter who becomes the wolf under no moon at all down here.")
+R("wereboar", "Wereboar", "B", "red", "white", "Uncommon", (12, 15), "brute",
+  "1:gore,weapon_attack 5:reckless_attack 9:rend 13:rage", ["charge", "regeneration"],
+  "brute", kit="full", arms=["javelin"], desc="A short-tempered brute who becomes a boar, and a worse-tempered one.")
+R("knight", "Knight", "P", "white", "yellow", "Uncommon", (12, 15), "soldier",
+  "1:weapon_attack 4:shield 7:extra_attack 11:valiant_strike 15:bless", ["stalwart", "martyr"], "charge",
+  titles=["Sir", "Dame"], arms=["greatsword", "plate"], evo=("questing_knight", 17),
+  desc="A sworn knight in plate, come down to prove something to someone.")
+R("gladiator", "Gladiator", "P", "red", "yellow", "Uncommon", (13, 15), "soldier",
+  "1:weapon_attack,shield_bash 5:extra_attack 9:goad 13:valiant_strike", ["stalwart", "opportunist"], "rampage",
+  arms=["spear", "studded_leather", "shield"], desc="A pit fighter who learned to win in front of a crowd. Nobody's watching now.")
+R("bandit_deceiver", "Bandit Deceiver", "P", "magenta", "yellow", "Rare", (14, 15), "robed",
+  "1:weapon_attack,blinding_flash 5:extra_attack 9:hold 13:blur", ["nimble_escape", "opportunist"], "sticky_fingers",
+  arms=["dagger"], field="lockpick", desc="A con artist with a trick wand and a dozen faces.")
+
+# =========================================================== IV. THE UNDERDARK REACHES (16-20)
+R("drider", "Drider", "S", "magenta", "white", "Uncommon", (18, 20), "spider",
+  "1:rend,poison_spray 5:faerie_fire 9:soot_cloud 13:web",
+  ["web_walker", "fey_ancestry"], "shadowmeld",
+  desc="A drow cursed into a spider's body by its goddess. Bitter, proud and lethal.")
+R("phase_spider", "Phase Spider", "S", "cyan", "magenta", "Uncommon", (16, 19), "spider",
+  "1:bite,venom_fang 5:paralyzing_claw 9:rend", ["blink", "web_walker"], "opportunist",
+  desc="A spider that steps out of the Ethereal Plane, bites, and steps back in.")
+R("ettercap", "Ettercap", "c", "green", "magenta", "Common", (16, 18), "mantis",
+  "1:bite,web 5:venom_fang 9:claw 13:rend", ["web_walker", "keen_senses"], "poison_skin", field="trapsense",
+  desc="A spider-keeper with a nasty bite, which herds giant spiders like goats.")
+R("hook_horror", "Hook Horror", "H", "white", "yellow", "Common", (16, 19), "horned",
+  "1:rend,claw 5:pounce 9:reckless_attack 13:twin_slam", ["echolocation", "keen_senses"], "brute",
+  desc="A vulture-headed brute with hooks for hands. You'll hear it clacking before you see it.")
+R("quaggoth", "Quaggoth", "Q", "white", "red", "Common", (16, 18), "brute",
+  "1:claw,rend 5:rage 9:reckless_attack", ["blood_frenzy", "stalwart"], "rampage", evo=("quaggoth_thonot", 14),
+  desc="A white-furred savage of the Underdark, often in drow service.")
+R("quaggoth_thonot", "Quaggoth Thonot", "Q", "magenta", "white", "Uncommon", (17, 20), "brute",
+  "1:claw,psychic_needle 5:rend 9:blur 13:rage", ["blood_frenzy", "telepathic"], "rampage",
+  desc="A quaggoth touched by psionics, which makes it no less furious.")
+R("grell", "Grell", "g", "magenta", "cyan", "Common", (16, 19), "tentacle",
+  "1:bite,paralyzing_claw 5:constrict 9:rend", ["flyby", "echolocation"], "opportunist",
+  desc="A floating brain with a beak and paralysing tentacles that hunts in the dark.")
+R("cloaker", "Cloaker", "C", "blue", "magenta", "Rare", (19, 20), "bat",
+  "1:engulf,claw 5:cause_fear 9:blur 13:umbral_strike", ["false_appearance", "shadowmeld"], "echolocation",
+  desc="It looks like a black leather cloak. Then it wraps around your head.")
+R("roper", "Roper", "R", "white", "yellow", "Uncommon", (17, 20), "rock",
+  "1:bite,constrict 5:enervate 9:devour 13:twin_slam", ["false_appearance", "stone_skin"], "adhesive",
+  desc="A stalagmite with a mouth and six sticky tentacles that drain your strength.")
+R("chuul", "Chuul", "C", "green", "yellow", "Uncommon", (17, 20), "crab",
+  "1:constrict,paralyzing_claw 5:twin_slam 9:rend", ["thick_hide", "sure_footed"], "adhesive",
+  desc="A giant lobster-thing with paralysing face tentacles, servant of older horrors.")
+R("otyugh", "Otyugh", "O", "green", "white", "Common", (17, 19), "blob",
+  "1:bite,constrict 5:stunning_strike 9:venom_fang 13:twin_slam", ["stench", "telepathic"], "regeneration",
+  field="scavenger", desc="A three-legged garbage eater that lives in middens and spreads disease.")
+R("grick_ancient", "Grick Ancient", "g", "yellow", "white", "Uncommon", (18, 20), "worm",
+  "1:bite,constrict 5:rend 9:gore 13:devour", ["shadowmeld", "brute"], "opportunist",
+  desc="A grick grown huge and old, the lurker every smaller grick fears.")
+R("violet_fungus_necrohulk", "Violet Fungus Necrohulk", "M", "magenta", "green", "Rare", (18, 20), "fungus",
+  "1:rotting_touch,slam 5:rot_spores 9:constrict 13:fetid_cloud", ["verdant_mend", "stalwart"], "consume_life",
+  name="Fungus Necrohulk", desc="A violet fungus that swallowed corpses until it could walk.")
+R("water_weird", "Water Weird", "j", "cyan", "blue", "Uncommon", (16, 19), "serpent",
+  "1:constrict,rime_bite 5:engulf 9:ray_of_frost", ["incorporeal", "false_appearance"], "adaptive",
+  desc="A serpent of water bound to guard a pool. Lean too close and it drowns you.")
+R("doppelganger", "Doppelganger", "P", "white", "magenta", "Rare", (16, 20), "doll",
+  "1:slam,mimic 5:cause_fear 9:psychic_needle 13:dazzling_trick", ["telepathic", "blink"], "sticky_fingers",
+  desc="It could be anyone. Right now it's pretending to be your friend.")
+R("ghost", "Ghost", "W", "white", "cyan", "Uncommon", (17, 20), "ghost",
+  "1:vampiric_touch,chill_touch 5:cause_fear 9:charm 13:keening_wail", ["incorporeal", "blink"], "consume_life",
+  desc="The soul of someone with unfinished business. It might be yours now.")
+R("wraith", "Wraith", "W", "magenta", "white", "Uncommon", (17, 20), "ghost",
+  "1:life_drain,chill_touch 5:umbral_strike 9:vampiric_touch 13:keening_wail", ["incorporeal", "consume_life"],
+  "menacing", names="dark", desc="Pure malice in a ragged shape. Those it kills rise as its specters.")
+R("revenant", "Revenant", "Z", "red", "white", "Uncommon", (17, 20), "zombie",
+  "1:slam,hold 5:twin_slam 9:cause_fear 13:valiant_strike", ["regeneration", "reassemble"], "stalwart",
+  names="human", evo=("graveyard_revenant", 15),
+  desc="A corpse that rose for revenge and will not rest until it gets it.")
+R("graveyard_revenant", "Graveyard Revenant", "Z", "magenta", "red", "Rare", (19, 20), "zombie",
+  "1:slam,constrict 5:hold 9:twin_slam 13:keening_wail", ["regeneration", "reassemble"], "menacing",
+  names="human", evo=("haunting_revenant", 19), desc="A revenant that took the whole graveyard with it.")
+R("bone_naga", "Bone Naga", "N", "white", "yellow", "Uncommon", (17, 19), "serpent",
+  "1:bite,charm 5:lightning_bolt 9:psychic_needle 13:hold", ["undead_fortitude", "magic_resistance"], "spellsurge",
+  names="dark", desc="The skeleton of a naga raised to keep guarding, and still casting.")
+R("spirit_naga", "Spirit Naga", "N", "magenta", "red", "Rare", (19, 20), "serpent",
+  "1:bite,necrotic_ray 5:charm 9:lightning_bolt 13:hold", ["reassemble", "magic_resistance"], "spellsurge",
+  names="fiend", desc="A wicked serpent-sorcerer that comes back every time you kill it.")
+R("banshee", "Banshee", "W", "cyan", "white", "Rare", (17, 20), "ghost",
+  "1:chill_touch,cause_fear 5:keening_wail 9:vampiric_touch", ["incorporeal", "menacing"], "consume_life",
+  names="elf", desc="The spirit of a vain elf, whose wail can stop a heart.")
+R("flameskull", "Flameskull", "z", "red", "yellow", "Uncommon", (17, 20), "candle",
+  "1:fire_bolt,magic_missile 5:blur 9:scorching_ray 13:fireball", ["magic_resistance", "reassemble"], "luminous",
+  field="light", desc="A burning skull that guards a wizard's lair long after the wizard is gone.")
+R("juvenile_shadow_dragon", "Juvenile Shadow Dragon", "D", "blue", "magenta", "Rare", (17, 20), "dragon",
+  "1:bite,necrotic_breath 4:rend 8:blur 12:frightful_presence",
+  ["shadowmeld", "dragons_hoard"], "menacing", names="dragon", evo=("shadow_dragon", 18),
+  name="Young Shadow Dragon", desc="A dragon born in the Shadowfell, made of darkness and spite.")
+R("black_dragon_wyrmling", "Black Dragon Wyrmling", "D", "blue", "magenta", "Rare", (16, 19), "dragon",
+  "1:bite,acid_breath 3:wing_buffet 6:rend 10:frightful_presence", ["dragons_hoard", "sure_footed"], "menacing",
+  names="dragon", evo=("young_black_dragon", 14), desc="A young black dragon lurking in an underground lake.")
+R("fomorian", "Fomorian", "O", "magenta", "green", "Rare", (19, 20), "brute",
+  "1:weapon_attack,nightmare 5:extra_attack 9:earth_tremor 13:boulder_crash", ["brute", "menacing"], "stalwart",
+  names="giant", arms=["greatclub"], desc="A twisted giant of the deep, cursed with ugliness and the evil eye.")
+R("shadow_demon", "Shadow Demon", "S", "magenta", "blue", "Uncommon", (17, 20), "ghost",
+  "1:umbral_strike,claw 5:blur 9:cause_fear", ["incorporeal", "shadowmeld"],
+  "consume_life", names="fiend", desc="A demon whose body was destroyed, leaving only its shadow and its hate.")
+R("night_hag", "Night Hag", "H", "magenta", "red", "Rare", (18, 20), "hag",
+  "1:claw,magic_missile 5:nightmare 9:charm 13:dream_eat", ["magic_resistance", "shadowmeld"], "jinx",
+  kit="full", names="hag", desc="A hag who rides your dreams and trades in souls.")
+R("nightmare", "Nightmare", "u", "red", "magenta", "Uncommon", (16, 20), "deer",
+  "1:slam,flame_fang 5:ignite 9:pounce 13:fire_breath", ["heated_body", "charge"], "luminous",
+  desc="A black horse of the lower planes with flaming hooves and smoking nostrils.")
+R("cambion", "Cambion", "c", "red", "yellow", "Rare", (17, 20), "devil",
+  "1:claw,fire_bolt 5:charm 9:scorching_ray 13:hold",
+  ["magic_resistance", "devils_sight"], "flyby", kit="full", names="tiefling",
+  desc="The child of a fiend and a mortal, ambitious, charming and cruel.")
+R("assassin", "Assassin", "P", "blue", "magenta", "Rare", (19, 20), "robed",
+  "1:weapon_attack,venom_fang 5:extra_attack 9:dodge 13:stunning_strike", ["opportunist", "nimble_escape"],
+  "savage", arms=["shortsword", "studded_leather"], field="lockpick",
+  desc="A killer for hire who never fights fair and rarely needs a second blow.")
+R("berserker_commander", "Berserker Commander", "P", "red", "magenta", "Uncommon", (19, 20), "brute",
+  "1:weapon_attack,rage 5:extra_attack 9:reckless_attack 13:howl", ["blood_frenzy", "brute"], "rampage",
+  arms=["greataxe", "hide"], desc="A warlord who leads by being the first into the fight and the last out.")
+R("death_cultist", "Death Cultist", "P", "white", "magenta", "Rare", (19, 20), "robed",
+  "1:weapon_attack,inflict_wounds 5:keening_wail 9:extra_attack 13:finger_of_death", ["consume_life", "stalwart"],
+  "martyr", arms=["glaive", "splint"], desc="A priest of death whose scythe harvests souls for its god.")
+R("fiend_cultist", "Fiend Cultist", "P", "red", "magenta", "Rare", (19, 20), "robed",
+  "1:weapon_attack,scorching_ray 5:extra_attack 9:fireball 13:hellfire_chains", ["devils_sight", "stalwart"],
+  "martyr", arms=["greataxe", "breastplate"], desc="A fiend's chosen, wielding hellfire and an axe.")
+R("elemental_cultist", "Elemental Cultist", "P", "yellow", "red", "Rare", (19, 20), "robed",
+  "1:weapon_attack,chromatic_orb 5:extra_attack 9:elemental_ward 13:storm_lash", ["adaptive", "stalwart"],
+  "martyr", arms=["flail", "chain_mail"], desc="A zealot of the elemental princes, whose fists crackle with stolen power.")
+R("aberrant_cultist", "Aberrant Cultist", "P", "green", "magenta", "Rare", (19, 20), "robed",
+  "1:constrict,psychic_needle 5:maddening_gibber 9:mind_blast 13:dispel", ["telepathic", "stalwart"], "martyr",
+  desc="A cultist of things from beyond the stars, sprouting tentacles of its own.")
+R("gnoll_demoniac", "Gnoll Demoniac", "n", "red", "magenta", "Rare", (19, 20), "gnoll",
+  "1:abyssal_strike,bite 5:rot_spores 9:rage 13:fetid_cloud",
+  ["rampage", "blood_frenzy"], "menacing", names="gnoll", desc="A gnoll filled with the demon lord's hunger. It devours.")
+
+# =========================================================== promotions into the deep (no wild floors yet)
+R("young_red_dragon", "Young Red Dragon", "D", "red", "yellow", "Very Rare", None, "dragon",
+  "1:bite,fire_breath 4:rend 8:wing_buffet 12:frightful_presence 16:fireball", ["dragons_hoard", "heated_body"],
+  "menacing", names="dragon", desc="A red dragon come into its strength: greedy, arrogant and burning.")
+R("young_black_dragon", "Young Black Dragon", "D", "blue", "green", "Very Rare", None, "dragon",
+  "1:bite,acid_breath 4:rend 8:wing_buffet 12:frightful_presence", ["dragons_hoard", "sure_footed"], "menacing",
+  names="dragon", desc="A black dragon grown cruel and cunning, lord of a drowned cavern.")
+R("shadow_dragon", "Shadow Dragon", "D", "magenta", "blue", "Very Rare", None, "dragon",
+  "1:bite,necrotic_breath 4:rend 8:blur 12:frightful_presence 16:umbral_strike", ["shadowmeld", "dragons_hoard"],
+  "menacing", names="dragon", desc="A great dragon of the Shadowfell that drinks light itself.")
+R("warrior_commander", "Warrior Commander", "P", "yellow", "white", "Rare", None, "soldier",
+  "1:weapon_attack,bless 4:extra_attack 8:inspiring_tune 12:valiant_strike 16:goad", ["stalwart", "binding_aura"],
+  "martyr", arms=["greatsword", "plate"], desc="A general who has led armies and walked away from every battlefield.")
+R("archmage", "Archmage", "P", "magenta", "cyan", "Very Rare", None, "robed",
+  "1:fire_bolt,magic_missile 4:shield 8:lightning_bolt 12:disintegrate 16:prismatic_spray",
+  ["magic_resistance", "spellsurge"], "spell_mirror", arms=["arcane_wand"],
+  desc="One of the greatest wizards alive. Its spells rewrite the rules of a fight.")
+R("vampire_nightbringer", "Vampire Nightbringer", "V", "magenta", "red", "Very Rare", None, "vampire",
+  "1:vampiric_bite,umbral_strike 4:dodge 8:rend 12:charm 16:blur", ["vampiric", "shadowmeld"], "consume_life",
+  names="dark", desc="A vampire that has learned to walk inside the shadows themselves.")
+R("haunting_revenant", "Haunting Revenant", "Z", "white", "magenta", "Very Rare", None, "ghost",
+  "1:slam,telekinetic_thrust 5:keening_wail 9:hold 13:boulder_crash", ["regeneration", "incorporeal"], "menacing",
+  names="human", desc="A revenant that became the haunted house it died in.")
+R("questing_knight", "Questing Knight", "P", "yellow", "white", "Very Rare", None, "soldier",
+  "1:weapon_attack,bless 4:extra_attack 8:valiant_strike 12:radiant_smite 16:lay_on_hands", ["stalwart", "radiant_aura"],
+  "martyr", titles=["Sir", "Dame"], arms=["greatsword", "plate"],
+  desc="A knight on a holy quest that has taken it to the bottom of the world.")
+
+# =========================================================== guardians (floors 15 and 20)
+R("g_fire_giant", "Fire Giant", "O", "red", "yellow", "Very Rare", None, "brute",
+  "1:weapon_attack,stone_toss 5:fire_breath 9:boulder_crash 16:extra_attack", ["heated_body", "brute"], "stalwart",
+  boss=True, guard_hp=0.58, names="giant", arms=["greatsword"], minions=["hell_hound", "hell_hound", "azer_sentinel"],
+  desc="The forge-lord of the halls, who works the great anvil with slaves and hounds.")
+R("g_young_red_dragon", "Young Red Dragon", "D", "red", "yellow", "Very Rare", None, "dragon",
+  "1:bite,fire_breath 4:rend 8:wing_buffet 12:frightful_presence", ["dragons_hoard", "heated_body"], "menacing",
+  boss=True, guard_hp=1.12, names="dragon", minions=["salamander_fire_snake", "magma_mephit", "salamander_fire_snake"],
+  desc="A young red dragon that took the forge halls for a lair, and their gold for a bed.")
+R("g_aboleth", "Aboleth", "A", "cyan", "magenta", "Legendary", None, "tentacle",
+  "1:constrict,psychic_needle 5:charm 9:mind_blast 13:dream_eat", ["telepathic", "regeneration"], "sovereign",
+  boss=True, names="dark", minions=["chuul", "chuul", "quaggoth"],
+  desc="An ancient fish-thing from before the gods, dreaming in a black lake and enslaving whatever wades in.")
+R("g_drow_priestess", "Fiend Cultist", "P", "magenta", "red", "Very Rare", None, "robed",
+  "1:weapon_attack,scorching_ray 5:extra_attack 9:faerie_fire 13:hellfire_chains", ["devils_sight", "stalwart"],
+  "martyr", boss=True, guard_hp=2.05, peoples=["drow"], arms=["greataxe", "breastplate"], name="Drow High Priestess",
+  minions=["drider", "phase_spider", "drider"],
+  desc="A high priestess of the drow, served by driders who failed her goddess.")

@@ -45,6 +45,8 @@ class RewardsMixin:
         if k.alive:
             AB.of(k.mon).on_foe_defeated(self, k)
         gold = RARITY_GOLD[f.rarity] * (2 + self.game.floor_no) // 2 + roll(1, 6)
+        if f.sp.get("purse", 1.0) != 1.0:          # creatures that carry coin
+            gold = int(gold * f.sp["purse"])
         if f.has("skittish"):
             gold += 40 * (1 + self.game.floor_no // 2)
         if self.kind == "wild" or self.kind == "boss":

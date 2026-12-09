@@ -619,11 +619,12 @@ class ScreensMixin:
                     lines.append("{gray}Bond technique at Loyal: %s%s{/}" % (bt.name, " (unlocked)" if m.bond_tech else ""))
                     evo = m.sp["evo"]
                     if evo:
-                        to = SP.get(evo["to"])["name"] if p.dex(evo["to"])["seen"] else "???"
+                        to = " or ".join("{yellow}%s{/}" % (SP.get(t)["name"] if p.dex(t)["seen"] else "???")
+                                         for t in m.evo_options())
                         how = ("at level %d" % evo["level"]) if evo.get("level") else ("with a %s" % IT.name(evo["item"]))
                         if evo.get("bond"):
                             how += " once its bond is %s" % BOND_LEVELS[evo["bond"]][1]
-                        lines.append("Ascends into {yellow}%s{/} %s." % (to, how))
+                        lines.append("Ascends into %s %s." % (to, how))
                         if m.evo_waits_on_bond():
                             lines.append("  {magenta}It is ready in body, but not yet in heart.{/}")
             elif page == 1:
@@ -730,7 +731,7 @@ class ScreensMixin:
         if s["evo"]:
             e = s["evo"]
             lines.append("Ascends into %s %s." % (
-                SP.get(e["to"])["name"] if p.dex(e["to"])["seen"] else "???",
+                " or ".join(SP.get(t)["name"] if p.dex(t)["seen"] else "???" for t in [e["to"]] + list(e.get("alt", []))),
                 ("at level %d" % e["level"] + (" with a %s bond" % BOND_LEVELS[e["bond"]][1] if e.get("bond") else ""))
                 if e.get("level") else "with a %s" % IT.name(e["item"])))
         if s["prevo"]:

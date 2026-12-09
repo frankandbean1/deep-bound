@@ -721,5 +721,14 @@ class BattleMixin:
                            desc=lambda i: "%s is ready to ascend into %s! Ascended forms are stronger and learn new "
                                           "techniques. (If you wait, you'll be asked again next level.)" % (m.name, nm)) == 0
 
+    def choose_evolve(self, m, opts):
+        """A branching ascension: which form (index into opts), or None to wait."""
+        p = self.game.player
+        names = [SP.get(s)["name"] if p.dex(s)["seen"] else "something new (%s)" % SP.get(s)["name"] for s in opts]
+        i = self.choose("%s is ready to ascend - but into what?" % m.name, names + ["Not yet"], cancel=False,
+                        desc=lambda i: (SP.get(opts[i])["desc"] + "\n\n{gray}The choice is for life.{/}")
+                        if i < len(opts) else "Wait. You'll be asked again next level.")
+        return i if i < len(opts) else None
+
     def choose_tech(self, title, opts, m):
         return self.choose(title, [TQ.get(t).name for t in opts], desc=lambda i: self.tech_desc(m, opts[i]))

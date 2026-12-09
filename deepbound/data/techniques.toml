@@ -1586,7 +1586,7 @@ stat = "STR"
 dice = "1d4"
 dtype = "bludgeoning"
 hits = 2
-uses = 3
+uses = 2
 flags = ["weapon"]
 desc = "Two swings with the weapon it holds (bare-handed: 1d4 each)."
 
@@ -1711,3 +1711,86 @@ dice = "1d8"
 dtype = "force"
 uses = 3
 desc = "A floating weapon of faith strikes for it."
+
+# ---------------------------------------------------------------- the new bestiary (floors 11-20)
+[mud_breath]
+name = "Mud Breath"
+kind = "save"
+stat = "CON"
+save = "DEX"
+cond = "restrained"
+uses = 3
+desc = "A gout of sticky mud. DEX save or restrained."
+
+[steam_breath]
+name = "Steam Breath"
+kind = "save"
+stat = "CON"
+dice = "2d4"
+dtype = "fire"
+save = "CON"
+half = true
+uses = 3
+flags = ["area"]
+desc = "A blast of scalding steam over both foes. CON save halves."
+
+[slow_spell]
+name = "Slow"
+kind = "save"
+stat = "WIS"
+save = "WIS"
+cond = "slowed"
+dur = 3
+uses = 2
+desc = "Time drags around the foe. WIS save or slowed."
+
+[necrotic_ray]
+name = "Necrotic Ray"
+kind = "attack"
+stat = "CHA"
+dice = "2d8"
+dtype = "necrotic"
+uses = 3
+desc = "A beam of death-light."
+
+[shield_bash]
+name = "Shield Bash"
+kind = "attack"
+stat = "STR"
+dice = "1d6"
+dtype = "bludgeoning"
+save = "STR"
+cond = "prone"
+desc = "Slams its shield into the foe. STR save or knocked prone."
+
+[blinding_flash]
+name = "Blinding Flash"
+kind = "save"
+stat = "CHA"
+dice = "2d6"
+dtype = "radiant"
+save = "CON"
+cond = "blinded"
+uses = 2
+desc = "A burst of light from a trick wand. CON save or blinded."
+
+[petrifying_breath]
+name = "Petrifying Breath"
+kind = "save"
+stat = "CON"
+save = "CON"
+cond = "restrained"
+recharge = 5
+flags = ["area", "petrify"]
+desc = "A cloud of gas that turns flesh stiff: CON save or restrained; already restrained, turned to stone. Recharge 5-6."
+
+[abyssal_strike]
+name = "Abyssal Strike"
+kind = "attack"
+stat = "STR"
+dice = "2d6"
+dtype = "poison"
+cond = "poisoned"
+chance = 0.4
+save = "CON"
+desc = "A blow laced with the venom of the Abyss."

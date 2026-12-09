@@ -1,7 +1,7 @@
 # War bands: a leader and its followers, fought as one team. The leader comes first with one follower
 # at its side; the rest step in as others fall. Bring the leader down (or bind it) and the band breaks.
 #
-# leader     species id of the leader (comes a level above the floor's wild level; lead = N to change)
+# leader     species id of the leader (comes at the floor's wild level; lead = N levels above it)
 # followers  species ids of its followers (repeat an id for several of a kind)
 # pick       take only this many of the followers, at random, for variety
 # floors     [lo, hi] floors where the band roams
@@ -96,4 +96,112 @@ leader = "myconid_sovereign"
 followers = ["myconid_adult", "myconid_spore_servant", "myconid_spore_servant"]
 pick = 2
 floors = [8, 10]
+weight = 6
+
+# ---------------------------------------------------------------- III. the Forge Halls (11-15)
+[duergar_miners]
+name = "Duergar miners"
+leader = "tough_boss"
+followers = ["spy", "spy", "tough", "giant_lizard"]
+pick = 3
+floors = [13, 15]
+people = "duergar"
+
+[azer_forge_crew]
+name = "Azer forge crew"
+leader = "azer_pyromancer"
+followers = ["azer_sentinel", "azer_sentinel", "salamander_fire_snake", "magmin"]
+pick = 3
+floors = [14, 15]
+
+[mercenary_company]
+name = "Mercenary company"
+leader = "warrior_veteran"
+followers = ["warrior_infantry", "warrior_infantry", "priest", "scout_captain", "guard"]
+pick = 3
+floors = [13, 15]
+
+[hounds_of_the_forge]
+name = "Hounds of the forge"
+leader = "hell_hound"
+followers = ["hell_hound", "salamander_fire_snake", "magma_mephit"]
+pick = 2
+floors = [13, 15]
+
+[hobgoblin_cohort]
+name = "Hobgoblin cohort"
+leader = "hobgoblin_warlord"
+followers = ["hobgoblin_captain", "hobgoblin_warrior", "hobgoblin_warrior", "bugbear_warrior"]
+pick = 3
+floors = [14, 15]
+weight = 6
+
+[gnoll_war_party]
+name = "Gnoll war party"
+leader = "gnoll_fang"
+followers = ["gnoll_pack_lord", "gnoll_warrior", "gnoll_warrior", "giant_hyena"]
+pick = 3
+floors = [13, 15]
+
+[knights_errant]
+name = "Knights errant"
+leader = "knight"
+followers = ["warrior_veteran", "priest", "guard_captain"]
+pick = 2
+floors = [13, 15]
+weight = 6
+
+# ---------------------------------------------------------------- IV. the Underdark Reaches (16-20)
+[drow_patrol]
+name = "Drow patrol"
+leader = "gladiator"
+followers = ["warrior_veteran", "scout_captain", "priest", "giant_spider", "giant_spider"]
+pick = 3
+floors = [17, 20]
+people = "drow"
+weight = 14
+
+[drow_coven]
+name = "Drow priestess and driders"
+leader = "fiend_cultist"
+followers = ["drider", "drider", "giant_spider", "mage"]
+pick = 2
+floors = [18, 20]
+people = "drow"
+
+[quaggoth_tribe]
+name = "Quaggoth tribe"
+leader = "quaggoth_thonot"
+followers = ["quaggoth", "quaggoth", "quaggoth"]
+pick = 2
+floors = [17, 20]
+
+[myconid_colony]
+name = "Myconid colony"
+leader = "myconid_sovereign"
+followers = ["myconid_spore_servant", "myconid_spore_servant", "violet_fungus_necrohulk", "myconid_adult"]
+pick = 3
+floors = [17, 20]
+weight = 6
+
+[death_cult]
+name = "Death cult"
+leader = "death_cultist"
+followers = ["wraith", "specter", "specter", "ghoul", "ghast"]
+pick = 3
+floors = [17, 20]
+
+[spider_nest]
+name = "Spider nest"
+leader = "ettercap"
+followers = ["giant_spider", "giant_spider", "phase_spider"]
+pick = 2
+floors = [17, 20]
+
+[vampire_brood]
+name = "A vampire's brood"
+leader = "vampire_spawn"
+followers = ["vampire_familiar", "vampire_familiar", "swarm_of_bats", "swarm_of_bats"]
+pick = 3
+floors = [17, 20]
 weight = 6

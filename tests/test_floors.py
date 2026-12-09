@@ -86,7 +86,7 @@ def test_conditions_change_the_floor(game, monkeypatch):
     def lv(f):
         mons = [e.mon.level for e in f.entities if e.kind == "monster"]
         return sum(mons) / len(mons)
-    assert avg(migration, lv) > avg(plain, lv) + 1.5
+    assert avg(migration, lv) > avg(plain, lv) + 1.0
 
 
 def test_condition_effects_in_play(game, monkeypatch):

@@ -612,6 +612,11 @@ class Monster:
             return evo["to"]
         return None
 
+    def evo_options(self):
+        """Every form it could ascend into: the usual one first, then any alternatives (a choice)."""
+        evo = self.sp["evo"]
+        return [evo["to"]] + list(evo.get("alt", [])) if evo else []
+
     def evo_waits_on_bond(self):
         """The bond level its ascension still needs (it is old enough, but not close enough), or 0."""
         evo = self.sp["evo"]

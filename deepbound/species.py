@@ -13,12 +13,14 @@ _REQUIRED = ("name", "glyph", "color", "gcolor", "ctype", "rarity", "scores", "h
              "abilities", "hidden")
 _OPTIONAL = ("floors", "saves", "res", "vul", "imm", "cimm", "evo", "field", "art", "desc", "wild", "legres",
              "boss", "stage", "hard", "minions", "cr", "potential", "peoples",
-             "names", "titles", "kit", "arms", "guard_hp")
+             "names", "titles", "kit", "arms", "guard_hp",
+             "purse")
 _TYPES = dict(name=str, glyph=str, color=str, gcolor=str, ctype=str, rarity=str, floors=list, scores=list,
               hd=int, ac=int, learnset=str, abilities=list, hidden=str, saves=list, res=list, vul=list, imm=list,
               cimm=list, evo=dict, field=str, art=str, desc=str, wild=list, legres=int, boss=bool, stage=int,
               hard=int, minions=list, cr=(str, int, float), potential=int,
-              peoples=(bool, list), names=str, titles=list, kit=str, arms=list, guard_hp=(int, float))
+              peoples=(bool, list), names=str, titles=list, kit=str, arms=list, guard_hp=(int, float),
+              purse=(int, float))
 
 
 # What a creature can wear: "full" (weapon, shield, armour, trinket: people, goblinoids, giants, armed
@@ -64,7 +66,7 @@ def _add(sid, d):
     if len(d["scores"]) != 6:
         raise DataError("%s: scores needs 6 numbers (STR DEX CON INT WIS CHA)" % where)
     evo = d.get("evo")
-    if evo is not None and (set(evo) - {"to", "level", "item", "bond"} or "to" not in evo
+    if evo is not None and (set(evo) - {"to", "level", "item", "bond", "alt"} or "to" not in evo
                             or ("bond" in evo and "level" not in evo)):
         raise DataError("%s: evo needs to, and level or item (bond only with level)" % where)
     floors = d.get("floors")
@@ -106,6 +108,7 @@ def _add(sid, d):
         prevo=None, minions=list(d.get("minions", [])), cr=cr, potential=pot,
         peoples=peoples, names=d.get("names", ""), titles=list(d.get("titles", [])),
         kit=d.get("kit", "trinket"), arms=list(d.get("arms", [])), guard_hp=float(d.get("guard_hp", 1.0)),
+        purse=float(d.get("purse", 1.0)),
     )
     ORDER.append(sid)
 
@@ -116,15 +119,16 @@ for _sid, _d in load("species.toml").items():
 # ---------------------------------------------------------------- derived links
 for _sid, _s in SPECIES.items():
     if _s["evo"]:
-        SPECIES[_s["evo"]["to"]]["prevo"] = _sid
+        for _to in [_s["evo"]["to"]] + list(_s["evo"].get("alt", [])):
+            SPECIES[_to]["prevo"] = _sid
     for _m in _s["minions"]:
         if _m not in SPECIES:
             raise DataError("%s: unknown minion %r" % (_where("species.toml", _sid), _m))
 
 # Each guardian floor rolls one of two guardians whenever the floor is generated.
 BOSSES = {5: ["g_black_wyrmling", "g_goblin_boss"], 10: ["g_ghast_gravecaller", "g_minotaur"],
-          15: ["forgefather", "smeltmaw"],
-          20: ["thorn_queen", "erlking"], 25: ["maw_of_deep", "zarvoth"]}
+          15: ["g_fire_giant", "g_young_red_dragon"],
+          20: ["g_aboleth", "g_drow_priestess"], 25: ["maw_of_deep", "zarvoth"]}
 # Your first companion: a familiar, an alchemist's creation, a sellsword, a haunted blade, a hound or a
 # risen servant.
 STARTERS = ["pseudodragon", "homunculus", "warrior_infantry", "animated_flying_sword", "wolf", "skeleton"]
@@ -132,8 +136,8 @@ STARTERS = ["pseudodragon", "homunculus", "warrior_infantry", "animated_flying_s
 BIOMES = [
     (1, 5, "The Upper Warrens", "green"),
     (6, 10, "The Sunken Crypts", "blue"),
-    (11, 15, "The Emberforge Halls", "red"),
-    (16, 20, "The Feywild Rift", "magenta"),
+    (11, 15, "The Forge Halls", "red"),
+    (16, 20, "The Underdark Reaches", "magenta"),
     (21, 25, "The Abyssal Deep", "magenta"),
 ]
 

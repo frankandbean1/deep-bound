@@ -48,9 +48,10 @@ def test_both_guardians_appear(game):
 def test_sigil_calls_legendary_and_survives_save(game):
     game.player.add_item("sigil_vael")
     game.start_run(5)
-    game.go_to_floor(5)
+    lo = SP.get("vael")["floors"][0]
+    game.go_to_floor(lo - 1)
     assert not game.use_field_item("sigil_vael")         # too shallow
-    game.go_to_floor(12)
+    game.go_to_floor(lo + 1)
     assert game.use_field_item("sigil_vael")
     game.save()
     g2 = Game(game.ui)

@@ -211,7 +211,7 @@ GENTLE_FLOORS = 2   # on floors up to this, wild monsters skip the random extra 
 
 # wild monsters this many levels above the base curve from these floors on (less again from floor 18,
 # where the curve has caught up with the teams that get there)
-WILD_LIFT = ((8, 1), (11, 2), (18, 1))
+WILD_LIFT = ((8, 1), (11, 1), (18, 1), (21, -1))   # (21: eased while floors 21-25 still hold the original bestiary)
 
 
 def wild_lift(depth):
@@ -340,7 +340,7 @@ def roll_wild(depth, lure=False, gleam_odds=160, bonus=0):
     # wild monsters above their ascension level would have ascended
     evo = s["evo"]
     if evo and evo.get("level") and lvl >= evo["level"] + 2 and chance(0.5):
-        sid = evo["to"]
+        sid = RNG.choice([evo["to"]] + evo["alt"]) if evo.get("alt") else evo["to"]
     if lure:
         gleam_odds //= 2
     return generate(sid, lvl, gleam_odds=gleam_odds)
@@ -391,6 +391,7 @@ def maybe_pack(f, e, lure=False, gleam_odds=160):
 # A leader and its followers, fought as one team (see data/bands.toml). They turn up in place of a
 # lone wild monster, once there are bands that live on this floor.
 BAND_CHANCE = 0.12
+BAND_DIP = 2                # followers come this many levels (or one more) below the floor's wild level
 
 
 def band_table(depth):
@@ -408,8 +409,15 @@ def roll_band(depth, gleam_odds=160, bonus=0):
     if b.get("pick"):
         RNG.shuffle(pool)
         pool = pool[:b["pick"]]
-    leader = generate(b["leader"], min(20, lvl + b.get("lead", 1)), gleam_odds=gleam_odds, floor=depth)
-    followers = [generate(sid, max(1, lvl - RNG.randint(0, 1)), gleam_odds=gleam_odds, floor=depth) for sid in pool]
+    leader = generate(b["leader"], min(20, lvl + b.get("lead", 0)), gleam_odds=gleam_odds, floor=depth)
+    followers = [generate(sid, max(1, lvl - BAND_DIP - RNG.randint(0, 1)), gleam_odds=gleam_odds, floor=depth)
+                 for sid in pool]
+    if b.get("people"):                         # a band of one people: a drow patrol is all drow
+        from .monster import give_name
+        for m in [leader] + followers:
+            if m.people:
+                m.people = b["people"]
+                give_name(m)
     return leader, followers
 
 
@@ -424,9 +432,10 @@ def _load_bands():
     from .datafiles import load, check, where as _w, DataError
     out = {}
     for bid, d in load("bands.toml").items():
-        check("bands.toml", bid, d, ("name", "leader", "followers", "floors"), ("weight", "pick", "lead", "desc"),
+        check("bands.toml", bid, d, ("name", "leader", "followers", "floors"), ("weight", "pick", "lead", "desc",
+                                                                                 "people"),
               dict(name=str, leader=str, followers=list, floors=list, weight=(int, float), pick=int, lead=int,
-                   desc=str))
+                   desc=str, people=str))
         for sid in [d["leader"]] + d["followers"]:
             if sid not in SP.SPECIES:
                 raise DataError("%s: unknown species %r" % (_w("bands.toml", bid), sid))
