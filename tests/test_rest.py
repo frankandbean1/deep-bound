@@ -37,7 +37,7 @@ def test_no_rest_with_monsters_in_sight(game, monkeypatch):
 
 
 def test_something_may_find_the_camp(game, monkeypatch):
-    m = camp(game, monkeypatch, wanderer=True)
+    camp(game, monkeypatch, wanderer=True)
     fights = []
     game.encounter = lambda e: fights.append(e.mon.sid)
     assert game.short_rest() and len(fights) == 1
