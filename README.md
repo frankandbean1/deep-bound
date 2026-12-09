@@ -33,6 +33,11 @@ from there or from Downloads into a slot, after checking it's a save this game c
 (`deepbound/backup.py`). Copy a backup file to another computer and import it there to carry a binder across. Set `DEEPBOUND_SAVE_DIR` to keep them somewhere else.
 The game autosaves on every new floor and when you return to town. `Q` saves and quits, and so does Hob at the Last Lantern.
 
+**The fresh start.** Games saved before the monsters became D&D creatures can't be continued. The first
+time this version starts, it moves them (with any replays recorded before the change) into a **Before the
+D&D update** folder inside Deepbound backups, says where they went, and frees their slots. Nothing is
+deleted.
+
 **Replays.** Every run is recorded, and the last 20 are kept in `~/.deepbound/replays/`. A
 recording holds the game as it stood when the run began, the dice's random state, and every key
 you pressed. To watch one, pick *Watch a replay* on the title screen, or run
@@ -136,7 +141,7 @@ that sharpen its power or its style. At Binder Rank 10 your path reaches its cap
 Unbreakable Seal (a natural 20 no longer shatters your vessel), Last Stand (once per battle a
 monster holds on at 1 HP), Arcane Conduit (your monsters crit on 19-20) or Old Hand (you always
 escape wild battles). Thessaly can retrain your talents for a fee. Press `c` to see
-your sheet. Saves from before this change ask you to choose a path when you load them.
+your sheet.
 
 **The dungeon.** 25 floors across five zones: the Upper Warrens, the Sunken Crypts, the Forge Halls,
 the Underdark Reaches and the Abyssal Deep. Past floor 25 is the Endless Below. Floors come in four
@@ -356,7 +361,7 @@ deepbound/
   modes.py       difficulty, run challenges and the Daily Delve
   replay.py      recording runs key by key and playing them back
   validate.py    checks across data files (run at start-up when data packs are installed)
-  saves.py       save-file versions and the upgrades that keep old saves loading
+  saves.py       save-file versions, upgrades, and the fresh start for saves from before D&D
   settings.py    options kept between games (settings.json beside the save)
   ui/            curses interface, one mixin per area of the screen:
     base.py        drawing primitives, menus, dialogs, text input, colours

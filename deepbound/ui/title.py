@@ -28,6 +28,7 @@ class TitleMixin:
         """Returns ("new", slot), ("continue", slot) or None to quit."""
         from ..game import Game
         self.bg_fn = self.draw_logo
+        self.fresh_start()
         while True:
             opts = ["New game", "Continue", "How to play", "Quit"] if Game.has_save() else \
                 ["New game", "How to play", "Quit"]
@@ -75,6 +76,25 @@ class TitleMixin:
             if slot and (not Game.has_save(slot) or self.confirm(
                     "Start over in slot %d? This overwrites the game saved there." % slot)):
                 return "new", slot
+
+    def fresh_start(self):
+        """Saves from before the D&D bestiary can't be played any more: move them to the backups folder
+        (once; nothing is deleted) and say where they went."""
+        from .. import backup as BK
+        try:
+            moved = BK.retire_old_saves()
+        except OSError as e:
+            self.dialog("A fresh start", "{red}Couldn't move the old saves aside:{/} %s" % e)
+            return
+        if not moved:
+            return
+        names = [n for n, _ in moved]
+        names = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+        self.dialog("A fresh start", (
+            "Deepbound's monsters are now creatures from Dungeons & Dragons, so games saved before this "
+            "update can't be continued. Nothing has been deleted: {yellow}%s{/} %s kept safe in\n\n"
+            "{yellow}%s{/}\n\nwith any old replays. Start a new game to meet the new bestiary.") % (
+                names, "is" if len(moved) == 1 else "are", os.path.dirname(moved[0][1])))
 
     def backup_menu(self):
         """Back up a slot to the backups folder, or import a backup into a slot."""

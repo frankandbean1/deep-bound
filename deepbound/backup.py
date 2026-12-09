@@ -101,3 +101,57 @@ def import_file(path, slot):
         json.dump(d, fh)
     os.replace(tmp, dest)
     return d
+
+
+OLD_SAVES = "Before the D&D update"
+
+
+def retire_old_saves():
+    """The fresh start: move saves from before the D&D bestiary (and their upgrade backups, and replays
+    recorded with the old monsters) into "<backups>/Before the D&D update", so nothing is lost and the
+    slots are free. Returns [(binder name, new path)] for the saves moved; [] if there were none."""
+    import glob
+    import shutil
+    from . import game as G, replay as RP
+    dest = os.path.join(backup_dir(), OLD_SAVES)
+    moved = []
+
+    def move(src, name):
+        os.makedirs(dest, exist_ok=True)
+        path = os.path.join(dest, name)
+        stem, ext = os.path.splitext(name)
+        n = 2
+        while os.path.exists(path):
+            path = os.path.join(dest, "%s (%d)%s" % (stem, n, ext))
+            n += 1
+        shutil.move(src, path)
+        return path
+    for slot in range(1, G.SLOTS + 1):
+        src = G.slot_path(slot)
+        try:
+            with open(src) as fh:
+                d = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        if not saves.is_retired(d):
+            continue
+        name = d.get("player", {}).get("name", "Binder") if isinstance(d.get("player"), dict) else "Binder"
+        moved.append((name, move(src, "Deepbound - %s - slot %d.json" % (_safe(name), slot))))
+        for bak in glob.glob(glob.escape(src) + ".v*.bak"):
+            move(bak, "%s - slot %d - %s" % (_safe(name), slot, os.path.basename(bak)))
+    rdir = RP.replay_dir()
+    try:
+        names = sorted(os.listdir(rdir))
+    except OSError:
+        names = []
+    for n in names:
+        path = os.path.join(rdir, n)
+        try:
+            with open(path) as fh:
+                old = json.load(fh).get("version", 1) < RP.VERSION
+        except (OSError, ValueError, AttributeError):
+            continue
+        if old:
+            os.makedirs(os.path.join(dest, "replays"), exist_ok=True)
+            move(path, os.path.join("replays", n))
+    return moved

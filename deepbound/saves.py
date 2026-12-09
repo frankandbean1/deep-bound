@@ -9,16 +9,29 @@ When the save format changes:
 Fields that are simply new can usually skip this: Player and Monster.from_dict keep their
 constructor defaults for anything a save doesn't have. Write an upgrade when a field is renamed,
 removed, or changes meaning.
+
+Saves from before FRESH_START can't be brought up to date at all: their monsters were the original
+bestiary, which the D&D creatures replaced. The game moves them to the backups folder (see
+backup.retire_old_saves) and starts fresh.
 """
 import shutil
 
-VERSION = 2
+VERSION = 3
+FRESH_START = 3         # the D&D bestiary: older saves are backed up, not upgraded
 
 UPGRADES = {}
 
 
 class SaveError(Exception):
     pass
+
+
+class RetiredSave(SaveError):
+    """A save from before the fresh start."""
+
+
+def is_retired(d):
+    return isinstance(d, dict) and d.get("version", 1) < FRESH_START
 
 
 def missing_content(d):
@@ -87,6 +100,9 @@ def migrate(d, path=None):
     copied to <path>.v<old version>.bak, in case anything goes wrong. (It's deleted the next time the save
     loads already up to date: see drop_upgrade_backups.)"""
     v = d.get("version", 1)
+    if v < FRESH_START:
+        raise RetiredSave("this save is from before Deepbound's monsters became D&D creatures, so it can't be "
+                          "played in this version (it is kept, not deleted)")
     if v > VERSION:
         raise SaveError("this save is from a newer version of Deepbound (save format %d, this game reads up to %d)"
                         % (v, VERSION))
@@ -96,18 +112,6 @@ def migrate(d, path=None):
         d = UPGRADES[v](d)
         v += 1
         d["version"] = v
-    return d
-
-
-@upgrade(1)
-def _hazard_tiles(d):
-    """Version 1 covers every save before versions were checked. Floors from before hazard terrain
-    have no layout, and drew harmless decoration as "~", which now means impassable water or lava."""
-    f = d.get("floor")
-    if f and "layout" not in f:
-        f["tiles"] = [row.replace("~", "'") for row in f["tiles"]]
-        f["layout"] = "halls"
-        f.setdefault("mods", [])
     return d
 
 

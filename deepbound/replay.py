@@ -21,7 +21,7 @@ import time
 
 from .core import RNG
 
-VERSION = 1
+VERSION = 2              # 2: the D&D bestiary (older replays can't play back; see backup.py)
 KEEP = 20                # replays kept on disk; older ones are deleted
 
 
@@ -138,6 +138,8 @@ def listing():
                 rec = json.load(fh)
         except (OSError, ValueError):
             continue
+        if not isinstance(rec, dict) or rec.get("version", 1) != VERSION:
+            continue                    # (recorded by another version: its dice wouldn't play back the same)
         out.append((path, label(rec)))
     return out
 
@@ -155,6 +157,8 @@ def load(path):
         rec = json.load(fh)
     if rec.get("version", 1) > VERSION:
         raise ValueError("this replay is from a newer version of Deepbound")
+    if rec.get("version", 1) < VERSION:
+        raise ValueError("this replay is from before Deepbound's monsters became D&D creatures")
     return rec
 
 
