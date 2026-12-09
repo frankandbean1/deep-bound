@@ -192,6 +192,32 @@ way you find chests (some locked, some that bite), traps, fountains, shrines, wa
 riddles, rival binders, lost delvers to rescue, war bands, adventurers who may join you, prisoners to
 free, cult rituals to stop before they finish, dragons asleep on their hoards, and a wandering trader.
 
+**Rarer sights.**
+- *Notables:* now and then an ordinary armed humanoid (a bandit, a kobold, a duergar...) carries a Rare
+  weapon or armour (Very Rare, now and then, from floor 10). The sidebar marks it `$`, look mode names
+  the piece, and so does the encounter. A notable is a level up on its kin, with good aptitudes and a
+  star more Potential: worth binding to keep for the long run, and its rare piece drops more often than not.
+- *Strays:* about one wild monster in a hundred is a Rare or Very Rare creature from far deeper down,
+  a level or two above the floor. "Something that doesn't belong this close to the surface prowls this
+  floor," the log warns. Lure incense makes them three times as likely.
+- *Slavers* (from floor 6): a war band leading a captive in chains, something that doesn't belong in the
+  dungeon at all (a tortle, a giff, a hunting raptor). Fight them, buy the captive, or talk them out of it,
+  and the freed captive can join you.
+- *Planar rifts* (from floor 8): a tear in the air, and something from another plane steps through (an
+  eladrin of one of the four seasons, a frost salamander). Fight it, or bind it.
+
+**Rival binders and Champions.** Rival binders (`@` in magenta) are more common, and from floor 10 a floor
+can hold two. Two in three now have a theme: a Beastmaster with beasts, a Gravebinder with the dead, a
+Pact-Binder with fiends, a Web-Mistress with spiders, a Gearwright with constructs, a Grovekeeper, a
+Wyrm-Sworn, a Mind-Binder, a sellsword captain. They train their monsters the way you train yours, more
+the deeper they are: from floor 6 better aptitudes and a Familiar bond; from 12 an infusion and practised
+techniques; from 18 a Trusting bond; from 24 a second infusion, mastered techniques and a Loyal bond. So
+deep rivals field tougher teams than the wild monsters around them, while the wild monsters stay as they
+were. Now and then (about one floor in sixteen, from floor 4, never on a guardian's floor) a **Champion**
+waits for a challenger: a full themed team (four to six), levels above the floor, trained as hard as a
+binder can. You can decline. Beat one for a big purse, a fine piece of gear, a bundle of essences and the
+Champion's seal, listed on your binder sheet.
+
 **Battles.** One monster is active at a time and your party holds up to 6. Each turn, either
 your monster uses a technique or you act as the summoner: bind, use an item, switch, or run.
 Summoner actions, including your path power, resolve first.
@@ -237,15 +263,17 @@ choice shows the new monster side by side with each party member (HP, AC, attack
 gear, bond; the better number of each pair in green). The Menagerie has the same view: *Compare
 with...* on any monster, and when swapping between party and storage.
 
-**Monsters.** Every monster is a real D&D creature (Monster Manual 2025 and the open SRD 5.2): 281
-wild species in 5 rarity tiers, from Common up to Legendary, plus 16 floor guardians and 13 deep
-guardians. Legendaries are extremely rare and only appear past floor 25. Each kind keeps its D&D
+**Monsters.** Every monster is a real D&D creature (Monster Manual 2025 and the open SRD 5.2, Volo's
+Guide to Monsters and Mordenkainen's Tome of Foes): 454 wild species in 5 rarity tiers, from Common up to
+Legendary, plus 16 floor guardians, 27 deep guardians (among them the demon princes and archdevils, each
+in its own lair) and 10 that only come by slaver caravan or planar rift. Legendaries are extremely rare and only appear past floor 25. Each kind keeps its D&D
 ability scores, armour class, saves, resistances and immunities, and its challenge rating sets its
 **Potential** (1 to 5 stars): how fast it grows, the level where its growth slows (its peak), how hard
 it is to bind and which vessels can hold it. A Humble kind peaks early but picks more **feats**, so a
 well-built goblin still has a place beside a dragon; a Loyal monster at its peak can break through it.
 Humanoids are born to a **people** (human, dwarf, elf, drow, halfling...) with a small trait, and get
-a name in their people's style; goblins, giants, dragons, fiends, the gith and mind flayers are named too.
+a name in their people's style; goblins, giants, dragons, fiends, the gith and mind flayers are named too,
+and so are xvarts, grungs, yuan-ti, derro, firenewts, tortles, giff and the fey (over 1,600 name parts in all).
 **Casters are born to a school of magic:** a mage might be a Fire, Frost, Storm, Grave, Venom, Dream,
 Ward or Shaper Mage (archmages can also be Star Mages); priests serve the Life, Light, War, Grave or
 Tempest domain; cultists follow a death, venom, flame, madness or hex cult; druids keep the circles of
