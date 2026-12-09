@@ -1,5 +1,5 @@
 """Fainting, XP, gold and rewards."""
-from ..core import RNG, chance, roll, RARITY_GOLD, RARITY_COLOR, MAX_LEVEL
+from ..core import chance, roll, RARITY_GOLD, RARITY_COLOR, MAX_LEVEL
 from .. import items as IT
 from .. import forge as FG
 from .. import techniques as TQ

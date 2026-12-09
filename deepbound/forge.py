@@ -125,6 +125,21 @@ def register(d):
     _seq = itertools.count(max(nxt, top + 1))
 
 
+def peek():
+    """The number the next new piece will get (without using it up)."""
+    global _seq
+    n = next(_seq)
+    _seq = itertools.count(n)
+    return n
+
+
+def resume(n):
+    """Carry on numbering from n, as the save had it (so a replay forges the same ids as the run did)."""
+    global _seq
+    if n:
+        _seq = itertools.count(int(n))
+
+
 def lookup(iid):
     """A forged piece, or a harmless stand-in if it has gone missing."""
     it = FORGED.get(iid)

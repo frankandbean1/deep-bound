@@ -81,6 +81,7 @@ class SetupMixin:
                  pos=self.pos, run=self.run, floor=self.floor.to_dict() if self.floor else None,
                  packs=[pk["id"] for pk in active_packs()])
         d["forged"] = FG.save_part(d)        # one-of-a-kind gear anything in the save refers to
+        d["forge_next"] = FG.peek()           # (new pieces carry on numbering from here)
         if self.mode == "dungeon":
             d["rng"] = RP.rng_state()       # so a continued run (and its replay) rolls the same dice
         return d
@@ -119,6 +120,9 @@ class SetupMixin:
         from ..town import Town
         d = saves.migrate(d)
         FG.register(d.get("forged"))
+        if d.get("forge_next"):
+            top = max([int(i[1:], 16) for i in (d.get("forged") or {}) if FG.is_forged(i)] + [0])
+            FG.resume(max(int(d["forge_next"]), top + 1))
         saves.check_content(d)
         self.player = Player.from_dict(d["player"])
         self.mode = d["mode"]
