@@ -21,13 +21,13 @@ def test_a_wipe_records_what_did_it(game):
     game.start_run(2)
     for m in p.party:
         m.hp = 1
-    foe = generate("ratling", 20)
+    foe = generate("wolf", 20)
     b = Battle(game, [foe], kind="wild")
     b.run = lambda: setattr(b, "result", "lose") or "lose"
     game.fight(b)
     t = HI.trips(p)[0]
-    assert t["how"] == "wipe" and t["fell_to"] == "a wild Ratling" and t["end"] == 2
-    assert HI.totals(p)["killers"] == {"a wild Ratling": 1}
+    assert t["how"] == "wipe" and t["fell_to"] == "a wild Wolf" and t["end"] == 2
+    assert HI.totals(p)["killers"] == {"a wild Wolf": 1}
 
 
 def test_the_history_keeps_the_newest_trips_but_counts_all(game):

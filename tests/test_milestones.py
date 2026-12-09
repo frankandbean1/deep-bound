@@ -15,7 +15,7 @@ def test_binding_earns_the_rarity_milestones_once(game):
     assert {"first_bind", "rare", "very_rare"} <= set(got) and "legendary" not in got
     reward = sum(MS.MILESTONES[k][2] for k in got if k not in before)
     assert p.gold == gold + reward
-    game.on_bind(generate("ratling", 4))                    # nothing new: no second reward
+    game.on_bind(generate("wolf", 4))                    # nothing new: no second reward
     assert p.gold == gold + reward
 
 
@@ -36,8 +36,8 @@ def test_progress_counts_toward_the_bestiary_goals(game):
     p = game.player
     have, need = MS.progress(game, "dex_half")
     assert have == p.bound_species() and need == round(len(SP.SPECIES) * 0.5)
-    for sid in list(p.bestiary)[:0] + ["ratling", "gloop", "bogtoad", "webling", "shellback", "burrowpup",
-                                        "grubling", "duskbat", "herbling", "sludgeling"]:
+    for sid in list(p.bestiary)[:0] + ["wolf", "gray_ooze", "giant_frog", "giant_wolf_spider", "animated_armor", "mastiff",
+                                        "giant_fire_beetle", "giant_bat", "myconid_adult", "wererat"]:
         p.dex(sid)["bound"] = True
     MS.check(game)
     assert "dex_10" in MS.earned(p)

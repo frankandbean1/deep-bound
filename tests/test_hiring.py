@@ -18,7 +18,7 @@ def test_board_is_steady_and_leaves_the_dice_alone(game):
     b = HR.board(game)
     assert [m.uid for m in a] == [m.uid for m in b] and len(a) == HR.BOARD_SIZE
     assert all(HR.hireable(m) for m in a)
-    assert not HR.hireable_sid("ratling") and HR.hireable_sid("guard") and HR.hireable_sid("goblin_warrior")
+    assert not HR.hireable_sid("wolf") and HR.hireable_sid("guard") and HR.hireable_sid("goblin_warrior")
 
 
 def test_hire_pay_and_desert(game):
@@ -91,8 +91,8 @@ def test_trust_or_a_geas_ends_resentment(game):
     before = b.bond
     game.bond_gain(b, 4)
     assert b.bond - before < 4                           # a Geas slows the bond
-    assert generate("ratling", 5).resentful is False
-    r = generate("ratling", 5)
+    assert generate("wolf", 5).resentful is False
+    r = generate("wolf", 5)
     p.party.append(r)
     game.on_bind(r)
     assert not r.resentful                               # beasts don't resent you
@@ -104,7 +104,7 @@ def test_a_broken_band_offers_a_sword(game, battle_for):
     p = game.player
     p.gold = 5000
     lead, fol = generate("bandit_captain", 6), [generate("bandit", 5), generate("bandit", 5)]
-    battle_for([generate("ratling", 12)], [lead] + fol)
+    battle_for([generate("wolf", 12)], [lead] + fol)
     b = Battle(game, [lead] + fol, kind="wild", double=True, band=True)
     lead.hp = 0
     b.scatter()
@@ -120,4 +120,4 @@ def test_hiring_status_on_the_sheet(game):
     r = generate("bandit", 3)
     r.resentful = True
     assert "Resentful" in HR.status_line(r)
-    assert HR.status_line(generate("ratling", 3)) is None
+    assert HR.status_line(generate("wolf", 3)) is None

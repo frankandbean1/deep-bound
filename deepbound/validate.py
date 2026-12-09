@@ -23,6 +23,8 @@ def problems():
         for _, t in s["learnset"]:
             if t not in TQ.TECHS:
                 bad("species.toml", sid, "learns unknown technique %r" % t)
+            elif t in ("help", "guard", "struggle"):
+                bad("species.toml", sid, "learns %r, which every monster already has where it applies" % t)
         if not any(lv <= 1 for lv, _ in s["learnset"]):
             bad("species.toml", sid, "learns nothing at level 1")
         for t in s["wild"]:

@@ -6,7 +6,7 @@ from deepbound.game import Game
 from deepbound.monster import generate
 
 
-def plain(sid="shellback", level=10):
+def plain(sid="animated_armor", level=10):
     m = generate(sid, level)
     m.traits, m.ability, m.gear = [], m.sp["abilities"][0], ""
     m.restore()
@@ -28,7 +28,7 @@ def test_origin_kits(game):
     game.set_origin("sealwright", "merchant")
     assert game.player.count("silver_vessel") == vessels + 3 and game.player.gold == gold + 200
     g2 = Game(game.ui)
-    g2.new_game("X", "pebblet", path="delver", background="trapper")
+    g2.new_game("X", "gargoyle", path="delver", background="trapper")
     assert g2.player.count("recall_scroll") == 1 and g2.player.count("binding_net") == 2
 
 
@@ -41,7 +41,7 @@ def test_perks_add_up(game):
 
 
 def test_binding_dc_includes_perks(battle_for, game):
-    b = battle_for([plain("ratling")], plain("ratling"))
+    b = battle_for([plain("wolf")], plain("wolf"))
     base, _ = b.bind_dc("clay_vessel")
     game.player.path, game.player.background = "sealwright", "trapper"
     dc, parts = b.bind_dc("clay_vessel")
@@ -66,7 +66,7 @@ def test_ally_boosts_only_help_your_side(battle_for, game):
 def test_powers(battle_for, game, path):
     RNG.seed(4)
     game.player.path = path
-    mine, foe = plain(), plain("ratling", 3)
+    mine, foe = plain(), plain("wolf", 3)
     mine.hp = 5
     b = battle_for([mine], foe)
     assert b.power_left == 1
@@ -85,7 +85,7 @@ def test_powers(battle_for, game, path):
 
 def test_second_wind_gives_another_use(battle_for, game):
     game.player.path, game.player.talents = "battlemage", ["second_wind"]
-    b = battle_for([plain()], plain("ratling"))
+    b = battle_for([plain()], plain("wolf"))
     assert b.power_left == 2
 
 
@@ -227,15 +227,15 @@ def test_capstone_comes_with_rank_ten(game):
 def test_power_boost(battle_for, game):
     p = game.player
     p.path, p.talents = "sealwright", ["chalk_mastery"]
-    b = battle_for([plain()], plain("ratling", 3))
+    b = battle_for([plain()], plain("wolf", 3))
     b.use_power()
     assert b.glyph == 3
     p.path, p.talents = "beastwarden", ["pack_leader"]
-    a, c = plain(), plain("ratling")
+    a, c = plain(), plain("wolf")
     from deepbound.battle import Battle
-    b0 = battle_for([a, c], plain("gloop"))         # (a new floor heals a Beastwarden's party a little)
+    b0 = battle_for([a, c], plain("gray_ooze"))         # (a new floor heals a Beastwarden's party a little)
     a.hp, c.hp = 1, 1
-    b = Battle(b0.game, [plain("gloop"), plain("gloop")], double=True)
+    b = Battle(b0.game, [plain("gray_ooze"), plain("gray_ooze")], double=True)
     b.use_power()
     assert a.hp == 1 + a.max_hp * 35 // 100 and c.hp == 1 + c.max_hp * 35 // 100
 
@@ -253,20 +253,20 @@ def test_capstone_effects(battle_for, game):
     bind_species(p, 27)
     # Old Hand: fleeing always works
     p.path = "delver"
-    b = battle_for([plain()], plain("ratling"))
+    b = battle_for([plain()], plain("wolf"))
     b.attempt_flee()
     assert b.result == "fled"
     # Last Stand: the first monster that would faint holds on, once per battle
     p.path = "beastwarden"
-    mine, other = plain(), plain("ratling")
-    b = battle_for([mine, other], plain("gloop"))
+    mine, other = plain(), plain("wolf")
+    b = battle_for([mine, other], plain("gray_ooze"))
     b.deal_damage(b.foe, b.ally, mine.hp + 50, "force")
     assert mine.hp == 1
     b.deal_damage(b.foe, b.ally, 50, "force")
     assert mine.hp == 0
     # Unbreakable Seal: a natural 20 no longer shatters the vessel, so binding odds improve
     p.path = "sealwright"
-    foe = plain("ratling", 3)
+    foe = plain("wolf", 3)
     b = battle_for([plain()], foe)
     with_cap = b.bind_odds("clay_vessel")
     p.path = "delver"
@@ -286,7 +286,7 @@ def test_unbreakable_seal_odds_match_the_dice(battle_for, game):
     p = game.player
     bind_species(p, 27)
     p.path = "sealwright"
-    foe = plain("ratling", 3)
+    foe = plain("wolf", 3)
     foe.hp = foe.max_hp
     b = battle_for([plain()], foe)
     odds = b.bind_odds("clay_vessel")

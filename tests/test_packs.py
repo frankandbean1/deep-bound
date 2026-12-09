@@ -27,17 +27,17 @@ def run(mods, code):
 
 
 def test_packs_merge_into_the_data(tmp_path):
-    write(str(tmp_path / "a"), "species.toml", '[ratling]\nhd = 12\nevo = { level = 9 }\n'
+    write(str(tmp_path / "a"), "species.toml", '[wolf]\nhd = 12\nevo = { level = 9 }\n'
                                                 '[newt]\nname = "Newt"\n')
-    write(str(tmp_path / "b"), "species.toml", '[ratling]\nac = 20\n')
-    write(str(tmp_path / "_off"), "species.toml", '[ratling]\nac = 1\n')
+    write(str(tmp_path / "b"), "species.toml", '[wolf]\nac = 20\n')
+    write(str(tmp_path / "_off"), "species.toml", '[wolf]\nac = 1\n')
     write(str(tmp_path / "c"), "pack.toml", 'name = "Off"\nenabled = false\n')
-    write(str(tmp_path / "c"), "species.toml", '[ratling]\nac = 2\n')
+    write(str(tmp_path / "c"), "species.toml", '[wolf]\nac = 2\n')
     packs = DF.discover(str(tmp_path))
     assert [p["id"] for p in packs] == ["a", "b"]
-    base = DF.load("species.toml", packs=[])["ratling"]
+    base = DF.load("species.toml", packs=[])["wolf"]
     d = DF.load("species.toml", packs=packs)
-    r = d["ratling"]
+    r = d["wolf"]
     assert r["hd"] == 12 and r["ac"] == 20 and r["name"] == base["name"]
     assert r["evo"] == dict(base["evo"], level=9)            # tables merge, field by field
     assert d["newt"] == {"name": "Newt"}

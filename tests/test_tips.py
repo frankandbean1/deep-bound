@@ -45,7 +45,7 @@ def test_battle_tips_come_at_the_right_moment(game):
     p = game.player
     p.flags["tips"] = True
     game.start_run(1)
-    foe = generate("ratling", 3)
+    foe = generate("wolf", 3)
     b = Battle(game, [foe], kind="wild")
     assert TP.battle_tip(b) == "battle"
     TP.take(p, "battle")
@@ -56,7 +56,7 @@ def test_battle_tips_come_at_the_right_moment(game):
     TP.take(p, "bind")
     b.ally.mon.hp = 1
     assert TP.battle_tip(b) == "battle_hurt"
-    rival = Battle(game, [generate("ratling", 3)], kind="trainer", trainer=dict(name="X", reward=1))
+    rival = Battle(game, [generate("wolf", 3)], kind="trainer", trainer=dict(name="X", reward=1))
     rival.foe.mon.hp = 1
     p.flags["tips_seen"].remove("bind")
     assert TP.battle_tip(rival) != "bind"                       # can't bind a rival's monster

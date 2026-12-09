@@ -5,7 +5,7 @@ from deepbound.game import Game
 from deepbound.monster import generate
 
 
-def mon(sid="shellback", level=10):
+def mon(sid="animated_armor", level=10):
     m = generate(sid, level)
     m.traits, m.ability, m.gear = [], m.sp["abilities"][0], ""
     m.restore()
@@ -16,10 +16,10 @@ def mon(sid="shellback", level=10):
 def hit(battle_for, diff):
     RNG.seed(4)
     a = mon()
-    b = battle_for([a], mon("ratling"))
+    b = battle_for([a], mon("wolf"))
     b.player.flags["difficulty"] = diff
     from deepbound.battle import Battle
-    b = Battle(b.game, [mon("ratling")])
+    b = Battle(b.game, [mon("wolf")])
     hp = a.hp
     b.deal_damage(None, b.ally, 20, "force", quiet=True)
     return hp - a.hp, b
@@ -58,7 +58,7 @@ def test_hard_pays_more_and_easy_keeps_items(game):
 # ---------------------------------------------------------------- challenges
 def test_lone_binder_and_empty_pockets_give_everything_back(game):
     p = game.player
-    p.party = [mon("emberkit"), mon("mossling"), mon("pebblet")]
+    p.party = [mon("pseudodragon"), mon("myconid_sprout"), mon("gargoyle")]
     lead, rest = p.party[0], p.party[1:]
     p.add_item("healing_draught", 3)
     had = dict(p.inv)
@@ -79,7 +79,7 @@ def test_lone_binder_and_empty_pockets_give_everything_back(game):
 
 def test_a_wipe_on_lone_binder_spares_the_ones_at_home(game):
     p = game.player
-    p.party = [mon("emberkit"), mon("mossling")]
+    p.party = [mon("pseudodragon"), mon("myconid_sprout")]
     home = p.party[1]
     game.start_run(1, challenges=["lone"])
     game.wipe()
@@ -87,10 +87,10 @@ def test_a_wipe_on_lone_binder_spares_the_ones_at_home(game):
 
 
 def test_oathbound_forbids_binding(battle_for):
-    b = battle_for([mon()], mon("ratling"))
+    b = battle_for([mon()], mon("wolf"))
     b.game.run["challenges"] = ["oath"]
     from deepbound.battle import Battle
-    b = Battle(b.game, [mon("ratling")])
+    b = Battle(b.game, [mon("wolf")])
     n = b.player.count("clay_vessel")
     assert b.no_bind_reason()
     b.attempt_bind("clay_vessel")
@@ -116,7 +116,7 @@ def test_wild_surge_raises_wild_levels(game):
 # ---------------------------------------------------------------- the Daily Delve
 def test_daily_floors_match_whatever_came_before(game):
     p = game.player
-    p.party = [mon("emberkit")]
+    p.party = [mon("pseudodragon")]
     RNG.seed(1)
     game.start_run(1, daily="2026-03-04")
     a = (game.floor.tiles, [(e.kind, e.x, e.y) for e in game.floor.entities], [m.sid for m in p.party])
@@ -139,16 +139,16 @@ def test_daily_floors_match_whatever_came_before(game):
 
 def test_daily_loans_a_team_and_hands_back_your_own(game):
     p = game.player
-    mine = [mon("emberkit"), mon("mossling")]
+    mine = [mon("pseudodragon"), mon("myconid_sprout")]
     p.party = list(mine)
-    p.add_item("greater_draught", 2)
+    p.add_item("recall_scroll", 2)
     vessels = p.count("clay_vessel")
     game.start_run(5, daily="2026-03-04")
     assert game.floor_no == 1                       # a delve always starts at the top
     loaners = list(p.party)
     assert len(loaners) == MD.DAILY_TEAM and all(m.level == MD.DAILY_LEVEL for m in loaners)
-    assert p.count("greater_draught") == 0 and p.count("clay_vessel") == MD.DAILY_KIT["clay_vessel"]
-    caught = mon("gloop", 3)
+    assert p.count("recall_scroll") == 0 and p.count("clay_vessel") == MD.DAILY_KIT["clay_vessel"]
+    caught = mon("gray_ooze", 3)
     p.party.append(caught)                          # bound on the way
     p.add_item("antitoxin")
     game.run["bound"] = 1
@@ -161,13 +161,13 @@ def test_daily_loans_a_team_and_hands_back_your_own(game):
     assert [m.uid for m in p2.party] == [m.uid for m in mine]
     assert caught.uid in [m.uid for m in p2.vault]
     assert not {m.uid for m in loaners} & {m.uid for m in p2.vault + p2.party}
-    assert p2.count("greater_draught") == 2 and p2.count("antitoxin") >= 1 and p2.count("clay_vessel") == vessels
+    assert p2.count("recall_scroll") == 2 and p2.count("antitoxin") >= 1 and p2.count("clay_vessel") == vessels
     assert MD.daily_best(p2, "2026-03-04") == 100 + 25 + 50
 
 
 def test_a_daily_wipe_loses_nothing_of_yours(game):
     p = game.player
-    mine = [mon("emberkit")]
+    mine = [mon("pseudodragon")]
     p.party = list(mine)
     p.add_item("greater_draught", 2)
     game.start_run(1, daily="2026-03-04")

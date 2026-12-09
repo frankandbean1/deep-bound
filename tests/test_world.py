@@ -63,12 +63,12 @@ def test_sigil_calls_legendary_and_survives_save(game):
 
 def test_loadouts_swap_and_persist(game):
     p = game.player
-    p.party = [generate(s, 5) for s in ("ratling", "gloop", "pebblet")]
-    p.vault = [generate(s, 5) for s in ("mossling", "duskbat")]
+    p.party = [generate(s, 5) for s in ("wolf", "gray_ooze", "gargoyle")]
+    p.vault = [generate(s, 5) for s in ("myconid_sprout", "giant_bat")]
     p.save_loadout(1)
     p.party, p.vault = p.vault, p.party
     assert p.apply_loadout(1) == 0
-    assert [m.sid for m in p.party] == ["ratling", "gloop", "pebblet"]
+    assert [m.sid for m in p.party] == ["wolf", "gray_ooze", "gargoyle"]
     game.save()
     g2 = Game(game.ui)
     g2.load()
@@ -96,12 +96,12 @@ def test_a_badly_hurt_team_is_warned_before_a_fight_and_the_stairs(game):
     assert "health" in game.team_danger()
     asked = []
     game.ui.confirm = lambda text: asked.append(text) or False          # the player backs away
-    mon = DG.generate("ratling", 1)
+    mon = DG.generate("wolf", 1)
     e = DG.monster_entity(mon, game.pos[0] + 1, game.pos[1])
     f.entities.append(e)
     fights = getattr(game, "fights", 0)
     assert game.bump(e) is False and getattr(game, "fights", 0) == fights
-    assert "Fight the Ratling anyway?" in asked[-1]
+    assert "Fight the Wolf anyway?" in asked[-1]
     game.pos = f.stairs
     game.descend()
     assert game.floor_no == 1 and "Go deeper anyway?" in asked[-1]

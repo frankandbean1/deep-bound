@@ -20,12 +20,12 @@ def test_every_kind_of_battle_draws(game, plain):
     ui.game = game
     game.ui = game.controller = ui
     p = game.player
-    p.party = [generate("emberkit", 8), generate("mossling", 8)]
+    p.party = [generate("pseudodragon", 8), generate("myconid_sprout", 8)]
     game.start_run(3)
     trainer = dict(name="Corvin", reward=50)
     for kind in ("wild", "trainer", "boss"):
         for double in (False, True):
-            foes = [generate("ratling", 6), generate("gloop", 6)]
+            foes = [generate("wolf", 6), generate("gray_ooze", 6)]
             b = Battle(game, foes, kind=kind, double=double, trainer=trainer if kind == "trainer" else None)
             ui.battle = b
             b.msg("Something happens.")
@@ -59,9 +59,9 @@ def battle_ui(game, keys):
     ui.game = game
     game.ui = game.controller = ui
     p = game.player
-    p.party = [generate("emberkit", 8), generate("mossling", 8)]
+    p.party = [generate("pseudodragon", 8), generate("myconid_sprout", 8)]
     game.start_run(3)
-    b = Battle(game, [generate("ratling", 3)], kind="wild")
+    b = Battle(game, [generate("wolf", 3)], kind="wild")
     game.battle_spot = (game.pos[0] + 1, game.pos[1])
     ui.battle_start(b)
     return ui, b
@@ -84,12 +84,12 @@ def test_the_end_of_battle_card_sums_up_what_happened(game):
     ui, b = battle_ui(game, [])
     foe = b.foe.mon
     b.result, b.defeated, b.gold_won = "win", [foe], 17
-    b.log += ["Emberkit gains {cyan}30 XP{/}.", "Mossling gains {cyan}15 XP{/}.", "Emberkit gains {cyan}5 XP{/}.",
-              "{yellow}Emberkit grew to level 9!{/}"]
+    b.log += ["Pseudodragon gains {cyan}30 XP{/}.", "Myconid Sprout gains {cyan}15 XP{/}.", "Pseudodragon gains {cyan}5 XP{/}.",
+              "{yellow}Pseudodragon grew to level 9!{/}"]
     game.player.party[1].hp = 0
     text = "\n".join(ui.battle_results(b))
-    assert "Defeated" in text and "Ratling" in text and "17" in text
-    assert "Emberkit {cyan}+35{/}" in text and "Mossling {cyan}+15{/}" in text
+    assert "Defeated" in text and "Wolf" in text and "17" in text
+    assert "Pseudodragon {cyan}+35{/}" in text and "Myconid Sprout {cyan}+15{/}" in text
     assert "grew to level 9" in text and "Fainted" in text
 
 
@@ -108,7 +108,7 @@ def test_the_map_log_dims_what_came_before_your_last_move(game):
 
 def test_list_screens_pick_by_key_click_or_escape(game):
     from deepbound.monster import generate as gen
-    mons = [gen("emberkit", 5), gen("mossling", 5), gen("pebblet", 5)]
+    mons = [gen("pseudodragon", 5), gen("myconid_sprout", 5), gen("gargoyle", 5)]
     ui = headless(iter(["\x1b"]).__next__)
     ui.game = game
     assert ui.choose_monster("Pick", mons) is None                  # Esc backs out
@@ -198,8 +198,8 @@ def test_battle_speed_has_three_settings_and_the_old_fast_switch_carries_over(tm
 def test_the_menagerie_tabs_move_monsters_and_items(game):
     from deepbound.monster import generate as gen
     p = game.player
-    p.party = [gen("emberkit", 5), gen("mossling", 5)]
-    stored = gen("pebblet", 5)
+    p.party = [gen("pseudodragon", 5), gen("myconid_sprout", 5)]
+    stored = gen("gargoyle", 5)
     p.vault = [stored]
     p.inv = {"healing_draught": 3}
     p.stash = {}

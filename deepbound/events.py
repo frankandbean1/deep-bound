@@ -44,7 +44,7 @@ def wounded(game, e):
     if e.data.get("used"):
         ui.dialog("Wounded Delver", "Thanks again, friend. I'll make it out. Probably.")
         return
-    ui.dialog("Wounded Delver", "Ugh... a webling got me. I don't suppose... you could spare a Healing Draught?")
+    ui.dialog("Wounded Delver", "Ugh... a giant spider got me. I don't suppose... you could spare a Healing Draught?")
     heal = next((i for i in ("healing_draught", "greater_draught", "superior_draught") if p.count(i)), None)
     if not heal:
         ui.log("You have no draught to spare.")
@@ -71,13 +71,13 @@ RIDDLES = [
     ("I have keys but open no locks, I have space but no room. You can enter, but can't go outside.",
      ["A keyboard", "A dungeon", "A mimic", "A map"], 0),
     ("The more you take, the more you leave behind.", ["Footsteps", "Gold", "Time", "Breaths"], 0),
-    ("What has a neck but no head, and wears a cap?", ["A bottle", "A shambler", "A mushroom", "A ghost"], 0),
+    ("What has a neck but no head, and wears a cap?", ["A bottle", "A myconid", "A mushroom", "A ghost"], 0),
     ("I'm light as a feather, yet the strongest binder can't hold me for long.",
      ["Breath", "A wisp", "A vessel", "A promise"], 0),
-    ("What has one eye but cannot see?", ["A needle", "An oculoth", "A storm", "A cyclops"], 0),
+    ("What has one eye but cannot see?", ["A needle", "A nothic", "A storm", "A cyclops"], 0),
     ("What gets wetter the more it dries?", ["A towel", "An ooze", "A sponge", "The sea"], 0),
     ("I follow you all day but vanish in the dark.", ["Your shadow", "A rival", "A wisp", "Your debts"], 0),
-    ("What can fill a room but takes up no space?", ["Light", "A gulpcube", "Smoke", "Gold"], 0),
+    ("What can fill a room but takes up no space?", ["Light", "A gelatinous cube", "Smoke", "Gold"], 0),
 ]
 
 

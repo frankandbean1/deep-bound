@@ -23,7 +23,7 @@ def party(depth):
     ui = BS.NoBindUI()
     g = Game(ui)
     ui.game = g
-    g.new_game("Sim", "emberkit")
+    g.new_game("Sim", "pseudodragon")
     p = g.player
     lvl, pool = BS.party_level(depth), BS.party_pool(depth)
     caught = [generate(BS.ascend(RNG.choice(pool), lvl), lvl) for _ in range(8)]

@@ -43,7 +43,7 @@ def game():
     ui = RecordingUI()
     g = Game(ui)
     ui.game = g
-    g.new_game("Tester", "emberkit")
+    g.new_game("Tester", "pseudodragon")
     return g
 
 

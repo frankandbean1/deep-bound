@@ -97,10 +97,10 @@ def test_condition_effects_in_play(game, monkeypatch):
     f.mods = ["lightless", "gleaming_vein", "blood_moon"]
     assert game.light_radius() == base_light - 2
     assert game.gleam_odds() == base_gleam // 3
-    game.player.party = [generate("emberkit", 8)]
-    assert Battle(game, [generate("ratling", 8)]).FRENZY_ROUND == 6
+    game.player.party = [generate("pseudodragon", 8)]
+    assert Battle(game, [generate("wolf", 8)]).FRENZY_ROUND == 6
     f.mods = []
-    assert Battle(game, [generate("ratling", 8)]).FRENZY_ROUND == 10
+    assert Battle(game, [generate("wolf", 8)]).FRENZY_ROUND == 10
 
 
 def test_floor_survives_save_and_old_saves_load(game, monkeypatch):

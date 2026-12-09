@@ -49,7 +49,7 @@ def totals(player):
 
 
 def describe_foes(b):
-    """What beat you in battle b, in a few words ("a wild Bogtoad", "Rival Corvin", "the Hollow Abbot")."""
+    """What beat you in battle b, in a few words ("a wild Giant Toad", "Rival Corvin", "the Lich")."""
     names = [m.name for m in b.foe_list]
     if b.kind == "trainer":
         return "Rival %s" % b.trainer["name"]

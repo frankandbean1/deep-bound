@@ -306,7 +306,7 @@ class Town:
         p = g.player
         g.ui.dialog("Garrick", RNG.choice([
             "Collars, charms, bracers - every critter fights better with something to wear.",
-            "One piece each, mind. Stack two charms on a ratling and it just chews them both.",
+            "One piece each, mind. Stack two charms on a giant rat and it just chews them both.",
             "The good stuff - cloaks, periapts, brands that burn? That's guardian hoard. Bring me stories.",
             "Bring me any piece you've got - even hoard gear - and I'll reinforce it. Twice, if you go deep enough.",
             "Swords, mail, shields: anything with hands can carry them. Magic blades? Those you find, not buy.",
@@ -414,7 +414,7 @@ class Town:
         ui = g.ui
         ui.dialog("Thessaly", RNG.choice([
             "Ascension is not growth. It is becoming. Some need time, some need a catalyst, some need both.",
-            "Ah, a binder. Do you know what a Grubling becomes under moonlight? No one believes me.",
+            "Ah, a binder. Do you know what a Giant Rat becomes under moonlight? A moonstone, a full moon... no one believes me.",
             "Traits are the soul's handwriting. I can... smudge it, for a fee.",
         ]))
         while True:
@@ -504,7 +504,7 @@ class Town:
         g = self.game
         ui = g.ui
         ui.dialog("Ollo", RNG.choice([
-            "Welcome to the Menagerie! Mind the gulpcube, it's friendly. Mostly.",
+            "Welcome to the Menagerie! Mind the gelatinous cube, it's friendly. Mostly.",
             "Everyone in the vault's safe as houses, no matter what happens below.",
             "Swap 'em in, swap 'em out. A good party has answers to everything.",
         ]))
@@ -538,7 +538,7 @@ class Town:
         nxt = [need for need, _, _ in PELL_REWARDS if need not in claimed]
         msg = RNG.choice([
             "Back in my day we bound with string and spit. You've got it easy.",
-            "Don't sleep on the weak ones. My first Puffcap put an Emberwyrmling to bed for me.",
+            "Don't sleep on the weak ones. My first Pseudodragon put a red wyrmling to sleep for me.",
             "A wounded monster is half bound. A sleeping one is three-quarters. A wounded, sleeping one with bait in its belly? That's a friend.",
             "Gleaming ones... I've seen three in forty years. Lure incense helps. Patience helps more.",
             "Pay attention to damage types, binder. A crypt-thing laughs off poison but weeps at radiant light.",
@@ -580,19 +580,19 @@ PELL_REWARDS = [(3, "silver_vessel", 3), (5, "binders_lens", 1), (8, "lure_incen
 RUMORS = [
     "Thessaly carves sigils with the true names of legendaries. Speak one deep enough and the legend comes to you.",
     "Legendary Resistance runs out, you know. Make the big ones resist your sleep and holds before you throw a vessel.",
-    "They say the Puffcap's spores can put even a drake to sleep. A sleeping monster is easy to bind.",
-    "A Glimmerwisp lights up the dark like a lantern. Some say it becomes something holy with a Sun Shard.",
+    "They say a Pseudodragon's sting can put even a drake to sleep. A sleeping monster is easy to bind.",
+    "A Fire Beetle's glands light up the dark like a lantern. Cheaper than torches, and it doesn't go out.",
     "Saw a chest bite a man's arm off on floor three. Watch for chests that breathe.",
-    "Rustmites eat locks. And armor. And, once, my good spoon.",
+    "Rust monsters eat locks. And armor. And, once, my good spoon.",
     "Skeletons hate a good bonk. Bludgeoning, see? Their bones just shatter.",
     "Undead don't care about poison. Hit 'em with radiant light instead.",
-    "Duskbats shriek and map the whole floor. Never get lost again.",
-    "Old Pell swears a Grubling turns into something beautiful. Everyone laughs at him.",
+    "A Giant Bat hears its way through the dark. Never get lost again.",
+    "Old Pell swears a Shrieker Fungus planted in heartwood grows into something deadly. Everyone laughs at him.",
     "Lure incense draws out the rare ones. Costs a fortune, mind.",
-    "There's a fox on the third floor made of fire. Cute little thing. Burned down my tent.",
+    "There's a little dragon on the third floor no bigger than a cat. Cute thing. Stung me to sleep and ate my lunch.",
     "If a monster's charming its foe, bind it then. Or put it to sleep. Pell says sleep works best.",
-    "Some binders carry a Lullabaa just for its aura. Monsters get dozy around it. Easier to seal.",
-    "Corvin Ashgrave's been down there again. Mean as a hookfiend, that one.",
+    "Some binders sing to a monster before they seal it. Pell says a lullaby works better than a club.",
+    "Corvin Ashgrave's been down there again. Mean as a hook horror, that one.",
     "Each waystone you touch lets you start deeper next time. And Wick bakes better vessels.",
     "Gleaming monsters shine different colors. Stronger, too. Worth more than this whole inn.",
     "Hit a regenerating thing with fire or acid. Stops the healing cold.",
@@ -600,7 +600,7 @@ RUMORS = [
     "Monsters with high Charisma help you bind. Something about the presence in the circle.",
     "Legendary things shrug off your first binding seals. Bring a lot of vessels.",
     "The deeper you go, the meaner it gets. Floor twenty-five? Nobody's come back from there to tell.",
-    "A Mimicling makes gold appear in your pockets. It's always gold you didn't know you had.",
+    "A Mimic looks like a chest until it doesn't. The real chests are worth the risk, mostly.",
     "Gold you carry down there? Lose it if you fall. Waystones and the stairs home keep it safe.",
 ]
 

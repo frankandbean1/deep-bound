@@ -53,7 +53,7 @@ def battles(root=ROOT):
     g = Game(ui)
     ui.game = g
     RNG.seed(1)
-    g.new_game("T", "emberkit")
+    g.new_game("T", "pseudodragon")
     pool = sorted(SP.SPECIES)
     for ai, ab in enumerate(sorted(ABILITIES)):
         for side in (0, 1):

@@ -9,8 +9,8 @@ from deepbound.traits import PEOPLES
 
 @pytest.fixture
 def roles():
-    """A humanoid role (any people, knightly titles) and a goblin-named kind, built on the ratling."""
-    base = dict(SP.load("species.toml")["ratling"])
+    """A humanoid role (any people, knightly titles) and a goblin-named kind, built on the wolf."""
+    base = dict(SP.load("species.toml")["wolf"])
     base.pop("evo", None)
     SP._add("t_knight", dict(base, cr=3, peoples=True, titles=["Sir", "Dame"]))
     SP._add("t_goblin", dict(base, cr="1/4", names="goblin"))
@@ -33,12 +33,12 @@ def test_roles_get_a_people_and_a_titled_name(roles):
     RNG.seed(2)
     k = generate("t_knight", 8)
     assert k.people in PEOPLES and k.given.split()[0] in ("Sir", "Dame")
-    assert k.name == k.given and k.kind_name == "%s %s" % (PEOPLES[k.people]["adj"], "Ratling")
+    assert k.name == k.given and k.kind_name == "%s %s" % (PEOPLES[k.people]["adj"], "Wolf")
     assert "(%s)" % k.kind_name in k.full_label()
     g = generate("t_goblin", 3)
-    assert g.people == "" and g.given and g.kind_name == "Ratling"
-    r = generate("ratling", 3)                       # the original bestiary stays nameless
-    assert r.people == "" and r.given == "" and r.name == "Ratling" and r.full_label() == r.label()
+    assert g.people == "" and g.given and g.kind_name == "Wolf"
+    r = generate("wolf", 3)                       # the original bestiary stays nameless
+    assert r.people == "" and r.given == "" and r.name == "Wolf" and r.full_label() == r.label()
     g.nick = "Bitey"
     assert g.name == "Bitey"
 

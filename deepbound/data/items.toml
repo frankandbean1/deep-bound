@@ -315,60 +315,53 @@ desc = "A monster may relearn any technique it could have learned."
 use = "field"
 
 # --- ascension catalysts
-[sun_shard]
-name = "Sun Shard"
-kind = "catalyst"
-price = 450
-desc = "A sliver of trapped daylight. Ascends a Glimmerwisp."
-use = "field"
-
 [moonstone]
 name = "Moonstone"
 kind = "catalyst"
 price = 450
-desc = "Cool, pale and humming. Ascends a Chrysalith."
+desc = "Cool, pale and humming. A Giant Rat that sleeps beside it under the full moon wakes a Wererat."
 use = "field"
 
 [heartwood_seed]
 name = "Heartwood Seed"
 kind = "catalyst"
 price = 350
-desc = "Warm to the touch. Ascends a Fangvine."
+desc = "Warm to the touch, and slowly growing. A Shrieker Fungus that takes root in it becomes a Violet Fungus."
 use = "field"
 
 [ember_core]
 name = "Ember Core"
 kind = "catalyst"
 price = 450
-desc = "A coal that never cools. Ascends a Slagmander."
+desc = "A coal that never cools. Set in a Skeleton's ribs, it wakes a Flaming Skeleton."
 use = "field"
 
 [storm_shard]
 name = "Storm Shard"
 kind = "catalyst"
 price = 450
-desc = "Crackles in the hand. Ascends a Voltwisp."
+desc = "Crackles in the hand. The jolt hardens a Flesh Golem into a Clay Golem."
 use = "field"
 
 [titan_core]
 name = "Titan Core"
 kind = "catalyst"
 price = 600
-desc = "A heart of mountain-stone. Ascends a Boulderkin."
+desc = "A heart of mountain-stone. Set in a Clay Golem, it makes a Stone Golem."
 use = "field"
 
 [dream_pearl]
 name = "Dream Pearl"
 kind = "catalyst"
 price = 500
-desc = "A pearl with a sleeping face inside. Ascends a Dream Eater."
+desc = "A pearl with a sleeping face inside. A Green Hag who swallows it becomes a Night Hag."
 use = "field"
 
 [eternal_flame]
 name = "Eternal Flame"
 kind = "catalyst"
 price = 1200
-desc = "A flame in a glass bead that has never gone out. Ascends a Cinderfeather."
+desc = "A flame in a glass bead that has never gone out. An Adult Red Dragon who breathes it in becomes Ancient."
 use = "field"
 
 # --- key items (not lost on wipe)

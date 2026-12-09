@@ -191,12 +191,12 @@ def test_options_hide_what_cant_matter_in_the_browser():
 
 def test_battle_messages_become_sound_cues_and_reach_the_page():
     from deepbound.ui.battle_ui import message_cue
-    assert message_cue("  {yellow}CRITICAL HIT!{/} Ratling takes 12 piercing damage.") == "crit"
-    assert message_cue("  Ratling takes {red}7 fire{/} damage.") == "hit"
+    assert message_cue("  {yellow}CRITICAL HIT!{/} Wolf takes 12 piercing damage.") == "crit"
+    assert message_cue("  Wolf takes {red}7 fire{/} damage.") == "hit"
     assert message_cue("  Miss!") == "miss"
-    assert message_cue("Ratling faints!") == "faint"
-    assert message_cue("Emberkit uses Fire Bolt!") == "dice"
-    assert message_cue("Go, Emberkit!") is None
+    assert message_cue("Wolf faints!") == "faint"
+    assert message_cue("Pseudodragon uses Fire Bolt!") == "dice"
+    assert message_cue("Go, Pseudodragon!") is None
     from deepbound import webcurses as WC
     from deepbound.webplay import Session
     s = Session()

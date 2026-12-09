@@ -66,7 +66,7 @@ def test_save_slots_keep_separate_games(game):
     game.save()                                     # slot 1 is save.json, as before slots
     assert os.path.exists(G.SAVE_PATH) and G.slot_path(1) == G.SAVE_PATH
     other = Game(game.ui)
-    other.new_game("Second", "mossling")
+    other.new_game("Second", "myconid_sprout")
     other.slot = 2
     other.save()
     assert os.path.basename(G.slot_path(2)) == "save2.json"

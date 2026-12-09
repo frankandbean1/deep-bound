@@ -930,7 +930,7 @@ class ScreensMixin:
     def help_screen(self):
         self.dialog("How to play", HELP_TEXT)
 
-    def victory(self, first, guardian="The Maw of the Deep"):
+    def victory(self, first, guardian="the guardian"):
         p = self.game.player
         self.dialog("VICTORY", (
             "{yellow}%s is still.{/}\n\n"

@@ -531,7 +531,7 @@ BANDS = _load_bands()
 def monster_entity(mon, x, y):
     from . import abilities as AB
     ambusher = AB.of(mon).ambusher
-    lurker = ambusher and mon.sid in ("mimic", "mimicling", "grand_mimic")
+    lurker = ambusher and mon.sid == "mimic"
     from .core import RARITY_COLOR
     color = "yellow" if mon.gleaming else RARITY_COLOR[mon.rarity]
     glyph = "&" if lurker else mon.glyph
@@ -819,7 +819,7 @@ LOOT_MAJOR = [("superior_draught", 10), ("greater_draught", 15), ("revival_feath
               ("runed_vessel", 10), ("silver_vessel", 14), ("lullaby_vessel", 6), ("dusk_vessel", 5),
               ("verdant_vessel", 5), ("sleep_dust", 6), ("recall_scroll", 6), ("lure_incense", 5),
               ("panacea", 5), ("astral_vessel", 2), ("tincture_of_growth", 1.5), ("sovereign_seal", 0.4),
-              ("heartwood_seed", 1), ("sun_shard", 1), ("moonstone", 0.8), ("ember_core", 0.8),
+              ("heartwood_seed", 1), ("moonstone", 1), ("ember_core", 0.8),
               ("storm_shard", 0.8), ("titan_core", 0.5), ("dream_pearl", 0.6),
               ("eternal_flame", 0.25), ("phoenix_ash", 2), ("alchemist_fire", 5),
               ("skeleton_key", 4)]
@@ -846,7 +846,7 @@ def peddler_stock(depth):
     pool = ["healing_draught", "greater_draught", "revival_feather", "silver_vessel", "runed_vessel",
             "lullaby_vessel", "quick_vessel", "recall_scroll", "smoke_bomb", "sleep_dust", "lure_incense",
             "focus_elixir", "panacea", "superior_draught", "honey_bait", "wyrm_vessel", "dusk_vessel",
-            "heartwood_seed", "sun_shard", "moonstone", "ember_core", "storm_shard"]
+            "heartwood_seed", "moonstone", "ember_core", "storm_shard"]
     picks = RNG.sample(pool, 6)
     if chance(0.6):
         picks.append(roll_gear(depth + 5))

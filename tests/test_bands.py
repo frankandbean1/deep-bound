@@ -9,7 +9,7 @@ from deepbound.monster import generate
 
 @pytest.fixture
 def band_kinds():
-    base = dict(SP.load("species.toml")["ratling"])
+    base = dict(SP.load("species.toml")["wolf"])
     base.pop("evo", None)
     SP._add("t_boss", dict(base, name="Goblin Boss", cr=1, names="goblin", floors=[1, 8]))
     SP._add("t_grunt", dict(base, name="Goblin Warrior", cr="1/4", names="goblin", floors=[1, 8]))
@@ -47,7 +47,7 @@ def test_band_fights_as_a_team_and_breaks(band_kinds, battle_for):
     RNG.seed(5)
     lead = generate("t_boss", 3)
     fol = [generate("t_grunt", 2) for _ in range(3)]
-    b = battle_for([generate("ratling", 12), generate("ratling", 12)], [lead] + fol)
+    b = battle_for([generate("wolf", 12), generate("wolf", 12)], [lead] + fol)
     b = Battle(b.game, [lead] + fol, kind="wild", double=True, band=True)
     assert b.band and b.is_chief(lead) and len(b.reserve()) == 2
     res = b.run()
@@ -69,7 +69,7 @@ def test_band_entities_survive_saving(band_kinds):
 def test_meeting_a_band_on_the_map(band_kinds, game):
     RNG.seed(8)
     p = game.player
-    p.party = [generate("ratling", 14), generate("ratling", 14)]
+    p.party = [generate("wolf", 14), generate("wolf", 14)]
     game.start_run(4)
     lead, fol, name = DG.roll_band(4)
     e = DG.monster_entity(lead, *game.pos)

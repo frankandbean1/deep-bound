@@ -94,7 +94,7 @@ SHOP_STOCK = [
 ]
 VESSEL_STOCK = ["clay_vessel", "silver_vessel", "verdant_vessel", "quick_vessel", "lullaby_vessel", "heart_vessel",
                 "runed_vessel", "dusk_vessel", "gearlock_vessel", "wyrm_vessel", "astral_vessel"]
-CATALYST_STOCK = [("heartwood_seed", 5), ("sun_shard", 5), ("moonstone", 10), ("ember_core", 10), ("storm_shard", 15),
+CATALYST_STOCK = [("heartwood_seed", 5), ("moonstone", 5), ("ember_core", 10), ("storm_shard", 15),
                   ("titan_core", 15), ("dream_pearl", 15), ("eternal_flame", 20), ("phylactery", 25),
                   ("tome_of_technique", 0), ("tincture_of_growth", 10)]
 

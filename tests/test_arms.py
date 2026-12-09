@@ -9,7 +9,7 @@ from deepbound.monster import generate, Monster
 @pytest.fixture
 def kinds():
     """A guard-like role (full kit, comes with a spear, chain shirt and shield) and a plain beast."""
-    base = dict(SP.load("species.toml")["ratling"])
+    base = dict(SP.load("species.toml")["wolf"])
     base.pop("evo", None)
     SP._add("t_guard", dict(base, cr="1/8", kit="full", arms=["spear", "chain_shirt", "shield"],
                             learnset="1:weapon_attack", scores=[13, 12, 12, 10, 11, 10], ac=11))

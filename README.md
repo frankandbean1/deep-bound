@@ -138,19 +138,21 @@ monster holds on at 1 HP), Arcane Conduit (your monsters crit on 19-20) or Old H
 escape wild battles). Thessaly can retrain your talents for a fee. Press `c` to see
 your sheet. Saves from before this change ask you to choose a path when you load them.
 
-**The dungeon.** 25 floors across five biomes: Mossy Cellars, Sunken Crypts, Emberforge,
-Feywild Rift and Abyssal Deep. Past floor 25 is the Endless Below. Floors come in four
+**The dungeon.** 25 floors across five zones: the Upper Warrens, the Sunken Crypts, the Forge Halls,
+the Underdark Reaches and the Abyssal Deep. Past floor 25 is the Endless Below. Floors come in four
 layouts (halls, caverns, pillared halls and warrens), weighted by biome, and some are split by
 water, lava, a fey rift or the void, which you can see across but not cross. About a third of
 floors from floor 3 down have a condition: Lightless, Teeming, Hoard, Gleaming Vein, Blood
 Moon (battles turn frenzied sooner), Sanctuary, Migration (monsters from deeper down),
 Trapped or Restless. Guardian floors never do. A guardian boss waits
-on every 5th floor, one of two possible guardians each time the floor is made. A guardian
-never fights alone: it is a double battle against the guardian and one of its minions (a
-Broodmatron's weblings, the Forgefather's cogbugs...), two levels lower, with more stepping in
-as each falls. Bring the guardian down, or bind it, and the rest scatter. Along the
+on every 5th floor, one of three possible guardians each time the floor is made, with a name and
+a title of its own ("Grukk the Savage, Tyrant of the Warrens") and magic arms that it drops for you.
+A guardian never fights alone: it is a double battle against the guardian and one of its followers (a
+Goblin Boss's goblins and worgs, a Lich's wraiths and flameskulls...), two levels lower, with more
+stepping in as each falls. Bring the guardian down, or bind it, and the rest scatter. Along the
 way you find chests (some locked, some that bite), traps, fountains, shrines, waystones, caged monsters, a wandering peddler, a hermit, a sphinx with
-riddles, rival binders, and lost delvers to rescue.
+riddles, rival binders, lost delvers to rescue, war bands, adventurers who may join you, prisoners to
+free, cult rituals to stop before they finish, dragons asleep on their hoards, and a wandering trader.
 
 **Battles.** One monster is active at a time and your party holds up to 6. Each turn, either
 your monster uses a technique or you act as the summoner: bind, use an item, switch, or run.
@@ -192,8 +194,15 @@ A natural 1 is an instant bind and a natural 20 is an instant escape. Rare, Glea
 high-level and Feral monsters have much more will. Legendaries can refuse failed seals.
 Sleep, paralysis and nets help a lot. Each new species you bind raises your Binder Rank.
 
-**Monsters.** There are 130 wild species in 5 rarity tiers, from Common up to Legendary, plus
-10 floor guardians. Legendaries are extremely rare, and one appears only past floor 25.
+**Monsters.** Every monster is a real D&D creature (Monster Manual 2025 and the open SRD 5.2): 249
+wild species in 5 rarity tiers, from Common up to Legendary, plus 15 floor guardians and 12 deep
+guardians. Legendaries are extremely rare and only appear past floor 25. Each kind keeps its D&D
+ability scores, armour class, saves, resistances and immunities, and its challenge rating sets its
+**Potential** (1 to 5 stars): how fast it grows, the level where its growth slows (its peak), how hard
+it is to bind and which vessels can hold it. A Humble kind peaks early but picks more **feats**, so a
+well-built goblin still has a place beside a dragon; a Loyal monster at its peak can break through it.
+Humanoids are born to a **people** (human, dwarf, elf, drow, halfling...) with a small trait, and get
+a name in their people's style; goblins, giants, dragons and fiends are named too.
 Every individual is rolled separately:
 
 - Per-stat aptitudes, giving a grade from F to S
@@ -206,12 +215,29 @@ and always have a good trait. Monsters level up to 20, gain ability score increa
 4/8/12/16/19, and learn new techniques. Many ascend (evolve) by reaching a level or by
 using a catalyst. Field skills help while you explore: light, keen nose,
 treasure sense, gleam sense, trapsense, lockpick, gold sense, herbalist, scavenger, healer,
-cartographer, pathfinder and warden. Weak monsters often have the useful niches. A Gumsnail
-glues failed vessels back together, a Wishpuff's jinx stops wild monsters rolling a natural
-20 to escape, a Lanternfly senses Gleaming monsters, and a Dream Eater feasts on foes your
-Puffcap put to sleep. Some monsters can only be bound once worn below half HP (Sovereign).
+cartographer, pathfinder and warden. Weak monsters often have the useful niches: a Giant Fire
+Beetle lights the way, a Pseudodragon senses Gleaming monsters, a Homunculus gathers herbs, and a
+Giant Weasel sniffs out treasure. Catalysts from Thessaly promote some kinds on the spot: a Giant
+Rat into a Wererat with a moonstone, a Skeleton into a Flaming Skeleton with an ember core, a
+Green Hag into a Night Hag with a dream pearl, an Archmage into a Lich with a phylactery.
 
-**Gear.** Each monster can hold one piece of gear. There are 30 pieces: collars and charms
+**War bands.** From floor 2, some wild fights are war bands: a themed company (goblin raiders,
+a necromancer's dead, a drow patrol, a devil legion...) with a leader, followers and sometimes a
+beast, under its leader's name ("Zhuavik's Raiders"). They fight two at a time, with the rest
+stepping in, and a band you break may offer a member's service.
+
+**Hirelings.** Brask at the Broken Shield, in the town square, hires out sellswords: a signing fee,
+then a wage each trip. Hirelings have morale; leave it unpaid or lose too often and they warn you,
+then walk. At Loyal they swear to you for half pay. Humanoids you bind by force start Resentful
+and may slip away from your party in town until they come round (a Geas scroll binds them for good).
+
+**Arms.** Creatures with hands carry D&D weapons, shields and armour (a guard's spear, chain shirt
+and shield), which set their attacks and armour class; weapons have masteries (Topple, Sap, Vex, Cleave...).
+Magic arms come in D&D rarities, Uncommon to Legendary, with a bonus and properties that grow with
+rarity; the rarer ones get proper names ("Grimbite, Trident +3"). Arms a foe drops carry its name
+("Jimmy's Halberd").
+
+**Gear.** Each monster can also hold one trinket. There are 30 pieces: collars and charms
 that add AC, accuracy or saves, bracers and amulets that raise an ability score, mantles that
 resist an element, and brands whose hits add elemental damage. The rarest pieces only come
 from chests, the peddler and guardians, and every guardian you beat drops one. They include a
@@ -235,11 +261,11 @@ or a rival), Playful (twice the bond from each new floor), Curious (binding a ne
 Steadfast (coming through a won battle badly hurt). At Loyal it unlocks its personality's bond
 technique, a fifth technique that uses its best ability: Valiant Strike, Kindly Light, Regal
 Roar, Dazzling Trick, Insight Strike or Unyielding Stand. Some ascensions also wait for trust:
-the three starters, Mournwisp and Thornhart ascend only at Trusting, and the two young dragons
-only at Loyal.
+a Ghast becomes a Ghast Gravecaller, and a Vampire Familiar a Vampire Spawn, only at Trusting.
 
 **After the win.** The floors past 25 go on, and now they hold **deep guardians**: on every fifth floor
-(30, 35, 40...), one of the Undervault's ten guardians waits by the stairs, tougher the deeper it is. Who
+(30, 35, 40...), one of twelve deep guardians (adult and ancient dragons, a Balor, a Pit Fiend, a
+Dracolich, a Demilich, the Blob of Annihilation...) waits by the stairs, tougher the deeper it is. Who
 guards which floor rotates: each time you come home after beating a deep guardian, the lineup moves on.
 Beating one pays a bigger hoard (gold growing with depth, gear and an Astral Vessel), attunes its waystone
 so you can start below it next time, and earns the Deep champion milestone. Once you've won, Captain

@@ -9,7 +9,7 @@ STAT_FIELDS = ("mods", "ac", "hit", "dmg", "init", "saves", "hp_pct", "xp", "cri
                "cond_immune", "flags", "rider")
 
 
-def plain(sid="shellback", level=10):
+def plain(sid="animated_armor", level=10):
     m = generate(sid, level)
     m.traits, m.ability = [], m.sp["abilities"][0]
     m.restore()
@@ -72,7 +72,7 @@ def test_equip_swaps_and_survives_save(game):
 def test_periapt_survives_one_knockout(battle_for):
     m = plain()
     m.gear = "periapt_of_closure"
-    b = battle_for([plain("ratling")], m)
+    b = battle_for([plain("wolf")], m)
     b.deal_damage(None, b.foe, 9999, "force")
     assert b.foe.mon.hp == 1 and b.foe.alive
     b.deal_damage(None, b.foe, 9999, "force")
@@ -80,9 +80,9 @@ def test_periapt_survives_one_knockout(battle_for):
 
 
 def test_periapt_after_relentless_ability(battle_for):
-    m = plain("bonewyrm")
+    m = plain("shadow_dragon")
     m.ability, m.gear = "reassemble", "periapt_of_closure"
-    b = battle_for([plain("ratling")], m)
+    b = battle_for([plain("wolf")], m)
     b.deal_damage(None, b.foe, 9999, "force")
     assert not b.foe.periapt_used                        # the ability saved it first
     b.deal_damage(None, b.foe, 9999, "force")
@@ -93,14 +93,14 @@ def test_displacer_cloak(battle_for):
     from deepbound import techniques as TQ
     m = plain()
     m.gear = "displacer_cloak"
-    b = battle_for([plain("ratling")], m)
+    b = battle_for([plain("wolf")], m)
     bite = TQ.get("bite")
     assert b.attack_adv(b.ally, b.foe, bite) == -1
     b.deal_damage(None, b.foe, 1, "force")
     assert b.attack_adv(b.ally, b.foe, bite) == 0
     b.start_of_turn(b.foe)
     assert b.attack_adv(b.ally, b.foe, bite) == -1
-    seer = plain("ratling")
+    seer = plain("wolf")
     seer.ability = "echolocation"
     b2 = battle_for([seer], m)
     assert b2.attack_adv(b2.ally, b2.foe, bite) == 0
@@ -111,13 +111,13 @@ def test_mending_ring_and_berserker_torc(battle_for):
     m = plain()
     m.gear = "mending_ring"
     m.hp = 1
-    b = battle_for([plain("ratling")], m)
+    b = battle_for([plain("wolf")], m)
     b.start_of_turn(b.foe)
     assert m.hp > 1
     t = plain()
     t.gear = "berserker_torc"
     hook = AB.of(t)
-    b = battle_for([t], plain("ratling"))
+    b = battle_for([t], plain("wolf"))
     assert hook.extra_damage(b, b.ally, b.foe, 2, False, "slashing") == []
     t.hp = 1
     assert len(hook.extra_damage(b, b.ally, b.foe, 2, False, "slashing")) == 1

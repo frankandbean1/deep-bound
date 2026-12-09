@@ -73,7 +73,7 @@ def soak(args):
     RNG.seed(seed)
     g = Game(BotUI(False))
     g.ui.game = g
-    g.new_game("Bot", "emberkit", path=sorted(S.PATHS)[seed % len(S.PATHS)],
+    g.new_game("Bot", "pseudodragon", path=sorted(S.PATHS)[seed % len(S.PATHS)],
                background=sorted(S.BACKGROUNDS)[seed % len(S.BACKGROUNDS)])
     crash = None
     try:

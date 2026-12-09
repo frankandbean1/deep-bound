@@ -85,7 +85,7 @@ def trial(boss_sid, depth):
     ui = NoBindUI()
     g = Game(ui)
     ui.game = g
-    g.new_game("Sim", "emberkit")
+    g.new_game("Sim", "pseudodragon")
     p = g.player
     lvl = party_level(depth)
     pool = party_pool(depth)

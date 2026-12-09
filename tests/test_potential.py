@@ -8,12 +8,15 @@ from deepbound.monster import generate, POT_PEAK
 
 @pytest.fixture
 def kinds():
-    """Two test species built on the ratling: a humble one (CR 1/8) and a mythic one (CR 12)."""
-    base = dict(SP.load("species.toml")["ratling"])
+    """Test species built on the wolf: a humble one (CR 1/8), a mythic one (CR 12), a heroic one (CR 3), and
+    one with no challenge rating at all (as a mod's own creature might be), which grows the old way."""
+    base = dict(SP.load("species.toml")["wolf"])
     base.pop("evo", None)
     made = []
-    for sid, cr in (("t_humble", "1/8"), ("t_mythic", 12), ("t_heroic", 3)):
+    for sid, cr in (("t_humble", "1/8"), ("t_mythic", 12), ("t_heroic", 3), ("t_plain", None)):
         d = dict(base, cr=cr)
+        if cr is None:
+            d.pop("cr"); d.pop("potential", None)
         SP._add(sid, d)
         made.append(sid)
     yield made
@@ -35,11 +38,11 @@ def test_cr_sets_potential(kinds):
     assert SP.potential_for_cr(0.5) == 2 and SP.potential_for_cr(1) == 2
     assert SP.potential_for_cr(4) == 3 and SP.potential_for_cr(5) == 4 and SP.potential_for_cr(10) == 5
     assert SP.get("t_humble")["potential"] == 1 and SP.get("t_mythic")["potential"] == 5
-    assert SP.get("ratling")["potential"] is None          # the original bestiary is untouched
+    assert SP.get("t_plain")["potential"] is None       # no challenge rating: no potential
 
 
-def test_original_bestiary_grows_as_before():
-    m = plain("ratling", 10)
+def test_no_challenge_rating_grows_the_old_way(kinds):
+    m = plain("t_plain", 10)
     assert m.potential is None and m.peak == 20
     assert m.max_hp == max(14, round((m.sp["hd"] + m.mod("CON")) * 6))
 
@@ -82,7 +85,7 @@ def test_mighty_creatures_resist_binding_and_weak_vessels(kinds, battle_for):
     n = b.game.player.count("clay_vessel")
     b.attempt_bind("clay_vessel")
     assert b.game.player.count("clay_vessel") == n and b.bound is None   # not thrown, not used up
-    b2 = battle_for([plain("t_heroic", 8)], plain("ratling", 8))
+    b2 = battle_for([plain("t_heroic", 8)], plain("wolf", 8))
     assert not b2.vessel_too_weak("cracked_vessel")         # the original bestiary fits any vessel
 
 
@@ -104,9 +107,9 @@ def test_breakthrough_at_peak_with_loyal_bond(kinds, game):
 
 def test_weaker_kinds_earn_more_feats(kinds):
     assert len(plain("t_humble", 1).feat_levels()) > len(plain("t_heroic", 1).feat_levels())
-    assert plain("t_mythic", 1).feat_levels() == () and plain("ratling", 1).feat_levels() == ()
+    assert plain("t_mythic", 1).feat_levels() == () and plain("t_plain", 1).feat_levels() == ()
     assert len(generate("t_humble", 20).feats) == 3          # wild ones arrive with theirs picked
-    assert generate("ratling", 20).feats == []
+    assert generate("t_plain", 20).feats == []
 
 
 def test_feats_change_stats(kinds):

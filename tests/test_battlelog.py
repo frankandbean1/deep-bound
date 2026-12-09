@@ -21,16 +21,16 @@ def test_attack_rolls_lose_their_arithmetic():
 
 
 def test_saves_read_as_words():
-    assert c("  {green}Gloop{/} {gray}[DEX save: 18 +2 = 20 vs DC 17]{/} {green}Success!{/}") == "  Gloop saves."
-    assert c("  {green}Gloop{/} {gray}[CON save dis: 3/9 +2 = 5 vs DC 17]{/} {red}Failed!{/}") == \
-        "  Gloop fails its save."
+    assert c("  {green}Gray Ooze{/} {gray}[DEX save: 18 +2 = 20 vs DC 17]{/} {green}Success!{/}") == "  Gray Ooze saves."
+    assert c("  {green}Gray Ooze{/} {gray}[CON save dis: 3/9 +2 = 5 vs DC 17]{/} {red}Failed!{/}") == \
+        "  Gray Ooze fails its save."
     assert c("  {red}Boss{/} {gray}[CON save 18 vs DC 21]{/} fails... {magenta}but uses Legendary Resistance!{/} (0 left)") \
         == "  Boss fails... but uses Legendary Resistance! (0 left)"
 
 
 def test_binding_keeps_the_story_drops_the_numbers():
     assert c("{gray}(base +8, binder rank +1, wounds +6){/}") is None
-    assert c("  Seal: {green}Gloop{/} weakens! (5 +7 = 12 vs DC 15)  {green}#{/}{gray}...{/}") == "  Seal: Gloop weakens!  #..."
+    assert c("  Seal: {green}Gray Ooze{/} weakens! (5 +7 = 12 vs DC 15)  {green}#{/}{gray}...{/}") == "  Seal: Gray Ooze weakens!  #..."
     assert c("  Seal: (12 -1 = 11) ...but {red}Boss{/} {magenta}refuses with Legendary Resistance!{/} (1 left)") == \
         "  Seal: Boss refuses with Legendary Resistance! (1 left)"
     # the throw line keeps its DC: that is the number the player plans around
@@ -38,7 +38,7 @@ def test_binding_keeps_the_story_drops_the_numbers():
 
 
 def test_other_lines_pass_through_and_full_mode_is_untouched():
-    lines = ["Gloop uses Tackle!", "  {gray}[d20 15 +7 = 22 vs AC 16]{/} Hit!", "  Ratling takes 5 bludgeoning damage."]
+    lines = ["Gray Ooze uses Tackle!", "  {gray}[d20 15 +7 = 22 vs AC 16]{/} Hit!", "  Wolf takes 5 bludgeoning damage."]
     assert BL.render(lines, False) == lines
     assert BL.render(lines, True) == [lines[0], lines[2]]
 

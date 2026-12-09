@@ -67,7 +67,7 @@ def self_test():
     from . import bot
     g = Game(BotUI(False))
     g.ui.game = g
-    g.new_game("Test", "emberkit")
+    g.new_game("Test", "pseudodragon")
     for _ in range(600):
         (bot.bot_town if g.mode == "town" else bot.bot_step)(g)
     print("Deepbound self-test OK (reached floor %d)" % g.player.deepest)

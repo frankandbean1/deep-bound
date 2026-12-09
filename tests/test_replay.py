@@ -115,7 +115,7 @@ def new_game(ui, seed):
     RNG.seed(seed)
     g = Game(ui)
     ui.game = g
-    g.new_game("Tester", "emberkit", path="sealwright", background="trapper")
+    g.new_game("Tester", "pseudodragon", path="sealwright", background="trapper")
     return g
 
 

@@ -93,7 +93,7 @@ def test_learnset_typo_is_reported():
     from deepbound.species import _parse_learnset
     from deepbound.datafiles import DataError
     with pytest.raises(DataError, match="bad learnset chunk 'bite'"):
-        _parse_learnset("ratling", "1:quick_strike bite")
+        _parse_learnset("wolf", "1:quick_strike bite")
 
 
 def test_unknown_technique_flag_is_rejected():
