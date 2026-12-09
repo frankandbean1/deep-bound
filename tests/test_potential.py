@@ -100,3 +100,39 @@ def test_breakthrough_at_peak_with_loyal_bond(kinds, game):
     assert "breaks through" in game.ui.text()
     again = type(m).from_dict(m.to_dict())
     assert again.potential == 2
+
+
+def test_weaker_kinds_earn_more_feats(kinds):
+    assert len(plain("t_humble", 1).feat_levels()) > len(plain("t_heroic", 1).feat_levels())
+    assert plain("t_mythic", 1).feat_levels() == () and plain("ratling", 1).feat_levels() == ()
+    assert len(generate("t_humble", 20).feats) == 3          # wild ones arrive with theirs picked
+    assert generate("ratling", 20).feats == []
+
+
+def test_feats_change_stats(kinds):
+    m = plain("t_humble", 10)
+    m.feats = []
+    hp, init, crit, con_save = m.max_hp, m.init_bonus, m.crit_min, m.save_bonus("CON")
+    m.feats = ["tough"]
+    assert m.max_hp == hp + 20
+    m.feats = ["crusher"]
+    assert m.crit_min == crit - 1
+    m.feats = ["resilient"]
+    assert m.save_bonus("CON") >= con_save + m.prof
+    from deepbound import abilities as AB
+    m.feats = ["alert"]
+    assert m.init_bonus == init + 5 and AB.of(m).spots_ambush
+    m.ability = "keen_senses"
+    assert "alert" not in m.feat_options()                   # nothing to gain from its own ability
+
+
+def test_feat_choice_on_level_up_and_save(kinds, game):
+    m = plain("t_humble", 5)
+    m.feats = []
+    game.player.party = [m]
+    m.gain_xp(m.xp_needed())
+    assert m.level == 6 and m.pending_feat == 1
+    game.growth(m)
+    assert len(m.feats) == 1 and m.pending_feat == 0
+    assert "gained a feat" in game.ui.text()
+    assert type(m).from_dict(m.to_dict()).feats == m.feats

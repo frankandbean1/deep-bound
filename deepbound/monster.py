@@ -6,7 +6,7 @@ from .core import (RNG, ABILS, mod, prof_for, tier_for, xp_to_next, MAX_LEVEL, R
                    weighted_choice, chance)
 from . import species as SP
 from . import techniques as TQ
-from .traits import TRAITS, PERSONALITIES, PERSONALITY_ORDER
+from .traits import TRAITS, FEATS, PERSONALITIES, PERSONALITY_ORDER
 from . import abilities as AB
 from . import items as IT
 
@@ -42,6 +42,8 @@ def stars(p):
     return "\u2605" * p + "\u2606" * (5 - p)
 
 
+POT_FEATS = {1: (6, 11, 16), 2: (11, 16), 3: (16,), 4: (), 5: ()}   # levels where it picks a feat
+
 GRADE_PEAK = {"S": 3, "A": 2, "B": 1, "C": 0, "D": -1, "F": -1}
 
 GRADES = [(12, "S"), (8, "A"), (4, "B"), (0, "C"), (-4, "D"), (-99, "F")]
@@ -73,6 +75,8 @@ class Monster:
         self.gear = ""          # item id of the gear it holds, or ""
         self.bond = 0           # bond points with the binder (see BOND_LEVELS)
         self.breakthrough = 0   # extra Potential stars earned by breaking through its peak
+        self.feats = []         # feats it chose (see FEATS in traits.py)
+        self.pending_feat = 0
 
     # ------------------------------------------------------------------ identity
     @property
@@ -122,6 +126,21 @@ class Monster:
         p = self.potential
         return ASI_LEVELS if p is None else ASI_LEVELS[:POT_ASI[p]]
 
+    def feat_levels(self):
+        """Levels where it picks a feat: weaker kinds get more. Fixed by its species, so a Breakthrough
+        doesn't take any away."""
+        p = self.sp.get("potential")
+        return () if p is None else POT_FEATS[p]
+
+    def feat_options(self):
+        """Feats it could pick now."""
+        return [f for f, d in FEATS.items() if f not in self.feats and d.get("hook") != self.ability
+                and not (f == "lucky" and self.trait_flag("lucky"))]
+
+    def perks(self):
+        """The modifier tables from its traits and feats."""
+        return [TRAITS[t] for t in self.traits] + [FEATS[f] for f in self.feats]
+
     def xp_needed(self):
         """Experience to reach the next level."""
         p = self.potential
@@ -152,8 +171,8 @@ class Monster:
     # ------------------------------------------------------------------ stats
     def score(self, a):
         s = self.sp["scores"][ABILS.index(a)] + self.apt[a] + self.asi[a]
-        for t in self.traits:
-            s += TRAITS[t].get("mods", {}).get(a, 0)
+        for t in self.perks():
+            s += t.get("mods", {}).get(a, 0)
         s += self.gear_data.get("mods", {}).get(a, 0)
         if self.gleaming:
             s += 2
@@ -229,17 +248,17 @@ class Monster:
 
     def trait_sum(self, key):
         """Total of a numeric modifier over its traits, gear and bond."""
-        return (sum(TRAITS[t].get(key, 0) for t in self.traits) + self.gear_data.get(key, 0)
+        return (sum(t.get(key, 0) for t in self.perks()) + self.gear_data.get(key, 0)
                 + self.bond_mod(key))
 
     def trait_flag(self, flag):
         """True if a trait or its gear grants this flag."""
-        return (any(flag in TRAITS[t].get("flags", ()) for t in self.traits)
+        return (any(flag in t.get("flags", ()) for t in self.perks())
                 or flag in self.gear_data.get("flags", ()))
 
     def riders(self):
         """Damage types its hits add 1d4 of (from traits and gear)."""
-        out = [TRAITS[t]["rider"] for t in self.traits if TRAITS[t].get("rider")]
+        out = [t["rider"] for t in self.perks() if t.get("rider")]
         if self.gear_data.get("rider"):
             out.append(self.gear_data["rider"])
         return out
@@ -257,6 +276,7 @@ class Monster:
             g, pk = POT_GROWTH[p], self.peak
             growth = g * min(lv, pk) + g / 2 * max(0, lv - pk)
         base = (self.sp["hd"] + self.mod("CON")) * (1 + growth)
+        base += self.trait_sum("hp_per_level") * lv
         base *= 1 + self.trait_sum("hp_pct") / 100.0
         if self.elite:
             base *= self.boss_hp
@@ -275,8 +295,8 @@ class Monster:
     @property
     def resists(self):
         r = set(self.sp["res"])
-        for t in self.traits:
-            r.update(TRAITS[t].get("resist", ()))
+        for t in self.perks():
+            r.update(t.get("resist", ()))
         r.update(self.gear_data.get("resist", ()))
         r.update(AB.of(self).resist)
         return r
@@ -284,8 +304,8 @@ class Monster:
     @property
     def vulns(self):
         v = set(self.sp["vul"])
-        for t in self.traits:
-            v.update(TRAITS[t].get("vuln", ()))
+        for t in self.perks():
+            v.update(t.get("vuln", ()))
         v.update(self.gear_data.get("vuln", ()))
         return v
 
@@ -302,7 +322,7 @@ class Monster:
 
     def save_bonus(self, a):
         b = self.mod(a) + self.trait_sum("saves")
-        if a in self.sp["saves"]:
+        if a in self.sp["saves"] or any(a in f.get("save_prof", ()) for f in self.perks()):
             b += self.prof
         return b
 
@@ -331,8 +351,8 @@ class Monster:
     @property
     def xp_mult(self):
         m = 1.0
-        for t in self.traits:
-            m *= TRAITS[t].get("xp", 1.0)
+        for t in self.perks():
+            m *= t.get("xp", 1.0)
         m *= self.gear_data.get("xp", 1.0)
         if self.bond_level >= 1:
             m *= 1.1
@@ -448,6 +468,9 @@ class Monster:
         if self.level in self.asi_levels():
             self.pending_asi += 1
             ev.append(("asi", None))
+        if self.level in self.feat_levels():
+            self.pending_feat += 1
+            ev.append(("feat", None))
         for lv, t in self.sp["learnset"]:
             if lv == self.level and t not in self.techs:
                 if len(self.techs) < 4:
@@ -521,7 +544,7 @@ class Monster:
                     hp=self.hp, gleaming=self.gleaming, heart=self.heart, elite=self.elite, boss_hp=self.boss_hp,
                     pending_asi=self.pending_asi, pending_learn=self.pending_learn,
                     caught_floor=self.caught_floor, kills=self.kills, gear=self.gear, bond=self.bond,
-                    breakthrough=self.breakthrough)
+                    breakthrough=self.breakthrough, feats=self.feats, pending_feat=self.pending_feat)
 
     @classmethod
     def from_dict(cls, d):
@@ -612,6 +635,9 @@ def generate(sid, level, gleaming=None, gleam_odds=160, elite=False, hidden_bonu
     m.techs = choose_techs(m)
     m.pending_asi = sum(1 for lv in m.asi_levels() if lv <= level)
     m.auto_asi()
+    for lv in m.feat_levels():
+        if lv <= level and m.feat_options():
+            m.feats.append(RNG.choice(m.feat_options()))
     m.restore()
     return m
 

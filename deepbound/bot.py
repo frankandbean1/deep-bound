@@ -119,6 +119,9 @@ class BotUI:
         a = m.best_stat()
         return a, None
 
+    def choose_feat(self, m, opts):
+        return RNG.randrange(len(opts))
+
     def choose_forget(self, m, t):
         return RNG.choice(m.techs) if RNG.random() < 0.7 else None
 

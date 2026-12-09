@@ -6,7 +6,7 @@ from ..art import portrait
 from ..conditions import cond_label
 from ..core import ABILS, DTYPE_COLOR, MAX_FLOOR, MAX_LEVEL, PARTY_MAX, RARITY_COLOR, fmt_mod
 from ..monster import BOND_LEVELS, GRADE_COLOR, stars
-from ..traits import FIELD_SKILLS, PERSONALITIES, TRAITS, ability_desc, ability_name
+from ..traits import FEATS, FIELD_SKILLS, PERSONALITIES, TRAITS, ability_desc, ability_name
 from .base import RARITY_TAG
 from .text import HELP_TEXT
 
@@ -163,6 +163,8 @@ class ScreensMixin:
             tt = TRAITS[t]
             c = "green" if tt["good"] == 1 else ("yellow" if tt["good"] == 0 else "red")
             out.append("{%s}%s{/}: %s" % (c, tt["name"], tt["desc"]))
+        for f in m.feats:
+            out.append("{yellow}%s{/} (feat): %s" % (FEATS[f]["name"], FEATS[f]["desc"]))
         if m.field:
             out.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[m.field])
         out.append(self.section("Gear and bond"))
@@ -566,6 +568,12 @@ class ScreensMixin:
                     tt = TRAITS[t]
                     c = "green" if tt["good"] == 1 else ("yellow" if tt["good"] == 0 else "red")
                     lines.append("{%s}%s{/}: %s" % (c, tt["name"], tt["desc"]))
+                for f in m.feats:
+                    lines.append("{yellow}%s{/} (feat): %s" % (FEATS[f]["name"], FEATS[f]["desc"]))
+                if not foe and m.feat_levels():
+                    left = [lv for lv in m.feat_levels() if lv > m.level]
+                    if left:
+                        lines.append("{gray}Next feat at level %d.{/}" % left[0])
                 if m.field:
                     lines.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[m.field])
                 if m.gear:

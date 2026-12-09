@@ -1,6 +1,7 @@
 """Growth: bonds, levels, talents."""
 from .. import techniques as TQ
 from ..monster import stars
+from ..traits import FEATS
 
 
 class GrowthMixin:
@@ -14,6 +15,14 @@ class GrowthMixin:
         while m.pending_asi > 0:
             a, b = ui.choose_asi(m)
             m.apply_asi(a, b)
+        while m.pending_feat > 0:
+            m.pending_feat -= 1
+            opts = m.feat_options()
+            if opts:
+                f = opts[ui.choose_feat(m, opts)]
+                m.feats.append(f)
+                m.hp = min(m.hp, m.max_hp)
+                self.ui.log("%s gained a feat: {cyan}%s{/}!" % (m.label(), FEATS[f]["name"]))
         while m.pending_learn:
             t = m.pending_learn.pop(0)
             if t in m.techs:

@@ -10,7 +10,7 @@ from ..battlelog import render as render_log
 from ..battle import SUPPORT, is_area, partner_only, targets_ally, targets_foe
 from ..conditions import CONDITIONS, cond_color, cond_label
 from ..core import ABILS, ABIL_NAMES, MAX_LEVEL, RARITY_COLOR, fmt_mod, strip_markup
-from ..traits import ability_name
+from ..traits import FEATS, ability_name
 from .base import RARITY_TAG
 
 
@@ -691,6 +691,12 @@ class BattleMixin:
         a = self.choose("First +1", ["%s (%d)" % (ABIL_NAMES[x], m.score(x)) for x in ABILS], cancel=False)
         b = self.choose("Second +1", ["%s (%d)" % (ABIL_NAMES[x], m.score(x)) for x in ABILS], cancel=False)
         return ABILS[a], ABILS[b]
+
+    def choose_feat(self, m, opts):
+        """Index into opts of the feat m takes."""
+        return self.choose("%s can take a feat!" % m.name, [FEATS[f]["name"] for f in opts], cancel=False,
+                           desc=lambda i: FEATS[opts[i]]["desc"] + "\n\n{gray}Feats are special perks. Creatures "
+                           "of modest Potential earn them as they grow; mighty ones don't need them.{/}")
 
     def choose_forget(self, m, t):
         opts = ["Forget %s" % TQ.get(x).name for x in m.techs] + ["Don't learn %s" % TQ.get(t).name]

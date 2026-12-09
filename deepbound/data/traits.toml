@@ -626,3 +626,76 @@ tech = "insight_strike"
 name = "Steadfast"
 desc = "Grows closer each time it comes through a won battle badly hurt."
 tech = "unyielding_stand"
+
+# ---------------------------------------------------------------- feats
+# Special perks a creature of modest Potential picks as it grows (see FEAT_LEVELS in monster.py).
+# Same fields as traits, plus: hook = an ability whose battle behaviour the feat adds (a creature that
+# already has that ability isn't offered it), hp_per_level = extra max HP per level, save_prof = saving
+# throws it becomes proficient in.
+[feats.alert]
+name = "Alert"
+desc = "+5 initiative, and it can't be caught off guard by an ambush."
+hook = "keen_senses"
+init = 2
+
+[feats.tough]
+name = "Tough"
+desc = "+2 max HP for every level."
+hp_per_level = 2
+
+[feats.lucky]
+name = "Lucky"
+desc = "Rerolls natural 1s, and +1 to every saving throw."
+flags = ["lucky"]
+saves = 1
+
+[feats.savage_attacker]
+name = "Savage Attacker"
+desc = "Its Strength attacks roll one extra damage die."
+hook = "brute"
+
+[feats.charger]
+name = "Charger"
+desc = "Its first hit each battle deals +1d8 per tier damage."
+hook = "charge"
+
+[feats.mage_slayer]
+name = "Mage Slayer"
+desc = "Advantage on every saving throw."
+hook = "magic_resistance"
+
+[feats.resilient]
+name = "Resilient"
+desc = "+1 CON, and proficiency in Constitution saving throws."
+mods = { CON = 1 }
+save_prof = ["CON"]
+
+[feats.heavily_armored]
+name = "Heavily Armored"
+desc = "+1 STR and +1 AC."
+mods = { STR = 1 }
+ac = 1
+
+[feats.weapon_master]
+name = "Weapon Master"
+desc = "+1 DEX and +1 to hit."
+mods = { DEX = 1 }
+hit = 1
+
+[feats.magic_initiate]
+name = "Magic Initiate"
+desc = "+1 WIS, and its limited techniques have one more use."
+mods = { WIS = 1 }
+flags = ["gifted"]
+
+[feats.durable]
+name = "Durable"
+desc = "+1 CON and 10% more max HP."
+mods = { CON = 1 }
+hp_pct = 10
+
+[feats.crusher]
+name = "Crusher"
+desc = "+1 STR, and it lands critical hits on 19-20."
+mods = { STR = 1 }
+crit = 1

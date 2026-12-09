@@ -11,6 +11,7 @@ vampiric, skittish) are checked with Monster.has() and need no class.
 """
 from .core import RNG, roll, roll_dice, d20, chance, parse_dice, PHYSICAL
 from .conditions import CONDITIONS
+from .traits import FEATS
 
 REGISTRY = {}
 GEAR = {}          # gear item id -> behaviour, for gear with a special effect
@@ -264,18 +265,19 @@ _COMBINED = {}
 
 
 def of(m):
-    """The behaviour of a monster: its ability, plus its gear and its bond with you where those
-    do anything in battle. Hooks run in that order."""
+    """The behaviour of a monster: its ability, plus its feats, its gear and its bond with you where
+    those do anything in battle. Hooks run in that order."""
     a = REGISTRY.get(m.ability, NONE)
+    hooks = tuple(h for h in (FEATS[f].get("hook") for f in getattr(m, "feats", ())) if h in REGISTRY)
     g = GEAR.get(getattr(m, "gear", "").partition("+")[0])     # reinforced gear keeps its effect
     bl = m.bond_level if hasattr(m, "bond") else 0
     bd = BOND.get(bl)
-    if g is None and bd is None:
+    if g is None and bd is None and not hooks:
         return a
-    key = (m.ability, m.gear if g else "", bl if bd else 0)
+    key = (m.ability, hooks, m.gear if g else "", bl if bd else 0)
     if key not in _COMBINED:
         x = a
-        for part in (g, bd):
+        for part in [REGISTRY[h] for h in hooks] + [g, bd]:
             if part is not None:
                 x = Combined(x, part)
         _COMBINED[key] = x

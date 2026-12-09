@@ -29,6 +29,16 @@ def ability_desc(aid):
 TRAITS = {k: dict(dict(good=1, weight=10), **d) for k, d in _DATA["traits"].items()}
 
 
+# Feats: perks a creature of modest Potential chooses as it grows. Same fields as traits, plus hook,
+# hp_per_level and save_prof.
+_FEAT_FIELDS = tuple(f for f in _TRAIT_FIELDS if f not in ("good", "weight")) + ("hook", "hp_per_level", "save_prof")
+for _id, _d in _DATA.get("feats", {}).items():
+    check("traits.toml", "feats.%s" % _id, _d, ("name", "desc"), _FEAT_FIELDS,
+          dict(name=str, desc=str, mods=dict, resist=list, vuln=list, flags=list, hook=str, hp_per_level=int,
+               save_prof=list))
+FEATS = dict(_DATA.get("feats", {}))
+
+
 def trait_name(tid):
     return TRAITS[tid]["name"]
 
