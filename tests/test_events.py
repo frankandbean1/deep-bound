@@ -102,5 +102,5 @@ def test_new_encounters_survive_saving(game):
     g2.load_dict(d)
     kinds = {e.data.get("npc") for e in g2.floor.entities if e.kind == "npc"}
     assert {"adventurer", "prisoners", "ritual", "lair", "trader"} <= kinds
-    pr = next(e for e in g2.floor.entities if e.data.get("npc") == "prisoners")
+    pr = [e for e in g2.floor.entities if e.data.get("npc") == "prisoners"][-1]      # (ours, not the floor's own)
     assert pr.data["captive"].given == ents[1].data["captive"].given

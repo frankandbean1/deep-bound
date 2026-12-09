@@ -989,3 +989,130 @@ R("g_ancient_red_dragon", "Ancient Red Dragon", "D", "red", "magenta", "Legendar
   "1:bite,fire_breath 4:rend 8:frightful_presence 12:fireball", ["dragons_hoard", "heated_body"], "menacing",
   boss=True, guard_hp=0.33, names="dragon", minions=["young_red_dragon", "adult_red_dragon|fire_elemental", "salamander_inferno_master|hell_hound"],
   desc="The oldest dragon in the Undervault, sleeping on the hoard of an empire.")
+
+
+# =========================================================== THE SIGNATURE CREATURES
+# Beholders, mind flayers, the gith, yuan-ti, kuo-toa and slaadi, with the druid and a few strays, placed
+# through the zones by challenge rating (most of them in and around the Underdark).
+ARCANE = ["pyromancy", "cryomancy", "storm", "necromancy", "venom", "dream", "ward", "transmutation"]
+
+R("slaad_tadpole", "Slaad Tadpole", "s", "red", "green", "Common", (2, 5), "slaad",
+  "1:bite,wriggle 5:quick_strike 9:venom_fang", ["swift", "regeneration"], "skittish", evo=("red_slaad", 12),
+  desc="A wriggling thing hatched from a slaad's egg, hungry and fast. Something big will grow out of it.")
+R("blink_dog", "Blink Dog", "d", "yellow", "cyan", "Uncommon", (2, 5), "dog",
+  "1:bite,quick_strike 5:phase_strike 9:dodge 13:pounce", ["blink", "pack_tactics"], "skittish", field="keen_nose",
+  desc="A dog that blinks out of the air beside you, bites, and blinks away again.")
+R("kuo_toa", "Kuo-toa", "f", "cyan", "green", "Common", (3, 6), "fishfolk",
+  "1:weapon_attack,entangle 5:quick_strike 9:shield_bash", ["adhesive", "sure_footed"], "pack_tactics",
+  kit="full", arms=["spear", "shield"], evo=("kuo_toa_whip", {"level": 7, "alt": ["kuo_toa_monitor"]}),
+  desc="A fish-man of the underground seas, quite mad, with a sticky net and a spear.")
+R("carrion_crawler", "Carrion Crawler", "c", "green", "yellow", "Common", (7, 10), "crawler",
+  "1:bite,paralyzing_claw 5:constrict 9:rend", ["keen_senses", "opportunist"], "adhesive", field="scavenger",
+  desc="A huge scavenging worm whose face-tentacles paralyse whatever it means to eat.")
+R("kuo_toa_whip", "Kuo-toa Whip", "f", "blue", "cyan", "Uncommon", (7, 10), "fishfolk",
+  "1:weapon_attack,vile_slime 5:hold 9:bless", ["adhesive", "stalwart"], "binding_aura", kit="full",
+  arms=["pike"], schools=["tempest"], evo=("kuo_toa_archpriest", 16),
+  desc="A kuo-toa priest of the sea mother, who believes so hard that its god answers.")
+R("druid", "Druid", "p", "green", "yellow", "Uncommon", (7, 10), "druid",
+  "1:weapon_attack 5:cure_wounds 9:barkskin", ["verdant_mend", "spellsurge"], "wellspring", field="herbalist",
+  arms=["quarterstaff", "hide"], schools=["moon", "thorn", "spores", "druid_storm"],
+  desc="A keeper of the deep groves, where mushrooms grow taller than trees.")
+R("yuan_ti_infiltrator", "Yuan-ti Infiltrator", "n", "green", "yellow", "Uncommon", (8, 10), "naga",
+  "1:weapon_attack,poison_spray 5:charm 9:venom_fang", ["magic_resistance", "poison_skin"], "shadowmeld",
+  names="dark", arms=["scimitar"], evo=("yuan_ti_malison", 11),
+  desc="A serpent-blooded spy who passes for human, until it smiles.")
+R("spectator", "Spectator", "e", "magenta", "yellow", "Rare", (9, 10), "beholder",
+  "1:bite,eye_ray 5:hold 9:telekinetic_thrust 13:rotting_gaze", ["all_seeing", "telepathic"], "spell_mirror",
+  field="treasure_sense", desc="A lesser beholder bound to guard a treasure, forever. It is very bored.")
+R("displacer_beast", "Displacer Beast", "D", "magenta", "blue", "Uncommon", (11, 14), "panther",
+  "1:rend,blur 5:pounce 9:phase_strike 13:blade_flurry", ["blink", "pack_tactics"], "opportunist",
+  desc="A six-legged panther that is never quite where it seems to be.")
+R("kuo_toa_monitor", "Kuo-toa Monitor", "f", "green", "white", "Common", (11, 14), "fishfolk",
+  "1:quick_strike,claw 5:stunning_strike 9:blade_flurry 13:dodge", ["adhesive", "swift"], "stalwart",
+  desc="A kuo-toa trained to keep its kin in line, with bare hands and a bone whip.")
+R("yuan_ti_malison", "Yuan-ti Malison (Type 1)", "n", "green", "magenta", "Uncommon", (12, 15), "naga",
+  "1:bite,poison_spray 5:charm 9:venom_fang 13:constrict", ["magic_resistance", "poison_skin"], "adaptive",
+  names="dark", evo=("yuan_ti_abomination", 17), name="Yuan-ti Malison", desc="A yuan-ti more serpent than human, and proud of it.")
+R("shambling_mound", "Shambling Mound", "M", "green", "yellow", "Uncommon", (12, 15), "mound",
+  "1:slam,vine_lash 5:engulf 9:constrict 13:twin_slam", ["photosynth", "static_body"], "adhesive",
+  desc="A heap of rotting vines that lightning only makes stronger.")
+R("githzerai_monk", "Githzerai Monk", "g", "yellow", "white", "Uncommon", (13, 15), "knight",
+  "1:psychic_needle,quick_strike 5:dodge 9:stunning_strike 13:telekinetic_thrust", ["telepathic", "swift"],
+  "sure_footed", names="gith", kit="trinket", evo=("githzerai_zerth", 16),
+  desc="A githzerai of the monasteries of Limbo, whose mind is a closed fist.")
+R("red_slaad", "Red Slaad", "S", "red", "yellow", "Rare", (14, 15), "slaad",
+  "1:claw,bite 5:venom_fang 9:rend 13:pounce", ["regeneration", "magic_resistance"], "savage",
+  evo=("blue_slaad", 17), desc="A toad-thing of chaos that lays its eggs in whatever it claws.")
+R("intellect_devourer", "Intellect Devourer", "i", "magenta", "white", "Common", (16, 18), "brain",
+  "1:claw,psychic_needle 5:dodge 9:soul_swap 13:mind_blast", ["telepathic", "false_appearance"], "opportunist",
+  desc="A brain on legs. It eats a mind, then wears the body.")
+R("umber_hulk", "Umber Hulk", "U", "yellow", "red", "Uncommon", (16, 19), "hulk",
+  "1:rend,claw 5:maddening_gibber 9:earth_tremor 13:twin_slam", ["gibbering", "siege_monster"], "brute",
+  desc="It bursts through the wall, and one look into its eyes leaves you not knowing where you are.")
+R("githyanki_warrior", "Githyanki Warrior", "g", "yellow", "red", "Uncommon", (16, 19), "knight",
+  "1:weapon_attack,psychic_needle 5:extra_attack 9:phase_strike 13:telekinetic_thrust", ["stalwart", "telepathic"],
+  "savage", names="gith", kit="full", arms=["greatsword", "half_plate"], evo=("githyanki_knight", 19),
+  desc="A raider from the Astral Sea, who hates the mind flayers more than it hates you.")
+R("beholder_zombie", "Beholder Zombie", "e", "green", "white", "Uncommon", (17, 20), "beholder",
+  "1:bite,eye_ray 5:rotting_gaze 9:necrotic_ray", ["all_seeing", "undead_fortitude"], "death_burst",
+  desc="A dead beholder, raised as a slave. Its eyes still fire, mostly at random.")
+R("mind_flayer", "Mind Flayer", "M", "magenta", "cyan", "Rare", (18, 20), "illithid",
+  "1:constrict,psychic_needle 5:mind_blast 9:charm 13:devour", ["telepathic", "magic_resistance"], "consume_life",
+  names="illithid", evo=("mind_flayer_arcanist", 19),
+  desc="An illithid: it stuns you with its mind, then eats your brain with its tentacles.")
+R("kuo_toa_archpriest", "Kuo-toa Archpriest", "F", "cyan", "yellow", "Rare", (18, 20), "fishfolk",
+  "1:weapon_attack 5:hold 9:bless", ["adhesive", "spellsurge"], "binding_aura", kit="full", arms=["pike"],
+  schools=["tempest"], desc="The high priest of the sea mother, whose faith has made a god real.")
+R("githzerai_zerth", "Githzerai Zerth", "g", "cyan", "white", "Rare", (18, 20), "knight",
+  "1:psychic_needle,quick_strike 5:stunning_strike 9:blur 13:mind_blast", ["telepathic", "swift"], "spell_mirror",
+  names="gith", evo=("githzerai_psion", 22), desc="A githzerai master who has made its body a weapon of the mind.")
+R("yuan_ti_abomination", "Yuan-ti Abomination", "N", "green", "red", "Rare", (19, 20), "naga",
+  "1:bite,constrict 5:poison_spray 9:cause_fear 13:venom_fang 17:stinking_cloud", ["magic_resistance", "brute"],
+  "poison_skin", names="dark", desc="The highest caste of the yuan-ti: a giant serpent with a cruel mind.")
+R("blue_slaad", "Blue Slaad", "S", "blue", "cyan", "Rare", (19, 20), "slaad",
+  "1:claw,bite 5:rend 9:pounce 13:blade_flurry", ["regeneration", "magic_resistance"], "brute",
+  evo=("green_slaad", 21), desc="A slaad whose claws infect you with chaos: you might hatch one yourself.")
+R("githyanki_knight", "Githyanki Knight", "G", "red", "yellow", "Uncommon", (22, 25), "knight",
+  "1:weapon_attack,psychic_needle 5:extra_attack 9:phase_strike 13:telekinetic_thrust 17:power_word_stun",
+  ["stalwart", "savage"], "telepathic", names="gith", kit="full", arms=["greatsword", "plate"],
+  titles=["Kith'rak", "Sarth"], evo=("githyanki_dracomancer", {"item": "eternal_flame"}),
+  desc="A champion of the lich-queen, with a silver sword that can cut a soul from its body.")
+R("green_slaad", "Green Slaad", "S", "green", "yellow", "Uncommon", (22, 25), "slaad",
+  "1:claw,fire_bolt 5:blur 9:fireball 13:rend", ["regeneration", "magic_resistance"], "spellsurge",
+  evo=("gray_slaad", 23), desc="A slaad that can cast spells, and change its shape to hide among people.")
+R("gray_slaad", "Gray Slaad", "S", "white", "magenta", "Rare", (23, 25), "slaad",
+  "1:weapon_attack,claw 5:blur 9:phase_strike 13:fireball", ["regeneration", "magic_resistance"], "blink",
+  kit="armed", arms=["greatsword"], evo=("death_slaad", 24), desc="The executioner of the slaad lords.")
+R("mind_flayer_arcanist", "Mind Flayer Arcanist", "M", "cyan", "magenta", "Rare", (24, 25), "illithid",
+  "1:constrict,psychic_needle 5:mind_blast 9:devour", ["telepathic", "spellsurge"], "magic_resistance",
+  names="illithid", schools=["dream", "necromancy", "ward"],
+  desc="A mind flayer that has studied wizardry, as if it needed more ways to hurt you.")
+R("githzerai_psion", "Githzerai Psion", "G", "white", "cyan", "Very Rare", (24, 25), "knight",
+  "1:psychic_needle 5:telekinetic_thrust 9:mind_blast 13:power_word_stun 17:soul_swap",
+  ["telepathic", "magic_resistance"], "spell_mirror", names="gith",
+  desc="A githzerai sage who can unmake a foe's mind with a thought.")
+R("beholder", "Beholder", "E", "magenta", "yellow", "Very Rare", (24, 25), "beholder",
+  "1:bite,eye_ray 5:telekinetic_thrust 9:petrify_gaze 13:disintegrate 17:rotting_gaze",
+  ["all_seeing", "spell_mirror"], "menacing", names="dark",
+  desc="A floating eye-tyrant, sure it is the only being that matters, firing rays from its stalks.")
+R("death_slaad", "Death Slaad", "S", "magenta", "red", "Very Rare", (25, 25), "slaad",
+  "1:weapon_attack,claw 5:necrotic_ray 9:fireball 13:cause_fear", ["regeneration", "magic_resistance"], "menacing",
+  kit="armed", arms=["greatsword"], desc="A slaad lord's assassin, cold and cruel where its kin are wild.")
+R("death_tyrant", "Death Tyrant", "E", "white", "green", "Very Rare", (26, 99), "beholder",
+  "1:bite,eye_ray 5:necrotic_ray 9:petrify_gaze 13:finger_of_death 17:disintegrate",
+  ["all_seeing", "undead_fortitude"], "menacing", names="dark",
+  desc="A beholder that would not stop being a tyrant just because it died.")
+R("githyanki_dracomancer", "Githyanki Dracomancer", "G", "red", "magenta", "Very Rare", (26, 99), "knight",
+  "1:weapon_attack,fire_breath 5:extra_attack 9:phase_strike 13:telekinetic_thrust", ["stalwart", "savage"],
+  "menacing", names="gith", kit="full", arms=["greatsword", "plate"],
+  desc="A githyanki who rides red dragons into battle, and breathes their fire.")
+
+# guardians: a beholder on floor 20; a death tyrant among the deep guardians
+R("g_beholder", "Beholder", "E", "magenta", "yellow", "Legendary", None, "beholder",
+  "1:bite,eye_ray 5:telekinetic_thrust 9:petrify_gaze 13:disintegrate", ["all_seeing", "spell_mirror"], "menacing",
+  boss=True, guard_hp=2.2, names="dark", minions=["spectator", "beholder_zombie|intellect_devourer", "spectator|umber_hulk"],
+  desc="An eye tyrant in its lair, where every tunnel was carved by its own disintegration ray.")
+R("g_death_tyrant", "Death Tyrant", "E", "white", "green", "Legendary", None, "beholder",
+  "1:bite,eye_ray 5:necrotic_ray 9:petrify_gaze 13:finger_of_death", ["all_seeing", "undead_fortitude"], "menacing",
+  boss=True, guard_hp=3.0, names="dark", minions=["beholder_zombie", "beholder_zombie|wraith", "spectator|mind_flayer"],
+  desc="A beholder that refused to stay dead, ruling a lair of undying eyes.")

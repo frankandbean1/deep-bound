@@ -130,14 +130,14 @@ for _sid, _s in SPECIES.items():
             if _m not in SPECIES:
                 raise DataError("%s: unknown minion %r" % (_where("species.toml", _sid), _m))
 
-# Each guardian floor rolls one of two guardians whenever the floor is generated.
+# Each guardian floor rolls one of its guardians whenever the floor is generated.
 BOSSES = {5: ["g_black_wyrmling", "g_goblin_boss", "g_bugbear_chief"],
           10: ["g_ghast_gravecaller", "g_minotaur", "g_wight_lord"],
           15: ["g_fire_giant", "g_young_red_dragon", "g_hobgoblin_warlord"],
-          20: ["g_aboleth", "g_drow_priestess", "g_death_priest"], 25: ["g_lich", "g_vampire", "g_mummy_lord"]}
+          20: ["g_aboleth", "g_drow_priestess", "g_death_priest", "g_beholder"], 25: ["g_lich", "g_vampire", "g_mummy_lord"]}
 # Past floor 25, a deep guardian waits every fifth floor, in a rotation that moves on as you beat them.
 DEEP_BOSSES = ["g_adult_red_dragon", "g_death_knight", "g_marilith", "g_adult_black_dragon", "g_vampire_umbral_lord",
-               "g_balor", "g_dracolich", "g_purple_worm", "g_pit_fiend", "g_demilich", "g_ancient_red_dragon", "g_blob"]
+               "g_balor", "g_dracolich", "g_purple_worm", "g_pit_fiend", "g_demilich", "g_death_tyrant", "g_ancient_red_dragon", "g_blob"]
 # Your first companion: a familiar, an alchemist's creation, a sellsword, a haunted blade, a hound or a
 # risen servant.
 STARTERS = ["pseudodragon", "homunculus", "warrior_infantry", "animated_flying_sword", "wolf", "skeleton"]

@@ -361,7 +361,7 @@ use = "field"
 name = "Eternal Flame"
 kind = "catalyst"
 price = 1200
-desc = "A flame in a glass bead that has never gone out. An Adult Red Dragon who breathes it in becomes Ancient."
+desc = "A flame in a glass bead that has never gone out. An Adult Red Dragon who breathes it in becomes Ancient; a Githyanki Knight who carries it can call a red dragon of its own, and becomes a Dracomancer."
 use = "field"
 
 # --- key items (not lost on wipe)

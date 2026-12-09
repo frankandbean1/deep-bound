@@ -144,7 +144,7 @@ def test_packs_spawn_and_save(game):
     e = DG.monster_entity(plain("wolf", 8), 1, 1)
     packs = [DG.maybe_pack(f, DG.monster_entity(plain("wolf", 8), 1, 1)) for _ in range(200)]
     n = sum(1 for x in packs if x.data.get("pack") is not None)
-    assert 10 < n < 60
+    assert 25 < n < 80          # (about one in four on floor 8)
     e.data["pack"] = plain("gray_ooze", 8)
     e2 = DG.Entity.from_dict(e.to_dict())
     assert e2.data["pack"].sid == "gray_ooze"

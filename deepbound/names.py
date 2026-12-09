@@ -129,6 +129,13 @@ HAG_FIRST = ["Auntie", "Granny", "Mother", "Old", "Widow", "Sister"]
 HAG_NAME = ["Nettle", "Gristle", "Bramble", "Moldmaw", "Crowfoot", "Toadsbreath", "Hollowbelly", "Rotwhisker",
             "Mildew", "Cinderskin", "Wormwood", "Bogsedge"]
 
+GITH_START = ["Kith", "Zaer", "Vlaa", "Gish", "Ra", "Sirr", "Tyl", "Zer", "Mur", "Qel", "Dak", "Hrr"]
+GITH_MID = ["'", "a", "ith", "'ra"]
+GITH_END = ["rak", "ith", "zai", "vek", "on", "ath", "issa", "ul", "kai", "yth"]
+GITH_DEED = ["of the Silver Sword", "Red-Blade", "of Tu'narath", "the Unbowed", "of Shra'kt'lor", "Dragon-Rider"]
+ILLITHID_START = ["Ilv", "Thoon", "Xa", "Zhu", "Qua", "Vhl", "Ssu", "Nyl", "Ghul", "Ixi"]
+ILLITHID_MID = ["aa", "ul", "ith", "oo"]
+ILLITHID_END = ["ash", "thid", "lhar", "kuul", "ssar", "vool", "zith", "rhul"]
 DARK_START = ["Vaer", "Mor", "Sel", "Kas", "Ves", "Ul", "Ar", "Nec", "Ze", "Lu"]
 DARK_MID = ["ra", "vi", "the", "mo", "si"]
 DARK_END = ["ane", "dros", "thas", "mire", "vane", "lix", "cind", "orath", "zara", "veth"]
@@ -167,6 +174,8 @@ CULTURES = {
     "fiend": lambda: (_syllables(FIEND_START, FIEND_MID, FIEND_END, 0.4), ""),
     "hag": lambda: ("%s %s" % (_pick(HAG_FIRST), _pick(HAG_NAME)), ""),
     "dark": lambda: (_syllables(DARK_START, DARK_MID, DARK_END, 0.4), ""),
+    "gith": lambda: (_syllables(GITH_START, GITH_MID, GITH_END, 0.4), _pick(GITH_DEED) if RNG.random() < 0.3 else ""),
+    "illithid": lambda: (_syllables(ILLITHID_START, ILLITHID_MID, ILLITHID_END, 0.5), ""),
 }
 
 

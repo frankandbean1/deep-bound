@@ -163,3 +163,37 @@ pets = ["imp", "quasit"]
 floors = [21, 99]
 nouns = ["Court", "Admirers", "Revel", "Masque"]
 weight = 8
+
+[illithid]
+name = "illithid colony"
+leaders = ["mind_flayer", "mind_flayer_arcanist"]
+followers = ["intellect_devourer", "quaggoth_thonot", "grimlock", "quaggoth", "intellect_devourer"]
+pets = ["intellect_devourer"]
+floors = [18, 99]
+nouns = ["Colony", "Thralls", "Hive", "Brood"]
+weight = 8
+
+[githyanki]
+name = "githyanki raid"
+leaders = ["githyanki_warrior", "githyanki_knight", "githyanki_dracomancer"]
+followers = ["githyanki_warrior", "githyanki_warrior", "githyanki_knight"]
+floors = [17, 99]
+nouns = ["Raiders", "Blades", "Silver Swords", "War Party"]
+weight = 8
+
+[kuo_toa]
+name = "kuo-toa congregation"
+leaders = ["kuo_toa_whip", "kuo_toa_monitor", "kuo_toa_archpriest"]
+followers = ["kuo_toa", "kuo_toa", "kuo_toa_whip", "kuo_toa_monitor"]
+floors = [5, 22]
+nouns = ["Congregation", "Faithful", "Tide", "School"]
+weight = 9
+
+[yuan_ti]
+name = "yuan-ti temple"
+leaders = ["yuan_ti_infiltrator", "yuan_ti_malison", "yuan_ti_abomination"]
+followers = ["yuan_ti_infiltrator", "yuan_ti_malison", "cultist", "cultist_fanatic"]
+pets = ["venomous_snake", "giant_constrictor_snake", "swarm_of_venomous_snakes"]
+floors = [9, 99]
+nouns = ["Temple", "Coils", "Brood", "Faithful"]
+weight = 8

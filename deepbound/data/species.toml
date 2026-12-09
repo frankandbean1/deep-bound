@@ -6164,4 +6164,746 @@ names = "dragon"
 art = "wyrm"
 desc = "The oldest dragon in the Undervault, sleeping on the hoard of an empire."
 
+[slaad_tadpole]
+name = "Slaad Tadpole"
+glyph = "s"
+color = "red"
+gcolor = "green"
+ctype = "Aberration"
+rarity = "Common"
+floors = [2, 5]
+scores = [7, 15, 10, 3, 5, 3]
+hd = 6
+ac = 12
+cr = "1/8"
+learnset = "1:bite,wriggle 5:quick_strike 9:venom_fang"
+abilities = ["swift", "regeneration"]
+hidden = "skittish"
+res = ["acid", "cold", "fire", "lightning", "thunder"]
+evo = { to = "red_slaad", level = 12 }
+art = "slaad"
+desc = "A wriggling thing hatched from a slaad's egg, hungry and fast. Something big will grow out of it."
+
+[blink_dog]
+name = "Blink Dog"
+glyph = "d"
+color = "yellow"
+gcolor = "cyan"
+ctype = "Fey"
+rarity = "Uncommon"
+floors = [2, 5]
+scores = [12, 17, 12, 10, 13, 11]
+hd = 10
+ac = 13
+cr = "1/4"
+learnset = "1:bite,quick_strike 5:phase_strike 9:dodge 13:pounce"
+abilities = ["blink", "pack_tactics"]
+hidden = "skittish"
+field = "keen_nose"
+art = "dog"
+desc = "A dog that blinks out of the air beside you, bites, and blinks away again."
+
+[kuo_toa]
+name = "Kuo-toa"
+glyph = "f"
+color = "cyan"
+gcolor = "green"
+ctype = "Aberration"
+rarity = "Common"
+floors = [3, 6]
+scores = [13, 10, 11, 11, 10, 8]
+hd = 9
+ac = 11
+cr = "1/4"
+learnset = "1:weapon_attack,entangle 5:quick_strike 9:shield_bash"
+abilities = ["adhesive", "sure_footed"]
+hidden = "pack_tactics"
+evo = { to = "kuo_toa_whip", level = 7, alt = ["kuo_toa_monitor"] }
+kit = "full"
+arms = ["spear", "shield"]
+art = "fishfolk"
+desc = "A fish-man of the underground seas, quite mad, with a sticky net and a spear."
+
+[carrion_crawler]
+name = "Carrion Crawler"
+glyph = "c"
+color = "green"
+gcolor = "yellow"
+ctype = "Monstrosity"
+rarity = "Common"
+floors = [7, 10]
+scores = [14, 13, 16, 1, 12, 5]
+hd = 11
+ac = 13
+cr = "2"
+learnset = "1:bite,paralyzing_claw 5:constrict 9:rend"
+abilities = ["keen_senses", "opportunist"]
+hidden = "adhesive"
+field = "scavenger"
+art = "crawler"
+desc = "A huge scavenging worm whose face-tentacles paralyse whatever it means to eat."
+
+[kuo_toa_whip]
+name = "Kuo-toa Whip"
+glyph = "f"
+color = "blue"
+gcolor = "cyan"
+ctype = "Aberration"
+rarity = "Uncommon"
+floors = [7, 10]
+scores = [14, 10, 14, 12, 14, 11]
+hd = 11
+ac = 11
+cr = "1"
+learnset = "1:weapon_attack,vile_slime 5:hold 9:bless"
+abilities = ["adhesive", "stalwart"]
+hidden = "binding_aura"
+evo = { to = "kuo_toa_archpriest", level = 16 }
+stage = 2
+kit = "full"
+arms = ["pike"]
+schools = ["tempest"]
+art = "fishfolk"
+desc = "A kuo-toa priest of the sea mother, who believes so hard that its god answers."
+
+[druid]
+name = "Druid"
+glyph = "p"
+color = "green"
+gcolor = "yellow"
+ctype = "Humanoid"
+rarity = "Uncommon"
+floors = [7, 10]
+scores = [10, 12, 13, 12, 16, 11]
+hd = 8
+ac = 11
+cr = "2"
+learnset = "1:weapon_attack 5:cure_wounds 9:barkskin"
+abilities = ["verdant_mend", "spellsurge"]
+hidden = "wellspring"
+field = "herbalist"
+purse = 1.3
+kit = "full"
+arms = ["quarterstaff", "hide"]
+peoples = true
+schools = ["moon", "thorn", "spores", "druid_storm"]
+art = "druid"
+desc = "A keeper of the deep groves, where mushrooms grow taller than trees."
+
+[yuan_ti_infiltrator]
+name = "Yuan-ti Infiltrator"
+glyph = "n"
+color = "green"
+gcolor = "yellow"
+ctype = "Monstrosity"
+rarity = "Uncommon"
+floors = [8, 10]
+scores = [11, 12, 11, 13, 14, 12]
+hd = 10
+ac = 11
+cr = "1"
+learnset = "1:weapon_attack,poison_spray 5:charm 9:venom_fang"
+abilities = ["magic_resistance", "poison_skin"]
+hidden = "shadowmeld"
+imm = ["poison"]
+cimm = ["poisoned"]
+evo = { to = "yuan_ti_malison", level = 11 }
+kit = "full"
+arms = ["scimitar"]
+names = "dark"
+art = "naga"
+desc = "A serpent-blooded spy who passes for human, until it smiles."
+
+[spectator]
+name = "Spectator"
+glyph = "e"
+color = "magenta"
+gcolor = "yellow"
+ctype = "Aberration"
+rarity = "Rare"
+floors = [9, 10]
+scores = [8, 14, 14, 13, 14, 11]
+hd = 7
+ac = 14
+cr = "3"
+learnset = "1:bite,eye_ray 5:hold 9:telekinetic_thrust 13:rotting_gaze"
+abilities = ["all_seeing", "telepathic"]
+hidden = "spell_mirror"
+cimm = ["prone"]
+field = "treasure_sense"
+art = "beholder"
+desc = "A lesser beholder bound to guard a treasure, forever. It is very bored."
+
+[displacer_beast]
+name = "Displacer Beast"
+glyph = "D"
+color = "magenta"
+gcolor = "blue"
+ctype = "Monstrosity"
+rarity = "Uncommon"
+floors = [11, 14]
+scores = [18, 15, 16, 6, 12, 8]
+hd = 11
+ac = 13
+cr = "3"
+learnset = "1:rend,blur 5:pounce 9:phase_strike 13:blade_flurry"
+abilities = ["blink", "pack_tactics"]
+hidden = "opportunist"
+art = "panther"
+desc = "A six-legged panther that is never quite where it seems to be."
+
+[kuo_toa_monitor]
+name = "Kuo-toa Monitor"
+glyph = "f"
+color = "green"
+gcolor = "white"
+ctype = "Aberration"
+rarity = "Common"
+floors = [11, 14]
+scores = [16, 10, 14, 12, 14, 11]
+hd = 8
+ac = 13
+cr = "3"
+learnset = "1:quick_strike,claw 5:stunning_strike 9:blade_flurry 13:dodge"
+abilities = ["adhesive", "swift"]
+hidden = "stalwart"
+stage = 2
+art = "fishfolk"
+desc = "A kuo-toa trained to keep its kin in line, with bare hands and a bone whip."
+
+[yuan_ti_malison]
+name = "Yuan-ti Malison"
+glyph = "n"
+color = "green"
+gcolor = "magenta"
+ctype = "Monstrosity"
+rarity = "Uncommon"
+floors = [12, 15]
+scores = [16, 14, 13, 14, 16, 12]
+hd = 8
+ac = 12
+cr = "3"
+learnset = "1:bite,poison_spray 5:charm 9:venom_fang 13:constrict"
+abilities = ["magic_resistance", "poison_skin"]
+hidden = "adaptive"
+imm = ["poison"]
+cimm = ["poisoned"]
+evo = { to = "yuan_ti_abomination", level = 17 }
+stage = 2
+names = "dark"
+art = "naga"
+desc = "A yuan-ti more serpent than human, and proud of it."
+
+[shambling_mound]
+name = "Shambling Mound"
+glyph = "M"
+color = "green"
+gcolor = "yellow"
+ctype = "Plant"
+rarity = "Uncommon"
+floors = [12, 15]
+scores = [18, 8, 16, 5, 10, 5]
+hd = 11
+ac = 15
+cr = "5"
+learnset = "1:slam,vine_lash 5:engulf 9:constrict 13:twin_slam"
+abilities = ["photosynth", "static_body"]
+hidden = "adhesive"
+res = ["cold", "fire"]
+imm = ["lightning"]
+art = "mound"
+desc = "A heap of rotting vines that lightning only makes stronger."
+
+[githzerai_monk]
+name = "Githzerai Monk"
+glyph = "g"
+color = "yellow"
+gcolor = "white"
+ctype = "Aberration"
+rarity = "Uncommon"
+floors = [13, 15]
+scores = [12, 15, 12, 13, 14, 10]
+hd = 7
+ac = 14
+cr = "2"
+learnset = "1:psychic_needle,quick_strike 5:dodge 9:stunning_strike 13:telekinetic_thrust"
+abilities = ["telepathic", "swift"]
+hidden = "sure_footed"
+saves = ["STR", "DEX", "INT", "WIS"]
+evo = { to = "githzerai_zerth", level = 16 }
+purse = 1.3
+names = "gith"
+art = "knight"
+desc = "A githzerai of the monasteries of Limbo, whose mind is a closed fist."
+
+[red_slaad]
+name = "Red Slaad"
+glyph = "S"
+color = "red"
+gcolor = "yellow"
+ctype = "Aberration"
+rarity = "Rare"
+floors = [14, 15]
+scores = [16, 12, 16, 6, 6, 7]
+hd = 10
+ac = 14
+cr = "5"
+learnset = "1:claw,bite 5:venom_fang 9:rend 13:pounce"
+abilities = ["regeneration", "magic_resistance"]
+hidden = "savage"
+res = ["acid", "cold", "fire", "lightning", "thunder"]
+evo = { to = "blue_slaad", level = 17 }
+stage = 2
+art = "slaad"
+desc = "A toad-thing of chaos that lays its eggs in whatever it claws."
+
+[intellect_devourer]
+name = "Intellect Devourer"
+glyph = "i"
+color = "magenta"
+gcolor = "white"
+ctype = "Aberration"
+rarity = "Common"
+floors = [16, 18]
+scores = [6, 14, 13, 14, 11, 10]
+hd = 5
+ac = 12
+cr = "2"
+learnset = "1:claw,psychic_needle 5:dodge 9:soul_swap 13:mind_blast"
+abilities = ["telepathic", "false_appearance"]
+hidden = "opportunist"
+res = ["psychic"]
+art = "brain"
+desc = "A brain on legs. It eats a mind, then wears the body."
+
+[umber_hulk]
+name = "Umber Hulk"
+glyph = "U"
+color = "yellow"
+gcolor = "red"
+ctype = "Monstrosity"
+rarity = "Uncommon"
+floors = [16, 19]
+scores = [20, 13, 16, 9, 10, 10]
+hd = 10
+ac = 18
+cr = "5"
+learnset = "1:rend,claw 5:maddening_gibber 9:earth_tremor 13:twin_slam"
+abilities = ["gibbering", "siege_monster"]
+hidden = "brute"
+art = "hulk"
+desc = "It bursts through the wall, and one look into its eyes leaves you not knowing where you are."
+
+[githyanki_warrior]
+name = "Githyanki Warrior"
+glyph = "g"
+color = "yellow"
+gcolor = "red"
+ctype = "Aberration"
+rarity = "Uncommon"
+floors = [16, 19]
+scores = [15, 14, 12, 13, 13, 10]
+hd = 7
+ac = 12
+cr = "3"
+learnset = "1:weapon_attack,psychic_needle 5:extra_attack 9:phase_strike 13:telekinetic_thrust"
+abilities = ["stalwart", "telepathic"]
+hidden = "savage"
+saves = ["CON", "INT", "WIS"]
+evo = { to = "githyanki_knight", level = 19 }
+kit = "full"
+arms = ["greatsword", "half_plate"]
+names = "gith"
+art = "knight"
+desc = "A raider from the Astral Sea, who hates the mind flayers more than it hates you."
+
+[beholder_zombie]
+name = "Beholder Zombie"
+glyph = "e"
+color = "green"
+gcolor = "white"
+ctype = "Undead"
+rarity = "Uncommon"
+floors = [17, 20]
+scores = [14, 8, 16, 3, 8, 5]
+hd = 10
+ac = 15
+cr = "5"
+learnset = "1:bite,eye_ray 5:rotting_gaze 9:necrotic_ray"
+abilities = ["all_seeing", "undead_fortitude"]
+hidden = "death_burst"
+saves = ["WIS"]
+imm = ["poison"]
+cimm = ["poisoned", "prone"]
+art = "beholder"
+desc = "A dead beholder, raised as a slave. Its eyes still fire, mostly at random."
+
+[mind_flayer]
+name = "Mind Flayer"
+glyph = "M"
+color = "magenta"
+gcolor = "cyan"
+ctype = "Aberration"
+rarity = "Rare"
+floors = [18, 20]
+scores = [11, 12, 12, 19, 17, 17]
+hd = 7
+ac = 11
+cr = "7"
+learnset = "1:constrict,psychic_needle 5:mind_blast 9:charm 13:devour"
+abilities = ["telepathic", "magic_resistance"]
+hidden = "consume_life"
+saves = ["DEX", "INT", "WIS", "CHA"]
+res = ["psychic"]
+evo = { to = "mind_flayer_arcanist", level = 19 }
+kit = "full"
+arms = ["breastplate"]
+names = "illithid"
+art = "illithid"
+desc = "An illithid: it stuns you with its mind, then eats your brain with its tentacles."
+
+[kuo_toa_archpriest]
+name = "Kuo-toa Archpriest"
+glyph = "F"
+color = "cyan"
+gcolor = "yellow"
+ctype = "Aberration"
+rarity = "Rare"
+floors = [18, 20]
+scores = [16, 14, 16, 13, 16, 14]
+hd = 8
+ac = 13
+cr = "6"
+learnset = "1:weapon_attack 5:hold 9:bless"
+abilities = ["adhesive", "spellsurge"]
+hidden = "binding_aura"
+stage = 3
+kit = "full"
+arms = ["pike"]
+schools = ["tempest"]
+art = "fishfolk"
+desc = "The high priest of the sea mother, whose faith has made a god real."
+
+[githzerai_zerth]
+name = "Githzerai Zerth"
+glyph = "g"
+color = "cyan"
+gcolor = "white"
+ctype = "Aberration"
+rarity = "Rare"
+floors = [18, 20]
+scores = [13, 18, 15, 16, 17, 12]
+hd = 7
+ac = 17
+cr = "6"
+learnset = "1:psychic_needle,quick_strike 5:stunning_strike 9:blur 13:mind_blast"
+abilities = ["telepathic", "swift"]
+hidden = "spell_mirror"
+saves = ["STR", "DEX", "INT", "WIS"]
+evo = { to = "githzerai_psion", level = 22 }
+stage = 2
+purse = 1.3
+names = "gith"
+art = "knight"
+desc = "A githzerai master who has made its body a weapon of the mind."
+
+[yuan_ti_abomination]
+name = "Yuan-ti Abomination"
+glyph = "N"
+color = "green"
+gcolor = "red"
+ctype = "Monstrosity"
+rarity = "Rare"
+floors = [19, 20]
+scores = [19, 16, 17, 17, 18, 15]
+hd = 10
+ac = 15
+cr = "7"
+learnset = "1:bite,constrict 5:poison_spray 9:cause_fear 13:venom_fang 17:stinking_cloud"
+abilities = ["magic_resistance", "brute"]
+hidden = "poison_skin"
+imm = ["poison"]
+cimm = ["poisoned"]
+stage = 3
+names = "dark"
+art = "naga"
+desc = "The highest caste of the yuan-ti: a giant serpent with a cruel mind."
+
+[blue_slaad]
+name = "Blue Slaad"
+glyph = "S"
+color = "blue"
+gcolor = "cyan"
+ctype = "Aberration"
+rarity = "Rare"
+floors = [19, 20]
+scores = [20, 15, 18, 7, 7, 9]
+hd = 10
+ac = 15
+cr = "7"
+learnset = "1:claw,bite 5:rend 9:pounce 13:blade_flurry"
+abilities = ["regeneration", "magic_resistance"]
+hidden = "brute"
+res = ["acid", "cold", "fire", "lightning", "thunder"]
+evo = { to = "green_slaad", level = 21 }
+stage = 3
+art = "slaad"
+desc = "A slaad whose claws infect you with chaos: you might hatch one yourself."
+
+[githyanki_knight]
+name = "Githyanki Knight"
+glyph = "G"
+color = "red"
+gcolor = "yellow"
+ctype = "Aberration"
+rarity = "Uncommon"
+floors = [22, 25]
+scores = [16, 14, 15, 14, 14, 15]
+hd = 7
+ac = 12
+cr = "8"
+learnset = "1:weapon_attack,psychic_needle 5:extra_attack 9:phase_strike 13:telekinetic_thrust 17:power_word_stun"
+abilities = ["stalwart", "savage"]
+hidden = "telepathic"
+saves = ["CON", "INT", "WIS"]
+evo = { to = "githyanki_dracomancer", item = "eternal_flame" }
+stage = 2
+kit = "full"
+arms = ["greatsword", "plate"]
+names = "gith"
+titles = ["Kith'rak", "Sarth"]
+art = "knight"
+desc = "A champion of the lich-queen, with a silver sword that can cut a soul from its body."
+
+[green_slaad]
+name = "Green Slaad"
+glyph = "S"
+color = "green"
+gcolor = "yellow"
+ctype = "Aberration"
+rarity = "Uncommon"
+floors = [22, 25]
+scores = [16, 15, 16, 11, 8, 18]
+hd = 10
+ac = 16
+cr = "8"
+learnset = "1:claw,fire_bolt 5:blur 9:fireball 13:rend"
+abilities = ["regeneration", "magic_resistance"]
+hidden = "spellsurge"
+res = ["acid", "cold", "fire", "lightning", "thunder"]
+evo = { to = "gray_slaad", level = 23 }
+stage = 4
+art = "slaad"
+desc = "A slaad that can cast spells, and change its shape to hide among people."
+
+[gray_slaad]
+name = "Gray Slaad"
+glyph = "S"
+color = "white"
+gcolor = "magenta"
+ctype = "Aberration"
+rarity = "Rare"
+floors = [23, 25]
+scores = [19, 17, 16, 13, 8, 18]
+hd = 8
+ac = 18
+cr = "9"
+learnset = "1:weapon_attack,claw 5:blur 9:phase_strike 13:fireball"
+abilities = ["regeneration", "magic_resistance"]
+hidden = "blink"
+res = ["acid", "cold", "fire", "lightning", "thunder"]
+evo = { to = "death_slaad", level = 24 }
+stage = 5
+kit = "armed"
+arms = ["greatsword"]
+art = "slaad"
+desc = "The executioner of the slaad lords."
+
+[mind_flayer_arcanist]
+name = "Mind Flayer Arcanist"
+glyph = "M"
+color = "cyan"
+gcolor = "magenta"
+ctype = "Aberration"
+rarity = "Rare"
+floors = [24, 25]
+scores = [11, 14, 13, 20, 17, 17]
+hd = 7
+ac = 12
+cr = "11"
+learnset = "1:constrict,psychic_needle 5:mind_blast 9:devour"
+abilities = ["telepathic", "spellsurge"]
+hidden = "magic_resistance"
+saves = ["DEX", "INT", "WIS", "CHA"]
+imm = ["psychic"]
+cimm = ["charmed", "frightened"]
+stage = 2
+kit = "full"
+arms = ["breastplate"]
+names = "illithid"
+schools = ["dream", "necromancy", "ward"]
+art = "illithid"
+desc = "A mind flayer that has studied wizardry, as if it needed more ways to hurt you."
+
+[githzerai_psion]
+name = "Githzerai Psion"
+glyph = "G"
+color = "white"
+gcolor = "cyan"
+ctype = "Aberration"
+rarity = "Very Rare"
+floors = [24, 25]
+scores = [12, 18, 15, 19, 18, 14]
+hd = 8
+ac = 18
+cr = "12"
+learnset = "1:psychic_needle 5:telekinetic_thrust 9:mind_blast 13:power_word_stun 17:soul_swap"
+abilities = ["telepathic", "magic_resistance"]
+hidden = "spell_mirror"
+saves = ["STR", "DEX", "INT", "WIS"]
+stage = 3
+purse = 1.3
+names = "gith"
+art = "knight"
+desc = "A githzerai sage who can unmake a foe's mind with a thought."
+
+[beholder]
+name = "Beholder"
+glyph = "E"
+color = "magenta"
+gcolor = "yellow"
+ctype = "Aberration"
+rarity = "Very Rare"
+floors = [24, 25]
+scores = [16, 14, 18, 17, 15, 17]
+hd = 10
+ac = 18
+cr = "13"
+learnset = "1:bite,eye_ray 5:telekinetic_thrust 9:petrify_gaze 13:disintegrate 17:rotting_gaze"
+abilities = ["all_seeing", "spell_mirror"]
+hidden = "menacing"
+saves = ["CON", "WIS"]
+cimm = ["prone"]
+legres = 3
+names = "dark"
+art = "beholder"
+desc = "A floating eye-tyrant, sure it is the only being that matters, firing rays from its stalks."
+
+[death_slaad]
+name = "Death Slaad"
+glyph = "S"
+color = "magenta"
+gcolor = "red"
+ctype = "Aberration"
+rarity = "Very Rare"
+floors = [25, 25]
+scores = [20, 15, 19, 15, 10, 19]
+hd = 8
+ac = 18
+cr = "10"
+learnset = "1:weapon_attack,claw 5:necrotic_ray 9:fireball 13:cause_fear"
+abilities = ["regeneration", "magic_resistance"]
+hidden = "menacing"
+res = ["acid", "cold", "fire", "lightning", "thunder"]
+stage = 6
+kit = "armed"
+arms = ["greatsword"]
+art = "slaad"
+desc = "A slaad lord's assassin, cold and cruel where its kin are wild."
+
+[death_tyrant]
+name = "Death Tyrant"
+glyph = "E"
+color = "white"
+gcolor = "green"
+ctype = "Undead"
+rarity = "Very Rare"
+floors = [26, 99]
+scores = [18, 14, 14, 19, 15, 19]
+hd = 10
+ac = 19
+cr = "14"
+learnset = "1:bite,eye_ray 5:necrotic_ray 9:petrify_gaze 13:finger_of_death 17:disintegrate"
+abilities = ["all_seeing", "undead_fortitude"]
+hidden = "menacing"
+saves = ["CON", "WIS"]
+imm = ["poison"]
+cimm = ["charmed", "paralyzed", "petrified", "poisoned", "prone"]
+legres = 3
+names = "dark"
+art = "beholder"
+desc = "A beholder that would not stop being a tyrant just because it died."
+
+[githyanki_dracomancer]
+name = "Githyanki Dracomancer"
+glyph = "G"
+color = "red"
+gcolor = "magenta"
+ctype = "Aberration"
+rarity = "Very Rare"
+floors = [26, 99]
+scores = [10, 16, 18, 20, 16, 18]
+hd = 8
+ac = 13
+cr = "16"
+learnset = "1:weapon_attack,fire_breath 5:extra_attack 9:phase_strike 13:telekinetic_thrust"
+abilities = ["stalwart", "savage"]
+hidden = "menacing"
+saves = ["DEX", "CON", "INT", "WIS"]
+stage = 3
+kit = "full"
+arms = ["greatsword", "plate"]
+names = "gith"
+art = "knight"
+desc = "A githyanki who rides red dragons into battle, and breathes their fire."
+
+[g_beholder]
+name = "Beholder"
+glyph = "E"
+color = "magenta"
+gcolor = "yellow"
+ctype = "Aberration"
+rarity = "Legendary"
+scores = [16, 14, 18, 17, 15, 17]
+hd = 10
+ac = 18
+cr = "13"
+learnset = "1:bite,eye_ray 5:telekinetic_thrust 9:petrify_gaze 13:disintegrate"
+abilities = ["all_seeing", "spell_mirror"]
+hidden = "menacing"
+saves = ["CON", "WIS"]
+cimm = ["prone"]
+legres = 3
+boss = true
+minions = ["spectator", "beholder_zombie|intellect_devourer", "spectator|umber_hulk"]
+guard_hp = 2.2
+names = "dark"
+art = "beholder"
+desc = "An eye tyrant in its lair, where every tunnel was carved by its own disintegration ray."
+
+[g_death_tyrant]
+name = "Death Tyrant"
+glyph = "E"
+color = "white"
+gcolor = "green"
+ctype = "Undead"
+rarity = "Legendary"
+scores = [18, 14, 14, 19, 15, 19]
+hd = 10
+ac = 19
+cr = "14"
+learnset = "1:bite,eye_ray 5:necrotic_ray 9:petrify_gaze 13:finger_of_death"
+abilities = ["all_seeing", "undead_fortitude"]
+hidden = "menacing"
+saves = ["CON", "WIS"]
+imm = ["poison"]
+cimm = ["charmed", "paralyzed", "petrified", "poisoned", "prone"]
+legres = 3
+boss = true
+minions = ["beholder_zombie", "beholder_zombie|wraith", "spectator|mind_flayer"]
+guard_hp = 3.0
+names = "dark"
+art = "beholder"
+desc = "A beholder that refused to stay dead, ruling a lair of undying eyes."
+
 # ============================================== END GENERATED BESTIARY
