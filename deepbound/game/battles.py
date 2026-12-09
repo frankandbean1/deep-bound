@@ -1,5 +1,5 @@
 """Battles: fights, guardians, binding, defeats and what they bring."""
-from ..core import RNG, MAX_FLOOR
+from ..core import RNG, MAX_FLOOR, RARITY_COLOR
 from .. import species as SP
 from .. import items as IT
 from .. import techniques as TQ
@@ -8,6 +8,7 @@ from .. import quests as QS
 from .. import history as HI
 from .. import milestones as MS
 from .. import hiring as HR
+from .. import forge as FG
 from ..battle import Battle
 
 
@@ -200,6 +201,12 @@ class BattlesMixin:
             attuned = ("\n\nThe waystone by the stairs wakes. {cyan}Attuned to floor %d:{/} from now on you can "
                        "start runs from floor %d." % (depth, depth + 1))
         deep = ""
+        relic = FG.forge(rarity=FG.guardian_rarity(depth), owner=(boss.given or boss.sp["name"]) if boss is not None else "",
+                         depth=depth)
+        p.add_item(relic)
+        attuned = ("\n\nIn its hoard: {%s}%s{/} (%s). %s" % (
+            RARITY_COLOR.get(IT.get(relic)["rarity"], "cyan"), IT.name(relic), IT.get(relic)["rarity"],
+            IT.get(relic)["desc"].removeprefix("Gear: "))) + attuned
         if DG.is_deep_guardian_floor(depth):         # a deep guardian: a bigger hoard, and the lineup moves on
             gold = 250 * ((depth - MAX_FLOOR) // DG.DEEP_EVERY + 1)
             p.run_gold += gold

@@ -2,6 +2,7 @@
 from .core import RNG, RARITY_WEIGHT, MAX_FLOOR, chance, weighted_choice
 from . import species as SP
 from . import items as IT
+from . import forge as FG
 from .monster import Monster, generate
 from . import layouts as LO
 from .layouts import Room, WALL, FLOOR, HAZARD   # noqa: F401  (re-exported)
@@ -268,8 +269,9 @@ def guardian_hp(depth):
 
 
 def make_guardian(sid, depth, gleam_odds=160):
-    m = generate(sid, guardian_level(depth), gleam_odds=max(2, gleam_odds // 2), elite=True)
+    m = generate(sid, guardian_level(depth), gleam_odds=max(2, gleam_odds // 2), elite=True, floor=depth)
     m.boss_hp = guardian_hp(depth) * SP.get(sid).get("guard_hp", 1.0)    # (guard_hp: a per-guardian tune)
+    FG.kit_out(m, depth, guardian=True)
     # guardians fight with their whole repertoire, not a random four
     full = []
     for t in m.learnable_upto():
@@ -343,7 +345,9 @@ def roll_wild(depth, lure=False, gleam_odds=160, bonus=0):
         sid = RNG.choice([evo["to"]] + evo["alt"]) if evo.get("alt") else evo["to"]
     if lure:
         gleam_odds //= 2
-    return generate(sid, lvl, gleam_odds=gleam_odds)
+    m = generate(sid, lvl, gleam_odds=gleam_odds, floor=depth)
+    FG.kit_out(m, depth)
+    return m
 
 
 PACK_DEPTH = 3             # wild monsters start running in pairs from this floor
@@ -382,7 +386,8 @@ def maybe_pack(f, e, lure=False, gleam_odds=160):
     if chance(0.5):             # something else from this floor (rolled here, so it never comes from the next biome)
         other = floor_wild(f, lure, gleam_odds)
         sid, level = other.sid, other.level
-    mate = generate(sid, level + RNG.randint(0, bonus), gleam_odds=gleam_odds)
+    mate = generate(sid, level + RNG.randint(0, bonus), gleam_odds=gleam_odds, floor=f.depth)
+    FG.kit_out(mate, f.depth)
     e.data["pack"] = mate
     return e
 
@@ -412,6 +417,8 @@ def roll_band(depth, gleam_odds=160, bonus=0):
     leader = generate(b["leader"], min(20, lvl + b.get("lead", 0)), gleam_odds=gleam_odds, floor=depth)
     followers = [generate(sid, max(1, lvl - BAND_DIP - RNG.randint(0, 1)), gleam_odds=gleam_odds, floor=depth)
                  for sid in pool]
+    for m in [leader] + followers:
+        FG.kit_out(m, depth)
     if b.get("people"):                         # a band of one people: a drow patrol is all drow
         from .monster import give_name
         for m in [leader] + followers:
@@ -677,7 +684,10 @@ def roll_loot(depth, minor=False):
 
 
 def roll_gear(depth):
-    """A piece of monster gear: the rare kinds get likelier the deeper you are."""
+    """A piece of monster gear: the rare kinds get likelier the deeper you are. Half the time it's a
+    one-of-a-kind magic piece from the forge."""
+    if chance(0.5):
+        return FG.forge(rarity=FG.roll_rarity(depth, magic=True), depth=depth)
     if chance(min(0.6, depth / 30.0)):
         return RNG.choice(IT.LOOT_GEAR)
     return RNG.choice([i for i in IT.GEAR_STOCK if IT.get(i).get("unlock", 0) <= depth + 3])

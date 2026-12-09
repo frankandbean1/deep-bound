@@ -2,6 +2,7 @@
 import json
 import os
 
+from .. import forge as FG
 from .. import game as G           # (the package: its save folder can be changed from outside)
 from .. import replay as RP
 from .. import dungeon as DG
@@ -79,6 +80,7 @@ class SetupMixin:
         d = dict(version=saves.VERSION, player=self.player.to_dict(), mode=self.mode, floor_no=self.floor_no,
                  pos=self.pos, run=self.run, floor=self.floor.to_dict() if self.floor else None,
                  packs=[pk["id"] for pk in active_packs()])
+        d["forged"] = FG.save_part(d)        # one-of-a-kind gear anything in the save refers to
         if self.mode == "dungeon":
             d["rng"] = RP.rng_state()       # so a continued run (and its replay) rolls the same dice
         return d
@@ -116,6 +118,7 @@ class SetupMixin:
     def load_dict(self, d):
         from ..town import Town
         d = saves.migrate(d)
+        FG.register(d.get("forged"))
         saves.check_content(d)
         self.player = Player.from_dict(d["player"])
         self.mode = d["mode"]

@@ -1,6 +1,7 @@
 """Fainting, XP, gold and rewards."""
-from ..core import RNG, chance, roll, RARITY_GOLD, MAX_LEVEL
+from ..core import RNG, chance, roll, RARITY_GOLD, RARITY_COLOR, MAX_LEVEL
 from .. import items as IT
+from .. import forge as FG
 from .. import techniques as TQ
 from .. import abilities as AB
 from .combatant import Combatant
@@ -56,8 +57,10 @@ class RewardsMixin:
             if arms and chance(self.ARMS_DROP):
                 iid = RNG.choice(arms)
                 setattr(f, IT.slot_of(iid), "")
+                iid = FG.claim(iid, f.given or f.sp["name"])     # named for whoever carried it
                 self.player.add_item(iid)
-                self.msg("%s drops its {cyan}%s{/}. You take it." % (f.name, IT.name(iid)))
+                self.msg("From %s you take {%s}%s{/}." % (
+                    f.name, RARITY_COLOR.get(IT.get(iid).get("rarity", "Common"), "cyan"), IT.name(iid)))
         if self.is_chief(f):
             self.scatter()
         nxt = self.reserve()

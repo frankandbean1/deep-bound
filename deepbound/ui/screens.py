@@ -173,7 +173,7 @@ class ScreensMixin:
             out.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[m.field])
         out.append(self.section("Gear and bond"))
         worn = m.worn()
-        out.append(", ".join("{cyan}%s{/}" % IT.name(i) for _, i in worn) if worn else "{gray}Wearing no gear{/}")
+        out.append(", ".join(IT.label(i) for _, i in worn) if worn else "{gray}Wearing no gear{/}")
         out.append("Bond: {magenta}%s{/}  %s" % (m.bond_name, self.bond_bar(m)))
         if HR.status_line(m):
             out.append(HR.status_line(m))
@@ -335,10 +335,10 @@ class ScreensMixin:
             pack = sorted([i for i in p.inv if m.can_wear(i)], key=lambda i: (m.slots().index(IT.slot_of(i)),
                                                                               IT.name(i)))
             worn = m.worn()
-            opts = ["%s: %s" % (self.SLOT_NAMES[IT.slot_of(i)], IT.name(i)) for i in pack]
-            opts += ["Take off the %s" % IT.name(i) for _, i in worn]
+            opts = ["%s: %s" % (self.SLOT_NAMES[IT.slot_of(i)], IT.label(i)) for i in pack]
+            opts += ["Take off %s" % IT.label(i) for _, i in worn]
             opts.append("Done")
-            now = "\n".join("%s: {cyan}%s{/}" % (self.SLOT_NAMES[s], IT.name(i)) for s, i in worn) \
+            now = "\n".join("%s: %s" % (self.SLOT_NAMES[s], IT.label(i)) for s, i in worn) \
                 or "{gray}Wearing nothing.{/}"
             if len(m.slots()) == 1:
                 now += "\n{gray}(No hands for weapons or armour: a trinket only.){/}"
@@ -603,7 +603,7 @@ class ScreensMixin:
                     lines.append(self.section("Gear"))
                 for slot, iid in m.worn():
                     desc = IT.get(iid)["desc"].split(": ", 1)[-1]
-                    lines.append("%s {cyan}%s{/}: %s" % (self.SLOT_NAMES[slot], IT.name(iid), desc))
+                    lines.append("%s %s: %s" % (self.SLOT_NAMES[slot], IT.label(iid), desc))
                 if m.armor and m.slowed_by_armor:
                     lines.append("{red}Too weak for its armour: -2 initiative.{/}")
                 if m.legres:

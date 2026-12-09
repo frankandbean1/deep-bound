@@ -124,10 +124,12 @@ def test_beaten_foes_drop_their_arms(kinds, battle_for):
     foe = plain("t_guard", 3)
     b = battle_for([plain("t_beast", 10)], foe)
     b.ARMS_DROP = 1.0
-    n = sum(b.game.player.count(i) for i in ("spear", "chain_shirt", "shield"))
+    from deepbound import forge as FG
+    n = len([i for i in b.game.player.inv if FG.is_forged(i)])
     foe.hp = 0
     b.foe_fainted()
-    assert sum(b.game.player.count(i) for i in ("spear", "chain_shirt", "shield")) == n + 1
+    got = [i for i in b.game.player.inv if FG.is_forged(i)]
+    assert len(got) == n + 1                                # named for its owner (see test_forge)
     assert len(foe.worn()) == 2
     assert g.worn()
 

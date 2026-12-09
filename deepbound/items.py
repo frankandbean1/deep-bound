@@ -115,12 +115,24 @@ for _iid, _d in ITEMS.items():
 def get(iid):
     d = ITEMS.get(iid)
     if d is None:
+        if iid.startswith("@"):                 # one-of-a-kind gear from the forge
+            from . import forge
+            return forge.lookup(iid)
         d = _reinforced(iid)
     return d
 
 
 def name(iid):
     return get(iid)["name"]
+
+
+def label(iid):
+    """The item's name in its rarity's colour (forged gear), or just its name."""
+    it = get(iid)
+    if it.get("rarity"):
+        from .core import RARITY_COLOR
+        return "{%s}%s{/}" % (RARITY_COLOR.get(it["rarity"], "white"), it["name"])
+    return it["name"]
 
 
 # ---------------------------------------------------------------- reinforced gear

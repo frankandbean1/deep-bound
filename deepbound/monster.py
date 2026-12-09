@@ -179,6 +179,7 @@ class Monster:
     def perks(self):
         """The modifier tables from its traits and feats."""
         out = [TRAITS[t] for t in self.traits] + [FEATS[f] for f in self.feats]
+        out += [IT.get(i) for s, i in self.worn() if s != "gear"]     # (magic arms; the trinket is gear_data)
         if self.people:
             out.append(PEOPLES[self.people])
         return out
