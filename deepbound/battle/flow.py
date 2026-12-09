@@ -63,8 +63,9 @@ class FlowMixin:
                 self.msg("{gray}(More of its minions lurk nearby. Bring the guardian down and they scatter.){/}")
         elif self.band:
             lead = self.foe_list[0]
-            self.msg("{red}A war band!{/} %s (Lv %d) leads %d more into battle." % (
-                lead.full_label(), lead.level, len(self.foe_list) - 1))
+            self.msg("{red}A war band%s!{/} %s (Lv %d) leads %d more into battle." % (
+                ": %s" % self.band_name if self.band_name else "", lead.full_label(), lead.level,
+                len(self.foe_list) - 1))
             self.msg("%s (Lv %d) fights at its side!" % (fs[1].full_label(), fs[1].level))
             if self.reserve():
                 self.msg("{gray}(%d more wait to step in. Bring the leader down and the band breaks.){/}" %

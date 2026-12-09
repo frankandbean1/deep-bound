@@ -31,7 +31,9 @@ class BattlesMixin:
             self.ui.log("{red}The chest opens its mouth!{/}")
         band = [m for m in e.data.get("band", []) if m.hp > 0]
         if kind == "wild" and band and e.mon.hp > 0:
-            self.fight(Battle(self, [e.mon] + band, kind=kind, double=True, band=True, ambush=bool(ambush)), e)
+            b = Battle(self, [e.mon] + band, kind=kind, double=True, band=True, ambush=bool(ambush))
+            b.band_name = e.data.get("band_name", "")
+            self.fight(b, e)
             return
         mate = e.data.get("pack")
         if kind == "wild" and mate is not None and mate.hp > 0 and e.mon.hp > 0:

@@ -11,12 +11,12 @@ from deepbound.monster import generate
 def band_kinds():
     base = dict(SP.load("species.toml")["ratling"])
     base.pop("evo", None)
-    SP._add("t_boss", dict(base, name="Goblin Boss", cr=1, names="goblin"))
-    SP._add("t_grunt", dict(base, name="Goblin Warrior", cr="1/4", names="goblin"))
+    SP._add("t_boss", dict(base, name="Goblin Boss", cr=1, names="goblin", floors=[1, 8]))
+    SP._add("t_grunt", dict(base, name="Goblin Warrior", cr="1/4", names="goblin", floors=[1, 8]))
     real = dict(DG.BANDS)
     DG.BANDS.clear()
-    DG.BANDS["t_gang"] = dict(name="Goblin gang", leader="t_boss", followers=["t_grunt", "t_grunt", "t_grunt"],
-                              floors=[2, 6], weight=10, pick=2)
+    DG.BANDS["t_gang"] = dict(name="Goblin gang", leaders=["t_boss"], followers=["t_grunt"], pets=[],
+                              floors=[2, 6], weight=10, nouns=["Gang"])
     yield
     DG.BANDS.clear()
     DG.BANDS.update(real)
@@ -28,7 +28,7 @@ def band_kinds():
 def test_real_bands_roam_their_floors():
     assert DG.band_table(5) and not DG.band_table(30)
     for bid, b in DG.BANDS.items():
-        assert not SP_get(b["leader"])["boss"], bid
+        assert not any(SP_get(s)["boss"] for s in b["leaders"] + b["followers"] + b["pets"]), bid
 
 
 def SP_get(sid):
@@ -38,9 +38,9 @@ def SP_get(sid):
 def test_roll_band(band_kinds):
     RNG.seed(3)
     assert DG.roll_band(9) is None
-    lead, fol = DG.roll_band(4)
-    assert lead.sid == "t_boss" and [m.sid for m in fol] == ["t_grunt", "t_grunt"]
-    assert lead.level > max(m.level for m in fol) - 1 and lead.given
+    lead, fol, name = DG.roll_band(4)
+    assert lead.sid == "t_boss" and set(m.sid for m in fol) == {"t_grunt"} and 2 <= len(fol) <= 3
+    assert lead.level > max(m.level for m in fol) and lead.given and name == "%s's Gang" % lead.given
 
 
 def test_band_fights_as_a_team_and_breaks(band_kinds, battle_for):
@@ -71,10 +71,26 @@ def test_meeting_a_band_on_the_map(band_kinds, game):
     p = game.player
     p.party = [generate("ratling", 14), generate("ratling", 14)]
     game.start_run(4)
-    lead, fol = DG.roll_band(4)
+    lead, fol, name = DG.roll_band(4)
     e = DG.monster_entity(lead, *game.pos)
-    e.data["band"] = fol
+    e.data["band"], e.data["band_name"] = fol, name
     game.floor.entities.append(e)
     game.encounter(e)
-    assert "war band" in game.ui.text()
+    assert "war band: %s" % name in game.ui.text()
     assert e not in game.floor.entities or e.data.get("cooldown")
+
+
+def test_real_factions_build_fitting_bands():
+    RNG.seed(9)
+    seen = set()
+    for depth in range(3, 21):
+        for _ in range(6):
+            got = DG.roll_band(depth)
+            if not got:
+                continue
+            lead, fol, name = got
+            seen.add(name.split()[-1])
+            for m in [lead] + fol:
+                assert m.sp["floors"][0] <= depth, (depth, m.sid)        # nothing from deeper down
+            assert 2 <= len(fol) <= 4
+    assert len(seen) > 12                                                   # plenty of different names

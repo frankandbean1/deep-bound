@@ -491,8 +491,9 @@ class FieldMixin:
                 band = e.data.get("band")
                 if band:
                     names = [x.sp["name"] if p.dex(x.sid)["seen"] else "something" for x in band]
-                    out.append("{yellow}...leading a war band:{/} %s. {gray}One fights beside the leader, the rest "
-                               "step in when one falls; bring the leader down and the band breaks.{/}" % ", ".join(names))
+                    out.append("{yellow}...leading a war band%s:{/} %s. {gray}One fights beside the leader, the rest "
+                               "step in when one falls; bring the leader down and the band breaks.{/}" % (
+                        " (%s)" % e.data["band_name"] if e.data.get("band_name") else "", ", ".join(names)))
                 mate = e.data.get("pack")
                 if mate is not None:
                     mn = mate.sp["name"] if p.dex(mate.sid)["seen"] else "an unknown monster"

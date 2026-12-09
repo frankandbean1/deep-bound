@@ -17,6 +17,7 @@ class Battle(FlowMixin, SummonerMixin, BindingMixin, TurnsMixin, TechniquesMixin
     def __init__(self, game, foes, kind="wild", trainer=None, ambush=False, double=False, band=False):
         self.game = game
         self.band = bool(band) and len(foes) >= 2   # a war band: foes[0] leads, the rest step in as others fall
+        self.band_name = ""         # what the band calls itself ("Gorolf's Raiders")
         self.player = game.player
         self.ui = game.ui
         self.kind = kind

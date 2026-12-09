@@ -72,7 +72,8 @@ class BattleMixin:
         elif b.kind == "boss":
             line = "%s, guardian of floor %d, blocks the way!" % (foes[0].full_label(), g.floor_no)
         elif b.band:
-            line = "{red}A war band!{/} %s leads %d more." % (b.foe_list[0].full_label(), len(b.foe_list) - 1)
+            line = "{red}%s!{/} %s leads %d more." % (b.band_name or "A war band", b.foe_list[0].full_label(),
+                                                       len(b.foe_list) - 1)
         elif len(foes) > 1:
             line = "A wild pair: %s!" % " and ".join("%s Lv %d" % (m.full_label(), m.level) for m in foes)
         else:

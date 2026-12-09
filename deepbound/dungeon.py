@@ -399,33 +399,67 @@ BAND_CHANCE = 0.12
 BAND_DIP = 2                # followers come this many levels (or one more) below the floor's wild level
 
 
+def _here(sid, depth):
+    """Is this kind already roaming by this floor?"""
+    fl = SP.get(sid)["floors"]
+    return bool(fl) and fl[0] <= depth
+
+
 def band_table(depth):
-    return [(bid, b["weight"]) for bid, b in BANDS.items() if b["floors"][0] <= depth <= b["floors"][1]]
+    """(faction id, weight) for every faction that can field a band on this floor."""
+    out = []
+    for bid, b in BANDS.items():
+        lo, hi = b["floors"]
+        if lo <= depth <= hi and any(_here(s, depth) for s in b["leaders"]) and \
+                any(_here(s, depth) for s in b["followers"] + b["pets"]):
+            out.append((bid, b["weight"]))
+    return out
+
+
+def band_size(depth):
+    """How many follow the leader: two near the top, up to four in the depths."""
+    return 2 + (depth >= 9) + (depth >= 16)
+
+
+def band_name(b, leader):
+    noun = RNG.choice(b["nouns"])
+    if leader.given:
+        return "%s %s" % (leader.given + ("'" if leader.given.endswith("s") else "'s"), noun)
+    return "The %s %s" % (RNG.choice(["Black", "Red", "Grey", "Iron", "Bone", "Ash", "Hollow", "Ninth", "Last"]), noun)
 
 
 def roll_band(depth, gleam_odds=160, bonus=0):
-    """(leader, followers) for a war band on this floor, or None if no band lives here."""
+    """(leader, followers, name) for a war band on this floor, or None if no faction roams here. The band
+    is put together fresh: the strongest leaders already roaming here are likeliest, followers lean the
+    same way, and a faction of one people makes everyone that people."""
     table = band_table(depth)
     if not table:
         return None
     b = BANDS[weighted_choice(table)]
     lvl = min(20, wild_level(depth, "Common") + bonus)
-    pool = list(b["followers"])
-    if b.get("pick"):
-        RNG.shuffle(pool)
-        pool = pool[:b["pick"]]
-    leader = generate(b["leader"], min(20, lvl + b.get("lead", 0)), gleam_odds=gleam_odds, floor=depth)
+    leaders = [s for s in b["leaders"] if _here(s, depth)]
+    lead_sid = weighted_choice([(s, (SP.get(s)["floors"][0] + 1) ** 2) for s in leaders])
+    pool = [(s, SP.get(s)["floors"][0] + 1) for s in b["followers"] if _here(s, depth)]
+    pets = [(s, SP.get(s)["floors"][0] + 1) for s in b["pets"] if _here(s, depth)]
+    n = max(2, band_size(depth) - RNG.randint(0, 1))
+    picks, npets = [], 0
+    for _ in range(n):
+        use_pet = pets and npets < 2 and (not pool or chance(0.3))
+        sid = weighted_choice(pets if use_pet else pool)
+        npets += bool(use_pet)
+        picks.append(sid)
+    leader = generate(lead_sid, min(20, lvl + b.get("lead", 0)), gleam_odds=gleam_odds, floor=depth)
     followers = [generate(sid, max(1, lvl - BAND_DIP - RNG.randint(0, 1)), gleam_odds=gleam_odds, floor=depth)
-                 for sid in pool]
-    for m in [leader] + followers:
-        FG.kit_out(m, depth)
+                 for sid in picks]
     if b.get("people"):                         # a band of one people: a drow patrol is all drow
         from .monster import give_name
         for m in [leader] + followers:
             if m.people:
                 m.people = b["people"]
                 give_name(m)
-    return leader, followers
+    for m in [leader] + followers:
+        FG.kit_out(m, depth)
+    return leader, followers, band_name(b, leader)
 
 
 def maybe_band(f, gleam_odds=160):
@@ -439,16 +473,16 @@ def _load_bands():
     from .datafiles import load, check, where as _w, DataError
     out = {}
     for bid, d in load("bands.toml").items():
-        check("bands.toml", bid, d, ("name", "leader", "followers", "floors"), ("weight", "pick", "lead", "desc",
-                                                                                 "people"),
-              dict(name=str, leader=str, followers=list, floors=list, weight=(int, float), pick=int, lead=int,
-                   desc=str, people=str))
-        for sid in [d["leader"]] + d["followers"]:
+        check("bands.toml", bid, d, ("name", "leaders", "followers", "floors", "nouns"),
+              ("pets", "weight", "lead", "people", "desc"),
+              dict(name=str, leaders=list, followers=list, pets=list, floors=list, nouns=list, weight=(int, float),
+                   lead=int, people=str, desc=str))
+        for sid in d["leaders"] + d["followers"] + d.get("pets", []):
             if sid not in SP.SPECIES:
                 raise DataError("%s: unknown species %r" % (_w("bands.toml", bid), sid))
-        if len(d["floors"]) != 2 or not d["followers"]:
-            raise DataError("%s: needs floors = [lo, hi] and at least one follower" % _w("bands.toml", bid))
-        out[bid] = dict(dict(weight=10), **d)
+        if len(d["floors"]) != 2 or not d["followers"] or not d["leaders"]:
+            raise DataError("%s: needs floors = [lo, hi], leaders and followers" % _w("bands.toml", bid))
+        out[bid] = dict(dict(weight=10, pets=[]), **d)
     return out
 
 
@@ -556,7 +590,7 @@ def populate(f, depth, game, start_room, stairs_room):
         band = maybe_band(f, gleam_odds)
         if band:
             e = monster_entity(band[0], *spot)
-            e.data["band"] = band[1]
+            e.data["band"], e.data["band_name"] = band[1], band[2]
             f.entities.append(e)
             continue
         mon = floor_wild(f, lure, gleam_odds)
