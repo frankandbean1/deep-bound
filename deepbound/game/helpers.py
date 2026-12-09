@@ -76,14 +76,15 @@ class HelpersMixin:
 
     # ================================================================ short rests
     REST_TURNS = 10                 # what a short rest costs (a ritual nearby keeps chanting)
+    RESTS_PER_FLOOR = 2             # as D&D allows two short rests a day
     REST_WANDERER = 0.2             # chance something finds your camp (more on a Teeming floor)
 
     def can_rest(self):
         """None if the party can take a short rest here, else why not."""
         if self.mode != "dungeon":
             return "You can only make camp in the Undervault."
-        if self.floor_no in self.run.get("rested", []):
-            return "You've already rested on this floor."
+        if self.run.get("rested", []).count(self.floor_no) >= self.RESTS_PER_FLOOR:
+            return "You've already rested twice on this floor."
         if not any(m.hp > 0 and m.hp < m.max_hp and m.hit_dice_left for m in self.player.party):
             return "Nobody needs to rest (or has Hit Dice left to spend)."
         vis = self.floor.compute_fov(self.pos[0], self.pos[1], self.light_radius())
@@ -92,7 +93,7 @@ class HelpersMixin:
         return None
 
     def short_rest(self):
-        """Make camp once a floor: each hurt monster spends Hit Dice to heal. Something may find the camp
+        """Make camp (twice a floor): each hurt monster spends Hit Dice to heal. Something may find the camp
         first. Returns True if the party rested."""
         from ..core import chance
         from .. import dungeon as DG, events as EV

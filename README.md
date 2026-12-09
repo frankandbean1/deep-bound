@@ -55,7 +55,7 @@ continue later.
 | `o` | Auto-explore (stops when something comes into view; any key interrupts) |
 | `l` | Look: move a cursor to identify things, Tab jumps between them |
 | `.` / `z` / `5` | Wait a turn |
-| `r` | Short rest: once a floor, your monsters spend Hit Dice to heal (something may find your camp) |
+| `r` | Short rest: twice a floor, your monsters spend Hit Dice to heal (something may find your camp) |
 | `H` | Heal the party: tops up every hurt monster with the fewest draughts that will do (Supreme Draughts are kept back) |
 | `i` `p` `b` `j` `c` `m` | Inventory, party, bestiary, contracts, binder sheet, message log |
 | `f` | Battle speed: slow, normal or fast |
@@ -267,8 +267,8 @@ and strike first yourself; haggle with Brask, a delving adventurer or a trader; 
 their prisoner; creep up on a ritual or into a dragon's hoard; and see through a "prisoner" who is really
 a doppelganger, a yuan-ti spy or an intellect devourer, before it strikes. The binder sheet (`c`) lists them.
 
-**Short rests.** Each monster has Hit Dice equal to its level. Once a floor, with no monsters in sight,
-press `r` to make camp: hurt monsters spend Hit Dice to heal (the die + their CON modifier). A rest takes
+**Short rests.** Each monster has Hit Dice equal to its level (at least two). Twice a floor, with no
+monsters in sight, press `r` to make camp: hurt monsters spend Hit Dice to heal (the die + their CON modifier). A rest takes
 time (a ritual nearby keeps chanting), something may find the camp first, and the dice come back in town.
 
 **Know your enemy.** Once you've beaten or bound a kind of creature, you know its defences: in battle the

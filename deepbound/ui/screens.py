@@ -181,7 +181,7 @@ class ScreensMixin:
         else:
             out.append("XP  {gray}max level{/}")
         out.append("AC {white}%d{/}   Initiative %s   Hit Dice %d/%d {gray}(d%d){/}" % (
-            m.ac, fmt_mod(m.init_bonus), m.hit_dice_left, m.level, m.hit_die))
+            m.ac, fmt_mod(m.init_bonus), m.hit_dice_left, m.hit_dice, m.hit_die))
         out.append(self.section("Techniques"))
         for t in m.techs:
             out.append("{cyan}%s{/} {gray}%s{/} %s" % (TQ.get(t).name, self.gl["dot"], self.tech_line(m, t)))

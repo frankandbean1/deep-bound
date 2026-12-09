@@ -553,8 +553,13 @@ class Monster:
         return max(4, min(12, int(self.sp["hd"]) // 2 * 2))
 
     @property
+    def hit_dice(self):
+        """How many Hit Dice it has: one per level, and never fewer than two."""
+        return max(2, self.level)
+
+    @property
     def hit_dice_left(self):
-        return max(0, self.level - self.hd_spent)
+        return max(0, self.hit_dice - self.hd_spent)
 
     def spend_hit_die(self):
         """Spend one Hit Die: heal its roll + CON modifier (at least 1). Returns the HP regained."""

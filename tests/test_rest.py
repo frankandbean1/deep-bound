@@ -1,4 +1,4 @@
-"""Short rests: once a floor, monsters spend Hit Dice to heal; the dice come back in town."""
+"""Short rests: twice a floor, monsters spend Hit Dice to heal; the dice come back in town."""
 from deepbound import dungeon as DG
 from deepbound.core import RNG
 from deepbound.monster import Monster, generate
@@ -15,13 +15,17 @@ def camp(game, monkeypatch, wanderer=False):
     return m
 
 
-def test_a_short_rest_spends_hit_dice_once_a_floor(game, monkeypatch):
+def test_a_short_rest_spends_hit_dice_twice_a_floor(game, monkeypatch):
     m = camp(game, monkeypatch)
     hp, left = m.hp, m.hit_dice_left
     assert left == m.level and game.can_rest() is None
     assert game.short_rest()
     assert m.hp > hp and m.hit_dice_left < left
-    assert game.can_rest() and not game.short_rest()           # once a floor
+    m.hp = m.max_hp // 3
+    assert game.can_rest() is None and game.short_rest()      # a second rest on the same floor
+    m.hp = m.max_hp // 3
+    assert game.can_rest() and not game.short_rest()           # but not a third
+    m.hd_spent = 0                                             # (dice to spare for the next floor)
     game.go_to_floor(5)
     m.hp = 1
     game.floor.entities = [e for e in game.floor.entities if e.kind not in ("monster", "boss")]
@@ -49,3 +53,7 @@ def test_hit_dice_are_saved():
     m.hp = 1
     m.spend_hit_die()
     assert Monster.from_dict(m.to_dict()).hd_spent == 1
+
+
+def test_even_a_low_level_monster_has_two_hit_dice():
+    assert generate("rat", 1).hit_dice == 2 and generate("ogre", 9).hit_dice == 9
