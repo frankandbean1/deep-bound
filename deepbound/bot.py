@@ -47,6 +47,8 @@ class BotUI:
             return hired < 2 and p.gold > 800 and RNG.random() < 0.5
         if "Attune to the" in text:
             return False                        # (keeps the piece it's attuned to)
+        if text.startswith("Challenge Champion"):
+            return False                        # (the bot doesn't take on Champions)
         if text.startswith("Your party is full"):
             return False                        # (it sorts its party at the Menagerie instead)
         if text.startswith(("Climb back up", "Return to Lanternfall through the waystone")):

@@ -206,6 +206,10 @@ def build():
         if r.get("boss"):
             d["boss"] = True
             d["minions"] = r["minions"]
+            for mn in r["minions"]:
+                for alt in mn.split("|"):
+                    if alt not in ids:
+                        problems.append("%s: minion %r is not a creature" % (r["id"], alt))
             if r.get("guard_hp"):
                 d["guard_hp"] = r["guard_hp"]
         if "Individual" in c.get("treasure", []):

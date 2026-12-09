@@ -719,3 +719,57 @@ X("Winter Eladrin", None, "Very Rare", "fairy", "e", "cyan", "white",
 X("Frost Salamander", None, "Very Rare", "serpent", "S", "cyan", "white",
   "A many-legged ice serpent from the elemental planes, fallen through a rift into the dark.", event="rift")
 
+
+# =========================================================== the Endless Below: demon princes and archdevils
+# guard_hp tuned so a party fit for floor 30 beats each about a third of the time, like the other deep guardians
+LORD_HP = {"g_demogorgon": 0.5, "g_bael": 0.78, "g_orcus": 1.17, "g_moloch": 0.49, "g_baphomet": 0.6, "g_hutijin": 0.36,
+           "g_yeenoghu": 1.42, "g_geryon": 0.47, "g_juiblex": 1.44, "g_zuggtmoy": 2.59, "g_zariel": 0.26,
+           "g_grazzt": 1.46}
+# Deep guardians only (floors 30, 35...), in the rotation with the Undervault's great guardians. Each comes
+# with its own followers.
+for _n, _sid, _glyph, _col, _gcol, _art, _min, _desc in (
+    ("Demogorgon", "g_demogorgon", "&", "magenta", "red", "fiend",
+     ["vrock|hezrou", "glabrezu|vrock", "nalfeshnee|hezrou"],
+     "The two-headed Prince of Demons. Its two heads hate each other almost as much as they hate you."),
+    ("Orcus", "g_orcus", "&", "gray", "magenta", "lich",
+     ["skeleton|zombie", "ghast|wight", "nalfeshnee|bone_devil"],
+     "The demon prince of undeath, leaning on a wand that ends life with a touch."),
+    ("Baphomet", "g_baphomet", "&", "red", "yellow", "horned",
+     ["minotaur", "minotaur|vrock", "glabrezu|minotaur"],
+     "The Horned King, lord of beasts and labyrinths, whose charge breaks walls."),
+    ("Yeenoghu", "g_yeenoghu", "&", "yellow", "red", "gnoll",
+     ["gnoll_fang|gnoll_pack_lord", "shoosuva|maurezhi", "gnoll_demoniac|flind"],
+     "The Gnoll Lord, endlessly hungry, followed by every gnoll that ever lived."),
+    ("Juiblex", "g_juiblex", "&", "green", "yellow", "blob",
+     ["gray_ooze|ochre_jelly", "black_pudding", "alkilith|ochre_jelly"],
+     "The Faceless Lord: a mountain of hungry slime that eats everything, including itself."),
+    ("Zuggtmoy", "g_zuggtmoy", "&", "green", "magenta", "mushroom",
+     ["myconid_adult|violet_fungus", "violet_fungus_necrohulk|myconid_spore_servant", "myconid_sovereign"],
+     "The Demon Queen of Fungi, whose spores make slaves of the living."),
+    ("Graz'zt", "g_grazzt", "&", "magenta", "yellow", "devil",
+     ["succubus|incubus", "glabrezu", "vrock|succubus"],
+     "The Dark Prince, six-fingered and beautiful, who would rather make you a deal than kill you."),
+    ("Fraz-Urb'luu", "g_frazurbluu", "&", "cyan", "magenta", "fiend",
+     ["quasit|vrock", "glabrezu|hezrou", "nalfeshnee"],
+     "The Prince of Deception: nothing you see near it is quite true."),
+    ("Bael", "g_bael", "&", "red", "yellow", "devil",
+     ["barbed_devil|horned_devil", "merregon|barbed_devil", "orthon|bone_devil"],
+     "A duke of Hell who commands its legions, and keeps every promise to the letter."),
+    ("Moloch", "g_moloch", "&", "red", "magenta", "horned",
+     ["imp|barbed_devil", "horned_devil", "bone_devil|erinyes"],
+     "A fallen archduke of Hell, scheming his way back to power one deal at a time."),
+    ("Hutijin", "g_hutijin", "&", "magenta", "red", "devil",
+     ["merregon|horned_devil", "pit_fiend", "erinyes|horned_devil"],
+     "The Duke of Cania's right hand, a cruel general among pit fiends."),
+    ("Geryon", "g_geryon", "&", "blue", "cyan", "devil",
+     ["ice_devil|bone_devil", "ice_devil", "horned_devil|ice_devil"],
+     "The Wild Beast of Hell, a huge winged serpent-devil with a stinging tail."),
+    ("Titivilus", "g_titivilus", "&", "yellow", "magenta", "imp",
+     ["imp|erinyes", "erinyes", "horned_devil|black_abishai"],
+     "Hell's master of lies and propaganda; whatever it tells you, it isn't so."),
+    ("Zariel", "g_zariel", "&", "yellow", "red", "angel",
+     ["hell_hound|barbed_devil", "narzugon|horned_devil", "pit_fiend|narzugon"],
+     "A fallen angel who rules Avernus, the first layer of Hell, and has never stopped fighting."),
+):
+    X(_n, None, "Legendary", _art, _glyph, _col, _gcol, _desc, sid=_sid, boss=True, deep=True, minions=_min,
+      guard_hp=LORD_HP.get(_sid, 1.0))

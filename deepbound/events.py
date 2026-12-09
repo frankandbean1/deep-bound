@@ -10,7 +10,7 @@ def npc(game, e):
     kind = e.data["npc"]
     {"peddler": peddler, "hermit": hermit, "wounded": wounded, "sphinx": sphinx,
      "rival": rival, "lost": lost, "adventurer": adventurer, "prisoners": prisoners, "ritual": ritual,
-     "lair": lair, "trader": trader}[kind](game, e)
+     "lair": lair, "trader": trader, "champion": champion}[kind](game, e)
 
 
 def peddler(game, e):
@@ -123,6 +123,41 @@ def rival(game, e):
     else:
         ui.log("%s shrugs and wanders off." % d["name"])
         game.floor.entities.remove(e)
+
+
+def champion(game, e):
+    """A Champion: a very strong binder waiting for a challenger. High risk, high reward."""
+    from . import trainers as TR, crafting as CR, forge as FG
+    ui = game.ui
+    p = game.player
+    d = e.data
+    lv = TR.champion_level(d["team"])
+    ui.dialog(d["name"], "%s\n\n{gray}A Champion: %s, with %d monsters up to level %d, trained as hard as a binder "
+                         "can. Losing is a defeat like any other. Win, and the purse is %d gold, with a fine piece "
+                         "of gear and their seal.{/}" % (d["quote"], d.get("title") or "a binder", len(d["team"]), lv,
+                                                       d["reward"]))
+    if not ui.confirm("Challenge %s (%s, %d monsters up to level %d)?" % (
+            d["name"], "double battle" if d.get("double") else "one at a time", len(d["team"]), lv)):
+        ui.log("%s nods. \"I'll be here, if you find your nerve.\"" % d["name"])
+        return
+    res = game.trainer_battle(e)
+    if res != "win":
+        return
+    if e in game.floor.entities:
+        game.floor.entities.remove(e)
+    prize = FG.forge(rarity=FG.roll_rarity(game.floor_no + 8, magic=True), owner=d["name"].replace("Champion ", ""),
+                     depth=game.floor_no)
+    p.add_item(prize)
+    got = ["{cyan}%s{/}" % IT.name(prize)]
+    ess = CR.essence_of(d["team"][0]) if d["team"] else None
+    if ess:
+        p.add_item(CR.ESSENCES[ess]["item"], 3)
+        got.append("{magenta}%s x3{/}" % CR.ESSENCES[ess]["name"])
+    p.flags.setdefault("champions", []).append(dict(name=d["name"], title=d.get("title", ""), floor=game.floor_no))
+    p.stats["champions"] = p.stats.get("champions", 0) + 1
+    ui.dialog("Champion's Seal", "%s presses their seal into your hand. Among their things you find %s.\n\n"
+                                 "{yellow}Champions beaten: %d.{/}" % (d["name"], " and ".join(got),
+                                                                       p.stats["champions"]))
 
 
 def lost(game, e):

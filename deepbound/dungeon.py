@@ -680,8 +680,13 @@ def populate(f, depth, game, start_room, stairs_room):
         feats.append("cage")
     if chance(0.12):
         feats.append("sphinx")
-    if chance(0.25) or depth in (3, 8, 13, 18, 23):
+    if chance(0.3 + (0.1 if depth >= 10 else 0)) or depth in (3, 8, 13, 18, 23):
         feats.append("rival")
+    if depth >= 10 and chance(0.15):           # (deeper floors: sometimes a second binder)
+        feats.append("rival")
+    from . import trainers as TR
+    if depth >= TR.CHAMPION_FROM and not has_guardian(depth) and chance(TR.CHAMPION_CHANCE):
+        feats.append("champion")
     for ft, odds, lo in (("adventurer", 0.15, 2), ("prisoners", 0.10, 3), ("ritual", 0.08, 4), ("lair", 0.07, 4),
                          ("trader", 0.10, 6)):
         if depth >= lo and chance(odds):
@@ -715,7 +720,11 @@ def populate(f, depth, game, start_room, stairs_room):
             mon = roll_wild(depth + 2 + (3 if f.has("migration") else 0), True, gleam_odds, f.level_bonus)
             f.entities.append(Entity("cage", x, y, "=", "cyan", dict(mon=mon)))
         elif ft == "rival":
-            f.entities.append(make_rival(depth, x, y, corvin=depth in (3, 8, 13, 18, 23)))
+            corvin = depth in (3, 8, 13, 18, 23) and not any(e.data.get("corvin") for e in f.entities)
+            f.entities.append(make_rival(depth, x, y, corvin=corvin))
+        elif ft == "champion":
+            from .trainers import make_champion
+            f.entities.append(make_champion(depth, x, y))
         elif ft == "lost":
             q = [q for q in p.quests if q["type"] == "rescue" and q["floor"] == depth][0]
             f.entities.append(Entity("npc", x, y, "@", "cyan", dict(npc="lost", who=q["who"], qid=q["id"])))
@@ -800,29 +809,30 @@ RIVAL_NAMES = ["Hesk the Chalkthief", "Marigold Venn", "Brother Ozric", "Tilda T
 
 
 def make_rival(depth, x, y, corvin=False):
-    size = min(6, 1 + depth // 5 + (1 if corvin else 0))
-    if corvin:
-        size = {3: 2, 8: 3, 13: 4, 18: 5, 23: 6}.get(depth, size)
-    team = []
-    for _ in range(max(1, size)):
-        m = roll_wild(depth)
-        m.level = min(20, m.level + (2 if corvin else 1))
-        m.restore()
-        team.append(m)
+    """A rival binder: a mixed or themed team, trained harder the deeper it is (trainers.py)."""
+    from . import trainers as TR
+    theme, tname, team = TR.make_rival_team(depth, corvin)
     if corvin:
         name = "Corvin Ashgrave"
         data = dict(npc="rival", name=name, team=team, reward=60 + depth * 25, corvin=True, double=depth >= 13,
                     quote="So you're still crawling around down here? Let's see what you've bound.",
                     quote_lose="Tch. Lucky dice. I'll be waiting deeper down.")
         return Entity("npc", x, y, "@", "red", data)
-    name = RNG.choice(RIVAL_NAMES)
-    data = dict(npc="rival", name=name, team=team, reward=30 + depth * 15, double=len(team) >= 2 and chance(0.5),
+    name = tname or RNG.choice(RIVAL_NAMES)
+    data = dict(npc="rival", name=name, team=team, reward=30 + depth * 15 + (10 * depth if theme else 0),
+                theme=theme or "", double=len(team) >= 2 and chance(0.5),
                 quote=RNG.choice(["A fellow binder! Show me your circle-work!",
                                   "These depths are mine. Prove you deserve them.",
-                                  "I've been itching for a real fight. Draw your chalk!"]),
+                                  "I've been itching for a real fight. Draw your chalk!"] + (
+                    ["My %s are the finest on this floor. Care to test that?" % TR_WORD.get(theme, "monsters")]
+                    if theme else [])),
                 quote_lose=RNG.choice(["Well fought. Here, take this.", "My circles... broken...",
                                        "I'll stick to the shallows for a while."]))
     return Entity("npc", x, y, "@", "magenta", data)
+
+
+TR_WORD = dict(beast="beasts", dead="dead", fiend="fiends", web="spiders", forge="constructs", green="growing things",
+               wyrm="drakes", mind="horrors", folk="fighters")
 
 
 LOOT_MINOR = [("healing_draught", 30), ("greater_draught", 10), ("antitoxin", 8), ("smelling_salts", 6),

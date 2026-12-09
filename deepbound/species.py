@@ -141,7 +141,10 @@ BOSSES = {5: ["g_black_wyrmling", "g_goblin_boss", "g_bugbear_chief"],
           20: ["g_aboleth", "g_drow_priestess", "g_death_priest", "g_beholder"], 25: ["g_lich", "g_vampire", "g_mummy_lord"]}
 # Past floor 25, a deep guardian waits every fifth floor, in a rotation that moves on as you beat them.
 DEEP_BOSSES = ["g_adult_red_dragon", "g_death_knight", "g_marilith", "g_adult_black_dragon", "g_vampire_umbral_lord",
-               "g_balor", "g_dracolich", "g_purple_worm", "g_pit_fiend", "g_demilich", "g_death_tyrant", "g_ancient_red_dragon", "g_blob"]
+               "g_balor", "g_dracolich", "g_purple_worm", "g_pit_fiend", "g_demilich", "g_death_tyrant", "g_ancient_red_dragon", "g_blob",
+               # the demon princes and archdevils (Mordenkainen's Tome of Foes), taking their turn in the deep
+               "g_demogorgon", "g_bael", "g_orcus", "g_moloch", "g_baphomet", "g_hutijin", "g_yeenoghu", "g_geryon",
+               "g_juiblex", "g_titivilus", "g_zuggtmoy", "g_zariel", "g_grazzt", "g_frazurbluu"]
 # Your first companion: a familiar, an alchemist's creation, a sellsword, a haunted blade, a hound or a
 # risen servant.
 STARTERS = ["pseudodragon", "homunculus", "warrior_infantry", "animated_flying_sword", "wolf", "skeleton"]

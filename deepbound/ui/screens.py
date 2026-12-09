@@ -1195,7 +1195,11 @@ class ScreensMixin:
                 lines.append("{gray}At Binder Rank 10: %s, %s{/}" % (c["name"], c["desc"]))
         lines.append(self.section("Progress"))
         lines.append("Deepest floor {white}%d{/}   waystones %s" % (p.deepest, ", ".join(map(str, p.waystones)) or "none"))
-        lines.append("Guardians beaten {white}%d{/}   rivals beaten {white}%d{/}" % (len(p.bosses), s.get("rivals", 0)))
+        lines.append("Guardians beaten {white}%d{/}   rivals beaten {white}%d{/}   champions beaten {yellow}%d{/}" % (
+            len(p.bosses), s.get("rivals", 0), s.get("champions", 0)))
+        for ch in p.flags.get("champions", [])[-6:]:
+            lines.append("  {yellow}Seal of %s{/} {gray}(%s, floor %d){/}" % (ch["name"].replace("Champion ", ""),
+                                                                        ch.get("title") or "binder", ch["floor"]))
         lines.append(self.section("Collection"))
         lines.append("Bestiary {white}%d{/} seen, {white}%d{/} bound of %d" % (
             p.seen_species(), p.bound_species(), len(SP.SPECIES)))

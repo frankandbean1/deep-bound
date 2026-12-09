@@ -1120,3 +1120,48 @@ actions = [
   { text = "The walls weep acid.", kind = "damage", dice = "2d6", dtype = "acid", save = "DEX", half = true, target = "all" },
   { text = "The floor tries to swallow you.", kind = "cond", cond = "restrained", save = "STR", dur = 1, target = "one" },
 ]
+
+[lairs.abyssal_court]
+name = "A layer of the Abyss"
+guardians = ["g_demogorgon", "g_grazzt", "g_frazurbluu"]
+actions = [
+  { text = "The ground tilts and the walls laugh.", kind = "cond", cond = "prone", save = "DEX", dur = 1, target = "all" },
+  { text = "Whispers from the Abyss crawl into every mind.", kind = "cond", cond = "frightened", save = "WIS", dur = 2, target = "one" },
+  { text = "A howling wind of raw chaos tears through.", kind = "damage", dice = "2d8", dtype = "force", save = "DEX", half = true, target = "all" },
+]
+
+[lairs.tomb_realm]
+name = "The tomb-realm of the Lord of Undeath"
+guardians = ["g_orcus"]
+actions = [
+  { text = "Bone hands burst from the ground.", kind = "cond", cond = "restrained", save = "STR", dur = 1, target = "one" },
+  { text = "A tide of grave-cold washes over the living.", kind = "damage", dice = "2d8", dtype = "necrotic", save = "CON", half = true, target = "all" },
+  { text = "The dead knit back together.", kind = "mend", dice = "3d8" },
+]
+
+[lairs.maze_of_horns]
+name = "The endless maze"
+guardians = ["g_baphomet", "g_yeenoghu"]
+actions = [
+  { text = "The walls of the maze shift and trap you.", kind = "cond", cond = "restrained", save = "STR", dur = 1, target = "one" },
+  { text = "A stampede of shadows thunders through.", kind = "damage", dice = "2d8", dtype = "bludgeoning", save = "DEX", half = true, target = "all" },
+  { text = "A hunting howl echoes, and the pack takes heart.", kind = "boon", cond = "blessed", dur = 2 },
+]
+
+[lairs.slime_pits]
+name = "The slime and spore pits"
+guardians = ["g_juiblex", "g_zuggtmoy"]
+actions = [
+  { text = "Spores billow up from the rot.", kind = "cond", cond = "poisoned", save = "CON", dur = 2, target = "all" },
+  { text = "A wave of acidic slime sweeps across the floor.", kind = "damage", dice = "2d8", dtype = "acid", save = "DEX", half = true, target = "one" },
+  { text = "The slime feeds its master.", kind = "mend", dice = "3d8" },
+]
+
+[lairs.nine_hells]
+name = "A layer of the Nine Hells"
+guardians = ["g_bael", "g_moloch", "g_hutijin", "g_geryon", "g_titivilus", "g_zariel"]
+actions = [
+  { text = "Hellfire gouts up from cracks in the floor.", kind = "damage", dice = "2d8", dtype = "fire", save = "DEX", half = true, target = "all" },
+  { text = "Barbed chains lash out of the walls.", kind = "cond", cond = "restrained", save = "STR", dur = 1, target = "one" },
+  { text = "An infernal contract flares: the devils fight to the letter of it.", kind = "boon", cond = "blessed", dur = 2 },
+]
