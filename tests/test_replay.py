@@ -218,10 +218,10 @@ def test_a_bind_into_a_full_party_can_swap_with_a_party_member():
     new = Monster("bat", 1)
     keys = iter(["\n", "\n"] * 3)                     # (the name prompt, then Yes, then the third in the list)
     picks = []
-    ui.choose_monster = lambda title, mons, cancel=True: picks.append(title) or 2
+    ui.choose_monster = lambda title, mons, cancel=True, compare=None: picks.append(compare) or 2
     ui.scr.keys = lambda: next(keys, None)
     g.on_bind(new)
-    assert picks and p.party[2] is new and out in p.vault and new not in p.vault and len(p.party) == 6
+    assert picks == [new] and p.party[2] is new and out in p.vault and new not in p.vault and len(p.party) == 6
 
 
 def test_a_bind_into_a_full_party_can_go_to_the_menagerie():
@@ -237,3 +237,19 @@ def test_a_bind_into_a_full_party_can_go_to_the_menagerie():
     ui.scr.keys = lambda: next(keys, None)
     g.on_bind(new)
     assert p.party == party and new in p.vault
+
+
+def test_compare_shows_two_monsters_side_by_side():
+    from deepbound.monster import Monster
+    ui = headless()
+    g = new_game(ui, 10)
+    a, b = g.player.party[0], Monster("rat", 1)
+    b.restore()
+    rows = ui.compare_rows(a, b)
+    labels = [r[0] for r in rows]
+    assert {"Max HP", "AC", "Moves", "Gear", "Bond"} <= set(labels)
+    hp = rows[labels.index("Max HP")]
+    assert hp[3] == (1 if a.max_hp > b.max_hp else -1 if a.max_hp < b.max_hp else 0)
+    keys = iter(["\x1b"])
+    ui.scr.keys = lambda: next(keys, None)
+    assert ui.choose_monster("Compare", [a], compare=b) is None      # (it draws without trouble)

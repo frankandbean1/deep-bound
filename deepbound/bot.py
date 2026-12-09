@@ -54,7 +54,7 @@ class BotUI:
     def ask_text(self, prompt, default=""):
         return "" if RNG.random() < 0.8 else "Bot%d" % RNG.randint(1, 99)
 
-    def choose_monster(self, title, mons, cancel=True):
+    def choose_monster(self, title, mons, cancel=True, compare=None):
         return RNG.randrange(len(mons)) if mons else None
 
     def choose_tech(self, title, opts, m):

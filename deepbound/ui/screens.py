@@ -294,14 +294,18 @@ class ScreensMixin:
             if iid == "recall_scroll":
                 return
 
-    def choose_monster(self, title, mons, cancel=True):
-        """Pick one of mons on a full screen, with the selected monster's card beside the list."""
+    def choose_monster(self, title, mons, cancel=True, compare=None):
+        """Pick one of mons on a full screen, with the selected monster's card beside the list; with
+        compare (another monster), the selected one side by side with it instead."""
         if not mons:
             return None
         lead = self.game.player.first_healthy() if self.game else None
 
         def detail(i, y, x, w, h):
             m = mons[i]
+            if compare is not None:
+                self.draw_compare(m, compare, y, x, w, h)
+                return
             self.detail_text(self.mon_detail_lines(m), y, x, w, h, art=portrait(m.sp["art"], m.gleaming),
                              color=m.color)
         hint = "{yellow}Enter{/} choose" + ("   {yellow}Esc{/} back" if cancel else "")
@@ -309,6 +313,73 @@ class ScreensMixin:
             k = self.list_screen(title, [self.mon_row(m, m is lead) for m in mons], detail, hint=hint)
             if k is not None or cancel:
                 return k
+
+    def compare_rows(self, a, b):
+        """(label, a's value, b's value, which is better: 1 a, -1 b, 0 neither) for a side-by-side look."""
+        from ..core import ABILS as AB_
+        sa, sb = self.gear_stats(a), self.gear_stats(b)
+
+        def num(label, x, y, signed=False):
+            better = 0 if x == y else (1 if x > y else -1)
+            f = fmt_mod if signed else str
+            return (label, f(x), f(y), better)
+        grades = "FEDCBAS"
+        rows = [("", "%s Lv %d" % (a.sp["name"], a.level), "%s Lv %d" % (b.sp["name"], b.level), 0),
+                ("Rarity", "{%s}%s{/}" % (RARITY_COLOR[a.rarity], a.rarity), "{%s}%s{/}" % (RARITY_COLOR[b.rarity], b.rarity), 0),
+                ("Type", a.ctype, b.ctype, 0)]
+        ga, gb = a.grade(), b.grade()
+        rows.append(("Grade", "{%s}%s{/}" % (GRADE_COLOR[ga], ga), "{%s}%s{/}" % (GRADE_COLOR[gb], gb),
+                     0 if ga == gb else (1 if grades.find(ga[0]) > grades.find(gb[0]) else -1)))
+        if a.potential is not None and b.potential is not None:
+            rows.append(("Potential", "{yellow}%s{/}" % stars(a.potential), "{yellow}%s{/}" % stars(b.potential),
+                         0 if a.potential == b.potential else (1 if a.potential > b.potential else -1)))
+        rows.append(num("Max HP", a.max_hp, b.max_hp))
+        rows.append(("HP now", "%d/%d" % (a.hp, a.max_hp), "%d/%d" % (b.hp, b.max_hp), 0))
+        rows.append(num("AC", sa["AC"], sb["AC"]))
+        if "hit" in sa and "hit" in sb:
+            rows.append(num("To hit", sa["hit"], sb["hit"], signed=True))
+            rows.append(("Damage", sa["damage"], sb["damage"], 0))
+        rows.append(num("Initiative", sa["Init"], sb["Init"], signed=True))
+        for x in AB_:
+            rows.append(num(x, sa[x], sb[x]))
+        rows.append(("Ability", ability_name(a.ability), ability_name(b.ability), 0))
+        ta, tb = [TQ.get(t).name for t in a.techs], [TQ.get(t).name for t in b.techs]
+        for i in range(max(len(ta), len(tb))):
+            rows.append(("Moves" if i == 0 else "", ta[i] if i < len(ta) else "", tb[i] if i < len(tb) else "", 0))
+        rows.append(("Traits", ", ".join(TRAITS[t]["name"] for t in a.traits) or "-",
+                     ", ".join(TRAITS[t]["name"] for t in b.traits) or "-", 0))
+        rows.append(("Gear", ", ".join(IT.name(i) for _, i in a.worn()) or "-",
+                     ", ".join(IT.name(i) for _, i in b.worn()) or "-", 0))
+        rows.append(("Bond", a.bond_name, b.bond_name, 0 if a.bond_level == b.bond_level else
+                     (1 if a.bond_level > b.bond_level else -1)))
+        return rows
+
+    def draw_compare(self, a, b, y, x, w, h):
+        """a and b side by side, the better number of each pair in green."""
+        lw = 11
+        cw = max(10, (w - lw - 2) // 2)
+        self.put_mk(y, x + lw, a.label(), maxw=cw - 1)
+        self.put_mk(y, x + lw + cw + 2, b.label(), maxw=cw - 1)
+        self.rule(y + 1, x - 2, w + 4, joined=True)
+        rows = self.compare_rows(a, b)
+        if len(rows) > h - 3:                   # (a small window: moves matter more than the six scores)
+            rows = [r for r in rows if r[0] not in ABILS]
+        for i, (label, va, vb, better) in enumerate(rows[:h - 3]):
+            yy = y + 2 + i
+            self.put(yy, x, label, self.A("gray"))
+            for n, (v, good) in enumerate(((va, better > 0), (vb, better < 0))):
+                text = ("{green}%s{/}" % v) if good else v
+                self.put_mk(yy, x + lw + n * (cw + 2), text, maxw=cw - 1)
+        self.put_mk(y + h - 1, x, "{gray}Green marks the better of each pair.{/}", maxw=w)
+
+    def compare_screen(self, m):
+        """Pick any other monster you own and see it side by side with m."""
+        p = self.game.player
+        others = [o for o in p.party + p.vault if o is not m]
+        if not others:
+            self.dialog("Ollo", "There's nobody else to compare with.")
+            return
+        self.choose_monster("Compare with %s" % m.name, others, compare=m)
 
     def mon_brief(self, m):
         techs = ", ".join(TQ.get(t).name for t in m.techs)
@@ -580,11 +651,14 @@ class ScreensMixin:
 
     def menagerie_party(self, m):
         p = self.game.player
-        acts = ["Send to storage", "Swap with a stored monster", "Gear", "Look", "Release", "Back"]
+        acts = ["Send to storage", "Swap with a stored monster", "Compare with...", "Gear", "Look", "Release",
+                "Back"]
         a = self.choose(m.name, acts)
         if a is None or acts[a] == "Back":
             return
-        if acts[a] == "Look":
+        if acts[a] == "Compare with...":
+            self.compare_screen(m)
+        elif acts[a] == "Look":
             self.show_monster(m)
         elif acts[a] == "Gear":
             self.gear_for(m)
@@ -597,18 +671,20 @@ class ScreensMixin:
         elif not p.vault:
             self.dialog("Ollo", "Storage is empty: there's nobody to swap with.")
         else:
-            v = self.choose_monster("Bring out which monster for %s?" % m.name, p.vault)
+            v = self.choose_monster("Bring out which monster for %s?" % m.name, p.vault, compare=m)
             if v is not None:
                 i = p.party.index(m)
                 p.party[i], p.vault[v] = p.vault[v], p.party[i]
 
     def menagerie_stored(self, m):
         p = self.game.player
-        acts = ["Bring into the party", "Gear", "Look", "Release", "Back"]
+        acts = ["Bring into the party", "Compare with...", "Gear", "Look", "Release", "Back"]
         a = self.choose(m.name, acts)
         if a is None or acts[a] == "Back":
             return
-        if acts[a] == "Look":
+        if acts[a] == "Compare with...":
+            self.compare_screen(m)
+        elif acts[a] == "Look":
             self.show_monster(m)
         elif acts[a] == "Gear":
             self.gear_for(m)
@@ -617,7 +693,8 @@ class ScreensMixin:
         elif len(p.party) < PARTY_MAX:
             p.party.append(p.vault.pop(p.vault.index(m)))
         else:
-            k = self.choose_monster("Your party's full. Send whom to storage for %s?" % m.name, p.party)
+            k = self.choose_monster("Your party's full. Send whom to storage for %s?" % m.name, p.party,
+                                    compare=m)
             if k is not None:
                 v = p.vault.index(m)
                 p.party[k], p.vault[v] = p.vault[v], p.party[k]

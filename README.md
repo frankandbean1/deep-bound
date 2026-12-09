@@ -220,7 +220,10 @@ rolling its will save until it fails twice (it is bound) or succeeds twice (it e
 A natural 1 is an instant bind and a natural 20 is an instant escape. Rare, Gleaming,
 high-level and Feral monsters have much more will. Legendaries can refuse failed seals.
 Sleep, paralysis and nets help a lot. Each new species you bind raises your Binder Rank. With a full
-party you can swap the new monster in for one of your six, who goes back to Ollo's Menagerie.
+party you can swap the new monster in for one of your six, who goes back to Ollo's Menagerie. The
+choice shows the new monster side by side with each party member (HP, AC, attacks, scores, moves,
+gear, bond; the better number of each pair in green). The Menagerie has the same view: *Compare
+with...* on any monster, and when swapping between party and storage.
 
 **Monsters.** Every monster is a real D&D creature (Monster Manual 2025 and the open SRD 5.2): 281
 wild species in 5 rarity tiers, from Common up to Legendary, plus 16 floor guardians and 13 deep
