@@ -21,18 +21,37 @@ USE_NAME = {"field": "Used on the map", "battle": "Used in battle", "both": "Use
 
 class ScreensMixin:
     # ================================================================ list + details screens
-    def list_screen(self, title, rows, detail, start=0, hint="", keys=(), tabs=None, tab=0):
+    def item_name_cell(self, iid, width):
+        """An item's name padded (or cut with "...") to width columns, in its rarity's colour; the detail
+        panel beside the list shows it whole."""
+        name = IT.name(iid)
+        if len(name) > width:
+            name = name[:max(1, width - 3)].rstrip(" ,") + "..."
+        cell = name.ljust(width)
+        rarity = IT.get(iid).get("rarity")
+        if rarity:
+            cell = "{%s}%s{/}%s" % (RARITY_COLOR.get(rarity, "white"), name, " " * (width - len(name)))
+        return cell
+
+    def list_width(self, wide=False):
+        """The width of a list screen's left-hand list (wide: for long rows, such as the Menagerie's)."""
+        H, W = self.size()
+        return min(56, max(40, W // 2)) if wide else min(46, max(30, W * 2 // 5))
+
+    def list_screen(self, title, rows, detail, start=0, hint="", keys=(), tabs=None, tab=0, wide=False):
         """A full screen: a list on the left (rows, with markup) and details of the selected one on the
         right, drawn by detail(i, y, x, w, h). Returns the index picked (Enter or a click), None (Esc), or
         one of `keys` as it is. With tabs (names), a row of tabs heads the list (tab is the current one);
-        Left/Right or a click on another tab returns "#tabN"."""
+        Left/Right or a click on another tab returns "#tabN". wide: a wider list (see list_width)."""
         sel, top = max(0, min(start, len(rows) - 1)), 0
         d = self.gl["dot"]
         hint = hint or "{yellow}Enter{/} choose %s {yellow}Esc{/} back" % d
         while True:
             self.scr.erase()
             H, W = self.size()
-            lw = min(46, max(30, W * 2 // 5))
+            lw = self.list_width(wide)
+            if tabs:                            # (room for the row of tabs)
+                lw = max(lw, min(W // 2, sum(len(t) + 3 for t in tabs) + 3))
             self.box(0, 0, H - 1, lw, title, self.A("yellow"))
             self.box(0, lw, H - 1, W - lw, None, self.A("gray"))
             y0 = 1
@@ -203,7 +222,8 @@ class ScreensMixin:
         sel = 0
         while True:
             inv = sorted(p.inv.items(), key=lambda kv: (IT.get(kv[0])["kind"], IT.name(kv[0])))
-            opts = ["%-22s {gray}x{/}%d" % (IT.name(i), c) for i, c in inv]
+            room = self.list_width() - 6 - 5                 # (less " x99")
+            opts = ["%s {gray}x{/}%d" % (self.item_name_cell(i, room), c) for i, c in inv]
             keys = ["{gray}%s (key item){/}" % IT.name(k) for k in p.keyitems]
             if not opts and not keys:
                 self.dialog("Inventory", "Your pack is empty.")
@@ -396,8 +416,9 @@ class ScreensMixin:
                 pack = sorted(p.inv.items(), key=lambda kv: IT.name(kv[0]))
                 stash = sorted(p.stash.items(), key=lambda kv: IT.name(kv[0]))
                 items = [("pack", i, c) for i, c in pack] + [("stash", i, c) for i, c in stash]
-                rows = ["%-19s {gray}x{/}%-3d %s" % (IT.name(i)[:19], c, "{gray}pack{/}" if w == "pack" else
-                                                     "{cyan}stored{/}") for w, i, c in items]
+                room = self.list_width(wide=True) - 6 - 12       # (less " x99 stored")
+                rows = ["%s {gray}x{/}%-3d %s" % (self.item_name_cell(i, room), c, "{gray}pack{/}" if w == "pack"
+                                                   else "{cyan}stored{/}") for w, i, c in items]
 
                 def detail(i, y, x, w, h, items=items):
                     where_, iid, c = items[i]
@@ -430,7 +451,7 @@ class ScreensMixin:
                 where = "Loadouts"
                 hint = "{yellow}Enter{/} load or save %s {yellow}Left/Right{/} tabs %s {yellow}Esc{/} leave" % (d, d)
             k = self.list_screen("Ollo's Menagerie  %s  %s" % (d, where), rows, detail, start=sel[tab], hint=hint,
-                                 tabs=self.MENAGERIE_TABS, tab=tab)
+                                 tabs=self.MENAGERIE_TABS, tab=tab, wide=tab == 2)
             if k is None:
                 return
             if isinstance(k, str):
