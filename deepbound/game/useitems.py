@@ -199,3 +199,37 @@ class ItemsMixin:
             self.growth(m)
             return True
         return False
+
+    # ================================================================ one key: heal the party
+    PARTY_DRAUGHTS = ("healing_draught", "greater_draught", "superior_draught")   # (Supreme Draughts are kept back)
+
+    def heal_party(self):
+        """Top up every hurt (not fainted) party member with the fewest draughts that will do it, without
+        spending a big draught on a scratch. Returns [(monster, [items used])]."""
+        p = self.player
+        boost = 1 + p.perk("heal_pct") / 100.0
+        done = []
+        for m in sorted([x for x in p.party if 0 < x.hp < x.max_hp], key=lambda x: x.hp / x.max_hp):
+            used = []
+            while m.hp < m.max_hp:
+                missing = m.max_hp - m.hp
+                have = [(int(IT.get(i)["amount"] * boost * (1.5 if m.trait_flag("gluttonous") else 1)), i)
+                        for i in self.PARTY_DRAUGHTS if p.count(i)]
+                if not have:
+                    break
+                enough = sorted(a for a in have if a[0] >= missing)
+                amt, iid = enough[0] if enough else max(have)
+                if missing < min(have)[0] // 2:
+                    break                       # (a scratch: not worth a draught)
+                p.take_item(iid)
+                self.apply_item(m, iid, log=lambda *_: None)
+                used.append(iid)
+            if used:
+                done.append((m, used))
+        for m, used in done:
+            self.ui.log("%s drinks %s {gray}(HP %d/%d){/}." % (
+                m.label(), ", ".join("%dx %s" % (used.count(i), IT.name(i)) for i in dict.fromkeys(used)),
+                m.hp, m.max_hp))
+        if not done:
+            self.ui.log("{gray}Nobody needs a draught (or you have none left).{/}")
+        return done

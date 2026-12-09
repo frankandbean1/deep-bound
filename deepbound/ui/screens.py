@@ -12,6 +12,10 @@ from .base import RARITY_TAG
 from .text import HELP_TEXT
 
 
+def _cr_text(cr):
+    return {0.125: "1/8", 0.25: "1/4", 0.5: "1/2"}.get(cr, "%d" % cr)
+
+
 REACTION_TEXT = {"parry": ("Parry", "once a round it turns a melee blow that would just hit aside: +3 AC against it."),
                  "deflect": ("Deflect", "once a round it turns an attack that would just hit aside: +3 AC against it.")}
 KIND_NAME = {"heal": "Healing", "revive": "Revival", "restore": "Restoration", "vessel": "Binding vessel",
@@ -362,6 +366,42 @@ class ScreensMixin:
 
     SLOT_NAMES = dict(weapon="Weapon", offhand="Shield", armor="Armour", gear="Trinket")
 
+    @staticmethod
+    def gear_stats(m):
+        """The numbers a piece of gear can change: AC, to hit and damage with its main attack, HP, saves."""
+        from ..core import ABILS as AB_
+        t = m.armed(TQ.get("weapon_attack")) if "weapon_attack" in m.techs or m.weapon else None
+        if t is None:
+            dmg = [TQ.get(x) for x in m.techs if TQ.get(x).kind == "attack"]
+            t = dmg[0] if dmg else None
+        out = dict(AC=m.ac, HP=m.max_hp, Init=m.init_bonus, Saves=sum(m.save_bonus(a) for a in AB_))
+        if t is not None:
+            out["hit"] = m.prof + m.tmod(t) + m.hit_bonus + t.bonus
+            out["damage"] = "%s%s" % (t.dice or "-", fmt_mod(m.tmod(t)) if t.dice else "")
+        for a in AB_:
+            out[a] = m.score(a)
+        return out
+
+    def gear_compare(self, m, iid):
+        """ "+1 AC, -1 to hit, damage 1d8+3 -> 1d10+3" for wearing iid in place of what m wears now."""
+        from ..core import RNG as R_
+        from ..monster import Monster
+        state = R_.getstate()                   # (a copy draws a fresh id; keep the dice still)
+        twin = Monster.from_dict(m.to_dict())
+        R_.setstate(state)
+        setattr(twin, IT.slot_of(iid), iid)
+        if IT.slot_of(iid) == "weapon" and "two_handed" in IT.get(iid).get("props", []) and twin.offhand:
+            twin.offhand = ""
+        a, b = self.gear_stats(m), self.gear_stats(twin)
+        parts = []
+        for k in ("AC", "hit", "HP", "Init", "Saves", "STR", "DEX", "CON", "INT", "WIS", "CHA"):
+            if k in a and k in b and a[k] != b[k]:
+                d = b[k] - a[k]
+                parts.append("{%s}%+d %s{/}" % ("green" if d > 0 else "red", d, "to hit" if k == "hit" else k))
+        if a.get("damage") != b.get("damage") and "damage" in b:
+            parts.append("{cyan}damage %s -> %s{/}" % (a.get("damage", "-"), b["damage"]))
+        return ", ".join(parts) or "{gray}no change to its numbers{/}"
+
     def gear_for(self, m):
         """Fit, swap or remove one monster's gear: its trinket, and arms if it has hands."""
         g = self.game
@@ -380,7 +420,9 @@ class ScreensMixin:
 
             def desc(k):
                 if k < len(pack):
-                    return IT.get(pack[k])["desc"] + "\n\n" + now
+                    cur = getattr(m, IT.slot_of(pack[k]))
+                    return "%s\n\n{yellow}Versus %s:{/} %s\n\n%s" % (
+                        IT.get(pack[k])["desc"], IT.name(cur) if cur else "nothing", self.gear_compare(m, pack[k]), now)
                 if k < len(pack) + len(worn):
                     return IT.get(worn[k - len(pack)][1])["desc"]
                 return now
@@ -727,85 +769,156 @@ class ScreensMixin:
             elif k in ("esc", "q", "enter", " ", "#click"):
                 return
 
+    BESTIARY_FILTERS = ["All kinds", "Seen but not bound", "By zone", "By creature type", "By challenge rating"]
+    CR_BANDS = [(0, 1, "CR 0-1"), (2, 4, "CR 2-4"), (5, 9, "CR 5-9"), (10, 15, "CR 10-15"), (16, 99, "CR 16+")]
+
+    def bestiary_filter(self):
+        """Ask for a filter: returns (label, test(sid) -> bool), or None to keep the current one."""
+        p = self.game.player
+        k = self.choose("Show which kinds?", self.BESTIARY_FILTERS)
+        if k is None:
+            return None
+        if k == 0:
+            return "", lambda sid: True
+        if k == 1:
+            return "seen, not bound", lambda sid: p.dex(sid)["seen"] and not p.dex(sid)["bound"]
+        if k == 2:
+            zones = list(SP.BIOMES) + [(MAX_FLOOR + 1, 999, "The Endless Below", "red")]
+            j = self.choose("Which zone?", [z[2] for z in zones])
+            if j is None:
+                return None
+            lo, hi, name, _ = zones[j]
+            return name, lambda sid: bool(SP.get(sid)["floors"]) and SP.get(sid)["floors"][0] <= hi and \
+                SP.get(sid)["floors"][1] >= lo
+        if k == 3:
+            types = sorted({SP.get(x)["ctype"] for x in SP.ORDER})
+            j = self.choose("Which type?", types)
+            if j is None:
+                return None
+            return types[j], lambda sid: SP.get(sid)["ctype"] == types[j]
+        j = self.choose("Which challenge ratings?", [c[2] for c in self.CR_BANDS])
+        if j is None:
+            return None
+        lo, hi, name = self.CR_BANDS[j]
+        return name, lambda sid: SP.get(sid).get("cr") is not None and lo <= SP.get(sid)["cr"] < hi + 1
+
     def bestiary_screen(self):
         p = self.game.player
-        ids = SP.ORDER
         sel = 0
-        rows = []
-        for n, sid in enumerate(ids):
-            sp = SP.get(sid)
-            d = p.dex(sid)
-            if d["seen"]:
-                mark = "{green}%s{/}" % self.gl["alive"] if d["bound"] else "{gray}%s{/}" % self.gl["down"]
-                g = "{yellow}*{/}" if d.get("gbound") else ("{yellow}.{/}" if d.get("gseen") else " ")
-                rows.append("%03d %s%s {%s}%-18s{/} {%s}%s{/}" % (
-                    n + 1, mark, g, sp["color"], sp["name"][:18], RARITY_COLOR[sp["rarity"]], RARITY_TAG[sp["rarity"]]))
-            else:
-                rows.append("{gray}%03d    ???{/}" % (n + 1))
-
-        def detail(i, y, x, w, h):
-            sid = ids[i]
-            if not p.dex(sid)["seen"]:
-                self.detail_text(["{gray}You haven't met this monster yet.{/}"], y, x, w, h)
-                return
-            sp = SP.get(sid)
-            self.detail_text(self.species_lines(sid), y, x, w, h, art=portrait(sp["art"]), color=sp["color"])
-        title = "Bestiary  %d seen  %d bound" % (p.seen_species(), p.bound_species())
+        label, test = "", (lambda sid: True)
         while True:
-            i = self.list_screen(title, rows, detail, start=sel,
-                                 hint="%d kinds in all   {yellow}%s{/} bound  {gray}%s{/} seen  {yellow}*{/} Gleaming "
-                                      "bound   {yellow}Esc{/} close" % (len(ids), self.gl["alive"], self.gl["down"]))
+            ids = [sid for sid in SP.ORDER if test(sid)]
+            rows = []
+            for sid in ids:
+                n = SP.ORDER.index(sid)
+                sp = SP.get(sid)
+                d = p.dex(sid)
+                if d["seen"]:
+                    mark = "{green}%s{/}" % self.gl["alive"] if d["bound"] else "{gray}%s{/}" % self.gl["down"]
+                    g = "{yellow}*{/}" if d.get("gbound") else ("{yellow}.{/}" if d.get("gseen") else " ")
+                    rows.append("%03d %s%s {%s}%-18s{/} {%s}%s{/}" % (
+                        n + 1, mark, g, sp["color"], sp["name"][:18], RARITY_COLOR[sp["rarity"]],
+                        RARITY_TAG[sp["rarity"]]))
+                else:
+                    rows.append("{gray}%03d    ???{/}" % (n + 1))
+
+            def detail(i, y, x, w, h, ids=ids):
+                if not ids:
+                    self.detail_text(["{gray}Nothing matches. Press f to filter differently.{/}"], y, x, w, h)
+                    return
+                sid = ids[i]
+                if not p.dex(sid)["seen"]:
+                    self.detail_text(["{gray}You haven't met this monster yet.{/}"], y, x, w, h)
+                    return
+                sp = SP.get(sid)
+                self.detail_text(self.species_lines(sid), y, x, w, h, art=portrait(sp["art"]), color=sp["color"])
+            title = "Bestiary  %d seen  %d bound%s" % (p.seen_species(), p.bound_species(),
+                                                       ("  %s %s" % (self.gl["dot"], label)) if label else "")
+            if not rows:
+                rows = ["{gray}(none of these yet){/}"]
+            i = self.list_screen(title, rows, detail, start=min(sel, len(rows) - 1), keys=("f",),
+                                 hint="{yellow}f{/} filter   {yellow}%s{/} bound  {gray}%s{/} seen  {yellow}*{/} "
+                                      "Gleaming   {yellow}Esc{/} close" % (self.gl["alive"], self.gl["down"]))
             if i is None:
                 return
+            if i == "f":
+                got = self.bestiary_filter()
+                if got:
+                    label, test = got
+                    sel = 0
+                continue
             sel = i
 
+    LORE_HINT = ["", "Beat one to learn its defences.", "Beat three (or bind one) to learn where it lives and "
+                 "what it can do.", "Bind one, or beat six, to learn its full nature and what it becomes."]
+
+    def lore_level(self, sid):
+        """How much of a kind's entry you know: 0 seen, 1 beaten once, 2 beaten three times or bound,
+        3 bound or beaten six times."""
+        d = self.game.player.dex(sid)
+        n = d.get("defeated", 0)
+        if d["bound"] or n >= 6:
+            return 3
+        return 2 if n >= 3 else (1 if n >= 1 else 0)
+
     def species_lines(self, sid):
-        """A species' entry: what you've seen of it, and its full details once you've bound one."""
+        """A species' entry: it fills in as you fight and bind more of its kind (see lore_level)."""
         p = self.game.player
         s = SP.get(sid)
         d = p.dex(sid)
+        lv = self.lore_level(sid)
         lines = ["{%s}%s{/}" % (s["color"], s["name"]),
-                 "{%s}%s{/} %s" % (RARITY_COLOR[s["rarity"]], s["rarity"], s["ctype"])]
-        if s["floors"]:
-            lines.append("{gray}Found on floors %d-%s{/}" % (s["floors"][0], "deepest" if s["floors"][1] > MAX_FLOOR
-                                                            else s["floors"][1]))
+                 "{%s}%s{/} %s%s" % (RARITY_COLOR[s["rarity"]], s["rarity"], s["ctype"],
+                                     "   {gray}CR %s, %s{/}" % (_cr_text(s["cr"]), stars(s["potential"]))
+                                     if lv >= 1 and s.get("cr") is not None else "")]
         lines.append("{gray}Defeated %d%s{/}" % (d.get("defeated", 0), "   bound" if d["bound"] else ""))
         lines += ["", s["desc"]]
-        if not d["bound"]:
-            lines += ["", "{gray}Bind one to learn the rest: its scores, defences, abilities and techniques.{/}"]
-            return lines
-        lines.append(self.section("Scores and defences"))
-        lines.append("  ".join("%s {white}%d{/}" % (a, v) for a, v in zip(ABILS, s["scores"])))
-        lines.append("Hit die d%d   Base AC %d   Saves %s" % (s["hd"], s["ac"], ", ".join(s["saves"]) or "-"))
-        lines.append("Resists %s   Weak to %s   Immune to %s" % (
-            ", ".join(s["res"]) or "{gray}none{/}", ", ".join(s["vul"]) or "{gray}none{/}",
-            ", ".join(s["imm"]) or "{gray}none{/}"))
-        lines.append(self.section("Abilities"))
-        lines.append("%s or %s   hidden {magenta}%s{/}" % (
-            ability_name(s["abilities"][0]), ability_name(s["abilities"][1]), ability_name(s["hidden"])))
-        if s["field"]:
-            lines.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[s["field"]])
-        if s["legres"]:
-            lines.append("{magenta}Legendary Resistance %d{/}" % s["legres"])
-        for r in s.get("reactions", []):
-            lines.append("{cyan}%s{/} (reaction): %s" % REACTION_TEXT[r])
-        lines.append(self.section("Techniques"))
-        lines.append(", ".join("%s {gray}(%d){/}" % (TQ.get(t).name, lv) for lv, t in s["learnset"]))
-        if s["schools"]:
-            lines.append("{gray}Each is born to a school of magic, which adds its spells:{/} " + ", ".join(
-                "%s {gray}(%s){/}" % (SCHOOLS[x]["name"], SCHOOLS[x]["adj"]) for x in s["schools"]))
-        if s["wild"]:
-            lines.append("{gray}Rare in the wild:{/} " + ", ".join(TQ.get(t).name for t in s["wild"]))
-        if s["evo"] or s["prevo"]:
-            lines.append(self.section("Ascension"))
-        if s["evo"]:
-            e = s["evo"]
-            lines.append("Ascends into %s %s." % (
-                " or ".join(SP.get(t)["name"] if p.dex(t)["seen"] else "???" for t in [e["to"]] + list(e.get("alt", []))),
-                ("at level %d" % e["level"] + (" with a %s bond" % BOND_LEVELS[e["bond"]][1] if e.get("bond") else ""))
-                if e.get("level") else "with a %s" % IT.name(e["item"])))
-        if s["prevo"]:
-            lines.append("Ascended from %s." % SP.get(s["prevo"])["name"])
+        if lv >= 1:
+            lines.append(self.section("Defences"))
+            lines.append("Resists %s   Weak to %s   Immune to %s" % (
+                ", ".join(s["res"]) or "{gray}none{/}", ", ".join(s["vul"]) or "{gray}none{/}",
+                ", ".join(s["imm"]) or "{gray}none{/}"))
+            if s["cimm"]:
+                lines.append("Can't be " + ", ".join(cond_label(c) for c in s["cimm"]))
+        if lv >= 2:
+            lines.append(self.section("Habitat and habits"))
+            if s["floors"]:
+                zones = sorted({SP.biome_for(f)[0] for f in range(s["floors"][0], min(s["floors"][1], MAX_FLOOR + 1) + 1)})
+                lines.append("Floors %d-%s: %s" % (s["floors"][0], "deepest" if s["floors"][1] > MAX_FLOOR
+                                                   else s["floors"][1], ", ".join(zones)))
+            else:
+                lines.append("{gray}Never found wild: it only comes from ascension, or guards a floor.{/}")
+            lines.append("%s or %s   hidden {magenta}%s{/}" % (
+                ability_name(s["abilities"][0]), ability_name(s["abilities"][1]), ability_name(s["hidden"])))
+            if s["field"]:
+                lines.append("{green}%s{/} (field skill): %s" % FIELD_SKILLS[s["field"]])
+            if s["legres"]:
+                lines.append("{magenta}Legendary Resistance %d{/}" % s["legres"])
+            for r in s.get("reactions", []):
+                lines.append("{cyan}%s{/} (reaction): %s" % REACTION_TEXT[r])
+        if lv >= 3:
+            lines.append(self.section("Nature"))
+            lines.append("  ".join("%s {white}%d{/}" % (a, v) for a, v in zip(ABILS, s["scores"])))
+            lines.append("Hit die d%d   Base AC %d   Saves %s" % (s["hd"], s["ac"], ", ".join(s["saves"]) or "-"))
+            lines.append(self.section("Techniques"))
+            lines.append(", ".join("%s {gray}(%d){/}" % (TQ.get(t).name, lv_) for lv_, t in s["learnset"]))
+            if s["schools"]:
+                lines.append("{gray}Each is born to a school of magic, which adds its spells:{/} " + ", ".join(
+                    "%s {gray}(%s){/}" % (SCHOOLS[x]["name"], SCHOOLS[x]["adj"]) for x in s["schools"]))
+            if s["wild"]:
+                lines.append("{gray}Rare in the wild:{/} " + ", ".join(TQ.get(t).name for t in s["wild"]))
+            if s["evo"] or s["prevo"]:
+                lines.append(self.section("Ascension"))
+            if s["evo"]:
+                e = s["evo"]
+                lines.append("Ascends into %s %s." % (
+                    " or ".join(SP.get(t)["name"] for t in [e["to"]] + list(e.get("alt", []))),
+                    ("at level %d" % e["level"] + (" with a %s bond" % BOND_LEVELS[e["bond"]][1] if e.get("bond")
+                                                    else "")) if e.get("level") else "with a %s" % IT.name(e["item"])))
+            if s["prevo"]:
+                lines.append("Ascended from %s." % SP.get(s["prevo"])["name"])
+        if lv < 3:
+            lines += ["", "{gray}%s{/}" % self.LORE_HINT[lv + 1]]
         return lines
 
     def show_species(self, sid):

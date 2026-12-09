@@ -360,6 +360,8 @@ class FieldMixin:
                 g.end_turn()
             elif k == "r" and g.mode == "dungeon":
                 g.short_rest()
+            elif k == "H":
+                g.heal_party()
             elif k == "i":
                 self.inventory_screen()
             elif k == "p":
