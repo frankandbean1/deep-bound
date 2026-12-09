@@ -813,3 +813,145 @@ names = "aasimar"
 weight = 3
 desc = "Celestial Resistance: resists radiant and necrotic damage."
 resist = ["radiant", "necrotic"]
+
+# ---------------------------------------------------------------- schools of magic
+# A caster is born to one of the schools its kind lists (species.toml: schools = [...]): its spells come
+# from the school as well as its kind, and it carries the school's adjective ("Fire Mage", "Grave Cultist").
+# spells: "level:technique ..." like a learnset; every school starts with an at-will spell at level 1.
+[schools.pyromancy]
+name = "Pyromancy"
+adj = "Fire"
+spells = "1:fire_bolt 4:burning_hands 8:scorching_ray 12:fireball 16:chromatic_orb"
+desc = "Flame, and more flame."
+
+[schools.cryomancy]
+name = "Cryomancy"
+adj = "Frost"
+spells = "1:ray_of_frost 4:rime_bite 8:slow_spell 12:shatter 16:hold"
+desc = "Cold that slows the blood, then stops it."
+
+[schools.storm]
+name = "Storm magic"
+adj = "Storm"
+spells = "1:shocking_grasp 4:thunderwave 8:shatter 12:lightning_bolt 16:storm_lash"
+desc = "Thunder and lightning, called down underground."
+
+[schools.necromancy]
+name = "Necromancy"
+adj = "Grave"
+spells = "1:chill_touch 4:false_life 8:enervate 12:necrotic_ray 16:finger_of_death"
+desc = "The magic of death, and of not quite dying."
+
+[schools.venom]
+name = "Alchemy"
+adj = "Venom"
+spells = "1:acid_splash 3:poison_spray 7:stinking_cloud 11:acid_spit 15:corrode"
+desc = "Acids and poisons, thrown and breathed."
+
+[schools.dream]
+name = "Enchantment"
+adj = "Dream"
+spells = "1:vicious_mockery 4:sleep 8:charm 12:hypnotic_pattern 16:nightmare"
+desc = "It fights your mind before it fights your body."
+
+[schools.ward]
+name = "Abjuration"
+adj = "Ward"
+spells = "1:shocking_grasp 4:shield 8:dispel 12:siphon_magic 16:elemental_ward"
+desc = "Shields, counterspells, and stealing the magic you were about to use."
+
+[schools.transmutation]
+name = "Transmutation"
+adj = "Shaper"
+spells = "1:ray_of_frost 4:enlarge 8:slow_spell 12:haste 16:temporal_shift"
+desc = "It changes things: its own size, your speed, the flow of time."
+
+[schools.astral]
+name = "Astral magic"
+adj = "Star"
+spells = "1:eldritch_blast 6:chromatic_orb 10:faerie_fire 14:prismatic_spray 17:starfall"
+desc = "Light from beyond the sky, which it can pull down onto you."
+
+[schools.life]
+name = "The Life domain"
+adj = "Life"
+spells = "1:sacred_flame 3:cure_wounds 6:bless 10:lay_on_hands 14:purify"
+desc = "A healer first: hard to wear down."
+
+[schools.light]
+name = "The Light domain"
+adj = "Light"
+spells = "1:sacred_flame 4:guiding_bolt 8:blinding_flash 12:sunburst 16:starfall"
+desc = "Radiance that burns the dead and blinds the living."
+
+[schools.war]
+name = "The War domain"
+adj = "War"
+spells = "1:sacred_flame 3:spiritual_weapon 6:shield_of_faith 10:radiant_smite 14:haste"
+desc = "A battle priest, who fights in the front rank."
+
+[schools.grave_domain]
+name = "The Grave domain"
+adj = "Grave"
+spells = "1:death_knell 4:turn_undead 8:inflict_wounds 12:false_life 16:life_drain"
+desc = "It tends the line between living and dead, and pushes things across it."
+
+[schools.tempest]
+name = "The Tempest domain"
+adj = "Tempest"
+spells = "1:thunderclap 4:thunderwave 8:shatter 12:lightning_bolt 16:storm_lash"
+desc = "A priest of storm gods: the sea god of the kuo-toa, or something older."
+
+[schools.cult_grave]
+name = "A death cult"
+adj = "Grave"
+spells = "1:chill_touch 4:false_life 7:unholy_mend 10:inflict_wounds 14:enervate"
+desc = "It worships death, and death lends it a little life in return."
+
+[schools.cult_venom]
+name = "A venom cult"
+adj = "Venom"
+spells = "1:acid_splash 3:poison_spray 6:stinking_cloud 10:acid_spit 14:vile_slime"
+desc = "Acid and poison, the sacraments of a serpent god."
+
+[schools.cult_flame]
+name = "A flame cult"
+adj = "Flame"
+spells = "1:produce_flame 4:burning_hands 8:scorching_ray 12:fireball"
+desc = "It keeps a fire that must never go out, and feeds it."
+
+[schools.cult_madness]
+name = "A cult of madness"
+adj = "Mad"
+spells = "1:psychic_needle 3:vicious_mockery 6:cause_fear 10:maddening_gibber 14:mind_blast"
+desc = "Something whispers to it from the Far Realm, and now it whispers to you."
+
+[schools.cult_hex]
+name = "A warlock's pact"
+adj = "Hex"
+spells = "1:eldritch_blast 4:bane 8:voodoo_link 12:hold 16:nightmare"
+desc = "A patron in the dark lends it curses, for a price paid later."
+
+[schools.moon]
+name = "The Circle of the Moon"
+adj = "Moon"
+spells = "1:produce_flame 4:moonbeam 8:faerie_fire 12:barkskin 16:sunburst"
+desc = "Moonlight, even down here, where no moon has ever shone."
+
+[schools.thorn]
+name = "The Circle of the Land"
+adj = "Thorn"
+spells = "1:thorn_whip 4:entangle 8:barkskin 12:vine_lash 16:earth_tremor"
+desc = "Roots, thorns and the stone itself answer its call."
+
+[schools.spores]
+name = "The Circle of Spores"
+adj = "Spore"
+spells = "1:spore_puff 4:rot_spores 8:pacifying_spores 12:pollen_burst 16:euphoria_breath"
+desc = "A friend of the myconids, who taught it the language of rot."
+
+[schools.druid_storm]
+name = "The Circle of the Sea"
+adj = "Tide"
+spells = "1:thunderclap 4:thunderwave 8:lightning_bolt 12:storm_lash"
+desc = "The underground seas' storms obey it."

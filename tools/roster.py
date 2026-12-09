@@ -206,6 +206,8 @@ def build():
             d["peoples"] = True
         if r.get("names"):
             d["names"] = r["names"]
+        if r.get("schools"):
+            d["schools"] = r["schools"]
         if r.get("titles"):
             d["titles"] = r["titles"]
         d["art"] = r["art"]

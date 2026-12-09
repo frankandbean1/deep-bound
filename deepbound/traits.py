@@ -59,3 +59,23 @@ for _id, _d in _DATA["personalities"].items():
     check("traits.toml", "personalities.%s" % _id, _d, ("name", "desc", "tech"), (), dict(name=str, desc=str, tech=str))
 PERSONALITIES = dict(_DATA["personalities"])
 PERSONALITY_ORDER = sorted(PERSONALITIES)
+
+
+# Schools of magic: a caster is born to one its kind lists, and learns the school's spells too.
+def _parse_spells(where, text):
+    out = []
+    for chunk in text.split():
+        try:
+            lv, techs = chunk.split(":")
+            out += [(int(lv), t) for t in techs.split(",")]
+        except ValueError:
+            from .datafiles import DataError
+            raise DataError("%s: bad spells chunk %r" % (where, chunk)) from None
+    return out
+
+
+for _id, _d in _DATA.get("schools", {}).items():
+    check("traits.toml", "schools.%s" % _id, _d, ("name", "adj", "spells", "desc"), (),
+          dict(name=str, adj=str, spells=str, desc=str))
+SCHOOLS = {k: dict(d, spells=_parse_spells("traits.toml: schools.%s" % k, d["spells"]))
+           for k, d in _DATA.get("schools", {}).items()}

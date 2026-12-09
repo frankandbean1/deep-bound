@@ -100,7 +100,7 @@ R("shadow", "Shadow", "S", "blue", "magenta", "Uncommon", (3, 6), "ghost",
   "1:enervate,chill_touch 5:dodge 9:blur 13:umbral_strike", ["shadowmeld", "amorphous"], "consume_life",
   desc="A darkness with a hunger. Its touch saps the strength from your limbs.")
 R("shrieker_fungus", "Shrieker Fungus", "m", "magenta", "yellow", "Common", (1, 4), "fungus",
-  "1:thunderclap,spore_puff 6:howl 10:harden", ["false_appearance", "sure_footed"], "echolocation",
+  "1:thunderclap,spore_puff 6:howl 10:mandrake_shriek", ["false_appearance", "sure_footed"], "echolocation",
   evo=("violet_fungus", {"item": "heartwood_seed"}),
   desc="A man-high mushroom that screams when anything comes near. Other things come to see why.")
 R("violet_fungus", "Violet Fungus", "m", "magenta", "green", "Common", (1, 5), "fungus",
@@ -157,8 +157,9 @@ R("bandit", "Bandit", "p", "yellow", "white", "Common", (1, 5), "soldier",
   "lucky", field="lockpick", arms=["scimitar", "leather"], evo=("bandit_captain", 8),
   desc="A cutpurse gone underground, where nobody asks questions.")
 R("cultist", "Cultist", "p", "magenta", "red", "Common", (1, 5), "robed",
-  "1:weapon_attack,chill_touch 4:bane 8:inflict_wounds 12:cause_fear 16:hold", ["stalwart", "opportunist"],
+  "1:weapon_attack 4:bane 12:cause_fear", ["stalwart", "opportunist"],
   "martyr", arms=["sickle", "leather"], evo=("cultist_fanatic", 8),
+  schools=['cult_grave', 'cult_venom', 'cult_flame', 'cult_madness', 'cult_hex'],
   desc="A hooded devotee of something that should stay asleep. Fanatical, and expendable.")
 R("warrior_infantry", "Warrior Infantry", "p", "white", "yellow", "Common", (1, 5), "soldier",
   "1:weapon_attack 3:shield_bash 6:goad 10:extra_attack 14:second_wind", ["pack_tactics", "stalwart"], "charge",
@@ -169,9 +170,10 @@ R("guard", "Guard", "p", "cyan", "yellow", "Common", (2, 5), "soldier",
   arms=["spear", "chain_shirt", "shield"], evo=("guard_captain", 11),
   desc="A watchman with a spear and shield, posted down here by someone who wanted the dark kept out.")
 R("priest_acolyte", "Priest Acolyte", "p", "yellow", "white", "Common", (1, 5), "priest",
-  "1:weapon_attack,sacred_flame 3:cure_wounds 6:bless 9:guiding_bolt 13:shield_of_faith 17:spiritual_weapon",
+  "1:weapon_attack 3:cure_wounds 9:shield_of_faith",
   ["radiant_aura", "stalwart"], "wellspring", field="healer", arms=["mace", "chain_shirt"],
-  evo=("priest", 8), desc="A young cleric on a first pilgrimage into the dark. Its prayers mend and burn.")
+  evo=("priest", 8), schools=['life', 'light', 'war', 'grave_domain', 'tempest'],
+  desc="A young cleric on a first pilgrimage into the dark. Its prayers mend and burn.")
 R("scout", "Scout", "p", "green", "yellow", "Common", (2, 5), "archer",
   "1:weapon_attack 3:hunters_mark 6:dodge 9:extra_attack 13:thorn_volley", ["keen_senses", "swift"],
   "opportunist", field="pathfinder", arms=["longbow", "leather"], evo=("scout_captain", 10),
@@ -341,11 +343,11 @@ R("myconid_spore_servant", "Myconid Spore Servant", "M", "white", "green", "Comm
   "1:slam,spore_puff 5:twin_slam 9:constrict", ["stalwart", "sure_footed"], "martyr",
   name="Spore Servant", desc="A corpse animated by myconid spores. It serves without a word.")
 R("myconid_sovereign", "Myconid Sovereign", "M", "yellow", "magenta", "Uncommon", (8, 10), "mushroom",
-  "1:slam,pacifying_spores 5:cure_wounds 9:rot_spores 13:pollen_burst 17:verdant_cataclysm",
+  "1:slam,pacifying_spores 5:cure_wounds 9:rot_spores 13:euphoria_breath 17:verdant_cataclysm",
   ["telepathic", "verdant_mend"], "martyr", field="herbalist",
   desc="The great mushroom at the heart of a myconid circle, wise and very old.")
 R("green_hag", "Green Hag", "H", "green", "magenta", "Rare", (9, 10), "hag",
-  "1:claw,poison_spray 5:blur 9:charm 13:nightmare", ["shadowmeld", "magic_resistance"], "jinx",
+  "1:claw,poison_spray 5:charm 9:voodoo_link 13:nightmare", ["shadowmeld", "magic_resistance"], "jinx",
   names="hag", kit="full", evo=("night_hag", {"item": "dream_pearl"}),
   desc="A wicked crone of the swamps who mimics voices to lure the lost.")
 R("wererat", "Wererat", "r", "magenta", "yellow", "Rare", (7, 10), "rat",
@@ -353,20 +355,23 @@ R("wererat", "Wererat", "r", "magenta", "yellow", "Rare", (7, 10), "rat",
   arms=["hand_crossbow"], kit="full",
   desc="A thief who is sometimes a rat, and sometimes something in between.")
 R("cultist_fanatic", "Cultist Fanatic", "p", "magenta", "red", "Uncommon", (7, 10), "robed",
-  "1:chill_touch,sacred_flame 4:hold 8:spiritual_weapon 12:inflict_wounds 16:cause_fear",
+  "1:weapon_attack 4:hold 12:cause_fear",
   ["stalwart", "consume_life"], "martyr", arms=["holy_symbol", "leather"],
-  evo=("death_cultist", {"level": 15, "alt": ["fiend_cultist", "elemental_cultist", "aberrant_cultist"]}), desc="A cult's true believer. It wields a blade of its patron's power and bends wills with a word.")
+  evo=("death_cultist", {"level": 15, "alt": ["fiend_cultist", "elemental_cultist", "aberrant_cultist"]}), schools=['cult_grave', 'cult_venom', 'cult_flame', 'cult_madness', 'cult_hex'],
+  desc="A cult's true believer. It wields a blade of its patron's power and bends wills with a word.")
 R("bandit_captain", "Bandit Captain", "p", "yellow", "red", "Uncommon", (8, 10), "soldier",
   "1:weapon_attack 4:goad 7:extra_attack 11:blade_flurry 15:dodge", ["sticky_fingers", "nimble_escape"],
   "opportunist", arms=["scimitar", "studded_leather"],
   evo=("bandit_deceiver", 15), desc="The one the bandits fear more than you. Quick with a blade and quicker with a lie.")
 R("priest", "Priest", "p", "yellow", "white", "Uncommon", (8, 10), "priest",
-  "1:weapon_attack,sacred_flame 4:cure_wounds 7:spiritual_weapon 10:guiding_bolt 13:turn_undead",
+  "1:weapon_attack 4:cure_wounds 10:turn_undead",
   ["radiant_aura", "stalwart"], "wellspring", field="healer", arms=["mace", "chain_shirt"],
-  evo=("archpriest", 18), desc="A cleric who came down to cleanse the crypts. Undead give it a wide berth.")
+  evo=("archpriest", 18), schools=['life', 'light', 'war', 'grave_domain', 'tempest'],
+  desc="A cleric who came down to cleanse the crypts. Undead give it a wide berth.")
 R("mage_apprentice", "Mage Apprentice", "p", "blue", "cyan", "Uncommon", (7, 10), "mage",
-  "1:fire_bolt,shield 4:magic_missile 7:thunderwave 10:sleep 13:scorching_ray 17:fireball",
+  "1:magic_missile 6:shield",
   ["spellsurge", "spell_mirror"], "wellspring", arms=["arcane_wand"], evo=("mage", 12),
+  schools=['pyromancy', 'cryomancy', 'storm', 'necromancy', 'venom', 'dream', 'ward', 'transmutation'],
   desc="A wizard's student, sent down for components. It has been practising.")
 R("spy", "Spy", "p", "white", "magenta", "Uncommon", (7, 10), "rogue",
   "1:weapon_attack,vicious_mockery 4:dodge 7:pilfer 10:extra_attack", ["nimble_escape", "opportunist"],
@@ -397,9 +402,10 @@ R("tough_boss", "Tough Boss", "P", "red", "yellow", "Uncommon", (12, 15), "brute
   "1:weapon_attack 4:extra_attack 8:goad 12:rage 16:earth_tremor", ["pack_tactics", "brute"], "rampage",
   arms=["warhammer", "chain_mail"], desc="The thug the other thugs answer to.")
 R("mage", "Mage", "P", "blue", "magenta", "Rare", (14, 15), "mage",
-  "1:fire_bolt,magic_missile 5:shield 9:fireball 13:lightning_bolt 17:chromatic_orb",
+  "1:magic_missile 5:shield 13:dispel",
   ["spellsurge", "spell_mirror"], "wellspring", arms=["arcane_wand"],
-  evo=("archmage", 17), desc="A full wizard, with a wand and a temper. Its fireballs end arguments.")
+  evo=("archmage", 17), schools=['pyromancy', 'cryomancy', 'storm', 'necromancy', 'venom', 'dream', 'ward', 'transmutation'],
+  desc="A full wizard, with a wand and a temper. Its fireballs end arguments.")
 R("dire_wolf", "Dire Wolf", "D", "white", "cyan", "Uncommon", None, "dog",
   "1:bite,pounce 5:howl 9:rend 13:devour", ["pack_tactics", "keen_senses"], "charge", field="keen_nose",
   desc="A wolf as big as a horse, from older and colder times.")
@@ -567,7 +573,7 @@ R("drider", "Drider", "S", "magenta", "white", "Uncommon", (18, 20), "spider",
   ["web_walker", "fey_ancestry"], "shadowmeld",
   desc="A drow cursed into a spider's body by its goddess. Bitter, proud and lethal.")
 R("phase_spider", "Phase Spider", "S", "cyan", "magenta", "Uncommon", (16, 19), "spider",
-  "1:bite,venom_fang 5:paralyzing_claw 9:rend", ["blink", "web_walker"], "opportunist",
+  "1:bite,venom_fang 5:phase_strike 9:paralyzing_claw 13:rend", ["blink", "web_walker"], "opportunist",
   desc="A spider that steps out of the Ethereal Plane, bites, and steps back in.")
 R("ettercap", "Ettercap", "c", "green", "magenta", "Common", (16, 18), "mantis",
   "1:bite,web 5:venom_fang 9:claw 13:rend", ["web_walker", "keen_senses"], "poison_skin", field="trapsense",
@@ -647,7 +653,7 @@ R("shadow_demon", "Shadow Demon", "S", "magenta", "blue", "Uncommon", (17, 20), 
   "1:umbral_strike,claw 5:blur 9:cause_fear", ["incorporeal", "shadowmeld"],
   "consume_life", names="fiend", desc="A demon whose body was destroyed, leaving only its shadow and its hate.")
 R("night_hag", "Night Hag", "H", "magenta", "red", "Rare", (18, 20), "hag",
-  "1:claw,magic_missile 5:nightmare 9:charm 13:dream_eat", ["magic_resistance", "shadowmeld"], "jinx",
+  "1:claw,magic_missile 5:nightmare 9:voodoo_link 13:dream_eat", ["magic_resistance", "shadowmeld"], "jinx",
   kit="full", names="hag", desc="A hag who rides your dreams and trades in souls.")
 R("nightmare", "Nightmare", "u", "red", "magenta", "Uncommon", (16, 20), "deer",
   "1:slam,flame_fang 5:ignite 9:pounce 13:fire_breath", ["heated_body", "charge"], "luminous",
@@ -667,13 +673,16 @@ R("death_cultist", "Death Cultist", "P", "white", "magenta", "Rare", (19, 20), "
   "1:weapon_attack,inflict_wounds 5:keening_wail 9:extra_attack 13:finger_of_death", ["consume_life", "stalwart"],
   "martyr", arms=["glaive", "splint"], desc="A priest of death whose scythe harvests souls for its god.")
 R("fiend_cultist", "Fiend Cultist", "P", "red", "magenta", "Rare", (19, 20), "robed",
-  "1:weapon_attack,scorching_ray 5:extra_attack 9:fireball 13:hellfire_chains", ["devils_sight", "stalwart"],
-  "martyr", arms=["greataxe", "breastplate"], desc="A fiend's chosen, wielding hellfire and an axe.")
+  "1:weapon_attack 5:extra_attack 13:hellfire_chains", ["devils_sight", "stalwart"],
+  "martyr", arms=["greataxe", "breastplate"], schools=['cult_flame', 'cult_hex'],
+  desc="A fiend's chosen, wielding hellfire and an axe.")
 R("elemental_cultist", "Elemental Cultist", "P", "yellow", "red", "Rare", (19, 20), "robed",
-  "1:weapon_attack,chromatic_orb 5:extra_attack 9:elemental_ward 13:storm_lash", ["adaptive", "stalwart"],
-  "martyr", arms=["flail", "chain_mail"], desc="A zealot of the elemental princes, whose fists crackle with stolen power.")
+  "1:weapon_attack 5:extra_attack 9:elemental_ward", ["adaptive", "stalwart"],
+  "martyr", arms=["flail", "chain_mail"], schools=['cult_flame', 'cryomancy', 'storm', 'cult_venom'],
+  desc="A zealot of the elemental princes, whose fists crackle with stolen power.")
 R("aberrant_cultist", "Aberrant Cultist", "P", "green", "magenta", "Rare", (19, 20), "robed",
-  "1:constrict,psychic_needle 5:maddening_gibber 9:mind_blast 13:dispel", ["telepathic", "stalwart"], "martyr",
+  "1:constrict 9:mind_blast 13:dispel", ["telepathic", "stalwart"], "martyr",
+  schools=['cult_madness', 'cult_venom'],
   desc="A cultist of things from beyond the stars, sprouting tentacles of its own.")
 R("gnoll_demoniac", "Gnoll Demoniac", "n", "red", "magenta", "Rare", (19, 20), "gnoll",
   "1:abyssal_strike,bite 5:rot_spores 9:rage 13:fetid_cloud",
@@ -693,9 +702,10 @@ R("warrior_commander", "Warrior Commander", "P", "yellow", "white", "Rare", (24,
   "1:weapon_attack,bless 4:extra_attack 8:inspiring_tune 12:valiant_strike 16:goad", ["stalwart", "binding_aura"],
   "martyr", arms=["greatsword", "plate"], desc="A general who has led armies and walked away from every battlefield.")
 R("archmage", "Archmage", "P", "magenta", "cyan", "Very Rare", (24, 25), "mage",
-  "1:fire_bolt,magic_missile 4:shield 8:lightning_bolt 12:disintegrate 16:prismatic_spray",
+  "1:magic_missile 4:shield 10:dispel 14:disintegrate",
   ["magic_resistance", "spellsurge"], "spell_mirror", arms=["arcane_wand"],
-  evo=("lich", {"item": "phylactery"}), desc="One of the greatest wizards alive. Its spells rewrite the rules of a fight.")
+  evo=("lich", {"item": "phylactery"}), schools=['pyromancy', 'cryomancy', 'storm', 'necromancy', 'venom', 'dream', 'ward', 'transmutation', 'astral'],
+  desc="One of the greatest wizards alive. Its spells rewrite the rules of a fight.")
 R("vampire_nightbringer", "Vampire Nightbringer", "V", "magenta", "red", "Very Rare", (23, 25), "vampire",
   "1:vampiric_bite,umbral_strike 4:dodge 8:rend 12:charm 16:blur", ["vampiric", "shadowmeld"], "consume_life",
   names="dark", evo=("vampire", 18), desc="A vampire that has learned to walk inside the shadows themselves.")
@@ -798,7 +808,7 @@ R("nycaloth", "Nycaloth", "M", "green", "yellow", "Rare", (24, 25), "devil",
   "1:weapon_attack,blur 5:extra_attack 9:reckless_attack 13:valiant_strike", ["magic_resistance", "flyby"],
   "blink", kit="armed", arms=["greataxe"], names="fiend", desc="A winged yugoloth commander with a mercurial axe.")
 R("arcanaloth", "Arcanaloth", "a", "magenta", "cyan", "Rare", (25, 25), "robed",
-  "1:necrotic_ray,magic_missile 5:dispel 9:lightning_bolt 13:finger_of_death", ["magic_resistance", "spellsurge"],
+  "1:necrotic_ray,magic_missile 5:siphon_magic 9:lightning_bolt 13:finger_of_death", ["magic_resistance", "spellsurge"],
   "telepathic", kit="full", arms=["arcane_wand"], names="fiend",
   desc="A jackal-headed yugoloth scholar who keeps contracts for souls.")
 R("succubus", "Succubus", "S", "magenta", "red", "Common", (21, 25), "angel",
@@ -836,11 +846,13 @@ R("iron_golem", "Iron Golem", "F", "white", "cyan", "Very Rare", (25, 25), "gole
   "1:slam,poison_breath 5:twin_slam 9:fire_bolt 13:boulder_crash", ["magic_resistance", "stone_skin"], "adaptive",
   desc="A towering iron construct that breathes poison and heals in fire.")
 R("cultist_hierophant", "Cultist Hierophant", "P", "yellow", "magenta", "Rare", (24, 25), "priest",
-  "1:weapon_attack,sacred_flame 5:extra_attack 9:guiding_bolt 13:sunburst", ["stalwart", "radiant_aura"], "martyr",
-  arms=["holy_symbol", "breastplate"], desc="The high priest of a cult, radiant with a terrible god's favour.")
+  "1:weapon_attack 5:extra_attack", ["stalwart", "radiant_aura"], "martyr",
+  arms=["holy_symbol", "breastplate"], schools=['light', 'cult_flame', 'cult_hex'],
+  desc="The high priest of a cult, radiant with a terrible god's favour.")
 R("archpriest", "Archpriest", "P", "yellow", "white", "Rare", (25, 25), "priest",
-  "1:sacred_flame,cure_wounds 5:guiding_bolt 9:sunburst 13:lay_on_hands", ["radiant_aura", "stalwart"], "wellspring",
-  arms=["holy_symbol", "chain_mail"], field="healer", desc="A great priest whose holy word strikes the wicked senseless.")
+  "1:weapon_attack 3:cure_wounds 13:lay_on_hands", ["radiant_aura", "stalwart"], "wellspring",
+  arms=["holy_symbol", "chain_mail"], field="healer", schools=['life', 'light', 'war', 'grave_domain', 'tempest'],
+  desc="A great priest whose holy word strikes the wicked senseless.")
 R("spy_master", "Spy Master", "P", "white", "magenta", "Rare", (24, 25), "rogue",
   "1:weapon_attack,soot_cloud 5:extra_attack 9:stunning_strike 13:dodge", ["opportunist", "nimble_escape"],
   "lucky", arms=["rapier"], field="lockpick", desc="The spider at the centre of a web of whispers.")

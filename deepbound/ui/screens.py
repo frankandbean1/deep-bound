@@ -7,7 +7,7 @@ from ..art import portrait
 from ..conditions import cond_label
 from ..core import ABILS, DTYPE_COLOR, MAX_FLOOR, MAX_LEVEL, PARTY_MAX, RARITY_COLOR, fmt_mod
 from ..monster import BOND_LEVELS, GRADE_COLOR, stars
-from ..traits import FEATS, FIELD_SKILLS, PEOPLES, PERSONALITIES, TRAITS, ability_desc, ability_name
+from ..traits import FEATS, FIELD_SKILLS, PEOPLES, PERSONALITIES, SCHOOLS, TRAITS, ability_desc, ability_name
 from .base import RARITY_TAG
 from .text import HELP_TEXT
 
@@ -186,6 +186,8 @@ class ScreensMixin:
             out.append("{%s}%s{/}: %s" % (c, tt["name"], tt["desc"]))
         if m.people:
             out.append("{cyan}%s{/} (people): %s" % (PEOPLES[m.people]["name"], PEOPLES[m.people]["desc"]))
+        if m.school in SCHOOLS:
+            out.append("{magenta}%s{/} (magic): %s" % (SCHOOLS[m.school]["name"], SCHOOLS[m.school]["desc"]))
         for f in m.feats:
             out.append("{yellow}%s{/} (feat): %s" % (FEATS[f]["name"], FEATS[f]["desc"]))
         if m.field:
@@ -660,7 +662,7 @@ class ScreensMixin:
                     lines.append(self.tech_line(m, t))
                     lines.append("{gray}%s{/}" % tq.desc)
                 if not foe:
-                    up = [(lv, t) for lv, t in m.sp["learnset"] if lv > m.level]
+                    up = [(lv, t) for lv, t in m.learnset if lv > m.level]
                     if up:
                         lines.append(self.section("Still to learn"))
                         lines.append(", ".join("%s {gray}(Lv %d){/}" % (TQ.get(t).name, lv) for lv, t in up))
@@ -750,6 +752,9 @@ class ScreensMixin:
             lines.append("{magenta}Legendary Resistance %d{/}" % s["legres"])
         lines.append(self.section("Techniques"))
         lines.append(", ".join("%s {gray}(%d){/}" % (TQ.get(t).name, lv) for lv, t in s["learnset"]))
+        if s["schools"]:
+            lines.append("{gray}Each is born to a school of magic, which adds its spells:{/} " + ", ".join(
+                "%s {gray}(%s){/}" % (SCHOOLS[x]["name"], SCHOOLS[x]["adj"]) for x in s["schools"]))
         if s["wild"]:
             lines.append("{gray}Rare in the wild:{/} " + ", ".join(TQ.get(t).name for t in s["wild"]))
         if s["evo"] or s["prevo"]:

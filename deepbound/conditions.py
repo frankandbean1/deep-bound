@@ -47,7 +47,7 @@ CONDITIONS = {
                        desc="Can only use damaging techniques."),
     "weakened":   dict(label="Weakened", color="gray", bad=True,
                        desc="Deals 1d4 less damage per tier with STR attacks."),
-    "linked":     dict(label="Voodoo-Linked", color="magenta", bad=True,
+    "linked":     dict(label="Hex-Bound", color="magenta", bad=True,
                        desc="Whatever damage the curse's maker takes, it takes too."),
     # --- beneficial effects ---
     "blessed":    dict(label="Blessed", color="yellow", bad=False,

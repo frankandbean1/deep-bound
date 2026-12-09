@@ -897,29 +897,15 @@ dur = 1
 flags = ["area"]
 desc = "Exhales shadow; failed save also prevents healing. Recharge 5-6."
 
-[sun_breath]
-name = "Sunfire Breath"
-kind = "save"
-stat = "CON"
-dice = "4d6"
-dtype = "radiant"
-recharge = 5
-save = "DEX"
-half = true
-cond = "blinded"
-dur = 1
-flags = ["area"]
-desc = "Exhales sunlight. Recharge 5-6."
-
 [euphoria_breath]
-name = "Euphoria Breath"
+name = "Hallucination Spores"
 kind = "save"
 stat = "CHA"
 recharge = 5
 save = "WIS"
 cond = "dazed"
 flags = ["area"]
-desc = "A puff of giddy gas; failed save leaves the target dazed. Recharge 5-6."
+desc = "A cloud of spores that fills the mind with visions; a failed save leaves the target dazed. Recharge 5-6."
 
 # ---------------------------------------------------------------- control
 [entangle]
@@ -1361,7 +1347,7 @@ half = true
 desc = "Pulls a star down on the foe."
 
 [mandrake_shriek]
-name = "Mandrake Shriek"
+name = "Piercing Shriek"
 kind = "save"
 stat = "CHA"
 dice = "3d6"
@@ -1372,7 +1358,7 @@ half = true
 cond = "stunned"
 dur = 1
 flags = ["area"]
-desc = "A scream that stops hearts; failed save also stuns."
+desc = "A shriek that rings through the bones; a failed save also stuns."
 
 [turn_undead]
 name = "Turn the Unholy"
@@ -1388,26 +1374,14 @@ dur = 1
 flags = ["unholy_only"]
 desc = "Holy light. Undead and Fiends that fail the save are also stunned."
 
-[avarice_breath]
-name = "Avarice Breath"
-kind = "save"
-stat = "CON"
-dice = "3d6"
-dtype = "force"
-recharge = 5
-save = "DEX"
-half = true
-flags = ["area", "avarice"]
-desc = "A blast of molten coin. +1d6 per tier for each point of Dragon's Hoard. Recharge 5-6."
-
 [voodoo_link]
-name = "Voodoo Link"
+name = "Hex Bond"
 kind = "curse"
 stat = "CHA"
 uses = 2
 cond = "linked"
 dur = 4
-desc = "Pins the foe's fate to its own: for 4 turns, damage the user takes is also dealt to the foe."
+desc = "Binds the foe's fate to its own with a hag's curse: for 4 turns, damage the user takes is also dealt to the foe."
 
 [lay_on_hands]
 name = "Lay on Hands"

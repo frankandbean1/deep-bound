@@ -7,7 +7,7 @@ from .core import (RNG, ABILS, mod, prof_for, tier_for, xp_to_next, MAX_LEVEL, R
                    weighted_choice, chance)
 from . import species as SP
 from . import techniques as TQ
-from .traits import TRAITS, FEATS, PEOPLES, PERSONALITIES, PERSONALITY_ORDER
+from .traits import TRAITS, FEATS, PEOPLES, PERSONALITIES, PERSONALITY_ORDER, SCHOOLS
 from . import names as NM
 from . import abilities as AB
 from . import items as IT
@@ -73,6 +73,7 @@ class Monster:
         self.pending_asi = 0
         self.pending_learn = []
         self.caught_floor = 0
+        self.school = ""        # a caster's school of magic (traits.toml), which adds its spells
         self.kills = 0
         self.gear = ""          # item id of the trinket it holds, or ""
         self.weapon = ""        # creatures with hands (see KITS in species.py): weapon or focus,
@@ -105,10 +106,21 @@ class Monster:
 
     @property
     def kind_name(self):
-        """What it is: "drow Guard", or just the species name."""
-        if self.people and not self.sp["name"].lower().startswith(PEOPLES[self.people]["adj"].lower()):
-            return "%s %s" % (PEOPLES[self.people]["adj"], self.sp["name"])
-        return self.sp["name"]
+        """What it is: "drow Guard", "Fire Mage", or just the species name."""
+        name = self.sp["name"]
+        if self.school in SCHOOLS:
+            name = "%s %s" % (SCHOOLS[self.school]["adj"], name)
+        if self.people and not name.lower().startswith(PEOPLES[self.people]["adj"].lower()):
+            return "%s %s" % (PEOPLES[self.people]["adj"], name)
+        return name
+
+    @property
+    def learnset(self):
+        """What it learns as it grows: its kind's techniques, and its school's spells."""
+        out = list(self.sp["learnset"])
+        if self.school in SCHOOLS:
+            out = sorted(out + SCHOOLS[self.school]["spells"], key=lambda e: e[0])
+        return out
 
     @property
     def full_name(self):
@@ -538,6 +550,9 @@ class Monster:
             for lv, t in SP.get(s)["learnset"]:
                 if lv <= level and t not in seen:
                     seen.append(t)
+        for lv, t in (SCHOOLS[self.school]["spells"] if self.school in SCHOOLS else []):
+            if lv <= level and t not in seen:
+                seen.append(t)
         return seen
 
     def learn(self, tid, replace=None):
@@ -578,7 +593,7 @@ class Monster:
         if self.level in self.feat_levels():
             self.pending_feat += 1
             ev.append(("feat", None))
-        for lv, t in self.sp["learnset"]:
+        for lv, t in self.learnset:
             if lv == self.level and t not in self.techs:
                 if len(self.techs) < 4:
                     self.learn(t)
@@ -644,6 +659,8 @@ class Monster:
         elif self.ability == old["hidden"]:
             self.ability = new["hidden"]
         self.hp = max(1, int(round(self.max_hp * frac))) if self.hp > 0 else 0
+        if self.school not in new["schools"]:           # (a caster keeps its school if the new kind has it)
+            self.school = RNG.choice(new["schools"]) if new["schools"] else ""
         new_techs = [t for lv, t in new["learnset"] if lv <= 1 and t not in self.techs]
         for t in self.techs:
             self.uses[t] = min(self.uses.get(t, 0), self.max_uses(t)) if TQ.get(t).uses else 0
@@ -660,7 +677,7 @@ class Monster:
                     people=self.people, given=self.given, surname=self.surname, weapon=self.weapon,
                     offhand=self.offhand, armor=self.armor, wage=self.wage, morale=self.morale,
                     sworn=self.sworn, warned=self.warned, own_arms=self.own_arms, resentful=self.resentful,
-                    escape_warned=self.escape_warned, geas=self.geas)
+                    escape_warned=self.escape_warned, geas=self.geas, school=self.school)
 
     @classmethod
     def from_dict(cls, d):
@@ -772,6 +789,7 @@ def generate(sid, level, gleaming=None, gleam_odds=160, elite=False, hidden_bonu
     else:
         m.ability = RNG.choice(s["abilities"])
     m.elite = elite
+    m.school = RNG.choice(s["schools"]) if s["schools"] else ""
     m.techs = choose_techs(m)
     m.pending_asi = sum(1 for lv in m.asi_levels() if lv <= level)
     m.auto_asi()
