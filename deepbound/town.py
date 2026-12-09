@@ -309,8 +309,8 @@ class Town:
             k = ui.choose("Ione's grafts  -  Gold: %d" % p.total_gold(), ["Infuse a monster", "Take an infusion out",
                                                                           "Leave"],
                           desc=lambda i: ("Your essences: %s.\n\nMinor infusions take 4 essences and 100 gold; major "
-                                          "ones 8 essences and 300 gold, from level %d. A monster has 1 slot, 2 from "
-                                          "level 8, 3 from level 15. Beaten monsters drop their kind's essence now "
+                                          "ones 8 essences and 300 gold, from level %d. A monster has 1 slot, and a "
+                                          "second from level 10. Beaten monsters drop their kind's essence now "
                                           "and then; guardians always drop two." % (ess, CR.MAJOR_LEVEL)))
             if k is None or k == 2:
                 return

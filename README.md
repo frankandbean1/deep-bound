@@ -326,7 +326,7 @@ Last Lantern, or from the menu (`Esc`) in town:
 - *Infusions.* **Ione the Grafter** (in the square) works essences into a monster for a small permanent
   bonus: +1 AC, a resistance, more HP, +2 to a score, or hits that add 1d4 fire, poison, necrotic... Minor
   ones take 4 essences and 100 gold; major ones 8 essences and 300 gold, from level 8. A monster has one slot,
-  two from level 8, three from level 15. Ione can also take one out (the essences are lost).
+  and a second from level 10. Ione can also take one out (the essences are lost).
 - *The tutor.* **Master Kel** (in the square) teaches a technique beyond a monster's own list: one that
   creatures of its type commonly know, or a spell of its school. It learns it a little later than its wild
   kin would (at two thirds of its level), for 40 gold plus 15 a level.

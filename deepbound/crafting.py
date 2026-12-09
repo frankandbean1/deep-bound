@@ -2,7 +2,7 @@
 
   - Essences: beaten monsters sometimes drop their creature type's essence (data/crafting.toml).
   - Infusions: Ione the Grafter works essences into a monster for a small permanent bonus. A monster has
-    1 infusion slot, 2 from level 8, 3 from level 15. Minor ones cost 4 essences and 100 gold; major ones
+    1 infusion slot, and a second from level 10. Minor ones cost 4 essences and 100 gold; major ones
     8 essences and 300 gold, from level 8. They read like traits (Monster.perks includes them).
   - The tutor: Master Kel teaches a technique beyond a monster's own list: one its kind of creature
     (its type) commonly knows, or a spell of its school, at or below its level.
@@ -84,7 +84,7 @@ def carried(p):
 
 # ---------------------------------------------------------------- infusions
 def slots(m):
-    return 1 + (m.level >= 8) + (m.level >= 15)
+    return 1 + (m.level >= 10)
 
 
 def infusion_options(m, p):

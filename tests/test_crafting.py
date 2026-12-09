@@ -27,7 +27,7 @@ def test_infusions_cost_essences_and_slots(game):
     assert CR.infuse(game, m, "iron_plating")
     assert m.ac == ac + 1 and p.count("essence_construct") == 8 and p.gold == 900
     assert dict(CR.infusion_options(m, p))["clockwork_precision"] == "no free slot"      # (one slot at level 5)
-    m.level = 8
+    m.level = 10
     assert dict(CR.infusion_options(m, p))["clockwork_precision"] is None
     assert Monster.from_dict(m.to_dict()).infusions == ["iron_plating"]
     CR.unweave(game, m, "iron_plating")
