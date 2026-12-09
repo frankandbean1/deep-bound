@@ -638,7 +638,11 @@ Each stage ends with a playable game, balance-checked and tested:
 - **Stage 1 (done):** Potential, feats, peoples and names, weapons/armour/trinkets, war bands.
 - **Stage 2 (done):** floors 1-10 are D&D creatures (105 wild, plus promotions and four guardians),
   six starting companions, twelve war bands. Built by `tools/roster.py` from `tools/roster_spec.py`.
-- Stage 3 next: floors 11-20 (the Forge Halls and the Underdark Reaches) and the Broken Shield.
+- **Stage 3 (done):** floors 11-20 are D&D creatures (the Forge Halls and the Underdark Reaches), with
+  guardians on floors 15 and 20 and fourteen more war bands; promotions can branch. The Broken Shield:
+  Brask in the town square hires out sellswords (fee, wage each trip, morale, warned desertion, oaths at
+  Loyal); humanoids bound by force start Resentful and may slip away from the party in town; Geas scrolls.
+- Stage 4 next: floors 21-25 and the deep, new events and lairs.
 
 ## 15. Decisions made
 

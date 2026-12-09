@@ -117,6 +117,16 @@ class ItemsMixin:
             return self.use_sigil(iid, it)
         if IT.wearable(iid):
             return target is not None and self.equip(target, iid)
+        if k == "geas":
+            if target is None:
+                return False
+            if target.geas or target.sworn:
+                self.ui.log("%s needs no Geas." % target.label())
+                return False
+            p.take_item(iid)
+            target.geas, target.resentful, target.warned = True, False, False
+            self.ui.log("The Geas settles on %s like a chain of light. It will not leave you." % target.label())
+            return True
         if iid in ("lure_incense", "ward_chalk"):
             if self.mode != "dungeon":
                 self.ui.log("Save that for the dungeon.")

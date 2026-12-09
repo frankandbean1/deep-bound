@@ -1,4 +1,5 @@
 """Town and runs: starting a trip, floors, going home, wipes."""
+from .. import hiring as HR
 from .. import modes as MD
 from .. import replay as RP
 from ..core import RNG, chance, MAX_FLOOR
@@ -181,6 +182,7 @@ class RunsMixin:
                            "Banked {yellow}%d gold{/} from the run.%s%s" % (
                                g, " {magenta}+%d for your challenges.{/}" % extra if extra else "",
                                "\n\n" + note if note else ""))
+            HR.settle(self, "safe")
         else:
             MD.finish(self, safe=False)
         self.enter_town()
@@ -229,6 +231,7 @@ class RunsMixin:
             self.ui.dialog("Ollo", "Oh, you poor thing. Here, take this %s from the Menagerie, "
                                    "and Maren packed you some draughts and vessels. "
                                    "Bring it back in one piece, alright?" % m.name)
+        HR.settle(self, "wipe")
         p.heal_all()
         self.enter_town()
         QS.refresh_offers(self, partial=True)

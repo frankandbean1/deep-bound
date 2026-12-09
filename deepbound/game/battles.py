@@ -7,6 +7,7 @@ from .. import dungeon as DG
 from .. import quests as QS
 from .. import history as HI
 from .. import milestones as MS
+from .. import hiring as HR
 from ..battle import Battle
 
 
@@ -81,6 +82,7 @@ class BattlesMixin:
         if res in ("win", "bound", "foe_fled"):
             for m in b.bound_all:
                 self.on_bind(m, e)
+            HR.band_offer(self, b)
         elif b.bound_all:
             self.ui.log("{red}In the chaos, the vessel%s you sealed crack%s open and %s slip%s away.{/}" % (
                 ("s", "", "they", "") if len(b.bound_all) > 1 else ("", "s", "it", "s")))
@@ -122,6 +124,8 @@ class BattlesMixin:
         """Add bond points; announce a new bond level."""
         from ..monster import BOND_LEVELS
         before = m.bond_level
+        if m.geas:
+            n *= 0.5                    # a Geas holds it, but it doesn't make it like you
         m.bond += n * (1 + self.player.perk("bond_pct") / 100.0)
         if m.bond_level > before:
             need, name, perk = BOND_LEVELS[m.bond_level]
@@ -184,6 +188,8 @@ class BattlesMixin:
         if depth not in p.bosses:
             p.bosses.append(depth)
         QS.on_boss(self, depth)
+        if self.run is not None:
+            self.run["guardian_beaten"] = True
         self.floor.boss_alive = False
         prize = RNG.choice(IT.LOOT_GEAR)
         p.add_item(prize)
@@ -226,6 +232,7 @@ class BattlesMixin:
         if m.heart:
             m.hp = m.max_hp
         m.caught_floor = self.floor_no
+        HR.on_bind(self, m)
         entry = p.dex(m.sid)
         first = not entry["bound"]
         entry["bound"] = True

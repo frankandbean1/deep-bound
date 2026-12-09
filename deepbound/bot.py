@@ -39,6 +39,10 @@ class BotUI:
     def confirm(self, text):
         if text.startswith("Your team is badly hurt"):
             return True                         # (the bot makes its own call on when to go home)
+        if text.startswith("With its leader beaten"):       # a band survivor offering its sword
+            p = self.game.player
+            hired = sum(1 for m in p.party + p.vault if m.wage)
+            return hired < 2 and p.gold > 800 and RNG.random() < 0.5
         if text.startswith(("Climb back up", "Return to Lanternfall through the waystone")):
             return bool(getattr(self.game, "bot_home", False))   # only when it chose to head home
         return RNG.random() < 0.85

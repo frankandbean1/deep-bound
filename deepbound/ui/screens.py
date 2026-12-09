@@ -1,6 +1,7 @@
 """Full screens: inventory, party, gear, loadouts, Menagerie, monster sheets, bestiary, contracts and the summoner sheet."""
 import curses
 
+from .. import hiring as HR
 from .. import history as HI, items as IT, milestones as MS, species as SP, techniques as TQ
 from ..art import portrait
 from ..conditions import cond_label
@@ -174,6 +175,8 @@ class ScreensMixin:
         worn = m.worn()
         out.append(", ".join("{cyan}%s{/}" % IT.name(i) for _, i in worn) if worn else "{gray}Wearing no gear{/}")
         out.append("Bond: {magenta}%s{/}  %s" % (m.bond_name, self.bond_bar(m)))
+        if HR.status_line(m):
+            out.append(HR.status_line(m))
         if p is not None and m.evo_waits_on_bond():
             out.append("{magenta}Ready to ascend once its bond grows.{/}")
         return out
@@ -234,7 +237,7 @@ class ScreensMixin:
                 self.dialog(it["name"], it["desc"] + "\n\n{gray}This is used in battle.{/}" if it["use"] == "battle"
                             else it["desc"])
                 continue
-            needs_target = it["kind"] in ("heal", "revive", "restore", "catalyst", "growth", "tome") and iid != "trail_rations"
+            needs_target = it["kind"] in ("heal", "revive", "restore", "catalyst", "growth", "tome", "geas") and iid != "trail_rations"
             if IT.wearable(iid):
                 k = self.choose_monster("Give the %s to which monster?" % it["name"], p.party)
                 if k is not None:
@@ -613,6 +616,8 @@ class ScreensMixin:
                     bt = TQ.get(pers["tech"])
                     lines.append(self.section("Bond"))
                     lines.append("{magenta}%s{/}  %s" % (m.bond_name, self.bond_bar(m)))
+                    if HR.status_line(m):
+                        lines.append(HR.status_line(m))
                     for i in range(1, lv + 1):
                         lines.append("  {gray}%s: %s{/}" % (BOND_LEVELS[i][1], BOND_LEVELS[i][2]))
                     lines.append("Personality {cyan}%s{/}: %s" % (pers["name"], pers["desc"]))

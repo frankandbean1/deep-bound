@@ -83,6 +83,14 @@ class Monster:
         self.feats = []         # feats it chose (see FEATS in traits.py)
         self.people = ""        # humanoids: what it was born as (see PEOPLES in traits.py)
         self.given = ""         # its own name, if its kind has names ("Gorolf", "Sir Monred")
+        self.wage = 0           # hired swords (see hiring.py): gold a trip, morale 0-5, sworn for good
+        self.morale = 0
+        self.sworn = False
+        self.warned = False     # morale hit 0 last trip: it leaves if it still is next time
+        self.own_arms = []      # the arms it came with, which it takes if it leaves
+        self.resentful = False  # bound by force: may slip away in town until its bond is Familiar
+        self.escape_warned = False
+        self.geas = False       # held by a Geas scroll: never escapes, bond grows slowly
         self.surname = ""       # the rest of its name, shown on its sheet
         self.pending_feat = 0
 
@@ -649,7 +657,9 @@ class Monster:
                     caught_floor=self.caught_floor, kills=self.kills, gear=self.gear, bond=self.bond,
                     breakthrough=self.breakthrough, feats=self.feats, pending_feat=self.pending_feat,
                     people=self.people, given=self.given, surname=self.surname, weapon=self.weapon,
-                    offhand=self.offhand, armor=self.armor)
+                    offhand=self.offhand, armor=self.armor, wage=self.wage, morale=self.morale,
+                    sworn=self.sworn, warned=self.warned, own_arms=self.own_arms, resentful=self.resentful,
+                    escape_warned=self.escape_warned, geas=self.geas)
 
     @classmethod
     def from_dict(cls, d):

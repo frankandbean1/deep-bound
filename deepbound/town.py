@@ -81,6 +81,7 @@ class Town:
         g[9][33] = "="
         self.npcs.append(NPC("pell", "Old Pell", "Retired Binder (bestiary rewards)", 28, 10, "white"))
         self.npcs.append(NPC("tamsin", "Tamsin", "Monster-mad kid (judges potential)", 39, 11, "green"))
+        self.npcs.append(NPC("brask", "Brask", "The Broken Shield (sellswords for hire)", 44, 10, "red"))
         self.grid = g
         self.spawn = (33, 12)
 
@@ -213,6 +214,65 @@ class Town:
         g.ui.dialog("Sister Maren", "Your monsters are fully healed{}.".format(
             "" if hurt else " (they were already in fine shape)") +
             "\n\n{gray}The shrine heals your party and every monster in the Menagerie, free of charge.{/}")
+
+    def npc_brask(self, n):
+        """The Broken Shield: hire sellswords, pay a bonus, let one go."""
+        from . import hiring as HR
+        g = self.game
+        p = g.player
+        ui = g.ui
+        ui.dialog("Brask", RNG.choice([
+            "Swords for hire, binder. Honest ones, mostly. Pay them on time and they'll die for you.",
+            "Every delver needs someone to stand in front of them. That's what the Broken Shield is for.",
+            "Mind the wages. A sellsword who isn't paid remembers where the door is.",
+        ]))
+        while True:
+            offers = HR.board(g)
+            hired = HR.hirelings(p)
+            bonus = HR.bonus_cost(p)
+            opts = ["Hire a sellsword (%d on the board)" % len(offers),
+                    "Pay your hired swords a bonus (%dg): +1 morale" % bonus if bonus else "{gray}Pay a bonus{/}",
+                    "Let a hired sword go", "Leave"]
+            k = ui.choose("The Broken Shield  -  Gold: %d" % p.gold, opts)
+            if k is None or k == 3:
+                return
+            if k == 0:
+                if not offers:
+                    ui.dialog("Brask", "That's everyone for now. Come back after your next trip.")
+                    continue
+                rows = ["%-20s Lv %-2d %s" % (m.name, m.level, m.kind_name) for m in offers]
+
+                def desc(i, offers=offers):
+                    m = offers[i]
+                    return "{yellow}%dg{/} to sign, then {yellow}%dg{/} a trip.\n\n%s" % (
+                        HR.fee_for(m), HR.wage_for(m), ui.mon_brief(m))
+                i = ui.choose("Sellswords for hire", rows, desc=desc)
+                if i is None:
+                    continue
+                m = offers[i]
+                if not ui.confirm("Hire %s for %dg, then %dg a trip?" % (m.name, HR.fee_for(m), HR.wage_for(m))):
+                    continue
+                got = HR.hire(g, i)
+                if isinstance(got, str):
+                    ui.dialog("Brask", got)
+                else:
+                    ui.dialog("Brask", "%s will fight for you. %s" % (
+                        got.full_name, "Pay it on time." if got in p.party else "It's waiting in the Menagerie."))
+            elif k == 1:
+                if not bonus:
+                    ui.dialog("Brask", "You've nobody on the payroll.")
+                elif HR.pay_bonus(g):
+                    ui.dialog("Brask", "Coin in the hand works wonders. Your hired swords are in better spirits.")
+                else:
+                    ui.dialog("Brask", "You can't afford that.")
+            elif k == 2:
+                if not hired:
+                    ui.dialog("Brask", "You've nobody on the payroll.")
+                    continue
+                i = ui.choose("Let which one go?", ["%s (%dg a trip)" % (m.name, m.wage) for m in hired])
+                if i is not None and ui.confirm("Let %s go? It leaves with its own arms." % hired[i].name):
+                    HR.dismiss(g, hired[i])
+                    ui.dialog("Brask", "No hard feelings. Mostly.")
 
     def npc_bram(self, n):
         g = self.game

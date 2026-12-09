@@ -88,7 +88,7 @@ name = "Bugbear ambush"
 leader = "bugbear_warrior"
 followers = ["goblin_warrior", "goblin_warrior", "worg"]
 pick = 2
-floors = [6, 10]
+floors = [7, 10]
 
 [spore_court]
 name = "Spore court"

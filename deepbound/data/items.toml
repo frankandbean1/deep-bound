@@ -651,3 +651,12 @@ use = "field"
 loot = true
 ac = 1
 saves = 1
+
+# --- the Broken Shield
+[geas_scroll]
+name = "Geas Scroll"
+kind = "geas"
+price = 120
+desc = "Binds a creature's will: it can never leave or slip away, but its bond grows half as fast."
+use = "field"
+unlock = 5

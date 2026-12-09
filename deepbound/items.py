@@ -90,7 +90,7 @@ SHOP_STOCK = [
     ("revival_feather", 0), ("phoenix_ash", 15), ("antitoxin", 0), ("smelling_salts", 0), ("panacea", 10),
     ("focus_elixir", 5), ("trail_rations", 0), ("honey_bait", 0), ("binding_net", 0), ("sleep_dust", 5),
     ("smoke_bomb", 0), ("alchemist_fire", 5), ("recall_scroll", 0), ("torch", 0), ("lure_incense", 5),
-    ("ward_chalk", 0), ("skeleton_key", 0),
+    ("ward_chalk", 0), ("skeleton_key", 0), ("geas_scroll", 5),
 ]
 VESSEL_STOCK = ["clay_vessel", "silver_vessel", "verdant_vessel", "quick_vessel", "lullaby_vessel", "heart_vessel",
                 "runed_vessel", "dusk_vessel", "gearlock_vessel", "wyrm_vessel", "astral_vessel"]
