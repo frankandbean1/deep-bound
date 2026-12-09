@@ -165,8 +165,9 @@ Summoner actions, including your path power, resolve first.
 
 **Double battles.** From floor 3, some wild monsters roam in pairs (the sidebar marks them
 `+1`, and look mode names the companion): about one in seven at first, rising to about one in three
-by floor 12. From floor 8 wild monsters also run a level or two above the floor's usual level (two on
-floors 11 to 17), so a team that has kept pace still has to watch its health between fights. Half of the rival binders with two or more monsters
+by floor 12. From floor 8 wild monsters also run a level above the floor's usual level (not on floors
+14-15, where giants and golems arrive, nor from floor 21, where the fiends' own strength does the work), so
+a team that has kept pace still has to watch its health between fights. Half of the rival binders with two or more monsters
 fight two at a time, and Corvin does from floor 13. In a double battle your first two healthy
 monsters fight side by side. Each one picks a technique and a target, or gives up its turn so
 you can act as summoner. You get one summoner action per round. Area techniques (Fireball,
@@ -288,7 +289,7 @@ announcement when earned (`deepbound/milestones.py`):
 The History screen (`h`) has a Milestones tab: earned ones are ticked, and the rest show your
 progress.
 
-**A gentle start, and a warning.** On floors 1 and 2, wild monsters never roll the random extra
+**A gentle start, and a warning.** On floors 1 to 3, wild monsters never roll the random extra
 level, and rarity adds one level at most, so a new binder's starter isn't ambushed by something
 far above it. Whenever the team is badly hurt (under 35% of its health, or one hurt monster left
 standing), the sidebar says so, and walking into a fight or down the stairs asks first.

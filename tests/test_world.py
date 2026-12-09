@@ -34,11 +34,11 @@ def test_auto_explore_reveals_every_reachable_tile(game):
         assert missing == 0
 
 
-def test_both_guardians_appear(game):
+def test_every_guardian_appears(game):
     RNG.seed(4)
     seen = set()
     game.start_run(1)
-    for _ in range(12):
+    for _ in range(30):                     # (three candidates a floor: one missed in 30 is about 1 in 190,000)
         for depth in SP.BOSSES:
             game.go_to_floor(depth)
             seen |= {e.mon.sid for e in game.floor.entities if e.kind == "boss"}
@@ -112,3 +112,35 @@ def test_the_first_floors_have_no_surprise_levels():
     for _ in range(300):
         assert DG.wild_level(1, "Common") == 1 and DG.wild_level(1, "Legendary") == 2
         assert DG.wild_level(2, "Uncommon") == 2 and DG.wild_level(2, "Very Rare") == 3
+
+
+def test_a_monster_that_slinks_off_leaves_the_map(game):
+    """A wild fight that ends with the foe slinking away takes it off the map; a pair whose leader is down
+    sends the one still standing; with nobody standing the spot is simply empty (these once looped forever:
+    bumping a fainted leader started a fight that ended at once, again and again)."""
+    from deepbound.dungeon import monster_entity
+    game.start_run(3)
+    x, y = game.pos[0] + 1, game.pos[1]
+    lead, mate = generate("wolf", 3), generate("giant_rat", 3)
+    lead.hp = 0
+    e = monster_entity(lead, x, y)
+    e.data["pack"] = mate
+    game.floor.entities.append(e)
+    fights = []
+    game.fight = lambda b, ent=None: fights.append([m.sid for m in b.foe_list]) or "foe_fled"
+    game.encounter(e)
+    assert fights == [["giant_rat"]] and e.mon is mate and "pack" not in e.data
+    mate.hp = 0
+    game.encounter(e)
+    assert len(fights) == 1 and e not in game.floor.entities
+
+
+def test_a_foe_that_flees_is_gone_from_the_map(game, monkeypatch):
+    from deepbound.battle import Battle
+    from deepbound.dungeon import monster_entity
+    game.start_run(3)
+    e = monster_entity(generate("wolf", 3), game.pos[0] + 1, game.pos[1])
+    game.floor.entities.append(e)
+    monkeypatch.setattr(Battle, "run", lambda b: setattr(b, "result", "foe_fled") or "foe_fled")
+    game.encounter(e)
+    assert e not in game.floor.entities

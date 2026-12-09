@@ -201,7 +201,7 @@ R("ghast", "Ghast", "Z", "magenta", "yellow", "Uncommon", (8, 10), "zombie",
 R("specter", "Specter", "W", "blue", "white", "Common", (6, 10), "ghost",
   "1:life_drain,chill_touch 5:blur 9:vampiric_touch 13:keening_wail", ["incorporeal", "shadowmeld"],
   "consume_life", desc="A spirit with nothing left but hatred of the living.")
-R("poltergeist", "Poltergeist", "W", "magenta", "cyan", "Uncommon", (6, 10), "ghost",
+R("poltergeist", "Poltergeist", "W", "magenta", "cyan", "Uncommon", (8, 10), "ghost",
   "1:telekinetic_thrust,stone_toss 5:blur 9:twin_slam 13:keening_wail", ["incorporeal", "blink"], "jinx",
   field="lockpick", desc="An invisible, furious spirit that throws the furniture.")
 R("will_o_wisp", "Will-o'-Wisp", "w", "yellow", "cyan", "Rare", (7, 10), "wisp",
@@ -229,23 +229,23 @@ R("mummy", "Mummy", "M", "yellow", "white", "Rare", (9, 10), "mummy",
 R("flaming_skeleton", "Flaming Skeleton", "z", "red", "yellow", "Uncommon", (9, 10), "skeleton",
   "1:ember_spit,slam 5:fire_bolt 9:scorching_ray 13:fireball", ["death_burst", "heated_body"], "luminous",
   field="light", desc="Bones wreathed in fire that never consumes them. It explodes when it falls.")
-R("gelatinous_cube", "Gelatinous Cube", "C", "cyan", "yellow", "Uncommon", (6, 10), "cube",
+R("gelatinous_cube", "Gelatinous Cube", "C", "cyan", "yellow", "Uncommon", (8, 10), "cube",
   "1:acidic_touch,engulf 6:acid_spit 10:hibernate", ["false_appearance", "acidic_body"], "adhesive",
   field="scavenger", desc="A nearly invisible block of jelly that sweeps the halls clean of everything, "
                           "adventurers included.")
-R("ochre_jelly", "Ochre Jelly", "j", "yellow", "red", "Common", (6, 10), "blob",
+R("ochre_jelly", "Ochre Jelly", "j", "yellow", "red", "Common", (8, 10), "blob",
   "1:acidic_touch,corrode 5:mitosis 9:acid_spit 13:engulf", ["amorphous", "acidic_body"], "regeneration",
   desc="A yellow ooze that splits in two when you cut it.")
 R("black_pudding", "Black Pudding", "j", "magenta", "red", "Rare", (9, 10), "blob",
   "1:acidic_touch,corrode 5:mitosis 9:engulf 13:acid_spit", ["amorphous", "metal_eater"], "regeneration",
   desc="A heap of black slime that dissolves wood, metal and flesh alike.")
-R("mimic", "Mimic", "&", "yellow", "red", "Rare", (6, 10), "chest",
+R("mimic", "Mimic", "&", "yellow", "red", "Rare", (8, 10), "chest",
   "1:bite,constrict 5:pilfer 9:acid_spit 13:mimic", ["adhesive", "false_appearance"], "opportunist",
   desc="That chest has teeth. It also has a tongue, and it's sticky.")
 R("gibbering_mouther", "Gibbering Mouther", "G", "magenta", "green", "Rare", (7, 10), "blob",
   "1:bite,maddening_gibber 5:blindness 9:devour 13:engulf", ["gibbering", "adhesive"], "regeneration",
   desc="A mass of mouths and eyes that never stops babbling. Listening too long is dangerous.")
-R("grick", "Grick", "g", "white", "green", "Common", (6, 10), "worm",
+R("grick", "Grick", "g", "white", "green", "Common", (8, 10), "worm",
   "1:bite,constrict 5:dodge 9:rend 13:gore", ["shadowmeld", "sure_footed"], "opportunist",
   evo=("grick_ancient", 14), desc="A worm with a beak and four tentacles that lies in wait on cave ledges.")
 R("nothic", "Nothic", "N", "cyan", "magenta", "Uncommon", (7, 10), "eye",
@@ -262,7 +262,7 @@ R("hobgoblin_captain", "Hobgoblin Captain", "H", "red", "yellow", "Uncommon", (8
   "1:weapon_attack,bless 5:extra_attack 9:inspiring_tune 13:goad", ["stalwart", "opportunist"], "binding_aura",
   names="hobgoblin", arms=["greatsword", "half_plate"],
   evo=("hobgoblin_warlord", 16), desc="It leads from the front and expects its soldiers to keep up.")
-R("bugbear_warrior", "Bugbear Warrior", "B", "yellow", "red", "Common", (6, 10), "brute",
+R("bugbear_warrior", "Bugbear Warrior", "B", "yellow", "red", "Common", (7, 10), "brute",
   "1:weapon_attack,constrict 4:pounce 8:extra_attack 12:reckless_attack", ["false_appearance", "brute"],
   "charge", names="bugbear", arms=["light_hammer", "hide"], evo=("bugbear_stalker", 10),
   desc="Big, hairy and silent. It grabs people from the dark and drags them off.")
@@ -270,7 +270,7 @@ R("bugbear_stalker", "Bugbear Stalker", "B", "magenta", "yellow", "Uncommon", (9
   "1:weapon_attack,constrict 5:extra_attack 9:stunning_strike 13:rend", ["false_appearance", "brute"],
   "shadowmeld", names="bugbear", arms=["morningstar", "chain_shirt"],
   desc="A bugbear that hunts for sport. You won't hear it coming.")
-R("goblin_boss", "Goblin Boss", "g", "yellow", "magenta", "Uncommon", (6, 9), "goblin",
+R("goblin_boss", "Goblin Boss", "g", "yellow", "magenta", "Uncommon", (7, 9), "goblin",
   "1:weapon_attack 4:dodge 7:extra_attack 11:goad 15:blade_flurry", ["nimble_escape", "pack_tactics"],
   "sticky_fingers", names="goblin", arms=["scimitar", "chain_shirt", "shield"],
   desc="The biggest, meanest goblin around, and it never lets the others forget it.")
@@ -299,14 +299,14 @@ R("ogre", "Ogre", "O", "green", "yellow", "Uncommon", (8, 10), "troll",
   "1:weapon_attack,stone_toss 5:reckless_attack 9:extra_attack 13:earth_tremor", ["brute", "stalwart"],
   "rampage", names="giant", arms=["greatclub"],
   desc="A huge, dim and always hungry brute. It hits like a falling wall.")
-R("ogrillon_ogre", "Ogrillon Ogre", "O", "white", "yellow", "Common", (6, 9), "troll",
+R("ogrillon_ogre", "Ogrillon Ogre", "O", "white", "yellow", "Common", (7, 9), "troll",
   "1:weapon_attack 5:reckless_attack 9:extra_attack 13:rage", ["brute", "stalwart"], "charge",
   name="Ogrillon", names="giant", arms=["battleaxe"],
   desc="Half ogre, half something smaller. Smarter than its father, which isn't saying much.")
-R("giant_spider", "Giant Spider", "S", "white", "magenta", "Common", (6, 10), "spider",
+R("giant_spider", "Giant Spider", "S", "white", "magenta", "Common", (7, 10), "spider",
   "1:bite,web 5:venom_fang 9:rend 13:barbed_sting", ["web_walker", "keen_senses"], "opportunist",
   field="trapsense", desc="A spider as big as a horse, sitting at the heart of a web that fills the hall.")
-R("giant_toad", "Giant Toad", "F", "green", "yellow", "Common", (6, 9), "toad",
+R("giant_toad", "Giant Toad", "F", "green", "yellow", "Common", (7, 9), "toad",
   "1:bite,tongue_lash 5:engulf 9:poison_spray 13:devour", ["adhesive", "sure_footed"], "poison_skin",
   desc="It swallows whole anything smaller than itself, which is most things.")
 R("giant_constrictor_snake", "Giant Constrictor Snake", "S", "green", "yellow", "Uncommon", (8, 10), "serpent",
@@ -321,7 +321,7 @@ R("crocodile", "Crocodile", "C", "green", "white", "Common", (6, 9), "lizard",
 R("death_dog", "Death Dog", "D", "red", "yellow", "Common", (7, 10), "dog",
   "1:bite,venom_fang 5:rend 9:howl 13:devour", ["all_seeing", "blood_frenzy"], "rampage",
   desc="A two-headed hound whose bite carries a wasting sickness.")
-R("animated_armor", "Animated Armor", "A", "cyan", "yellow", "Uncommon", (6, 10), "armor",
+R("animated_armor", "Animated Armor", "A", "cyan", "yellow", "Uncommon", (7, 10), "armor",
   "1:slam,twin_slam 5:harden 9:unyielding_stand 13:stunning_strike", ["thick_hide", "stalwart"], "reassemble",
   evo=("helmed_horror", 16), desc="An empty suit of plate that still stands its post, and still swings.")
 R("rug_of_smothering", "Animated Rug of Smothering", "R", "magenta", "yellow", "Uncommon", (7, 10), "jelly",
@@ -337,7 +337,7 @@ R("spined_devil", "Spined Devil", "i", "red", "magenta", "Uncommon", (8, 10), "d
   "1:quick_strike,thorn_volley 5:barbed_sting 9:fire_bolt 13:hellfire_chains", ["magic_resistance", "flyby"],
   "devils_sight", names="fiend",
   evo=("bearded_devil", 12), desc="A small winged devil that flings burning spines from its tail. A lemure that earned a promotion.")
-R("myconid_spore_servant", "Myconid Spore Servant", "M", "white", "green", "Common", (6, 10), "mushroom",
+R("myconid_spore_servant", "Myconid Spore Servant", "M", "white", "green", "Common", (7, 10), "mushroom",
   "1:slam,spore_puff 5:twin_slam 9:constrict", ["stalwart", "sure_footed"], "martyr",
   name="Spore Servant", desc="A corpse animated by myconid spores. It serves without a word.")
 R("myconid_sovereign", "Myconid Sovereign", "M", "yellow", "magenta", "Uncommon", (8, 10), "mushroom",

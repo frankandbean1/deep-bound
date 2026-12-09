@@ -39,6 +39,19 @@ class BattlesMixin:
         if kind == "wild" and mate is not None and mate.hp > 0 and e.mon.hp > 0:
             self.fight(Battle(self, [e.mon, mate], kind=kind, double=True), e)
             return
+        if kind == "wild" and e.mon.hp <= 0:
+            # its leader is down (a fight with a pair or a band that ended some other way): whoever is still
+            # standing fights on, or, with nobody left, the spot is empty
+            left = [m for m in ([mate] if mate is not None else []) + e.data.get("band", []) if m.hp > 0]
+            if not left:
+                if e in self.floor.entities:
+                    self.floor.entities.remove(e)
+                return
+            e.data["mon"] = left[0]
+            e.glyph, e.color = left[0].glyph, left[0].color
+            e.data.pop("pack", None)
+            e.data["band"] = [m for m in e.data.get("band", []) if m is not left[0]]
+            return self.encounter(e)
         self.fight(Battle(self, [e.mon], kind=kind, ambush=bool(ambush)), e)
 
     def trainer_battle(self, e):
@@ -92,9 +105,8 @@ class BattlesMixin:
         elif res == "fled":
             if e is not None:
                 e.data["cooldown"] = 6
-        elif res == "foe_fled":
-            if e is not None and e in f.entities:
-                f.entities.remove(e)
+        if res == "foe_fled" and e is not None and e in f.entities:
+            f.entities.remove(e)                    # (it slinks off: it isn't waiting there to be bumped again)
         if res == "lose":
             self.run["fell_to"] = HI.describe_foes(b)
             self.wipe()
