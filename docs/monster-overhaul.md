@@ -649,8 +649,14 @@ Each stage ends with a playable game, balance-checked and tested:
   New floor events: a delving adventurer who may join, prisoners to free, cult rituals to stop before
   they finish, dragon lairs, and a wandering trader. New promotions up to the ancient red dragon and the
   lich (via a phylactery).
-- Stage 5 next: full balance pass, portraits and art, open-rules credits, save fresh start, retire the
-  old bestiary files.
+- **Stage 5 (done):** the original bestiary is gone from species.toml; thirteen new portraits (giant,
+  cyclops, ettin, troll, great wyrm, knight, mage, priest, rogue, archer, naga, mephit, great fiend);
+  catalysts promote D&D creatures (moonstone: giant rat to wererat, dream pearl: green to night hag...).
+  Credits on the title screen and in CREDITS.md (SRD 5.2 attribution, Fan Content Policy notice, every
+  creature listed under its book; tools/roster.py keeps the lists current). Save format 3: older saves are
+  moved to "Deepbound backups/Before the D&D update" on first start, never deleted. Balance pass against
+  the pre-overhaul game: floor 3 gentle, the Crypts' heavier creatures from floors 7-8, no wild lift on
+  floors 14-15; a fled foe now leaves the map (it once looped forever). 8 of 8 long games won.
 
 ## 15. Decisions made
 
