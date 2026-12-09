@@ -85,6 +85,16 @@ function draw(rows) {
     out.push(line);
   }
   scr.replaceChildren(...out);
+  keepInView();
+}
+
+// Some symbols (box lines, stars, arrows, bold text) can draw a little wider than the letters the size was
+// measured with, and in fullscreen the grid is wide enough for that to push the edges off screen: shrink
+// the whole screen just enough to fit, whatever the font does.
+function keepInView() {
+  const w = scr.offsetWidth, h = scr.offsetHeight;       // (layout size: unaffected by the scale)
+  const s = Math.min(1, (innerWidth - 4) / Math.max(1, w), (innerHeight - 4) / Math.max(1, h));
+  scr.style.transform = "translate(-50%, -50%)" + (s < 1 ? " scale(" + s.toFixed(4) + ")" : "");
 }
 
 function note(text) {
@@ -229,7 +239,8 @@ function fit() {
 }
 
 let resizeTimer = null;
-addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fit, 150); });
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { fit(); keepInView(); }, 150); });
+document.addEventListener("fullscreenchange", () => setTimeout(() => { fit(); keepInView(); }, 200));
 
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;       // (leave browser shortcuts alone)
@@ -242,8 +253,10 @@ addEventListener("keydown", (e) => {
 });
 
 function cell(e) {
+  // (from the screen's real drawn size, so clicks land right even when it has been shrunk to fit)
   const r = scr.getBoundingClientRect();
-  return [Math.floor((e.clientX - r.left) / cellW), Math.floor((e.clientY - r.top) / cellH)];
+  const cw = size[1] ? r.width / size[1] : cellW, ch = size[0] ? r.height / size[0] : cellH;
+  return [Math.floor((e.clientX - r.left) / cw), Math.floor((e.clientY - r.top) / ch)];
 }
 
 scr.addEventListener("mousedown", (e) => {
