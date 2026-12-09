@@ -120,7 +120,22 @@ keys. Turn the mouse off in Options to select text in the terminal.
 loot. Wick sells binding vessels. Ysolde at the Delvers' Guild gives contracts and recovers
 lost monsters for gold. Thessaly the Arcanist sells ascension catalysts and reshapes traits.
 Garrick the Harnessmaker sells monster gear. Ollo runs the Menagerie, which is your monster vault. Pell rewards bestiary progress,
-Tamsin judges aptitudes, and Hob at the Last Lantern trades rumours. The well leads down.
+Tamsin judges aptitudes, Hob at the Last Lantern trades rumours, Brask at the Broken Shield hires out
+sellswords, and Mortimer the necromancer, out by the old graves, raises the fallen. The well leads down.
+
+**Nuzlocke or Classic.** A new game chooses its rules, for good. Under **Nuzlocke** (the recommended way
+to play) a monster that drops to 0 HP is dying, not fainted: at the end of every round it rolls a d20
+death save (10 or more holds; a natural 1 counts twice; a natural 20 wakes it with 1 HP). Three successes
+and it's stable, three failures and it's dead. After a battle a healer in the party saves the dying, or
+the binder tries a Medicine check; the rest roll on until stable or dead. A Revival Feather wakes the
+dying but can't touch the dead, and a wiped party dies. The dead go in the Menagerie's **Fallen** tab, with
+where and to what they fell. **Dead humanoids can come back:** Mortimer raises them for gold, and an
+Animate Dead scroll raises one that fell on this trip, on the spot. They rise as undead of matching
+strength (a zombie or skeleton, up through ghoul, ghast, wight and revenant to a death knight aspirant),
+keeping their name, people, personality, level and half their bond, scarred with the Risen trait, and
+resentful: until one trusts you again it may turn on you and stalk off into the dark. Under **Classic**
+rules a fainted monster just needs healing, and the Guild recovers a wiped party for gold. Daily Delve
+loaners never die.
 
 **You, the summoner.** When you start you choose a path and a background. The path gives
 you a perk and a power you can use once per battle as your summoner action:
@@ -257,7 +272,25 @@ press `r` to make camp: hurt monsters spend Hit Dice to heal (the die + their CO
 time (a ritual nearby keeps chanting), something may find the camp first, and the dice come back in town.
 
 **Know your enemy.** Once you've beaten or bound a kind of creature, you know its defences: in battle the
-technique list marks each damaging technique x2 (it's weak to it), 1/2 (it resists) or 0 (immune).
+technique list marks each damaging technique x2 (it's weak to it), 1/2 (it resists) or 0 (immune). The
+bestiary fills in the same way: defences after one win, where it lives and what it can do after three,
+its full nature and what it ascends into once bound (or after six). Press `f` in the bestiary to filter
+it by zone, creature type, challenge rating, or "seen but not bound". Choosing gear shows what it would
+change against what the monster wears now ("+3 AC", "-1 to hit", "damage 1d6+3 -> 1d12+3"), and `H` on
+the map tops up the whole party with the fewest draughts that will do.
+
+**Concentration and reactions.** As in D&D, lasting spells such as Hold, Hypnotic Pattern, Web, Bless,
+Haste and Blur need concentration: the caster keeps one going at a time, and damage makes it roll a CON
+save to hold its focus; failing, fainting or leaving the field ends the spell at once. Once a round a
+monster may also react to an attack that would hit: one that knows Shield casts it (+5 AC); trained
+fighters with a Parry (knights, gladiators, veterans, death knights...) turn a melee blow aside (+3 AC);
+and the githzerai, scout captains, mages and a few others deflect any attack (+3 AC).
+
+**Reputation.** The war bands' factions remember you, from Hated to Allied (the binder sheet lists
+them). Breaking one of their bands, freeing their prisoners, threatening them or breaking a cult's ritual
+costs standing; talking a band down or giving one of its members work earns it. A hostile faction sends
+its bands twice as often, sometimes tracks you down as you arrive on a floor, and is much harder to talk
+down; a friendly one lets you pass, and may share draughts or mark the way down.
 
 **Hirelings.** Brask at the Broken Shield, in the town square, hires out sellswords: a signing fee,
 then a wage each trip. Hirelings have morale; leave it unpaid or lose too often and they warn you,

@@ -749,7 +749,7 @@ R("g_wight_lord", "Wight", "W", "white", "red", "Rare", None, "lich",
   desc="A dead warlord who still commands, and the crypts are full of its soldiers.")
 R("g_hobgoblin_warlord", "Hobgoblin Warlord", "H", "magenta", "yellow", "Very Rare", None, "knight",
   "1:weapon_attack,bless 5:extra_attack 9:inspiring_tune 13:goad", ["stalwart", "binding_aura"], "martyr",
-  boss=True, guard_hp=1.05, names="hobgoblin", arms=["longsword", "plate", "shield"],
+  boss=True, guard_hp=0.88, names="hobgoblin", arms=["longsword", "plate", "shield"],
   minions=["hobgoblin_captain", "hobgoblin_warrior|bugbear_warrior", "hobgoblin_warrior|worg"],
   desc="A hobgoblin general holding the forge halls with an army that never breaks ranks.")
 R("g_death_priest", "Death Cultist", "P", "white", "magenta", "Very Rare", None, "priest",
@@ -931,7 +931,7 @@ R("blob_of_annihilation", "Blob of Annihilation", "J", "magenta", "white", "Lege
 # =========================================================== guardians of floor 25 and the deep
 R("g_lich", "Lich", "L", "white", "magenta", "Legendary", None, "lich",
   "1:eldritch_blast,paralyzing_claw 4:fireball 8:finger_of_death 12:disintegrate", ["magic_resistance", "reassemble"],
-  "spellsurge", boss=True, guard_hp=1.26, names="dark", minions=["wraith|banshee", "flameskull|wraith", "death_knight_aspirant|bone_naga"],
+  "spellsurge", boss=True, guard_hp=0.95, names="dark", minions=["wraith|banshee", "flameskull|wraith", "death_knight_aspirant|bone_naga"],
   desc="The Lich at the bottom of the Undervault, who built the dungeon to keep the world out.")
 R("g_vampire", "Vampire", "V", "red", "white", "Legendary", None, "vampire",
   "1:vampiric_bite,claw 5:charm 9:blur 13:umbral_strike", ["vampiric", "regeneration"], "consume_life",
@@ -975,7 +975,7 @@ R("g_dracolich", "Dracolich", "D", "white", "green", "Legendary", None, "wyrm",
   desc="A dead dragon bound to unlife by a cult of the dragon.")
 R("g_demilich", "Demilich", "L", "yellow", "magenta", "Legendary", None, "candle",
   "1:necrotic_ray,keening_wail 4:blur 8:finger_of_death 12:dream_eat", ["incorporeal", "reassemble"], "sovereign",
-  boss=True, guard_hp=0.79, names="dark", minions=["flameskull|wraith", "banshee|ghost", "bone_naga|spirit_naga"],
+  boss=True, guard_hp=0.8, names="dark", minions=["flameskull|wraith", "banshee|ghost", "bone_naga|spirit_naga"],
   desc="A jewelled skull in a vault of traps, all that remains of a great lich.")
 R("g_purple_worm", "Purple Worm", "W", "magenta", "yellow", "Legendary", None, "worm",
   "1:bite,barbed_sting 5:devour 9:earth_tremor 13:boulder_crash", ["siege_monster", "thick_hide"], "brute",

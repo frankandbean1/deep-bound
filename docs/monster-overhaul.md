@@ -664,6 +664,12 @@ Each stage ends with a playable game, balance-checked and tested:
   tyrant among the deep guardians; binder skill checks (Persuasion, Intimidation, Stealth, Insight);
   short rests with Hit Dice; know your enemy; guardian lair actions (18 lairs, guardians re-tuned).
 
+- **Nuzlocke and RPG round:** Nuzlocke rules (the default for new games; Classic stays a choice) with D&D
+  death saves, the Fallen, and raising dead humanoids as undead (Mortimer, Animate Dead; the Risen trait,
+  resentment); faction reputation (hostile factions hunt you, friendly ones help); concentration; Shield,
+  Parry and Deflect reactions (from the Monster Manual); bestiary lore tiers and filters; gear comparison;
+  heal the party (H).
+
 ## 15. Decisions made
 
 1. Zone IV becomes the **Underdark Reaches**.
