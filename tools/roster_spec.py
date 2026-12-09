@@ -678,20 +678,20 @@ R("gnoll_demoniac", "Gnoll Demoniac", "n", "red", "magenta", "Rare", (19, 20), "
 R("young_red_dragon", "Young Red Dragon", "D", "red", "yellow", "Very Rare", (24, 25), "dragon",
   "1:bite,fire_breath 4:rend 8:wing_buffet 12:frightful_presence 16:fireball", ["dragons_hoard", "heated_body"],
   "menacing", names="dragon", evo=("adult_red_dragon", 18), desc="A red dragon come into its strength: greedy, arrogant and burning.")
-R("young_black_dragon", "Young Black Dragon", "D", "blue", "green", "Very Rare", (22, 25), "dragon",
+R("young_black_dragon", "Young Black Dragon", "D", "blue", "green", "Very Rare", (23, 25), "dragon",
   "1:bite,acid_breath 4:rend 8:wing_buffet 12:frightful_presence", ["dragons_hoard", "sure_footed"], "menacing",
   names="dragon", evo=("adult_black_dragon", 18), desc="A black dragon grown cruel and cunning, lord of a drowned cavern.")
 R("shadow_dragon", "Shadow Dragon", "D", "magenta", "blue", "Very Rare", (24, 25), "dragon",
   "1:bite,necrotic_breath 4:rend 8:blur 12:frightful_presence 16:umbral_strike", ["shadowmeld", "dragons_hoard"],
   "menacing", names="dragon", desc="A great dragon of the Shadowfell that drinks light itself.")
-R("warrior_commander", "Warrior Commander", "P", "yellow", "white", "Rare", (22, 25), "soldier",
+R("warrior_commander", "Warrior Commander", "P", "yellow", "white", "Rare", (24, 25), "soldier",
   "1:weapon_attack,bless 4:extra_attack 8:inspiring_tune 12:valiant_strike 16:goad", ["stalwart", "binding_aura"],
   "martyr", arms=["greatsword", "plate"], desc="A general who has led armies and walked away from every battlefield.")
 R("archmage", "Archmage", "P", "magenta", "cyan", "Very Rare", (24, 25), "robed",
   "1:fire_bolt,magic_missile 4:shield 8:lightning_bolt 12:disintegrate 16:prismatic_spray",
   ["magic_resistance", "spellsurge"], "spell_mirror", arms=["arcane_wand"],
   evo=("lich", {"item": "phylactery"}), desc="One of the greatest wizards alive. Its spells rewrite the rules of a fight.")
-R("vampire_nightbringer", "Vampire Nightbringer", "V", "magenta", "red", "Very Rare", (22, 25), "vampire",
+R("vampire_nightbringer", "Vampire Nightbringer", "V", "magenta", "red", "Very Rare", (23, 25), "vampire",
   "1:vampiric_bite,umbral_strike 4:dodge 8:rend 12:charm 16:blur", ["vampiric", "shadowmeld"], "consume_life",
   names="dark", evo=("vampire", 18), desc="A vampire that has learned to walk inside the shadows themselves.")
 R("haunting_revenant", "Haunting Revenant", "Z", "white", "magenta", "Very Rare", (23, 25), "ghost",
@@ -744,55 +744,55 @@ R("g_death_priest", "Death Cultist", "P", "white", "magenta", "Very Rare", None,
   desc="The high priest of a death cult, harvesting the Underdark for its god.")
 
 # =========================================================== V. THE ABYSSAL DEEP (21-25)
-R("bearded_devil", "Bearded Devil", "i", "red", "yellow", "Common", (21, 23), "devil",
+R("bearded_devil", "Bearded Devil", "i", "red", "yellow", "Common", (21, 24), "devil",
   "1:weapon_attack,venom_fang 5:extra_attack 9:frightful_presence 13:hellfire_chains", ["magic_resistance",
   "devils_sight"], "stalwart", kit="armed", arms=["glaive"], names="fiend", evo=("barbed_devil", 15),
   desc="A devil foot-soldier with a glaive and a beard of writhing, venomous spines.")
-R("barbed_devil", "Barbed Devil", "i", "magenta", "red", "Common", (21, 24), "devil",
+R("barbed_devil", "Barbed Devil", "i", "magenta", "red", "Common", (21, 25), "devil",
   "1:claw,fire_bolt 5:rend 9:scorching_ray 13:hellfire_chains", ["thorny_body", "magic_resistance"], "devils_sight",
   names="fiend", evo=("horned_devil", 19), desc="A devil covered in hooks and barbs, hurling hellfire from its palms.")
-R("kyton", "Chain Devil", "i", "white", "red", "Uncommon", (22, 25), "devil",
+R("kyton", "Chain Devil", "i", "white", "red", "Uncommon", (25, 25), "devil",
   "1:constrict,hellfire_chains 5:twin_slam 9:cause_fear 13:rend", ["magic_resistance", "adhesive"], "devils_sight",
   names="fiend", desc="A devil swathed in chains that slither out and bind whoever comes near.")
-R("bone_devil", "Bone Devil", "i", "yellow", "white", "Rare", (23, 25), "devil",
+R("bone_devil", "Bone Devil", "i", "yellow", "white", "Rare", (24, 25), "devil",
   "1:claw,barbed_sting 5:rend 9:cause_fear 13:venom_fang", ["magic_resistance", "flyby"],
   "devils_sight", names="fiend", desc="A skeletal devil with a scorpion's sting, Hell's taskmaster.")
-R("horned_devil", "Horned Devil", "I", "red", "yellow", "Rare", (24, 25), "devil",
+R("horned_devil", "Horned Devil", "I", "red", "yellow", "Rare", (25, 25), "devil",
   "1:weapon_attack,fire_bolt 5:extra_attack 9:fireball 13:barbed_sting", ["magic_resistance", "flyby"],
   "devils_sight", kit="armed", arms=["trident"], names="fiend",
   desc="A winged devil general with a searing fork and a tail that leaves wounds that won't close.")
-R("erinyes", "Erinyes", "I", "magenta", "yellow", "Rare", (24, 25), "angel",
+R("erinyes", "Erinyes", "I", "magenta", "yellow", "Rare", (25, 25), "angel",
   "1:weapon_attack,hellfire_chains 5:extra_attack 9:hunters_mark 13:valiant_strike", ["magic_resistance", "flyby"],
   "devils_sight", kit="full", arms=["longsword", "plate"], names="fiend",
   desc="A fallen angel turned devil, hunting oathbreakers with sword and rope.")
-R("barlgura", "Barlgura", "B", "red", "white", "Common", (21, 24), "brute",
+R("barlgura", "Barlgura", "B", "red", "white", "Common", (21, 25), "brute",
   "1:bite,slam 5:pounce 9:rage 13:rend", ["blood_frenzy", "charge"], "brute", names="fiend",
   desc="An ape-like demon that leaps from the shadows in a rage.")
-R("vrock", "Vrock", "V", "green", "yellow", "Uncommon", (21, 25), "bird",
+R("vrock", "Vrock", "V", "green", "yellow", "Uncommon", (24, 25), "bird",
   "1:rend,spore_puff 5:stunning_screech 9:wing_buffet 13:fetid_cloud", ["magic_resistance", "flyby"], "stench",
   names="fiend", desc="A vulture demon that dances in circles and screeches until bones rattle.")
-R("chasme", "Chasme", "x", "magenta", "green", "Uncommon", (21, 25), "moth",
+R("chasme", "Chasme", "x", "magenta", "green", "Uncommon", (22, 25), "moth",
   "1:blood_drain,quick_strike 5:lullaby 9:vampiric_bite 13:rend", ["magic_resistance", "web_walker"], "flyby",
   names="fiend", desc="A demon fly with a droning buzz that puts its prey to sleep.")
-R("hezrou", "Hezrou", "F", "green", "yellow", "Uncommon", (22, 25), "toad",
+R("hezrou", "Hezrou", "F", "green", "yellow", "Uncommon", (25, 25), "toad",
   "1:bite,claw 5:rend 9:pounce 13:fetid_cloud", ["stench", "magic_resistance"], "brute", names="fiend",
   desc="A toad-demon whose stench alone makes strong warriors retch.")
-R("glabrezu", "Glabrezu", "G", "red", "magenta", "Rare", (23, 25), "crab",
+R("glabrezu", "Glabrezu", "G", "red", "magenta", "Rare", (24, 25), "crab",
   "1:constrict,slam 5:charm 9:rend 13:power_word_stun", ["magic_resistance", "telepathic"], "brute",
   names="fiend", desc="A four-armed demon with pincers, who grants wishes and collects the price.")
-R("yochlol", "Yochlol", "Y", "magenta", "white", "Rare", (23, 25), "blob",
+R("yochlol", "Yochlol", "Y", "magenta", "white", "Rare", (24, 25), "blob",
   "1:acidic_touch,web 5:charm 9:acid_spit 13:mind_blast", ["web_walker", "magic_resistance"], "amorphous",
   names="drow", desc="A handmaiden of the spider goddess, half shapeless sludge and half beautiful drow.")
-R("nalfeshnee", "Nalfeshnee", "N", "magenta", "yellow", "Rare", (24, 25), "horned",
+R("nalfeshnee", "Nalfeshnee", "N", "magenta", "yellow", "Rare", (25, 25), "horned",
   "1:bite,rend 5:keening_wail 9:frightful_presence 13:twin_slam", ["magic_resistance", "menacing"], "brute",
   names="fiend", desc="A boar-headed demon judge, gloating over the souls it weighs.")
-R("mezzoloth", "Mezzoloth", "m", "cyan", "white", "Common", (21, 24), "mantis",
+R("mezzoloth", "Mezzoloth", "m", "cyan", "white", "Common", (21, 25), "mantis",
   "1:weapon_attack,claw 5:extra_attack 9:stinking_cloud 13:rend", ["magic_resistance", "sure_footed"], "brute",
   kit="armed", arms=["trident"], names="fiend", desc="An insect-like yugoloth mercenary, sold to the highest bidder.")
-R("nycaloth", "Nycaloth", "M", "green", "yellow", "Rare", (23, 25), "devil",
+R("nycaloth", "Nycaloth", "M", "green", "yellow", "Rare", (24, 25), "devil",
   "1:weapon_attack,blur 5:extra_attack 9:reckless_attack 13:valiant_strike", ["magic_resistance", "flyby"],
   "blink", kit="armed", arms=["greataxe"], names="fiend", desc="A winged yugoloth commander with a mercurial axe.")
-R("arcanaloth", "Arcanaloth", "a", "magenta", "cyan", "Rare", (24, 25), "robed",
+R("arcanaloth", "Arcanaloth", "a", "magenta", "cyan", "Rare", (25, 25), "robed",
   "1:necrotic_ray,magic_missile 5:dispel 9:lightning_bolt 13:finger_of_death", ["magic_resistance", "spellsurge"],
   "telepathic", kit="full", arms=["arcane_wand"], names="fiend",
   desc="A jackal-headed yugoloth scholar who keeps contracts for souls.")
@@ -805,41 +805,41 @@ R("incubus", "Incubus", "S", "red", "magenta", "Common", (21, 25), "angel",
 R("rakshasa", "Rakshasa", "R", "yellow", "red", "Very Rare", (25, 25), "fox",
   "1:claw,nightmare 5:charm 9:lightning_bolt 13:hold", ["magic_resistance", "spell_mirror"], "sovereign",
   names="fiend", desc="A tiger-headed fiend of luxury and cruelty that ordinary magic barely touches.")
-R("oni", "Oni", "O", "blue", "red", "Uncommon", (22, 25), "brute",
+R("oni", "Oni", "O", "blue", "red", "Uncommon", (24, 25), "brute",
   "1:weapon_attack,claw 5:extra_attack 9:blur 13:hold", ["regeneration", "magic_resistance"], "brute",
   kit="armed", arms=["glaive"], names="giant", desc="An ogre-mage that walks in disguise and eats children.")
-R("aboleth", "Aboleth", "A", "cyan", "magenta", "Rare", (24, 25), "tentacle",
+R("aboleth", "Aboleth", "A", "cyan", "magenta", "Rare", (25, 25), "tentacle",
   "1:constrict,psychic_needle 5:charm 9:mind_blast 13:dream_eat", ["telepathic", "regeneration"], "sovereign",
   names="dark", desc="An ancient fish-thing from before the gods, dreaming in a black lake.")
-R("behir", "Behir", "W", "blue", "cyan", "Rare", (23, 25), "serpent",
+R("behir", "Behir", "W", "blue", "cyan", "Rare", (24, 25), "serpent",
   "1:bite,constrict 5:lightning_breath 9:devour 13:storm_lash", ["sure_footed", "static_body"], "brute",
   desc="A many-legged blue serpent that breathes lightning and swallows dragons' eggs whole.")
 R("purple_worm", "Purple Worm", "W", "magenta", "yellow", "Very Rare", (25, 25), "worm",
   "1:bite,barbed_sting 5:devour 9:earth_tremor 13:boulder_crash", ["siege_monster", "thick_hide"], "brute",
   desc="A worm big enough to swallow a horse, tunnelling through solid rock.")
-R("dao", "Dao", "J", "yellow", "white", "Rare", (23, 25), "djinn",
+R("dao", "Dao", "J", "yellow", "white", "Rare", (24, 25), "djinn",
   "1:slam,earth_tremor 5:stone_toss 9:boulder_crash 13:harden", ["stone_skin", "magic_resistance"], "siege_monster",
   names="fiend", desc="A greedy genie of the Elemental Plane of Earth, rich in gems and slaves.")
 R("vampire", "Vampire", "V", "red", "white", "Very Rare", (24, 25), "vampire",
   "1:vampiric_bite,claw 5:charm 9:blur 13:umbral_strike", ["vampiric", "regeneration"], "consume_life",
   names="dark", evo=("vampire_umbral_lord", 19), desc="An undying noble of the night, hungry and charming.")
-R("death_knight_aspirant", "Death Knight Aspirant", "K", "white", "red", "Rare", (23, 25), "armor",
+R("death_knight_aspirant", "Death Knight Aspirant", "K", "white", "red", "Rare", (24, 25), "armor",
   "1:weapon_attack,fireball 5:extra_attack 9:cause_fear 13:grave_smite", ["magic_resistance", "menacing"],
   "undead_fortitude", kit="full", arms=["longsword", "plate"], names="dark", evo=("death_knight", 19),
   desc="A fallen paladin on the road to damnation, its oath turned to ash.")
 R("iron_golem", "Iron Golem", "F", "white", "cyan", "Very Rare", (25, 25), "golem",
   "1:slam,poison_breath 5:twin_slam 9:fire_bolt 13:boulder_crash", ["magic_resistance", "stone_skin"], "adaptive",
   desc="A towering iron construct that breathes poison and heals in fire.")
-R("cultist_hierophant", "Cultist Hierophant", "P", "yellow", "magenta", "Rare", (23, 25), "robed",
+R("cultist_hierophant", "Cultist Hierophant", "P", "yellow", "magenta", "Rare", (24, 25), "robed",
   "1:weapon_attack,sacred_flame 5:extra_attack 9:guiding_bolt 13:sunburst", ["stalwart", "radiant_aura"], "martyr",
   arms=["holy_symbol", "breastplate"], desc="The high priest of a cult, radiant with a terrible god's favour.")
-R("archpriest", "Archpriest", "P", "yellow", "white", "Rare", (24, 25), "robed",
+R("archpriest", "Archpriest", "P", "yellow", "white", "Rare", (25, 25), "robed",
   "1:sacred_flame,cure_wounds 5:guiding_bolt 9:sunburst 13:lay_on_hands", ["radiant_aura", "stalwart"], "wellspring",
   arms=["holy_symbol", "chain_mail"], field="healer", desc="A great priest whose holy word strikes the wicked senseless.")
-R("spy_master", "Spy Master", "P", "white", "magenta", "Rare", (22, 25), "robed",
+R("spy_master", "Spy Master", "P", "white", "magenta", "Rare", (24, 25), "robed",
   "1:weapon_attack,soot_cloud 5:extra_attack 9:stunning_strike 13:dodge", ["opportunist", "nimble_escape"],
   "lucky", arms=["rapier"], field="lockpick", desc="The spider at the centre of a web of whispers.")
-R("bandit_crime_lord", "Bandit Crime Lord", "P", "yellow", "red", "Rare", (23, 25), "soldier",
+R("bandit_crime_lord", "Bandit Crime Lord", "P", "yellow", "red", "Rare", (24, 25), "soldier",
   "1:weapon_attack,venom_fang 5:extra_attack 9:dodge 13:blade_flurry", ["opportunist", "sticky_fingers"],
   "nimble_escape", arms=["scimitar", "studded_leather"], field="lockpick",
   desc="The boss of every bandit in the Undervault, and it has the gold to prove it.")
@@ -914,11 +914,11 @@ R("blob_of_annihilation", "Blob of Annihilation", "J", "magenta", "white", "Lege
 # =========================================================== guardians of floor 25 and the deep
 R("g_lich", "Lich", "L", "white", "magenta", "Legendary", None, "lich",
   "1:eldritch_blast,paralyzing_claw 4:fireball 8:finger_of_death 12:disintegrate", ["magic_resistance", "reassemble"],
-  "spellsurge", boss=True, guard_hp=2.2, names="dark", minions=["wraith|banshee", "flameskull|wraith", "death_knight_aspirant|bone_naga"],
+  "spellsurge", boss=True, guard_hp=2.0, names="dark", minions=["wraith|banshee", "flameskull|wraith", "death_knight_aspirant|bone_naga"],
   desc="The Lich at the bottom of the Undervault, who built the dungeon to keep the world out.")
 R("g_vampire", "Vampire", "V", "red", "white", "Legendary", None, "vampire",
   "1:vampiric_bite,claw 5:charm 9:blur 13:umbral_strike", ["vampiric", "regeneration"], "consume_life",
-  boss=True, guard_hp=1.9, names="dark", minions=["vampire_spawn", "vampire_nightbringer|vampire_spawn", "swarm_of_bats|vampire_familiar"],
+  boss=True, guard_hp=1.75, names="dark", minions=["vampire_spawn", "vampire_nightbringer|vampire_spawn", "swarm_of_bats|vampire_familiar"],
   desc="The vampire lord of the deep halls, holding court among its spawn.")
 R("g_mummy_lord", "Mummy Lord", "M", "yellow", "red", "Legendary", None, "mummy",
   "1:rotting_touch,cause_fear 4:hold 8:rot_spores 12:finger_of_death", ["undead_fortitude", "magic_resistance"],
@@ -930,7 +930,7 @@ R("g_adult_red_dragon", "Adult Red Dragon", "D", "red", "yellow", "Legendary", N
   desc="A red dragon asleep on the treasure of a hundred dead delvers.")
 R("g_adult_black_dragon", "Adult Black Dragon", "D", "blue", "green", "Legendary", None, "dragon",
   "1:bite,acid_breath 4:rend 8:wing_buffet 12:frightful_presence", ["dragons_hoard", "sure_footed"], "menacing",
-  boss=True, guard_hp=1.0, names="dragon", minions=["young_black_dragon|black_dragon_wyrmling", "chuul|lacedon_ghoul", "water_weird|chuul"],
+  boss=True, guard_hp=0.9, names="dragon", minions=["young_black_dragon|black_dragon_wyrmling", "chuul|lacedon_ghoul", "water_weird|chuul"],
   desc="A black dragon in a drowned cavern, poisoning the water for fun.")
 R("g_death_knight", "Death Knight", "K", "red", "white", "Legendary", None, "armor",
   "1:weapon_attack,fireball 4:extra_attack 8:cause_fear 12:grave_smite", ["magic_resistance", "menacing"], "undead_fortitude",
@@ -946,7 +946,7 @@ R("g_pit_fiend", "Pit Fiend", "I", "red", "magenta", "Legendary", None, "devil",
   desc="A general of Hell holding a fortress in the deep, with its legions.")
 R("g_marilith", "Marilith", "M", "red", "yellow", "Legendary", None, "serpent",
   "1:blade_flurry,constrict 4:weapon_attack 8:extra_attack 12:valiant_strike", ["magic_resistance", "opportunist"], "savage",
-  boss=True, guard_hp=1.0, names="fiend", kit="armed", arms=["longsword"], minions=["chasme|vrock", "yochlol|barlgura", "succubus|incubus"],
+  boss=True, guard_hp=0.95, names="fiend", kit="armed", arms=["longsword"], minions=["chasme|vrock", "yochlol|barlgura", "succubus|incubus"],
   desc="A six-armed demon general whose blades never stop.")
 R("g_vampire_umbral_lord", "Vampire Umbral Lord", "V", "magenta", "red", "Legendary", None, "vampire",
   "1:vampiric_bite,umbral_strike 4:charm 8:blur 12:vampiric_touch", ["vampiric", "shadowmeld"], "consume_life",

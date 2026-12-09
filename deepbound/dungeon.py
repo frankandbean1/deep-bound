@@ -213,8 +213,10 @@ class Floor:
 GENTLE_FLOORS = 2   # on floors up to this, wild monsters skip the random extra level, and rarity adds 1 at most
 
 # wild monsters this many levels above the base curve from these floors on (less again from floor 18,
-# where the curve has caught up with the teams that get there)
-WILD_LIFT = ((8, 1), (11, 1), (18, 1))
+# where the curve has caught up with the teams that get there). Below it on floors 21-25: teams there sit at
+# the level cap, and the fiends' challenge ratings, not their levels, make each floor harder than the last
+# (wild levels hold at about 16-17 there).
+WILD_LIFT = ((8, 1), (11, 1), (18, 1), (21, -1), (22, -2), (23, -3))
 
 
 def wild_lift(depth):

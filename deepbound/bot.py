@@ -58,9 +58,9 @@ class BotUI:
 
     def menagerie(self):
         p = self.game.player
-        # put healthiest strongest six in party
+        # put the healthiest, strongest six in the party (hit points count too, as in tools/bosssim.py)
         allm = p.party + p.vault
-        allm.sort(key=lambda m: (m.hp > 0, m.power()), reverse=True)
+        allm.sort(key=lambda m: (m.hp > 0, m.power() + m.max_hp), reverse=True)
         p.party, p.vault = allm[:6], allm[6:]
 
     def gear_menu(self):
@@ -175,7 +175,9 @@ def bot_town(game):
         p.add_monster(m)
         p.gold -= 40 * m.level + (200 if m.gleaming else 0)
     for iid, n in (("healing_draught", 6), ("recall_scroll", 1), ("clay_vessel", 6), ("silver_vessel", 4),
-                   ("revival_feather", 2), ("greater_draught", 3), ("runed_vessel", 2)):
+                   ("revival_feather", 2), ("greater_draught", 3), ("runed_vessel", 2), ("superior_draught", 3)):
+        if dict(IT.SHOP_STOCK).get(iid, 0) > max(p.waystones + [0]):
+            continue                        # (not on Pip's shelves yet)
         price = IT.get(iid)["price"]
         while p.count(iid) < n and p.gold >= price + 30:
             p.gold -= price
