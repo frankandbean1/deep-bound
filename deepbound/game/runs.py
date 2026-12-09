@@ -218,6 +218,8 @@ class RunsMixin:
             HR.settle(self, "safe")
         else:
             MD.finish(self, safe=False)
+        from .. import downtime as DT
+        DT.on_return(self)
         self.enter_town()
         QS.refresh_offers(self, partial=True)
         if how == "safe":
@@ -278,6 +280,8 @@ class RunsMixin:
                                    "Bring it back in one piece, alright?" % m.name)
         HR.settle(self, "wipe")
         p.heal_all()
+        from .. import downtime as DT
+        DT.on_return(self)
         self.enter_town()
         QS.refresh_offers(self, partial=True)
         self.autosave()

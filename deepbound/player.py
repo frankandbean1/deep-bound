@@ -89,7 +89,7 @@ class Player:
     def knows(self, sid):
         """Know its defences: you've bound one, or beaten one in battle."""
         d = self.bestiary.get(sid, {})
-        return bool(d.get("bound") or d.get("defeated"))
+        return bool(d.get("bound") or d.get("defeated") or d.get("studied"))
 
     def bound_species(self):
         return sum(1 for v in self.bestiary.values() if v.get("bound"))

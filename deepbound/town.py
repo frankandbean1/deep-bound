@@ -29,7 +29,7 @@ BUILDINGS = [
     ("PROVISIONS", 16, 2, 14, 5, "bram", "Bram", "Quartermaster (supplies)", "yellow"),
     ("VESSELWRIGHT", 32, 2, 14, 5, "wick", "Wick", "Vesselwright (binding vessels)", "cyan"),
     ("DELVERS GUILD", 48, 2, 15, 5, "ysolde", "Captain Ysolde", "Delvers' Guild (contracts)", "red"),
-    ("LAST LANTERN", 2, 13, 14, 5, "hob", "Hob", "Innkeeper (rumors, save)", "yellow"),
+    ("LAST LANTERN", 2, 13, 14, 5, "hob", "Hob", "Innkeeper (rumors, save, downtime)", "yellow"),
     ("ARCANIST", 19, 13, 12, 5, "thessaly", "Thessaly", "Arcanist (ascension, rites)", "magenta"),
     ("HARNESS", 32, 13, 11, 5, "garrick", "Garrick", "Harnessmaker (monster gear)", "white"),
     ("MENAGERIE", 45, 13, 16, 5, "ollo", "Ollo", "Menagerie Keeper (vault & storage)", "green"),
@@ -575,10 +575,14 @@ class Town:
         g = self.game
         ui = g.ui
         while True:
-            i = ui.choose("The Last Lantern", ["Listen for rumors", "Save your progress", "Leave"])
-            if i is None or i == 2:
+            from . import downtime as DT
+            i = ui.choose("The Last Lantern", ["Listen for rumors", "Save your progress",
+                                               "Spend downtime (%d days)" % DT.days(g), "Leave"])
+            if i is None or i == 3:
                 return
-            if i == 0:
+            if i == 2:
+                DT.menu(g)
+            elif i == 0:
                 ui.dialog("Hob", RNG.choice(RUMORS))
             else:
                 g.save()

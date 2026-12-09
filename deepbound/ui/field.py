@@ -396,7 +396,8 @@ class FieldMixin:
     GAME_MENU = [("Resume", None), ("Party", "party_screen"), ("Inventory", "inventory_screen"),
                  ("Binder sheet", "summoner_screen"), ("Contracts", "quest_screen"),
                  ("Bestiary", "bestiary_screen"), ("Message log", "log_screen"), ("History", "history_screen"),
-                 ("Help", "help_screen"), ("Options", "options_screen"), ("Save game", "save"),
+                 ("Help", "help_screen"), ("Options", "options_screen"), ("Downtime (in town)", "downtime"),
+                 ("Save game", "save"),
                  ("Save and quit to title", "title"), ("Save and exit the game", "exit")]
 
     def game_menu(self, mark):
@@ -411,6 +412,13 @@ class FieldMixin:
                 return None
             sel = i
             label, what = self.GAME_MENU[i]
+            if what == "downtime":
+                if g.mode != "town":
+                    self.dialog("Downtime", "Downtime is for the days between trips: spend it in Lanternfall.")
+                    continue
+                from .. import downtime as DT
+                DT.menu(g)
+                continue
             if what == "save":
                 g.save()
                 self.log("{green}Game saved.{/}")

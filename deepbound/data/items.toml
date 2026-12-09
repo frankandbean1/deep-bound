@@ -652,6 +652,27 @@ loot = true
 ac = 1
 saves = 1
 
+# --- spell scrolls: scribed by a spellcaster in your party during downtime (see downtime.py)
+[scroll_fireball]
+name = "Scroll of Fireball"
+kind = "scroll"
+price = 300
+desc = "Read in battle: a fireball bursts over the foes, 8d6 fire to each (DEX save, DC 14 + floor/4, half on a success)."
+use = "battle"
+dmg = "8d6"
+dtype = "fire"
+save = "DEX"
+
+[scroll_hold_monster]
+name = "Scroll of Hold Monster"
+kind = "scroll"
+price = 400
+desc = "Read in battle: WIS save (DC 14 + floor/4) or the foe is Paralyzed for 2 turns."
+use = "battle"
+cond = "paralyzed"
+save = "WIS"
+dur = 2
+
 # --- the Broken Shield
 [geas_scroll]
 name = "Geas Scroll"

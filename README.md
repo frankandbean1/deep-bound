@@ -297,6 +297,17 @@ costs standing; talking a band down or giving one of its members work earns it. 
 its bands twice as often, sometimes tracks you down as you arrive on a floor, and is much harder to talk
 down; a friendly one lets you pass, and may share draughts or mark the way down.
 
+**Downtime.** Each trip home gives you 2 days of downtime (banked up to 6). Spend them with Hob at the
+Last Lantern, or from the menu (`Esc`) in town:
+- *Train a monster* (1 day, 15 gold a level): it drills with your strongest and gains half a level's
+  experience. Only a monster behind your strongest can train, so newcomers catch up.
+- *Research a creature* (1 day, 25 gold and more for stronger kinds): the next part of a bestiary entry,
+  as if you'd fought more of them. Knowing a kind's defences shows them in battle.
+- *Scribe a scroll* (1-3 days): a spellcaster in your party (a monster with a school of magic) scribes
+  a Recall or Geas Scroll for half price, Animate Dead, or scrolls you can't buy: *Fireball* (8d6 fire
+  to every foe, DEX save for half) and *Hold Monster* (WIS save or Paralyzed for 2 turns). The better
+  scrolls open up as you attune deeper waystones.
+
 **Hirelings.** Brask at the Broken Shield, in the town square, hires out sellswords: a signing fee,
 then a wage each trip. Hirelings have morale; leave it unpaid or lose too often and they warn you,
 then walk. At Loyal they swear to you for half pay. Humanoids you bind by force start Resentful

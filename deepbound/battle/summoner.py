@@ -118,6 +118,17 @@ class SummonerMixin:
             if f.alive:
                 self.apply_cond(f, "burning", 3, 12, "CON")
             self.check_faints()
+        elif it["kind"] == "scroll":
+            dc = 14 + self.game.floor_no // 4
+            self.msg("You read the %s aloud!" % it["name"])
+            for t in ([x for x in self.foes if x.alive] if it.get("dmg") else [f]):
+                ok = self.saving_throw(t, it["save"], dc, cond=it.get("cond"))
+                if it.get("dmg"):
+                    dmg = roll_dice(it["dmg"])
+                    self.deal_damage(None, t, dmg // 2 if ok else dmg, it["dtype"])
+                elif not ok:
+                    self.apply_cond(t, it["cond"], it["dur"], dc, it["save"])
+            self.check_faints()
         elif iid == "smoke_bomb":
             if self.kind != "wild":
                 self.msg("The smoke clears. Your foe hasn't budged.")

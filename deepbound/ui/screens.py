@@ -954,15 +954,13 @@ class ScreensMixin:
 
     LORE_HINT = ["", "Beat one to learn its defences.", "Beat three (or bind one) to learn where it lives and "
                  "what it can do.", "Bind one, or beat six, to learn its full nature and what it becomes."]
+    LORE_STUDY = "Or research it during downtime in town."
 
     def lore_level(self, sid):
         """How much of a kind's entry you know: 0 seen, 1 beaten once, 2 beaten three times or bound,
         3 bound or beaten six times."""
-        d = self.game.player.dex(sid)
-        n = d.get("defeated", 0)
-        if d["bound"] or n >= 6:
-            return 3
-        return 2 if n >= 3 else (1 if n >= 1 else 0)
+        from .. import downtime as DT
+        return DT.lore(self.game.player, sid)
 
     def species_lines(self, sid):
         """A species' entry: it fills in as you fight and bind more of its kind (see lore_level)."""
@@ -1021,7 +1019,7 @@ class ScreensMixin:
             if s["prevo"]:
                 lines.append("Ascended from %s." % SP.get(s["prevo"])["name"])
         if lv < 3:
-            lines += ["", "{gray}%s{/}" % self.LORE_HINT[lv + 1]]
+            lines += ["", "{gray}%s %s{/}" % (self.LORE_HINT[lv + 1], self.LORE_STUDY)]
         return lines
 
     def show_species(self, sid):
