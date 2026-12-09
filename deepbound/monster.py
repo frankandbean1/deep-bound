@@ -85,6 +85,8 @@ class Monster:
         self.weapon = ""        # creatures with hands (see KITS in species.py): weapon or focus,
         self.offhand = ""       # shield,
         self.armor = ""         # and armour
+        self.stray = False      # a wild stray, far above its usual depths (dungeon.roll_stray)
+        self.notable = False    # a wild notable: carrying rare arms you can see (dungeon.make_notable)
         self.infusions = []     # Ione's grafts (see crafting.py)
         self.tech_xp = {}       # technique -> times a monster of yours has used it (it grows: crafting.py)
         self.inspired = False   # Heroic Inspiration: one reroll of a missed attack or failed save
@@ -753,7 +755,7 @@ class Monster:
                     caught_floor=self.caught_floor, kills=self.kills, gear=self.gear, bond=self.bond,
                     breakthrough=self.breakthrough, feats=self.feats, pending_feat=self.pending_feat,
                     people=self.people, given=self.given, surname=self.surname, weapon=self.weapon,
-                    offhand=self.offhand, armor=self.armor, attuned=self.attuned, pact_strain=self.pact_strain, inspired=self.inspired, infusions=self.infusions, tech_xp=self.tech_xp, wage=self.wage, morale=self.morale,
+                    offhand=self.offhand, armor=self.armor, attuned=self.attuned, pact_strain=self.pact_strain, inspired=self.inspired, infusions=self.infusions, tech_xp=self.tech_xp, notable=self.notable, stray=self.stray, wage=self.wage, morale=self.morale,
                     sworn=self.sworn, warned=self.warned, own_arms=self.own_arms, resentful=self.resentful,
                     escape_warned=self.escape_warned, geas=self.geas, school=self.school, hd_spent=self.hd_spent,
                     death_succ=self.death_succ, death_fail=self.death_fail, stable=self.stable, dead=self.dead, faction=self.faction)

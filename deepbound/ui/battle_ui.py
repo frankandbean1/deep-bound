@@ -83,6 +83,10 @@ class BattleMixin:
             line = "%s %s (Lv %d, {%s}%s{/}) attacks!" % ("A wild" if m.name == m.sp["name"] else "", m.full_label(),
                                                          m.level, RARITY_COLOR[m.rarity], m.rarity)
             line = line.strip()
+            from ..dungeon import notable_item
+            rare = notable_item(m)
+            if rare:
+                line += " It carries {%s}%s{/}!" % (RARITY_COLOR.get(IT.get(rare)["rarity"], "cyan"), IT.name(rare))
         w = min(W - 4, max(44, len(strip_markup(line)) + 8))
         y, x = H // 2 - 3, (W - w) // 2
         if spot is not None and self.map_origin is not None and y - 1 <= sy <= y + 5:

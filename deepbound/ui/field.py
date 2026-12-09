@@ -239,6 +239,8 @@ class FieldMixin:
                 nm = m.sp["name"] if known else "???"
                 bound = "{green}+{/}" if p.dex(m.sid)["bound"] else " "
                 star = "{yellow}*{/}" if m.gleaming else ""
+                if DG.notable_item(m):
+                    star += "{yellow}${/}"
                 tag = "G" if e.kind == "boss" else RARITY_TAG[m.rarity]
                 pack = "{cyan}+1{/}" if e.data.get("pack") is not None else ""
                 if e.data.get("band"):
@@ -536,6 +538,11 @@ class FieldMixin:
                 bits = ["Lv %d" % m.level, "{%s}%s{/}" % (RARITY_COLOR[m.rarity], m.rarity), m.ctype]
                 if m.gleaming:
                     bits.append("{yellow}Gleaming!{/}")
+                if getattr(m, "stray", False):
+                    bits.append("{magenta}far from its usual depths{/}")
+                rare = DG.notable_item(m)
+                if rare:
+                    bits.append("{yellow}carrying %s{/} {gray}(%s){/}" % (IT.name(rare), IT.get(rare)["rarity"]))
                 note = " {gray}(guardian of this floor){/}" if e.kind == "boss" else (
                     " {green}(you have bound one){/}" if dex["bound"] else " {cyan}(new species!){/}")
                 out.append("{%s}%s{/} - %s%s" % (e.color, nm, ", ".join(bits), note))

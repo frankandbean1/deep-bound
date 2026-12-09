@@ -372,7 +372,67 @@ def spawn_table(depth, lure=False):
 
 def floor_wild(f, lure=False, gleam_odds=160):
     """A wild monster for this floor, following its conditions."""
-    return roll_wild(f.depth + (3 if f.has("migration") else 0), lure, gleam_odds, f.level_bonus)
+    if f.depth <= MAX_FLOOR and chance(STRAY_CHANCE * (3 if lure else 1)):
+        m = roll_stray(f.depth, gleam_odds)
+        if m is not None:
+            return m
+    m = roll_wild(f.depth + (3 if f.has("migration") else 0), lure, gleam_odds, f.level_bonus)
+    if notable_eligible(m) and chance(NOTABLE_CHANCE):
+        make_notable(m, f.depth)
+    return m
+
+
+NOTABLE_CHANCE = 0.025      # a common or uncommon armed humanoid that carries something rare
+STRAY_CHANCE = 0.01         # a Rare or Very Rare creature far above its usual depths
+
+
+def roll_stray(depth, gleam_odds=160):
+    """A stray: a Rare or Very Rare creature that lives far deeper, wandered up. A couple of levels above
+    this floor's monsters, so it's a real fight and a real prize, but at a level the floor can answer."""
+    pool = [(sid, RARITY_WEIGHT[s["rarity"]]) for sid, s in SP.SPECIES.items()
+            if s["floors"] and not s["boss"] and s["rarity"] in ("Rare", "Very Rare")
+            and depth + 3 <= s["floors"][0] <= depth + 10]
+    if not pool:
+        return None
+    sid = weighted_choice(pool)
+    m = generate(sid, min(20, wild_level(depth, "Rare") + 1), gleam_odds=gleam_odds, floor=depth)
+    FG.kit_out(m, depth)
+    m.stray = True
+    return m
+
+
+def notable_eligible(m):
+    return (m.rarity in ("Common", "Uncommon") and "weapon" in m.slots() and not m.elite
+            and m.ctype.split(" (")[0] in ("Humanoid", "Fey", "Dragon", "Fiend", "Giant"))
+
+
+def make_notable(m, depth):
+    """A notable: an ordinary humanoid carrying a Rare (deeper, sometimes Very Rare) weapon or armour you can
+    see, and the makings of a great one: good aptitudes, a level up on its kin, and a star more Potential.
+    Strong for its floor and worth binding to keep for the long run, not a monster from deeper down."""
+    slot = "armor" if "armor" in m.slots() and chance(0.4) else "weapon"
+    rarity = "Very Rare" if depth >= 10 and chance(0.25) else "Rare"
+    old = getattr(m, slot)
+    base = old if old and not FG.is_forged(old) else (FG.FORGED.get(old, {}).get("base") if old else None)
+    iid = FG.forge(base=base, kind=None if base else ("weapon" if slot == "weapon" else "armor"), rarity=rarity,
+                   owner=m.name, depth=depth)
+    setattr(m, slot, iid)
+    m.apt = {a: max(v, 1) for a, v in m.apt.items()}
+    if m.potential is not None and m.potential < 5:
+        m.breakthrough = max(m.breakthrough, 1)
+    m.level = min(20, m.level + 1)
+    m.notable = True
+    m.attune_best()
+    m.restore()
+    return iid
+
+
+def notable_item(m):
+    """The rare piece a notable carries (its rarest worn arms), or None."""
+    if not getattr(m, "notable", False):
+        return None
+    worn = [i for s, i in m.worn() if s != "gear" and IT.get(i).get("rarity") in ("Rare", "Very Rare", "Legendary")]
+    return worn[0] if worn else None
 
 
 def roll_wild(depth, lure=False, gleam_odds=160, bonus=0):
@@ -688,7 +748,7 @@ def populate(f, depth, game, start_room, stairs_room):
     if depth >= TR.CHAMPION_FROM and not has_guardian(depth) and chance(TR.CHAMPION_CHANCE):
         feats.append("champion")
     for ft, odds, lo in (("adventurer", 0.15, 2), ("prisoners", 0.10, 3), ("ritual", 0.08, 4), ("lair", 0.07, 4),
-                         ("trader", 0.10, 6)):
+                         ("trader", 0.10, 6), ("slavers", 0.05, 6), ("rift", 0.04, 8)):
         if depth >= lo and chance(odds):
             feats.append(ft)
     for q in p.quests:
@@ -767,6 +827,37 @@ def make_prisoners(depth, x, y):
     return Entity("npc", x, y, "@", "white", d)
 
 
+def event_pool(kind):
+    return [sid for sid, s in SP.SPECIES.items() if s.get("event") == kind]
+
+
+SLAVER_FACTIONS = ("drow", "duergar", "outlaws", "goblin_warband", "githyanki")
+
+
+def make_slavers(depth, x, y):
+    """Slavers leading a captive in chains: something that doesn't belong in the dungeon at all."""
+    pool = event_pool("captive")
+    here = [f for f, w in band_table(depth) if f in SLAVER_FACTIONS]
+    band = roll_band(depth, faction=RNG.choice(here)) if here else roll_band(depth)
+    if not band or not pool:
+        return None
+    sid = RNG.choice(pool)
+    captive = generate(sid, min(20, wild_level(depth, SP.get(sid)["rarity"]) + 1), floor=depth)
+    FG.kit_out(captive, depth)
+    return Entity("npc", x, y, "@", "white", dict(npc="slavers", leader=band[0], band=band[1], band_name=band[2],
+                                                  captive=captive, price=40 * depth + 60))
+
+
+def make_rift(depth, x, y):
+    """A tear in the air: something from another plane is about to step through."""
+    pool = event_pool("rift")
+    if not pool:
+        return None
+    sid = RNG.choice(pool)
+    m = generate(sid, min(20, wild_level(depth, SP.get(sid)["rarity"]) + 1), floor=depth)
+    return Entity("npc", x, y, "*", "magenta", dict(npc="rift", mon=m))
+
+
 def make_ritual(depth, x, y):
     from .events import RITUAL_TURNS
     band = roll_band(depth, faction="cult")
@@ -801,7 +892,7 @@ def make_trader(depth, x, y):
 
 
 EVENT_MAKERS = {"adventurer": make_adventurer, "prisoners": make_prisoners, "ritual": make_ritual,
-                "lair": make_lair, "trader": make_trader}
+                "lair": make_lair, "trader": make_trader, "slavers": make_slavers, "rift": make_rift}
 
 
 RIVAL_NAMES = ["Hesk the Chalkthief", "Marigold Venn", "Brother Ozric", "Tilda Two-Circles", "Fenwick Drabb",

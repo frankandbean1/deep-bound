@@ -104,6 +104,8 @@ class RunsMixin:
         self.ui.log("{%s}Floor %d - %s{/} {gray}(%s){/}" % (color, depth, name, LAYOUTS[self.floor.layout][0]))
         for c in self.floor.mods:
             self.ui.log("{magenta}%s:{/} %s" % CONDITIONS[c])
+        if any(e.kind == "monster" and getattr(e.mon, "stray", False) for e in self.floor.entities):
+            self.ui.log("{magenta}Something that doesn't belong this close to the surface prowls this floor.{/}")
         if self.field_active("cartographer"):
             self.floor.reveal_all()
             self.ui.log("{blue}Your bat shrieks into the dark and maps the floor.{/}")

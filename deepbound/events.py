@@ -10,7 +10,7 @@ def npc(game, e):
     kind = e.data["npc"]
     {"peddler": peddler, "hermit": hermit, "wounded": wounded, "sphinx": sphinx,
      "rival": rival, "lost": lost, "adventurer": adventurer, "prisoners": prisoners, "ritual": ritual,
-     "lair": lair, "trader": trader, "champion": champion}[kind](game, e)
+     "lair": lair, "trader": trader, "champion": champion, "slavers": slavers, "rift": rift}[kind](game, e)
 
 
 def peddler(game, e):
@@ -123,6 +123,67 @@ def rival(game, e):
     else:
         ui.log("%s shrugs and wanders off." % d["name"])
         game.floor.entities.remove(e)
+
+
+def slavers(game, e):
+    """Slavers with a captive in chains: fight them, buy the captive, or talk them out of it."""
+    from . import skills as SK
+    ui = game.ui
+    d = e.data
+    cap = d["captive"]
+    lead, band = d["leader"], [m for m in d["band"] if m.hp > 0]
+    opts = ["Fight them to free the captive", "Buy the captive (%d gold)" % d["price"]]
+    if not d.get("talked"):
+        opts.append("Talk them into letting it go (%s)" % SK.label(game, "persuasion"))
+    opts.append("Leave")
+    k = ui.choose("%s's %s lead a captive in chains: %s (Lv %d), a long way from home." % (
+        lead.name, d.get("band_name") or "slavers", cap.kind_name, cap.level), opts)
+    if k is None or opts[k] == "Leave":
+        return
+    freed, first = False, False
+    if opts[k].startswith("Buy"):
+        if not game.spend(d["price"]):
+            ui.log("{gray}You can't afford them (%d gold).{/}" % d["price"])
+            return
+        ui.log("%s counts the coins and hands over the chain." % lead.name)
+        freed = True
+    elif opts[k].startswith("Talk"):
+        d["talked"] = True
+        ok, note = SK.check(game, "persuasion", SK.dc_for(game, 13, len(band)))
+        if ok:
+            ui.log("{green}%s shrugs: \"Not worth the trouble.\" They leave the captive behind.{/} %s" % (lead.name, note))
+            freed = True
+        else:
+            ui.log("{red}\"Nice try.\"{/} %s" % note)
+            first = "foe"
+    if not freed:
+        b = Battle(game, [lead] + band, kind="wild", double=True, band=True, first_strike=first)
+        b.band_name = d.get("band_name", "")
+        freed = game.fight(b, None) in ("win", "bound", "foe_fled")
+    if not freed or e not in game.floor.entities:
+        return
+    game.floor.entities.remove(e)
+    if ui.confirm("The %s, free of its chains, looks to you. Take it with you?" % cap.kind_name):
+        ui.dialog(cap.name, "It follows you, grateful, a long way from home.")
+        join(game, cap, grateful=True)
+    else:
+        ui.log("The %s slips away into the dark, free." % cap.kind_name)
+
+
+def rift(game, e):
+    """A planar rift: something from another plane steps through. Fight it, or bind it."""
+    ui = game.ui
+    m = e.data["mon"]
+    if not ui.confirm("A tear hangs in the air, and something moves on the other side. Step closer?"):
+        return
+    ui.dialog("The Rift", "The tear widens, and a %s steps through, as surprised to be here as you are to see it." %
+              m.kind_name)
+    game.see(m)
+    res = game.fight(Battle(game, [m], kind="wild"), None)
+    if res in ("win", "bound", "foe_fled", "fled") and e in game.floor.entities:
+        game.floor.entities.remove(e)
+        if res == "win":
+            ui.log("{gray}The rift seals itself behind it with a sound like a held breath let go.{/}")
 
 
 def champion(game, e):
