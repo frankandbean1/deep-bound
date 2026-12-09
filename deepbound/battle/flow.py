@@ -61,6 +61,17 @@ class FlowMixin:
                                                                                 fs[1].level))
             if self.reserve():
                 self.msg("{gray}(More of its minions lurk nearby. Bring the guardian down and they scatter.){/}")
+        elif self.band:
+            lead = self.foe_list[0]
+            self.msg("{red}A war band!{/} %s (Lv %d) leads %d more into battle." % (
+                lead.full_label(), lead.level, len(self.foe_list) - 1))
+            self.msg("%s (Lv %d) fights at its side!" % (fs[1].full_label(), fs[1].level))
+            if self.reserve():
+                self.msg("{gray}(%d more wait to step in. Bring the leader down and the band breaks.){/}" %
+                         len(self.reserve()))
+            for m in fs:
+                if m.gleaming:
+                    self.msg("{yellow}* %s is Gleaming! Its hide glitters with strange light. *{/}" % m.label())
         else:
             self.msg("A pack of wild monsters! %s {cyan}come at you together!{/}" % names)
             for m in fs:

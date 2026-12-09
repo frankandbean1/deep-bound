@@ -56,7 +56,7 @@ class RewardsMixin:
                 setattr(f, IT.slot_of(iid), "")
                 self.player.add_item(iid)
                 self.msg("%s drops its {cyan}%s{/}. You take it." % (f.name, IT.name(iid)))
-        if self.is_guardian(f):
+        if self.is_chief(f):
             self.scatter()
         nxt = self.reserve()
         if nxt:

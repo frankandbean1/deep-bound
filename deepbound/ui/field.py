@@ -237,6 +237,8 @@ class FieldMixin:
                 star = "{yellow}*{/}" if m.gleaming else ""
                 tag = "G" if e.kind == "boss" else RARITY_TAG[m.rarity]
                 pack = "{cyan}+1{/}" if e.data.get("pack") is not None else ""
+                if e.data.get("band"):
+                    pack = "{yellow}+%d{/}" % len(e.data["band"])
                 self.put_mk(row, x, "{%s}%s{/} %s%s%s Lv%d {%s}[%s]{/}%s" % (
                     e.color, e.glyph, bound, nm[:w - 18], star, m.level, RARITY_COLOR[m.rarity], tag, pack), maxw=w)
                 row += 1
@@ -486,6 +488,11 @@ class FieldMixin:
                     mins = [SP.get(s)["name"] if p.dex(s)["seen"] else "something" for s in m.sp["minions"]]
                     out.append("{red}...with minions at its call:{/} %s. {gray}One fights beside it, the rest step "
                                "in when one falls; bring the guardian down and they scatter.{/}" % ", ".join(mins))
+                band = e.data.get("band")
+                if band:
+                    names = [x.sp["name"] if p.dex(x.sid)["seen"] else "something" for x in band]
+                    out.append("{yellow}...leading a war band:{/} %s. {gray}One fights beside the leader, the rest "
+                               "step in when one falls; bring the leader down and the band breaks.{/}" % ", ".join(names))
                 mate = e.data.get("pack")
                 if mate is not None:
                     mn = mate.sp["name"] if p.dex(mate.sid)["seen"] else "an unknown monster"

@@ -71,6 +71,8 @@ class BattleMixin:
             line = "{magenta}%s{/} wants to battle!" % b.trainer["name"]
         elif b.kind == "boss":
             line = "%s, guardian of floor %d, blocks the way!" % (foes[0].full_label(), g.floor_no)
+        elif b.band:
+            line = "{red}A war band!{/} %s leads %d more." % (b.foe_list[0].full_label(), len(b.foe_list) - 1)
         elif len(foes) > 1:
             line = "A wild pair: %s!" % " and ".join("%s Lv %d" % (m.full_label(), m.level) for m in foes)
         else:
@@ -94,6 +96,8 @@ class BattleMixin:
             return "Rival: %s" % b.trainer["name"], "magenta"
         if b.kind == "boss":
             return "Guardian", "red"
+        if b.band:
+            return "War band", "yellow"
         return ("Wild pair" if b.double else "Wild encounter"), "cyan"
 
     # ---- the end: a card with what happened, then back to the map

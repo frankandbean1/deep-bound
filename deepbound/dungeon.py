@@ -28,8 +28,9 @@ class Entity:
         for k in ("mon", "pack"):
             if isinstance(d.get(k), Monster):
                 d[k] = d[k].to_dict()
-        if "team" in d:
-            d["team"] = [m.to_dict() if isinstance(m, Monster) else m for m in d["team"]]
+        for k in ("team", "band"):
+            if k in d:
+                d[k] = [m.to_dict() if isinstance(m, Monster) else m for m in d[k]]
         return dict(kind=self.kind, x=self.x, y=self.y, glyph=self.glyph, color=self.color, data=d,
                     hidden=self.hidden, blocks=self.blocks)
 
@@ -39,8 +40,9 @@ class Entity:
         for k in ("mon", "pack"):
             if isinstance(data.get(k), dict):
                 data[k] = Monster.from_dict(data[k])
-        if "team" in data:
-            data["team"] = [Monster.from_dict(m) if isinstance(m, dict) else m for m in data["team"]]
+        for k in ("team", "band"):
+            if k in data:
+                data[k] = [Monster.from_dict(m) if isinstance(m, dict) else m for m in data[k]]
         return cls(d["kind"], d["x"], d["y"], d["glyph"], d["color"], data, d["hidden"], d["blocks"])
 
 
@@ -385,6 +387,58 @@ def maybe_pack(f, e, lure=False, gleam_odds=160):
     return e
 
 
+# ---------------------------------------------------------------- war bands
+# A leader and its followers, fought as one team (see data/bands.toml). They turn up in place of a
+# lone wild monster, once there are bands that live on this floor.
+BAND_CHANCE = 0.12
+
+
+def band_table(depth):
+    return [(bid, b["weight"]) for bid, b in BANDS.items() if b["floors"][0] <= depth <= b["floors"][1]]
+
+
+def roll_band(depth, gleam_odds=160, bonus=0):
+    """(leader, followers) for a war band on this floor, or None if no band lives here."""
+    table = band_table(depth)
+    if not table:
+        return None
+    b = BANDS[weighted_choice(table)]
+    lvl = min(20, wild_level(depth, "Common") + bonus)
+    pool = list(b["followers"])
+    if b.get("pick"):
+        RNG.shuffle(pool)
+        pool = pool[:b["pick"]]
+    leader = generate(b["leader"], min(20, lvl + b.get("lead", 1)), gleam_odds=gleam_odds, floor=depth)
+    followers = [generate(sid, max(1, lvl - RNG.randint(0, 1)), gleam_odds=gleam_odds, floor=depth) for sid in pool]
+    return leader, followers
+
+
+def maybe_band(f, gleam_odds=160):
+    """Sometimes a war band waits where a lone monster would."""
+    if not band_table(f.depth) or not chance(BAND_CHANCE):
+        return None
+    return roll_band(f.depth, gleam_odds, f.level_bonus)
+
+
+def _load_bands():
+    from .datafiles import load, check, where as _w, DataError
+    out = {}
+    for bid, d in load("bands.toml").items():
+        check("bands.toml", bid, d, ("name", "leader", "followers", "floors"), ("weight", "pick", "lead", "desc"),
+              dict(name=str, leader=str, followers=list, floors=list, weight=(int, float), pick=int, lead=int,
+                   desc=str))
+        for sid in [d["leader"]] + d["followers"]:
+            if sid not in SP.SPECIES:
+                raise DataError("%s: unknown species %r" % (_w("bands.toml", bid), sid))
+        if len(d["floors"]) != 2 or not d["followers"]:
+            raise DataError("%s: needs floors = [lo, hi] and at least one follower" % _w("bands.toml", bid))
+        out[bid] = dict(dict(weight=10), **d)
+    return out
+
+
+BANDS = _load_bands()
+
+
 def monster_entity(mon, x, y):
     from . import abilities as AB
     ambusher = AB.of(mon).ambusher
@@ -482,6 +536,12 @@ def populate(f, depth, game, start_room, stairs_room):
     for _ in range(n):
         spot = f.free_spot(RNG.choice(others))
         if not spot:
+            continue
+        band = maybe_band(f, gleam_odds)
+        if band:
+            e = monster_entity(band[0], *spot)
+            e.data["band"] = band[1]
+            f.entities.append(e)
             continue
         mon = floor_wild(f, lure, gleam_odds)
         f.entities.append(maybe_pack(f, monster_entity(mon, *spot), lure, gleam_odds))

@@ -1,0 +1,10 @@
+# War bands: a leader and its followers, fought as one team. The leader comes first with one follower
+# at its side; the rest step in as others fall. Bring the leader down (or bind it) and the band breaks.
+#
+# leader     species id of the leader (comes a level above the floor's wild level; lead = N to change)
+# followers  species ids of its followers (repeat an id for several of a kind)
+# pick       take only this many of the followers, at random, for variety
+# floors     [lo, hi] floors where the band roams
+# weight     how common it is among the bands on that floor (default 10)
+#
+# Bands for the new bestiary arrive with it; until then there are none and the dungeon is unchanged.

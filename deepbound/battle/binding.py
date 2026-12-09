@@ -178,7 +178,7 @@ class BindingMixin:
             self.bound_all.append(f.mon)
             if self.double:
                 f.gone = f.handled = True
-                if self.is_guardian(f.mon):
+                if self.is_chief(f.mon):
                     self.scatter()
                 if not self.field_cleared():
                     self.msg("{gray}(The vessel is safe in your pack. The fight goes on!){/}")

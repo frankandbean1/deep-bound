@@ -14,8 +14,9 @@ from .ai import AIMixin
 class Battle(FlowMixin, SummonerMixin, BindingMixin, TurnsMixin, TechniquesMixin, EffectsMixin, RewardsMixin, AIMixin):
     """kind: 'wild', 'boss' or 'trainer'. double=True puts two monsters on each side."""
 
-    def __init__(self, game, foes, kind="wild", trainer=None, ambush=False, double=False):
+    def __init__(self, game, foes, kind="wild", trainer=None, ambush=False, double=False, band=False):
         self.game = game
+        self.band = bool(band) and len(foes) >= 2   # a war band: foes[0] leads, the rest step in as others fall
         self.player = game.player
         self.ui = game.ui
         self.kind = kind
@@ -146,7 +147,7 @@ class Battle(FlowMixin, SummonerMixin, BindingMixin, TurnsMixin, TechniquesMixin
 
     def reserve(self):
         """A rival's monsters that haven't been sent out yet, or a guardian's minions waiting to step in."""
-        if self.kind not in ("trainer", "boss") or self.scattered:
+        if (self.kind not in ("trainer", "boss") and not self.band) or self.scattered:
             return []
         out = [c.mon for c in self.foes]
         return [m for m in self.foe_list if m.hp > 0 and not any(m is x for x in out)]
@@ -154,13 +155,20 @@ class Battle(FlowMixin, SummonerMixin, BindingMixin, TurnsMixin, TechniquesMixin
     def is_guardian(self, m):
         return self.kind == "boss" and m is self.foe_list[0]
 
+    def is_chief(self, m):
+        """The guardian, or a war band's leader: when it falls, the rest break and run."""
+        return (self.kind == "boss" or self.band) and m is self.foe_list[0]
+
     def scatter(self):
-        """The guardian is down: its minions flee, and none come to replace them."""
+        """The guardian or band leader is down: the rest flee, and none come to replace them."""
         self.scattered = True
         for x in self.foes:
             if x.alive:
                 x.gone = x.handled = True
-                self.msg("With its master fallen, %s flees into the dark!" % x.name)
+                self.msg("With its %s fallen, %s flees into the dark!" % ("leader" if self.band else "master", x.name))
+        left = [m for m in self.foe_list if m.hp > 0 and not any(m is c.mon for c in self.foes)]
+        if self.band and left:
+            self.msg("The rest of the band (%s) scatters before it can join the fight." % ", ".join(m.name for m in left))
 
     def ally_combatant(self, m):
         c = Combatant(m, "ally")
