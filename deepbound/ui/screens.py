@@ -313,14 +313,15 @@ class ScreensMixin:
 
         def detail(i, y, x, w, h):
             m = mons[i]
-            if compare is not None:
+            if compare is not None and m is not compare:
                 self.draw_compare(m, compare, y, x, w, h)
                 return
             self.detail_text(self.mon_detail_lines(m), y, x, w, h, art=portrait(m.sp["art"], m.gleaming),
                              color=m.color)
         hint = "{yellow}Enter{/} choose" + ("   {yellow}Esc{/} back" if cancel else "")
         while True:
-            k = self.list_screen(title, [self.mon_row(m, m is lead) for m in mons], detail, hint=hint)
+            rows = [self.mon_row(m, m is lead) + (" {cyan}new{/}" if m is compare else "") for m in mons]
+            k = self.list_screen(title, rows, detail, hint=hint)
             if k is not None or cancel:
                 return k
 

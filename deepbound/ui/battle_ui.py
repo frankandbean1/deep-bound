@@ -492,9 +492,14 @@ class BattleMixin:
                 extra.append(("again", "Bind again: %s x%d" % (IT.name(again), p.count(again))))
             if spent:
                 extra = [(k, "{gray}%s{/}" % strip_markup(label)) for k, label in extra]
+            undo = getattr(b, "undo_name", "")
+            if undo:                            # (double battles: go back and re-choose the first monster's move)
+                extra.append(("back", "{cyan}Undo: re-choose %s's move{/}" % undo))
             opts = opts[:6] + [label for _, label in extra]
 
             def adesc(i):
+                if i >= 6 and extra[i - 6][0] == "back":
+                    return "Go back and choose again for %s. {gray}(Esc does this too.){/}" % undo
                 if spent and i in (1, 2, 3, 4) or (spent and i >= 6):
                     return "{gray}You've already acted as summoner this round. This monster must fight.{/}"
                 if i >= 6 and extra[i - 6][0] == "power":
@@ -503,8 +508,10 @@ class BattleMixin:
             title = "%s - command?" % b.ally.mon.name
             if b.double and len(b.allies) > 1:
                 title = "%s (%s) - command?" % (b.ally.mon.name, "left" if b._ai == 0 else "right")
-            i = self.choose(title, opts, anchor="br", cancel=False, desc=adesc,
-                            start=len(opts) - 1 if (again and not spent) else 0, keys=("tab", "c", "f"))
+            i = self.choose(title, opts, anchor="br", cancel=bool(undo), desc=adesc,
+                            start=(len(opts) - 1 - bool(undo)) if (again and not spent) else 0, keys=("tab", "c", "f"))
+            if undo and (i is None or (isinstance(i, int) and i >= 6 and extra[i - 6][0] == "back")):
+                return ("back",)
             if i == "tab":
                 self.peek_map(b)
                 continue
@@ -513,6 +520,8 @@ class BattleMixin:
                     self.toggle("compact")
                 else:
                     self.cycle_speed()
+                continue
+            if i is None:
                 continue
             if spent and (i in (1, 2, 3, 4) or i >= 6):
                 self.flash(b, "You've already acted as summoner this round.")

@@ -432,10 +432,12 @@ class BattlesMixin:
         if m not in p.vault or not self.ui.confirm("Your party is full. Swap %s in for one of your party?"
                                                      % m.label()):
             return False
-        i = self.ui.choose_monster("Send whom to Ollo's Menagerie for %s?" % m.name, p.party, compare=m)
-        if i is None:
+        mons = [m] + p.party                    # (the new one first: pick it to keep it in storage after all)
+        i = self.ui.choose_monster("Send whom to Ollo's Menagerie? (%s is new)" % m.name, mons, compare=m)
+        if i is None or mons[i] is m:
             return False
-        out = p.party[i]
+        out = mons[i]
+        i = p.party.index(out)
         p.vault.remove(m)
         p.party[i] = m
         p.vault.append(out)

@@ -218,7 +218,7 @@ def test_a_bind_into_a_full_party_can_swap_with_a_party_member():
     new = Monster("bat", 1)
     keys = iter(["\n", "\n"] * 3)                     # (the name prompt, then Yes, then the third in the list)
     picks = []
-    ui.choose_monster = lambda title, mons, cancel=True, compare=None: picks.append(compare) or 2
+    ui.choose_monster = lambda title, mons, cancel=True, compare=None: picks.append(compare) or 3
     ui.scr.keys = lambda: next(keys, None)
     g.on_bind(new)
     assert picks == [new] and p.party[2] is new and out in p.vault and new not in p.vault and len(p.party) == 6
@@ -309,3 +309,35 @@ def test_esc_on_the_first_setup_step_goes_back_to_the_title():
     keys = iter(["\x1b"])
     ui.scr.keys = lambda: next(keys, None)
     assert ui.new_game_flow() is False
+
+
+def test_the_new_monster_heads_the_swap_list_and_can_stay_in_storage():
+    from deepbound.monster import Monster
+    ui = headless()
+    g = new_game(ui, 12)
+    p = g.player
+    while len(p.party) < 6:
+        p.add_monster(Monster("rat", 1))
+    party = list(p.party)
+    new = Monster("bat", 1)
+    seen = []
+    ui.choose_monster = lambda title, mons, cancel=True, compare=None: seen.append(mons[0]) or 0
+    keys = iter(["\n", "\n"] + ["\n"] * 6)
+    ui.scr.keys = lambda: next(keys, None)
+    g.on_bind(new)
+    assert seen == [new] and p.party == party and new in p.vault
+
+
+def test_double_battle_menu_offers_undo():
+    from deepbound.battle import Battle
+    from deepbound.monster import generate
+    ui = headless()
+    g = new_game(ui, 13)
+    g.player.party = [generate("ogre", 8), generate("ogre", 8)]
+    g.start_run(8)
+    b = Battle(g, [generate("goblin_warrior", 2), generate("goblin_warrior", 2)], kind="wild", double=True)
+    ui.battle_start(b)
+    b._ai, b.undo_name = 1, "Ogre"
+    keys = iter(["\x1b"])
+    ui.scr.keys = lambda: next(keys, None)
+    assert ui.choose_action(b) == ("back",)

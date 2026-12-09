@@ -165,13 +165,23 @@ class FlowMixin:
         self.taken = {}
         self.struck = set()
         choices, summons = {}, []
-        for i in range(len(self.allies)):
+        order = [i for i in range(len(self.allies)) if self.allies[i].alive]
+        k = 0
+        while k < len(order):
+            i = order[k]
             a = self.allies[i]
-            if not a.alive:
-                continue
             self._ai = i
+            self.undo_name = self.allies[order[k - 1]].name if k > 0 else ""    # (who "back" would re-choose)
             self.focus_alive_foe()
             act = self.game.controller.choose_action(self)
+            if act[0] == "back":                # (double battles: re-choose the previous monster's move)
+                if k > 0:
+                    k -= 1
+                    prev = order[k]
+                    if choices.pop(prev, None) == (None, None):
+                        summons = [s for s in summons if s[0] != prev]
+                        self.summoner_used = False
+                continue
             if act[0] != "tech" and self.summoner_used:
                 act = ("tech", self.ai_choose(a, self.foe))
             if act[0] == "tech":
@@ -180,6 +190,8 @@ class FlowMixin:
                 self.summoner_used = True
                 summons.append((i, act))
                 choices[i] = (None, None)
+            k += 1
+        self.undo_name = ""
         foe_plans = [(f,) + self.ai_pick(f) for f in self.foes if f.alive]
         for i, act in summons:
             self._ai = i

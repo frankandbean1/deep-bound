@@ -52,6 +52,7 @@ class Battle(FlowMixin, SummonerMixin, BindingMixin, TurnsMixin, TechniquesMixin
         self.diff_dc = diff["bind_dc"]
         self.oathbound = MD.no_bind(game)
         self.summoner_used = False  # double battles: one summoner action per round
+        self.undo_name = ""         # double battles: the monster whose move "back" would re-choose
         self._ai = self._fi = 0     # which of your monsters is acting, and which foe the summoner targets
         self.taken = {}             # double battles: how many attacks are aimed at each combatant this round
         self.struck = set()         # (id(attacker), id(target)) for every hit this round, for Pack Tactics
